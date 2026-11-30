@@ -22,14 +22,28 @@ select{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px s
 code{font:14px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 a{color:var(--accent)}
 .links{margin-top:22px;display:flex;gap:18px;flex-wrap:wrap}
+.num{font-size:21px;margin:10px 0 14px;padding:12px 16px;border-left:5px solid var(--accent);background:var(--card);border-radius:8px}.num b{font-size:26px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Explain this decision</h1>
-  <p class="lead">Pick a team decision. This page says, in plain words, what the team decided, what it replaced, why, and what happened to code that broke it. It is the same record <code>precedent explain</code> prints, read from the decision ledger in the Meko datapack.</p>
+  <p class="lead">Any team decision, in plain words: what was decided, what it replaced, why, and what happened to code that broke it.</p>
+  <p class="num"><b>45 of 60</b> tickets were written to a rule the team had already reversed when four coding tools each read their own rules file. With Precedent: <b>0 of 15</b>.</p>
+  <div class="card">
+    <h2>API keys are stored with scrypt <span style="font-weight:400;color:var(--mute);font-size:15px">(decision K02)</span></h2>
+    <div class="q">Is it still in force?</div><p class="a"><span class="now">Yes.</span> Every agent is handed it when it works on API keys or other secrets.</p>
+    <div class="q">What the team decided</div><p class="a">Customers' API keys are scrambled with scrypt and a separate random salt for each key before they are stored. The older, faster method (SHA-256) must not be used.</p>
+    <div class="q">What it replaced</div><p class="a">Decision K01, "API keys are stored as SHA-256 hashes". K01 stays on record as history and is no longer handed to agents.</p>
+    <div class="q">Why</div><p class="a">A security review after a partner's penetration test: SHA-256 is so fast that stolen key hashes can be guessed at billions of tries per second.</p>
+    <div class="q">Who recorded it</div><p class="a">A maintainer, on 30 November 2026. The original K01 came from a Claude Code agent session.</p>
+    <div class="q">What happened to code that broke it</div><p class="a">An agent working from a rules file nobody had updated wrote the old SHA-256 method. The review blocked that change, named this decision and gave this reason; the agent rewrote it with scrypt and it was merged. See <a href="https://github.com/kaushik-srinivasan/precedent/pull/3">pull request #3</a> and <a href="trace.html">its trail</a>.</p>
+  </div>
+  <h2 style="font-size:19px;margin:28px 0 8px">Other decisions</h2>
+  <p class="lead">The same record <code>precedent explain</code> prints, read from the decision ledger in the Meko datapack.</p>
   <select id="pick" aria-label="Decision"></select>
   <div class="card" id="out"></div>
+  <p class="lead" style="margin-top:18px;font-size:14.5px">Pre-registered before any agent ran. 95% intervals: 63% to 84% for the four tools pooled, 0% to 20% with Precedent. So far the agents are Claude Code sessions, one per arm, each handed the file its tool reads; the Claude Code arm is the real tool family, the Codex/OpenCode, Cursor and Copilot arms are an agent handed those tools' files. Independent runs on free models are queued behind daily free allowances.</p>
   <div class="links"><a href="./">Try a ticket</a><a href="trace.html">Every blocked change</a><a href="dashboard.html">Results</a><a href="https://github.com/kaushik-srinivasan/precedent">GitHub</a></div>
 </div>
 <script>

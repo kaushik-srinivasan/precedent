@@ -276,8 +276,22 @@ within an arm are not independent.
 | `copilot-instructions.md` (Copilot) | 12 of 15 | 12 of 12 | 0 of 3 |
 | **the same stale `AGENTS.md` plus a Precedent brief** | **0 of 15** | | |
 
-Four tools pooled: 45 of 60 (75%) against 0 of 15
-with Precedent, Fisher exact p < 0.001.
+Four tools pooled: 45 of 60 (75%, 95% interval 63% to 84%) against
+0 of 15 with Precedent (0% to 20%), Fisher exact p < 0.001. The intervals
+treat tickets as independent, which they are not within a session, so they are too narrow.
+
+Which arms are real tools:
+
+| Arm | Pass A (reported here) | Pass B (queued) |
+|---|---|---|
+| `CLAUDE.md` | Claude Code, the real tool family; the file is put in the prompt, not loaded by the tool | OpenCode handed the file |
+| `AGENTS.md` | Claude Code handed the file | OpenCode loading `AGENTS.md` itself: the real tool |
+| `.cursorrules`, Copilot instructions | Claude Code handed the file: simulated | OpenCode handed the file: simulated |
+| Precedent | Claude Code handed `AGENTS.md` and the brief | OpenCode loading `AGENTS.md` itself, plus the brief |
+
+The Codex CLI needs a paid account and was not run. On 30 November every free model we can
+reach (Google's free tier and OpenCode's hosted free models, which share one daily allowance)
+was at its cap, so pass B has no runs yet; it is first in the queue.
 
 - **The pattern grader alone counted 37 of 60** and 13 changes as "neither". As
   registered, every "neither" was read: eight were stale code the patterns cannot see (a

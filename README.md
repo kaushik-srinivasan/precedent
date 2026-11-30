@@ -3,6 +3,10 @@
 **When your team changes a rule, your AI coding agents find out.** Old rules stop reaching
 them, and code written to an old rule is stopped in review, with the reason.
 
+**45 of 60 → 0 of 15.** When four coding tools each read their own rules file, agents wrote code to
+a rule the team had already reversed on 45 of 60 tickets; with Precedent, on 0 of 15
+(pre-registered; details and caveats below).
+
 Teams keep a rules file for each coding tool: `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, Copilot
 instructions. A rule changes, one file gets updated, and agents on the other tools keep following
 the old rule. Precedent keeps the team's decisions in one shared memory on

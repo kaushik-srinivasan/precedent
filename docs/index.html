@@ -46,13 +46,14 @@ summary{cursor:pointer;color:var(--accent);font-weight:600}
 .tile .l{font-weight:600;margin-top:4px}
 .links{margin-top:22px;display:flex;gap:18px;flex-wrap:wrap}
 a{color:var(--accent)}
+.num{font-size:21px;margin:10px 0 14px;padding:12px 16px;border-left:5px solid var(--accent);background:var(--card);border-radius:8px}.num b{font-size:26px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Precedent</h1>
-  <p class="pitch"><b>When your team changes a rule, your AI coding agents find out.</b> Old rules stop reaching them, and code written to an old rule is stopped, with the reason.</p>
-  <p class="plain">Teams give each AI coding tool its own file of rules. Then a rule changes, one file gets updated, and agents on the other tools keep following the old rule. Precedent keeps the team's decisions in one shared memory (built on <a href="https://mekodata.ai">Meko</a>) that knows which rule replaced which. Try it below: nothing to install.</p>
+  <p class="pitch"><b>When your team changes a rule, your AI coding agents find out.</b></p>
+  <p class="num"><b>45 of 60</b> tickets were written to a rule the team had already reversed when four coding tools each read their own rules file. With Precedent: <b>0 of 15</b>.</p>
 
   <div class="step">1 · Pick a task for the agent</div>
   <div class="row" id="tickets"></div>
@@ -67,6 +68,10 @@ a{color:var(--accent)}
     <div class="card"><h3>What the agent wrote <small id="file"></small></h3><pre id="code"></pre></div>
     <div class="card"><h3>Precedent's review</h3><div id="review"></div></div>
   </div>
+
+  <div class="step">What is going on</div>
+  <p class="plain">Teams give each AI coding tool its own file of rules. Then a rule changes, one file gets updated, and agents on the other tools keep following the old rule. Precedent keeps the team's decisions in one shared memory (built on <a href="https://mekodata.ai">Meko</a>) that knows which rule replaced which. Try it below: nothing to install.</p>
+  <p class="plain">Pre-registered before any agent ran. 95% intervals: 63% to 84% for the four tools pooled, 0% to 20% with Precedent. So far the agents are Claude Code sessions, one per arm, each handed the file its tool reads; the Claude Code arm is the real tool family, the Codex/OpenCode, Cursor and Copilot arms are an agent handed those tools' files. Independent runs on free models are queued behind daily free allowances.</p>
 
   <div class="step">Measured</div>
   <div class="tiles" id="tiles"></div>

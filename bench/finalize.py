@@ -74,6 +74,8 @@ METERS = {"context_searches": 1000, "kb_searches": 1000, "memory_searches": 1000
 
 
 def _extra_values() -> dict:
+    from .stats import wilson
+
     """Figures from the experiments that have their own result files."""
     res = ROOT / "bench" / "results"
     out = {}
@@ -90,6 +92,9 @@ def _extra_values() -> dict:
     t = d["after_reading"]
     out.update(DR_STALE=d["tools_pooled_stale"], DR_N=d["tools_pooled_n"],
                DR_PCT=round(100 * d["tools_pooled_stale"] / d["tools_pooled_n"]),
+               DR_LO=round(100 * wilson(d["tools_pooled_stale"], d["tools_pooled_n"])[0]),
+               DR_HI=round(100 * wilson(d["tools_pooled_stale"], d["tools_pooled_n"])[1]),
+               DR_PREC_HI=round(100 * wilson(t["precedent"]["stale"], t["precedent"]["n"])[1]),
                DR_RAW=d["by_pattern_alone"]["tools_pooled_stale"],
                DR_PREC=t["precedent"]["stale"], DR_PREC_N=t["precedent"]["n"],
                **{f"DR_{k.upper()}": f"{v['stale']} of {v['n']}" for k, v in t.items()})
