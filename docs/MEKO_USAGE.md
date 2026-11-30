@@ -14,7 +14,7 @@ all live in one datapack on Meko Cloud.
 | Memory | `memory_add`, `memory_update`, `memory_get_all`, `memory_delete_by_id` | `core.py: _add_memory, learn, promote, supersede, tidy` | One memory per decision, attributed to the agent that learned it; `tidy` removes ticket echoes |
 | Collective memory (learnings) | `memory_promote` | `core.py: promote` | The maintainer's gate from "one agent learned it" to "team law" |
 | Context search | `context_search` (with `prompt`) | `core.py: _retrieve` | One call across memory, knowledge and past conversations for every brief and review |
-| Conversations | `conversation_create`, `conversation_add_message` (with `reasoning`, `plan`, `metadata`) | `core.py: brief, review, learn, seed, trace_run` | Every brief, review and decision is a stored thread |
+| Conversations | `conversation_create`, `conversation_add_message` (with `reasoning`, `plan`, `metadata`), `conversation_list` | `core.py: brief, review, learn, seed, trace_run, explain` | Every brief, review and decision is a stored thread; `precedent explain` links a decision back to the session that recorded it |
 | Decision traces | `reasoning` + `plan` on each turn, nested tool spans via `conversation_id` | every call | The portal's decision-trace card shows which precedent was used and why |
 | Token accounting | `track_token_usage` | `core.py: trace_run` | The coding agent's real prompt and output tokens, attached to the turn |
 | Artifacts | `artifact_put` | `meko.py: put_artifact`, `core.py: review` | Review reports, content-addressed; the hash is kept in the ledger |
@@ -22,7 +22,7 @@ all live in one datapack on Meko Cloud.
 | Postgres in the datapack (AMP) | `amp_core_budget`, `amp_cluster_list`, `amp_cluster_create`, `amp_compute_list`, then SQL over `psycopg` | `cli.py: cmd_init`, `ledger.py` | The decision ledger: supersession, scope, checks, findings, token ledger |
 | Multiple agent connections | `agent_id` on every call | everywhere | `claude_code:ledgerline`, `opencode-deepseek:ledgerline`, `opencode-big:ledgerline`, `precedent:reviewer`, `maintainer` all read and write one datapack |
 
-26 distinct Meko tools are called by the shipped code.
+27 distinct Meko tools are called by the shipped code.
 
 ## Blending Postgres with the context
 

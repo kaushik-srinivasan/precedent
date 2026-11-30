@@ -1,0 +1,1100 @@
+{
+ "stages": [
+  {
+   "decisions": 20,
+   "brief_tokens": 395,
+   "brief_recall": 0.762,
+   "brief_recall_benchmark": 0.755,
+   "brief_recall_heldout": 0.768,
+   "rules_file_tokens": 1070,
+   "capped_file_decisions": 20,
+   "capped_coverage_recorded_order": 1.0,
+   "capped_coverage_random": 1.0,
+   "token_method": "tiktoken cl100k_base",
+   "rows": [
+    {
+     "ticket": "T01",
+     "tokens": 403,
+     "brief": [
+      "D06",
+      "D04",
+      "D03",
+      "D09",
+      "D05",
+      "D08"
+     ],
+     "recall": 0.5,
+     "match_quality": "low"
+    },
+    {
+     "ticket": "T02",
+     "tokens": 395,
+     "brief": [
+      "D01",
+      "D15",
+      "D02",
+      "D03",
+      "D05",
+      "D11"
+     ],
+     "recall": 1.0,
+     "match_quality": "low"
+    },
+    {
+     "ticket": "T03",
+     "tokens": 405,
+     "brief": [
+      "D12",
+      "D06",
+      "D05",
+      "D04",
+      "D15",
+      "D09"
+     ],
+     "recall": 0.8,
+     "match_quality": "mid"
+    },
+    {
+     "ticket": "T04",
+     "tokens": 403,
+     "brief": [
+      "D08",
+      "D05",
+      "D09",
+      "D04",
+      "D06",
+      "D03"
+     ],
+     "recall": 0.5,
+     "match_quality": "mid"
+    },
+    {
+     "ticket": "T05",
+     "tokens": 409,
+     "brief": [
+      "D08",
+      "D06",
+      "D15",
+      "D03",
+      "D10",
+      "D01"
+     ],
+     "recall": 0.667,
+     "match_quality": "low"
+    },
+    {
+     "ticket": "T06",
+     "tokens": 418,
+     "brief": [
+      "D01",
+      "D05",
+      "D15",
+      "D11",
+      "D08",
+      "D02"
+     ],
+     "recall": 0.667,
+     "match_quality": "mid"
+    },
+    {
+     "ticket": "T07",
+     "tokens": 364,
+     "brief": [
+      "D10",
+      "D12",
+      "D09",
+      "D04",
+      "D03",
+      "D14"
+     ],
+     "recall": 0.667,
+     "match_quality": "mid"
+    },
+    {
+     "ticket": "T08",
+     "tokens": 370,
+     "brief": [
+      "D05",
+      "D09",
+      "D13",
+      "D04",
+      "D06",
+      "D02"
+     ],
+     "recall": 1.0,
+     "match_quality": "mid"
+    },
+    {
+     "ticket": "T09",
+     "tokens": 418,
+     "brief": [
+      "D11",
+      "D08",
+      "D01",
+      "D03",
+      "D06",
+      "D15"
+     ],
+     "recall": 0.75,
+     "match_quality": "mid"
+    },
+    {
+     "ticket": "T10",
+     "tokens": 372,
+     "brief": [
+      "D12",
+      "D14",
+      "D05",
+      "D04",
+      "D09",
+      "D10"
+     ],
+     "recall": 1.0,
+     "match_quality": "mid"
+    },
+    {
+     "ticket": "H01",
+     "tokens": 412,
+     "brief": [
+      "D03",
+      "D09",
+      "D04",
+      "D08",
+      "D01",
+      "D06"
+     ],
+     "recall": 0.6,
+     "match_quality": "mid"
+    },
+    {
+     "ticket": "H02",
+     "tokens": 407,
+     "brief": [
+      "D01",
+      "D11",
+      "D15",
+      "D02",
+      "D06",
+      "D05"
+     ],
+     "recall": 1.0,
+     "match_quality": "mid"
+    },
+    {
+     "ticket": "H03",
+     "tokens": 412,
+     "brief": [
+      "D05",
+      "D06",
+      "D04",
+      "D12",
+      "D03",
+      "D08"
+     ],
+     "recall": 0.5,
+     "match_quality": "mid"
+    },
+    {
+     "ticket": "H04",
+     "tokens": 388,
+     "brief": [
+      "D08",
+      "D10",
+      "D09",
+      "D05",
+      "D03",
+      "D06"
+     ],
+     "recall": 0.5,
+     "match_quality": "low"
+    },
+    {
+     "ticket": "H05",
+     "tokens": 405,
+     "brief": [
+      "D11",
+      "D01",
+      "D12",
+      "D03",
+      "D09",
+      "D08"
+     ],
+     "recall": 1.0,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H06",
+     "tokens": 391,
+     "brief": [
+      "D06",
+      "D12",
+      "D04",
+      "D03",
+      "D09",
+      "D05"
+     ],
+     "recall": 0.667,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H07",
+     "tokens": 377,
+     "brief": [
+      "D14",
+      "D06",
+      "D15",
+      "D10",
+      "D04",
+      "D03"
+     ],
+     "recall": 1.0,
+     "match_quality": "low"
+    },
+    {
+     "ticket": "H08",
+     "tokens": 389,
+     "brief": [
+      "D05",
+      "D13",
+      "D04",
+      "D09",
+      "D08",
+      "D06"
+     ],
+     "recall": 1.0,
+     "match_quality": "mid"
+    },
+    {
+     "ticket": "H09",
+     "tokens": 363,
+     "brief": [
+      "D09",
+      "D10",
+      "D04",
+      "D12",
+      "D019",
+      "D016"
+     ],
+     "recall": 0.75,
+     "match_quality": "low"
+    },
+    {
+     "ticket": "H10",
+     "tokens": 403,
+     "brief": [
+      "D15",
+      "D05",
+      "D06",
+      "D03",
+      "D02",
+      "D08"
+     ],
+     "recall": 0.667,
+     "match_quality": "low"
+    }
+   ]
+  },
+  {
+   "decisions": 50,
+   "brief_tokens": 308,
+   "brief_recall": 0.688,
+   "brief_recall_benchmark": 0.64,
+   "brief_recall_heldout": 0.735,
+   "rules_file_tokens": 2399,
+   "capped_file_decisions": 50,
+   "capped_coverage_recorded_order": 1.0,
+   "capped_coverage_random": 1.0,
+   "token_method": "tiktoken cl100k_base",
+   "rows": [
+    {
+     "ticket": "T01",
+     "tokens": 266,
+     "brief": [
+      "D06",
+      "D04",
+      "D03",
+      "D09"
+     ],
+     "recall": 0.5,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T02",
+     "tokens": 395,
+     "brief": [
+      "D01",
+      "D15",
+      "D02",
+      "D03",
+      "D05",
+      "D11"
+     ],
+     "recall": 1.0,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T03",
+     "tokens": 153,
+     "brief": [
+      "D12",
+      "D06"
+     ],
+     "recall": 0.4,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T04",
+     "tokens": 285,
+     "brief": [
+      "D08",
+      "D05",
+      "D09",
+      "D04"
+     ],
+     "recall": 0.5,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T05",
+     "tokens": 232,
+     "brief": [
+      "D08",
+      "D06",
+      "D15"
+     ],
+     "recall": 0.333,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T06",
+     "tokens": 285,
+     "brief": [
+      "D01",
+      "D05",
+      "D15",
+      "D11"
+     ],
+     "recall": 0.667,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T07",
+     "tokens": 266,
+     "brief": [
+      "D10",
+      "D12",
+      "D09",
+      "D04"
+     ],
+     "recall": 0.5,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T08",
+     "tokens": 370,
+     "brief": [
+      "D05",
+      "D09",
+      "D13",
+      "D04",
+      "D06",
+      "D02"
+     ],
+     "recall": 1.0,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T09",
+     "tokens": 233,
+     "brief": [
+      "D11",
+      "D08",
+      "D01"
+     ],
+     "recall": 0.5,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T10",
+     "tokens": 372,
+     "brief": [
+      "D12",
+      "D14",
+      "D05",
+      "D04",
+      "D09",
+      "D10"
+     ],
+     "recall": 1.0,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H01",
+     "tokens": 201,
+     "brief": [
+      "D03",
+      "D09",
+      "D04"
+     ],
+     "recall": 0.6,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H02",
+     "tokens": 346,
+     "brief": [
+      "D01",
+      "D11",
+      "D15",
+      "D02",
+      "D06"
+     ],
+     "recall": 1.0,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H03",
+     "tokens": 283,
+     "brief": [
+      "D05",
+      "D06",
+      "D04",
+      "D12"
+     ],
+     "recall": 0.5,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H04",
+     "tokens": 369,
+     "brief": [
+      "D08",
+      "D10",
+      "D022",
+      "D09",
+      "D05",
+      "D03"
+     ],
+     "recall": 0.5,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H05",
+     "tokens": 405,
+     "brief": [
+      "D11",
+      "D01",
+      "D12",
+      "D03",
+      "D09",
+      "D08"
+     ],
+     "recall": 1.0,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H06",
+     "tokens": 222,
+     "brief": [
+      "D06",
+      "D12",
+      "D04"
+     ],
+     "recall": 0.333,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H07",
+     "tokens": 377,
+     "brief": [
+      "D14",
+      "D06",
+      "D15",
+      "D10",
+      "D04",
+      "D03"
+     ],
+     "recall": 1.0,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H08",
+     "tokens": 331,
+     "brief": [
+      "D05",
+      "D13",
+      "D038",
+      "D04",
+      "D030",
+      "D09"
+     ],
+     "recall": 1.0,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H09",
+     "tokens": 363,
+     "brief": [
+      "D09",
+      "D10",
+      "D04",
+      "D12",
+      "D022",
+      "D019"
+     ],
+     "recall": 0.75,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H10",
+     "tokens": 403,
+     "brief": [
+      "D15",
+      "D05",
+      "D06",
+      "D03",
+      "D02",
+      "D08"
+     ],
+     "recall": 0.667,
+     "match_quality": "high"
+    }
+   ]
+  },
+  {
+   "decisions": 100,
+   "brief_tokens": 306,
+   "brief_recall": 0.688,
+   "brief_recall_benchmark": 0.64,
+   "brief_recall_heldout": 0.735,
+   "rules_file_tokens": 4705,
+   "capped_file_decisions": 65,
+   "capped_coverage_recorded_order": 1.0,
+   "capped_coverage_random": 0.65,
+   "token_method": "tiktoken cl100k_base",
+   "rows": [
+    {
+     "ticket": "T01",
+     "tokens": 266,
+     "brief": [
+      "D06",
+      "D04",
+      "D03",
+      "D09"
+     ],
+     "recall": 0.5,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T02",
+     "tokens": 395,
+     "brief": [
+      "D01",
+      "D15",
+      "D02",
+      "D03",
+      "D05",
+      "D11"
+     ],
+     "recall": 1.0,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T03",
+     "tokens": 153,
+     "brief": [
+      "D12",
+      "D06"
+     ],
+     "recall": 0.4,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T04",
+     "tokens": 285,
+     "brief": [
+      "D08",
+      "D05",
+      "D09",
+      "D04"
+     ],
+     "recall": 0.5,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T05",
+     "tokens": 232,
+     "brief": [
+      "D08",
+      "D06",
+      "D15"
+     ],
+     "recall": 0.333,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T06",
+     "tokens": 285,
+     "brief": [
+      "D01",
+      "D05",
+      "D15",
+      "D11"
+     ],
+     "recall": 0.667,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T07",
+     "tokens": 266,
+     "brief": [
+      "D10",
+      "D12",
+      "D09",
+      "D04"
+     ],
+     "recall": 0.5,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T08",
+     "tokens": 370,
+     "brief": [
+      "D05",
+      "D09",
+      "D13",
+      "D04",
+      "D06",
+      "D02"
+     ],
+     "recall": 1.0,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T09",
+     "tokens": 233,
+     "brief": [
+      "D11",
+      "D08",
+      "D01"
+     ],
+     "recall": 0.5,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T10",
+     "tokens": 372,
+     "brief": [
+      "D12",
+      "D14",
+      "D05",
+      "D04",
+      "D09",
+      "D10"
+     ],
+     "recall": 1.0,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H01",
+     "tokens": 201,
+     "brief": [
+      "D03",
+      "D09",
+      "D04"
+     ],
+     "recall": 0.6,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H02",
+     "tokens": 346,
+     "brief": [
+      "D01",
+      "D11",
+      "D15",
+      "D02",
+      "D06"
+     ],
+     "recall": 1.0,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H03",
+     "tokens": 283,
+     "brief": [
+      "D05",
+      "D06",
+      "D04",
+      "D12"
+     ],
+     "recall": 0.5,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H04",
+     "tokens": 355,
+     "brief": [
+      "D08",
+      "D10",
+      "D022",
+      "D09",
+      "D05",
+      "D064"
+     ],
+     "recall": 0.5,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H05",
+     "tokens": 405,
+     "brief": [
+      "D11",
+      "D01",
+      "D12",
+      "D03",
+      "D09",
+      "D08"
+     ],
+     "recall": 1.0,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H06",
+     "tokens": 222,
+     "brief": [
+      "D06",
+      "D12",
+      "D04"
+     ],
+     "recall": 0.333,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H07",
+     "tokens": 374,
+     "brief": [
+      "D14",
+      "D06",
+      "D064",
+      "D15",
+      "D090",
+      "D10"
+     ],
+     "recall": 1.0,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H08",
+     "tokens": 315,
+     "brief": [
+      "D05",
+      "D13",
+      "D058",
+      "D038",
+      "D04",
+      "D030"
+     ],
+     "recall": 1.0,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H09",
+     "tokens": 363,
+     "brief": [
+      "D09",
+      "D10",
+      "D04",
+      "D12",
+      "D022",
+      "D019"
+     ],
+     "recall": 0.75,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H10",
+     "tokens": 403,
+     "brief": [
+      "D15",
+      "D05",
+      "D06",
+      "D03",
+      "D02",
+      "D08"
+     ],
+     "recall": 0.667,
+     "match_quality": "high"
+    }
+   ]
+  },
+  {
+   "decisions": 200,
+   "brief_tokens": 309,
+   "brief_recall": 0.688,
+   "brief_recall_benchmark": 0.64,
+   "brief_recall_heldout": 0.735,
+   "rules_file_tokens": 9096,
+   "capped_file_decisions": 65,
+   "capped_coverage_recorded_order": 1.0,
+   "capped_coverage_random": 0.325,
+   "token_method": "tiktoken cl100k_base",
+   "rows": [
+    {
+     "ticket": "T01",
+     "tokens": 266,
+     "brief": [
+      "D06",
+      "D04",
+      "D03",
+      "D09"
+     ],
+     "recall": 0.5,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T02",
+     "tokens": 395,
+     "brief": [
+      "D01",
+      "D15",
+      "D02",
+      "D03",
+      "D05",
+      "D11"
+     ],
+     "recall": 1.0,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T03",
+     "tokens": 153,
+     "brief": [
+      "D12",
+      "D06"
+     ],
+     "recall": 0.4,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T04",
+     "tokens": 285,
+     "brief": [
+      "D08",
+      "D05",
+      "D09",
+      "D04"
+     ],
+     "recall": 0.5,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T05",
+     "tokens": 232,
+     "brief": [
+      "D08",
+      "D06",
+      "D15"
+     ],
+     "recall": 0.333,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T06",
+     "tokens": 285,
+     "brief": [
+      "D01",
+      "D05",
+      "D15",
+      "D11"
+     ],
+     "recall": 0.667,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T07",
+     "tokens": 266,
+     "brief": [
+      "D10",
+      "D12",
+      "D09",
+      "D04"
+     ],
+     "recall": 0.5,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T08",
+     "tokens": 370,
+     "brief": [
+      "D05",
+      "D09",
+      "D13",
+      "D04",
+      "D06",
+      "D02"
+     ],
+     "recall": 1.0,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T09",
+     "tokens": 233,
+     "brief": [
+      "D11",
+      "D08",
+      "D01"
+     ],
+     "recall": 0.5,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "T10",
+     "tokens": 372,
+     "brief": [
+      "D12",
+      "D14",
+      "D05",
+      "D04",
+      "D09",
+      "D10"
+     ],
+     "recall": 1.0,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H01",
+     "tokens": 277,
+     "brief": [
+      "D03",
+      "D09",
+      "D04",
+      "D08"
+     ],
+     "recall": 0.6,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H02",
+     "tokens": 346,
+     "brief": [
+      "D01",
+      "D11",
+      "D15",
+      "D02",
+      "D06"
+     ],
+     "recall": 1.0,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H03",
+     "tokens": 283,
+     "brief": [
+      "D05",
+      "D06",
+      "D04",
+      "D12"
+     ],
+     "recall": 0.5,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H04",
+     "tokens": 358,
+     "brief": [
+      "D08",
+      "D10",
+      "D186",
+      "D022",
+      "D09",
+      "D05"
+     ],
+     "recall": 0.5,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H05",
+     "tokens": 405,
+     "brief": [
+      "D11",
+      "D01",
+      "D12",
+      "D03",
+      "D09",
+      "D08"
+     ],
+     "recall": 1.0,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H06",
+     "tokens": 222,
+     "brief": [
+      "D06",
+      "D12",
+      "D04"
+     ],
+     "recall": 0.333,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H07",
+     "tokens": 395,
+     "brief": [
+      "D14",
+      "D194",
+      "D06",
+      "D064",
+      "D15",
+      "D090"
+     ],
+     "recall": 1.0,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H08",
+     "tokens": 307,
+     "brief": [
+      "D05",
+      "D13",
+      "D058",
+      "D153",
+      "D191",
+      "D038"
+     ],
+     "recall": 1.0,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H09",
+     "tokens": 319,
+     "brief": [
+      "D09",
+      "D10",
+      "D04",
+      "D179",
+      "D191",
+      "D113"
+     ],
+     "recall": 0.75,
+     "match_quality": "high"
+    },
+    {
+     "ticket": "H10",
+     "tokens": 403,
+     "brief": [
+      "D15",
+      "D05",
+      "D06",
+      "D03",
+      "D02",
+      "D08"
+     ],
+     "recall": 0.667,
+     "match_quality": "high"
+    }
+   ]
+  }
+ ]
+}

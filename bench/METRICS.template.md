@@ -7,7 +7,7 @@ those rows, so the tables cannot drift from the data.
 
 ## Headline
 
-**Rules-file compliance at about half the prompt tokens, without stale rules.**
+**Team decisions that agents follow, that are enforced in review with the reason, and that stay current when the team changes its mind.**
 
 {{HEADLINE_TABLE}}
 
@@ -190,6 +190,39 @@ context that would reach the agent:
 
 Limits: five tickets, a datapack holding only these decisions, and no coding agent in the loop,
 so this shows what the agent is handed, not yet what it then writes.
+
+## Scale: 20 to 200 decisions
+
+Pre-registered in [PREREG.md](PREREG.md) (experiment 2), run once, no coding agent involved
+(`python -m bench.scale`). A fresh datapack was filled in stages with the fifteen ledgerline
+decisions plus rule sentences from the organisation handbooks; at each stage the twenty tickets
+(ten benchmark, ten held-out) asked for a brief.
+
+{{SCALE_TABLE}}
+
+- The brief stays near 300 to 400 tokens while a rules file that lists every decision on one
+  line grows to about 9,000 tokens at 200 decisions.
+- **The result that counts against Precedent:** brief recall fell from {{SC_R20}} at 20
+  decisions to {{SC_R200}} at 200. The drop happened between 20 and 50 decisions and recall
+  was flat after that. A rules file that lists everything has, by construction, every decision
+  in it; the brief trades recall for size.
+- A rules file capped at 3,000 tokens holds {{SC_FIT}} one-line decisions. If the team keeps
+  the right ones it still covers every ledgerline decision; if which ones survive is arbitrary,
+  expected coverage at 200 decisions is {{SC_RANDOM}}.
+- This datapack holds memories only (no ADR documents, no published decision records), which
+  is why recall at 20 decisions is lower here than in the main datapack.
+
+## One ticket, design to merge
+
+`demo/transcripts/lifecycle.json`, pull request
+[#2](https://github.com/kaushik-srinivasan/precedent/pull/2) on the public repository.
+
+{{LIFE_TABLE}}
+
+The brief missed the signing decision for this ticket (the ticket never says "webhook"), the
+design recorded the doubt as an open question, and the review check caught it on the pull
+request. Two coding agents took part, Claude Code and OpenCode. A third free agent could not
+be set up: Aider does not install on the Python 3.13 available on the build machine.
 
 ## A real repository: Django
 

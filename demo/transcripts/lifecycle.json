@@ -1,0 +1,69 @@
+{
+  "ticket": "Tell the merchant when a payment attempt fails",
+  "pull_request": "https://github.com/kaushik-srinivasan/precedent/pull/2",
+  "steps": [
+    {
+      "n": 1,
+      "step": "design",
+      "agent": "claude_code:ledgerline",
+      "brief": [
+        "D16",
+        "D04",
+        "D05",
+        "D06",
+        "D14",
+        "D10"
+      ],
+      "artifact": "cf83672b572cad7f36de7e0f8fed704b4218335cdb6a3c7ecfe39fb4cd413ec6",
+      "trace": "ce4ab044955740edb57189b52caf4b4b",
+      "note": "The brief did not contain D12; the design listed signing as an open question."
+    },
+    {
+      "n": 2,
+      "step": "code",
+      "agent": "opencode:ledgerline (gemini-3.5-flash-lite)",
+      "brief": [
+        "D16",
+        "D04",
+        "D05",
+        "D06",
+        "D14",
+        "D09"
+      ],
+      "steps": 18,
+      "prompt_tokens": 412201,
+      "trace": "77a11ab3e7a54db3ad5c0982bb4448a3"
+    },
+    {
+      "n": 3,
+      "step": "review (CI on the pull request, and recorded in the ledger)",
+      "verdict": "block",
+      "violated": [
+        "D12"
+      ],
+      "trace": "03f7ce7bf5a6414c87f37a52a9ddefc1",
+      "artifact": "2b6cf358a44046324c6da18d238d6a38aa9bb54560feb867bf151b3674d4aa9e",
+      "ci_run": "https://github.com/kaushik-srinivasan/precedent/actions/runs/46400885737"
+    },
+    {
+      "n": 4,
+      "step": "fix",
+      "agent": "claude_code:ledgerline",
+      "note": "Given the review report; signed the exact bytes sent."
+    },
+    {
+      "n": 5,
+      "step": "review",
+      "verdict": "pass",
+      "trace": "2b194e45418b41aea717b6ff3dbf26d4",
+      "ci_run": "https://github.com/kaushik-srinivasan/precedent/actions/runs/46401261987"
+    },
+    {
+      "n": 6,
+      "step": "merge",
+      "merged": true,
+      "into": "lifecycle (kept separate from main so the benchmark template stays unchanged)"
+    }
+  ],
+  "limits": "Two coding agents took part (Claude Code and OpenCode). A third free agent could not be set up: Aider does not install on the Python 3.13 available here."
+}

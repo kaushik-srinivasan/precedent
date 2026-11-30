@@ -38,7 +38,7 @@ often does each agent break it. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 ## Measured
 
 <!-- measured:start -->
-**Rules-file compliance at about half the prompt tokens, without stale rules.**
+**Team decisions that agents follow, that are enforced in review with the reason, and that stay current when the team changes its mind.**
 
 120 graded runs of real coding agents (OpenCode driving 3 free models) on
 feature tickets for a demo invoicing service, under three ways of supplying team context.
@@ -62,6 +62,12 @@ the agents' own.
 - **And freshness:** after the team reversed five decisions, the stale rule reached the agent's
   context 5 of 5 times with the rules file, 4 of 5 with Meko's hits used
   as-is, and 0 of 5 after the ledger join (context only, no agent in the loop).
+- **At scale** (20 to 200 decisions, pre-registered, context only): the brief stays near
+  309 tokens while a one-line-per-decision rules file grows from 1,070 to
+  9,096 tokens. The price is recall, which fell from 0.76 to 0.69.
+- **One ticket, design to merge:** [pull request #2](https://github.com/kaushik-srinivasan/precedent/pull/2)
+  was designed by a Claude Code agent from its brief, implemented by an OpenCode agent, blocked
+  by the review check for an unsigned webhook, fixed and merged.
 - **On a real repository:** five rules quoted from Django's own coding-style document were
   recorded as decisions, and the review agent read the 60 most recent commits on
   Django's main branch. It flagged 4 commits with 7 findings, each a

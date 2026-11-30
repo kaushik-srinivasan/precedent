@@ -18,7 +18,7 @@ from precedent.cli import build
 from .report import ARM_NAME, ARM_ORDER, load, markdown, summarise
 
 ROOT = Path(__file__).resolve().parent.parent
-README_BLOCK = """**Rules-file compliance at about half the prompt tokens, without stale rules.**
+README_BLOCK = """**Team decisions that agents follow, that are enforced in review with the reason, and that stay current when the team changes its mind.**
 
 {{ALL_RUNS}} graded runs of real coding agents (OpenCode driving {{ALL_MODELS}} free models) on
 feature tickets for a demo invoicing service, under three ways of supplying team context.
@@ -38,6 +38,12 @@ the agents' own.
 - **And freshness:** after the team reversed five decisions, the stale rule reached the agent's
   context {{SUP_STUFFED}} times with the rules file, {{SUP_VECTOR}} with Meko's hits used
   as-is, and {{SUP_PREC}} after the ledger join (context only, no agent in the loop).
+- **At scale** (20 to 200 decisions, pre-registered, context only): the brief stays near
+  {{SC_B200}} tokens while a one-line-per-decision rules file grows from {{SC_F20}} to
+  {{SC_F200}} tokens. The price is recall, which fell from {{SC_R20}} to {{SC_R200}}.
+- **One ticket, design to merge:** [pull request #2](https://github.com/kaushik-srinivasan/precedent/pull/2)
+  was designed by a Claude Code agent from its brief, implemented by an OpenCode agent, blocked
+  by the review check for an unsigned webhook, fixed and merged.
 - **On a real repository:** five rules quoted from Django's own coding-style document were
   recorded as decisions, and the review agent read the {{RR_COMMITS}} most recent commits on
   Django's main branch. It flagged {{RR_BLOCKED}} commits with {{RR_FINDINGS}} findings, each a
@@ -218,6 +224,38 @@ def extra_values(p: dict, arm_name: dict, arm_order: list) -> dict:
             RR_TABLE=table(["Rule (from Django's coding style)", "Findings", "Example"],
                            [[d["title"], s_["per_decision"].get(d["id"], 0),
                              examples.get(d["id"], "-")] for d in RR_DECISIONS]))
+    sc = json.loads((res / "scale.json").read_text("utf-8"))["stages"] if (res / "scale.json").is_file() else None
+    if sc:
+        out.update(
+            SCALE_TABLE=table(
+                ["Decisions recorded", "Brief tokens", "Rules file, one line per decision (tokens)",
+                 "Brief recall", "Decisions that fit in a 3,000-token file",
+                 "Coverage of a 3,000-token file if kept at random"],
+                [[s_["decisions"], s_["brief_tokens"], f"{s_['rules_file_tokens']:,}",
+                  f"{s_['brief_recall']:.2f}", s_["capped_file_decisions"],
+                  f"{100 * s_['capped_coverage_random']:.0f}%"] for s_ in sc]),
+            SC_R20=f"{sc[0]['brief_recall']:.2f}", SC_R200=f"{sc[-1]['brief_recall']:.2f}",
+            SC_FIT=sc[-1]["capped_file_decisions"],
+            SC_RANDOM=f"{100 * sc[-1]['capped_coverage_random']:.0f}%",
+            SC_B20=sc[0]["brief_tokens"], SC_B200=sc[-1]["brief_tokens"],
+            SC_F20=f"{sc[0]['rules_file_tokens']:,}", SC_F200=f"{sc[-1]['rules_file_tokens']:,}")
+    lp = ROOT / "demo" / "transcripts" / "lifecycle.json"
+    if lp.is_file():
+        life = json.loads(lp.read_text("utf-8"))
+        rows_ = []
+        for st in life["steps"]:
+            what = []
+            if st.get("brief"):
+                what.append("brief: " + ", ".join(st["brief"]))
+            if st.get("verdict"):
+                what.append("**" + st["verdict"].upper() + "**"
+                            + (" on " + ", ".join(st["violated"]) if st.get("violated") else ""))
+            if st.get("note"):
+                what.append(st["note"])
+            if st.get("merged"):
+                what.append("merged into `lifecycle`")
+            rows_.append([st["n"], st["step"], st.get("agent", "precedent-review"), "; ".join(what)])
+        out["LIFE_TABLE"] = table(["#", "Step", "Agent", "What happened"], rows_)
     sup = json.loads((res / "supersession.json").read_text("utf-8")) if (res / "supersession.json").is_file() else None
     if sup:
         s = sup["summary"]

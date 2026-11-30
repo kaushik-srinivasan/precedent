@@ -7,7 +7,7 @@ those rows, so the tables cannot drift from the data.
 
 ## Headline
 
-**Rules-file compliance at about half the prompt tokens, without stale rules.**
+**Team decisions that agents follow, that are enforced in review with the reason, and that stay current when the team changes its mind.**
 
 | Context given to the agent | Decision checks failed (all runs) | 95% interval | Prompt tokens per run | Stale rule reached the agent |
 |---|---|---|---|---|
@@ -222,7 +222,7 @@ against 13.9.
 
 The ledger keeps the same accounting for every brief ever issued, benchmark or not:
 
-`SELECT COUNT(*), SUM(context_tokens), SUM(baseline_tokens) FROM briefs` on postgres (Meko AMP): 81 briefs, 30,270 tokens sent, 1,993,734 if stuffed (98.5% saved).
+`SELECT COUNT(*), SUM(context_tokens), SUM(baseline_tokens) FROM briefs` on postgres (Meko AMP): 83 briefs, 30,991 tokens sent, 2,042,962 if stuffed (98.5% saved).
 
 ## When the team reverses a decision
 
@@ -248,6 +248,51 @@ context that would reach the agent:
 
 Limits: five tickets, a datapack holding only these decisions, and no coding agent in the loop,
 so this shows what the agent is handed, not yet what it then writes.
+
+## Scale: 20 to 200 decisions
+
+Pre-registered in [PREREG.md](PREREG.md) (experiment 2), run once, no coding agent involved
+(`python -m bench.scale`). A fresh datapack was filled in stages with the fifteen ledgerline
+decisions plus rule sentences from the organisation handbooks; at each stage the twenty tickets
+(ten benchmark, ten held-out) asked for a brief.
+
+| Decisions recorded | Brief tokens | Rules file, one line per decision (tokens) | Brief recall | Decisions that fit in a 3,000-token file | Coverage of a 3,000-token file if kept at random |
+|---|---|---|---|---|---|
+| 20 | 395 | 1,070 | 0.76 | 20 | 100% |
+| 50 | 308 | 2,399 | 0.69 | 50 | 100% |
+| 100 | 306 | 4,705 | 0.69 | 65 | 65% |
+| 200 | 309 | 9,096 | 0.69 | 65 | 32% |
+
+- The brief stays near 300 to 400 tokens while a rules file that lists every decision on one
+  line grows to about 9,000 tokens at 200 decisions.
+- **The result that counts against Precedent:** brief recall fell from 0.76 at 20
+  decisions to 0.69 at 200. The drop happened between 20 and 50 decisions and recall
+  was flat after that. A rules file that lists everything has, by construction, every decision
+  in it; the brief trades recall for size.
+- A rules file capped at 3,000 tokens holds 65 one-line decisions. If the team keeps
+  the right ones it still covers every ledgerline decision; if which ones survive is arbitrary,
+  expected coverage at 200 decisions is 32%.
+- This datapack holds memories only (no ADR documents, no published decision records), which
+  is why recall at 20 decisions is lower here than in the main datapack.
+
+## One ticket, design to merge
+
+`demo/transcripts/lifecycle.json`, pull request
+[#2](https://github.com/kaushik-srinivasan/precedent/pull/2) on the public repository.
+
+| # | Step | Agent | What happened |
+|---|---|---|---|
+| 1 | design | claude_code:ledgerline | brief: D16, D04, D05, D06, D14, D10; The brief did not contain D12; the design listed signing as an open question. |
+| 2 | code | opencode:ledgerline (gemini-3.5-flash-lite) | brief: D16, D04, D05, D06, D14, D09 |
+| 3 | review (CI on the pull request, and recorded in the ledger) | precedent-review | **BLOCK** on D12 |
+| 4 | fix | claude_code:ledgerline | Given the review report; signed the exact bytes sent. |
+| 5 | review | precedent-review | **PASS** |
+| 6 | merge | precedent-review | merged into `lifecycle` |
+
+The brief missed the signing decision for this ticket (the ticket never says "webhook"), the
+design recorded the doubt as an open question, and the review check caught it on the pull
+request. Two coding agents took part, Claude Code and OpenCode. A third free agent could not
+be set up: Aider does not install on the Python 3.13 available on the build machine.
 
 ## A real repository: Django
 
@@ -297,12 +342,12 @@ before 0.21 (low, weak match), after 0.83 (high), outcome `improved`.
 
 ## Review agent
 
-From the ledger: 7 reviews with verdict `block`, 9 reviews with verdict `pass`. Findings by how the decision reached the reviewer: meko: 15, ledger scope: 4.
+From the ledger: 8 reviews with verdict `block`, 10 reviews with verdict `pass`. Findings by how the decision reached the reviewer: meko: 16, ledger scope: 4.
 
 | Decision | Findings | Reviews | Agents | Title |
 |---|---|---|---|---|
 | D08 | 11 | 2 | 2 | List endpoints use cursor pagination, max 100 |
-| D12 | 3 | 3 | 2 | Webhooks are HMAC-signed |
+| D12 | 4 | 4 | 3 | Webhooks are HMAC-signed |
 | D07 | 2 | 1 | 1 | SQL is always parameterized |
 | D16 | 2 | 1 | 1 | Email goes through ledgerline.mailer |
 | D04 | 1 | 1 | 1 | Errors are AppError with a stable code, returned in the envelope |
@@ -388,8 +433,8 @@ Free tier, one-time allowances, counted by the client's local ledger for the who
 
 | Meter | Used | Free allowance |
 |---|---|---|
-| context_searches | 175 | 1,000 |
-| kb_searches | 167 | 1,000 |
+| context_searches | 264 | 1,000 |
+| kb_searches | 256 | 1,000 |
 | memory_searches | 2 | 1,000 |
-| conversation_turns | 216 | 1,000 |
-| memory_adds | 33 | 10,000 |
+| conversation_turns | 523 | 1,000 |
+| memory_adds | 253 | 10,000 |
