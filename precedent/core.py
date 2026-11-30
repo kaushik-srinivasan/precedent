@@ -205,6 +205,7 @@ class Precedent:
             # this agent was briefed with a decision that has since been reversed
             text = f"## Recall notice\n\n{notice}\n\n{text}"
             notes.append("recall notice prepended")
+            self.recall_delivered(self.agent_id)
         tokens = count_tokens(text)
         baseline = int(self.ledger.get_meta("baseline_tokens", 0) or 0)
         ids = [c["id"] for c in chosen]
@@ -425,6 +426,9 @@ class Precedent:
             "author_agent": author_agent, "verdict": verdict, "n_findings": len(rows),
             "artifact_hash": digest, "conversation_id": cid,
             "context_tokens": count_tokens(report)})
+        if verdict == "pass":
+            # the author's work now follows the rules in force: close its recall notices
+            self.recall_ack(author_agent)
         return Review(rid, verdict, rows, report, digest, cid, sorted(surfaced), waived)
 
     @staticmethod
@@ -702,7 +706,7 @@ class Precedent:
         rows = self.ledger.execute(
             """SELECT DISTINCT r.old_id, r.new_id FROM recall_items i
                JOIN recalls r ON r.id = i.recall_id
-               WHERE i.kind = 'session' AND (i.agent = ? OR i.ref = ?)
+               WHERE i.kind = 'session' AND i.state <> 'fixed' AND (i.agent = ? OR i.ref = ?)
                ORDER BY r.old_id, r.new_id""", (agent_id, conversation_id or ""))
         parts = []
         for r in rows:
@@ -718,6 +722,37 @@ class Precedent:
                 f"Reason: {new.get('origin') or 'not recorded'}\n"
                 f"Reversed by {who} on {when[:16].replace('T', ' ')} UTC.")
         return "\n\n".join(parts) or None
+
+    def recall_delivered(self, agent_id: str, conversation_id: str | None = None) -> int:
+        """Record that the open notice was shown to an agent (or one of its sessions).
+
+        One ``recall_delivered`` event per session item, written the first time
+        only; the event's time is the delivery time. Returns how many were new.
+        """
+        rows = self.ledger.execute(
+            """SELECT i.id FROM recall_items i
+               WHERE i.kind = 'session' AND i.state <> 'fixed' AND (i.agent = ? OR i.ref = ?)
+                 AND NOT EXISTS (SELECT 1 FROM events e
+                                 WHERE e.kind = 'recall_delivered' AND e.ref = i.id)""",
+            (agent_id, conversation_id or ""))
+        for r in rows:
+            self.ledger.event("recall_delivered", r["id"], agent_id,
+                              "recall notice shown to the session")
+        return len(rows)
+
+    def recall_ack(self, agent_id: str, recall_id: str | None = None) -> int:
+        """Mark an agent's notified sessions ``fixed`` (for one recall, or for all), so
+        later briefs stop carrying the notice. Returns how many sessions were closed."""
+        where, params = "kind = 'session' AND agent = ? AND state <> 'fixed'", [agent_id]
+        if recall_id:
+            where, params = where + " AND recall_id = ?", params + [recall_id]
+        n = int(self.ledger.execute(
+            f"SELECT COUNT(*) AS n FROM recall_items WHERE {where}", params)[0]["n"])
+        if n:
+            self.ledger.execute(f"UPDATE recall_items SET state = 'fixed' WHERE {where}", params)
+            self.ledger.event("recall_acked", recall_id or agent_id, agent_id,
+                              f"{n} session(s) marked fixed")
+        return n
 
     @staticmethod
     def _render_recall(old: dict, new: dict, who: str, when: str, items: list[dict]) -> str:

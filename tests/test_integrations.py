@@ -34,7 +34,7 @@ def test_mcp_handshake_and_tool_list(p):
     assert out[0]["result"]["serverInfo"]["name"] == "precedent"
     assert [t["name"] for t in out[1]["result"]["tools"]] == [
         "precedent_brief", "precedent_review", "precedent_learn", "precedent_explain",
-        "precedent_recall_notice", "precedent_stats"]
+        "precedent_recall_notice", "precedent_recall_ack", "precedent_stats"]
 
 
 def test_mcp_brief_learn_review_roundtrip(p, tmp_path):

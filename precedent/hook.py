@@ -3,7 +3,10 @@
 Claude Code runs ``UserPromptSubmit`` hooks before the model sees a prompt
 and adds whatever the hook prints to the context. This hook asks Precedent
 for a brief and prints it, so the agent follows team decisions without being
-told to look them up. It never blocks a prompt: on any failure it prints
+told to look them up. When a decision this agent was briefed with has since
+been reversed, the recall notice comes first, on every prompt (also on one
+that gets no brief, such as "continue"), until the recall is acknowledged.
+It never blocks a prompt: on any failure it prints
 nothing and exits 0.
 
 settings.json:
@@ -21,6 +24,7 @@ import sys
 CODE_WORDS = re.compile(
     r"(?i)\b(add|implement|create|build|write|fix|refactor|change|update|endpoint|handler|"
     r"function|module|test|migrat|api|review|bug|feature)\w*")
+NOTICE_HEADING = "## Recall notice"
 
 
 def wants_brief(prompt: str) -> bool:
@@ -33,13 +37,25 @@ def wants_brief(prompt: str) -> bool:
 
 def run(payload: dict, precedent) -> str:
     prompt = str(payload.get("prompt") or "")
-    if not wants_brief(prompt):
-        return ""
-    brief = precedent.brief(prompt, title=f"hook: {prompt[:60]}")
-    if not brief.decision_ids:
-        return ""
-    return (brief.text + f"\n(Precedent brief from the team's Meko datapack: "
-                         f"{brief.tokens} tokens, match {brief.match_quality}.)\n")
+    try:
+        notice = precedent.recall_notice(precedent.agent_id)
+    except Exception:  # a failed lookup must not cost the agent its brief
+        notice = None
+    out = ""
+    if wants_brief(prompt):
+        try:
+            brief = precedent.brief(prompt, title=f"hook: {prompt[:60]}")
+            if brief.decision_ids:
+                out = (brief.text + f"\n(Precedent brief from the team's Meko datapack: "
+                                    f"{brief.tokens} tokens, match {brief.match_quality}.)\n")
+        except Exception:
+            if not notice:
+                raise
+            # the notice comes from the ledger alone: deliver it even when the brief fails
+    if notice and not out.startswith(NOTICE_HEADING):   # brief() already puts it first
+        precedent.recall_delivered(precedent.agent_id)
+        out = f"{NOTICE_HEADING}\n\n{notice}\n" + (f"\n{out}" if out else "")
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:

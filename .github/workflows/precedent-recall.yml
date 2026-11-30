@@ -1,0 +1,125 @@
+# Re-check every open pull request when the team's decisions change.
+#
+# In plain words: a pull request is reviewed when it is opened or pushed to (see
+# precedent-review.yml). If the team then reverses a decision, that pull request still shows
+# a green check, although it now breaks the rule in force. This workflow closes that gap.
+# When `precedent-ledger.json` (the snapshot of the decisions) changes on the default branch,
+# it reviews the head of every open pull request again, against that pull request's base,
+# using the new snapshot, and sets a commit status named `precedent-recall` on the head
+# commit:
+#
+#   failure   the change breaks a decision; the description names the decision
+#   success   the change follows every decision in force
+#   error     the review itself could not run (the job also fails, so somebody looks)
+#
+# So a pull request that was green turns red without a new commit. To make the red status
+# stop a merge, add `precedent-recall` to the required status checks of the branch.
+#
+# The code of a pull request is only read as text, never run: Precedent is installed from
+# the default branch, and the pull request's files are checked out next to it.
+#
+# Repository secrets: the same as precedent-review.yml (MEKO_API_KEY, MEKO_DATAPACK_ID and
+# the optional AMP_*). Without AMP_HOST the job loads `precedent-ledger.json` into a local
+# SQLite ledger, exactly as the review workflow does.
+#
+# You can also start it by hand from the Actions tab (workflow_dispatch).
+name: precedent-recall
+
+on:
+  push:
+    paths:
+      - precedent-ledger.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: write
+
+env:
+  PROJECT_DIR: demo/ledgerline
+
+jobs:
+  recall:
+    # `on.push.branches` cannot name "the default branch", so the job checks it here
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Precedent
+        run: pip install ".[postgres]"
+
+      - name: Review every open pull request against the decisions in force
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MEKO_API_KEY: ${{ secrets.MEKO_API_KEY }}
+          MEKO_DATAPACK_ID: ${{ secrets.MEKO_DATAPACK_ID }}
+          AMP_HOST: ${{ secrets.AMP_HOST }}
+          AMP_PORT: ${{ secrets.AMP_PORT }}
+          AMP_USER: ${{ secrets.AMP_USER }}
+          AMP_PASSWORD: ${{ secrets.AMP_PASSWORD }}
+          PRECEDENT_AGENT_ID: "ci:${{ github.event.repository.name }}"
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$AMP_HOST" ]; then precedent ledger import precedent-ledger.json; fi
+
+          set_status() {  # sha state description
+            gh api --silent -X POST "repos/$GITHUB_REPOSITORY/statuses/$1" \
+              -f state="$2" -f context=precedent-recall \
+              -f description="$(printf '%s' "$3" | cut -c1-140)" -f target_url="$RUN_URL"
+          }
+
+          gh pr list --state open --limit 500 --json number,headRefOid,baseRefName,author \
+            --jq '.[] | [.number, .headRefOid, .baseRefName, .author.login] | @tsv' \
+            > "$RUNNER_TEMP/prs.tsv"
+
+          errors=0
+          while IFS="$(printf '\t')" read -r number sha base author; do
+            echo "::group::PR #$number ($sha against $base)"
+            base_dir="$RUNNER_TEMP/pr-$number-base"
+            head_dir="$RUNNER_TEMP/pr-$number-head"
+            report="$RUNNER_TEMP/precedent-recall-$number.md"
+            code=0
+            # the listed head commit is the one that gets the status; fetching the pull
+            # request's ref makes that commit available here
+            {
+              git fetch --quiet --no-tags origin "refs/heads/$base" &&
+              git worktree add --quiet --detach "$base_dir" FETCH_HEAD &&
+              git fetch --quiet --no-tags origin "refs/pull/$number/head" &&
+              git worktree add --quiet --detach "$head_dir" "$sha"
+            } || code=1
+            if [ "$code" -eq 0 ]; then
+              precedent review \
+                --base "$base_dir/$PROJECT_DIR" --head "$head_dir/$PROJECT_DIR" \
+                --ref "PR-$number" --author "${author:-unknown}" \
+                --strict > "$report" 2>&1 || code=$?
+              cat "$report"
+              cat "$report" >> "$GITHUB_STEP_SUMMARY"
+            fi
+            case "$code" in
+              0) set_status "$sha" success "Follows every team decision in force" || errors=1 ;;
+              2) # each broken decision is a "## <id> <title>" heading in the report
+                 broken="$(grep '^## ' "$report" | cut -c4- | sort -u | paste -sd ';' - | sed 's/;/; /g')"
+                 set_status "$sha" failure "Breaks $broken" || errors=1 ;;
+              *) set_status "$sha" error "The recall review could not run; see the workflow run" || true
+                 errors=1 ;;
+            esac
+            git worktree remove --force "$base_dir" 2>/dev/null || true
+            git worktree remove --force "$head_dir" 2>/dev/null || true
+            echo "::endgroup::"
+          done < "$RUNNER_TEMP/prs.tsv"
+
+          if [ "$errors" -ne 0 ]; then
+            echo "::error::at least one pull request could not be reviewed or given a status"
+            exit 1
+          fi

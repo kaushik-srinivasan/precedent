@@ -9,3 +9,9 @@
    record and review.
 
 The hook never blocks: if Meko is unreachable it prints nothing and exits 0.
+
+Recall notices: when a decision this agent was briefed with is later reversed, the hook
+prints a `## Recall notice` section first on every prompt, including short ones such as
+"continue" that get no brief. The MCP tool `precedent_recall_notice` returns the same notice
+on request. The notice stops once a review of the agent's change passes, or when the agent
+calls `precedent_recall_ack` (command line: `precedent recall-ack --agent <id>`).

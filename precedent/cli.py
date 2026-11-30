@@ -10,6 +10,7 @@
     precedent promote D16                 maintainer: make it law, share with the team
     precedent supersede D08 --title ..    replace a decision
     precedent recall D08 [--tree DIR]     find the work done under a reversed decision
+    precedent recall-ack [--agent ID]     an agent's work follows the new rule: stop its notice
     precedent explain D12                 one decision: source session, history, who broke it
     precedent gaps [--verify LOG_ID]      Meko self-learning: what agents could not find
     precedent tidy                        drop memories Meko extracted from ticket turns
@@ -180,6 +181,15 @@ def cmd_learn(p: Precedent, args) -> int:
                 when=args.when or "", status="active" if args.active else "proposed")
     emit(args, d, f"recorded {d['id']} ({d['status']}): {d['title']}\n"
                   f"memory {d['memory_id']}\ntrace {d['conversation_id']}")
+    return 0
+
+
+def cmd_recall_ack(p: Precedent, args) -> int:
+    agent = args.ack_agent or p.agent_id
+    n = p.recall_ack(agent, args.recall)
+    emit(args, {"agent": agent, "recall": args.recall, "acknowledged": n},
+         f"{n} recall notice(s) closed for {agent}" if n
+         else f"no open recall notice for {agent}")
     return 0
 
 
@@ -372,6 +382,11 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--change", action="append", metavar="REF=DIR",
                    help="an open change: its name and the directory holding its code")
     s.set_defaults(fn=cmd_recall)
+
+    s = sub.add_parser("recall-ack", help="close an agent's recall notices: its work is fixed")
+    s.add_argument("--agent", dest="ack_agent", help="agent to close them for (default: you)")
+    s.add_argument("--recall", metavar="ID", help="one recall only (default: all of them)")
+    s.set_defaults(fn=cmd_recall_ack)
 
     s = sub.add_parser("promote")
     s.add_argument("decision")

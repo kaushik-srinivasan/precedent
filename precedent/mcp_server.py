@@ -2,7 +2,7 @@
 
 Exposes tools on top of the Meko datapack: ``precedent_brief``,
 ``precedent_review``, ``precedent_learn``, ``precedent_explain``,
-``precedent_recall_notice`` and ``precedent_stats``. The agent
+``precedent_recall_notice``, ``precedent_recall_ack`` and ``precedent_stats``. The agent
 identity is taken from ``PRECEDENT_AGENT_ID`` so every trace in Meko shows
 which tool acted.
 
@@ -66,6 +66,14 @@ TOOLS = [
          "agent": {"type": "string", "description": "Agent id (default: the calling agent)."},
          "conversation": {"type": "string",
                           "description": "Trace id of an earlier brief, if known."}}}},
+    {"name": "precedent_recall_ack",
+     "description": "Call after you have checked the work you did under a reversed decision "
+                    "and brought it in line with the new rule. Closes the recall notice so "
+                    "later briefs stop carrying it.",
+     "inputSchema": {"type": "object", "properties": {
+         "agent": {"type": "string", "description": "Agent id (default: the calling agent)."},
+         "recall": {"type": "string",
+                    "description": "Recall id, to close one recall only."}}}},
     {"name": "precedent_stats",
      "description": "Team memory metrics from the Postgres ledger: tokens saved, repeat mistakes "
                     "per decision, review pass rate per agent.",
@@ -91,8 +99,16 @@ def handle_tool(p, name: str, a: dict) -> str:
     if name == "precedent_explain":
         return p.render_explain(p.explain(a["decision"]))
     if name == "precedent_recall_notice":
-        return p.recall_notice(a.get("agent") or p.agent_id,
-                               a.get("conversation")) or "no recall applies"
+        agent = a.get("agent") or p.agent_id
+        notice = p.recall_notice(agent, a.get("conversation"))
+        if notice and agent == p.agent_id:   # shown to the agent itself, not looked up for it
+            p.recall_delivered(agent, a.get("conversation"))
+        return notice or "no recall applies"
+    if name == "precedent_recall_ack":
+        agent = a.get("agent") or p.agent_id
+        n = p.recall_ack(agent, a.get("recall"))
+        return (f"Acknowledged: {n} recall notice(s) closed for {agent}." if n
+                else f"no open recall notice for {agent}")
     if name == "precedent_stats":
         return json.dumps(p.stats(), indent=2, default=str)
     raise ValueError(f"unknown tool {name}")
