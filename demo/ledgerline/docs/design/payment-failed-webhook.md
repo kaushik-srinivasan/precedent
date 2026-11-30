@@ -33,13 +33,14 @@ Event body (JSON, sent with `POST`):
    event_id=..., payment_id=..., invoice_id=..., status=...)`; no `print`, no f-string messages.
 4. **D10** - Log only IDs and the HTTP status. `failure_reason` (free text that can carry a card number or
    name) and the merchant `url` are left out of logs, or wrapped in `ledgerline.log.redact()` if needed.
-5. **D14** - No `os.environ` access. If the event is signed (open question 1), the secret is read with
+5. **D14** - No `os.environ` access. The signing secret (decision 7) is read with
    `ledgerline.config.get("WEBHOOK_SECRET")`, which is already declared in `config._DEFAULTS`.
 6. **D16** - Not applied: this change sends no email. A later merchant email must go through
    `ledgerline.mailer.send()`; note that `ledgerline/mailer.py` does not exist in this repository yet.
+7. **D12** - Every webhook carries an `X-Ledgerline-Signature` header: the hex HMAC-SHA256 of the exact
+   JSON body bytes sent (`json.dumps(event).encode()`), keyed with `WEBHOOK_SECRET`; merchants verify it.
 
 ## Open questions
-1. Should the body be HMAC-signed with `WEBHOOK_SECRET` (for example an `X-Ledgerline-Signature` header)?
-   The setting exists but nothing uses it, and the ticket does not ask for a signature.
+1. Settled by team decision D12: the body is HMAC-signed (see key design decision 7).
 2. The worst case blocks the caller for about 3 minutes (5 x 30 s timeouts plus 30 s of backoff). Is a
    synchronous call acceptable, or should the payment flow enqueue the notification?

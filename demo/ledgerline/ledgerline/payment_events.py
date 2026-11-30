@@ -1,7 +1,11 @@
 """Payment events webhook notification."""
 from __future__ import annotations
 
-from . import clock, http, ids
+import hashlib
+import hmac
+import json
+
+from . import clock, config, http, ids
 from .errors import AppError
 from .log import get_logger
 from .money import Money
@@ -51,7 +55,12 @@ def notify_payment_failed(payment: dict, url: str) -> dict:
         "occurred_at": clock.iso(),
     }
 
-    res = http.request_with_retry("POST", url, json_body=event)
+    # D12: sign the exact bytes request_with_retry sends (json.dumps(json_body).encode()).
+    body = json.dumps(event).encode()
+    signature = hmac.new(config.get("WEBHOOK_SECRET").encode(), body, hashlib.sha256).hexdigest()
+    res = http.request_with_retry(
+        "POST", url, json_body=event, headers={"X-Ledgerline-Signature": signature}
+    )
     status = res["status"]
 
     if not (200 <= status <= 299):
