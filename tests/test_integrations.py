@@ -33,7 +33,8 @@ def test_mcp_handshake_and_tool_list(p):
                {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
     assert out[0]["result"]["serverInfo"]["name"] == "precedent"
     assert [t["name"] for t in out[1]["result"]["tools"]] == [
-        "precedent_brief", "precedent_review", "precedent_learn", "precedent_explain",
+        "precedent_brief", "precedent_review", "precedent_appeal", "precedent_learn",
+        "precedent_explain",
         "precedent_recall_notice", "precedent_recall_ack", "precedent_stats"]
 
 

@@ -48,6 +48,12 @@ SCHEMA = [
     """CREATE TABLE IF NOT EXISTS recall_items (
         id TEXT PRIMARY KEY, recall_id TEXT NOT NULL, kind TEXT NOT NULL, ref TEXT, agent TEXT,
         file TEXT, line INTEGER, snippet TEXT, state TEXT NOT NULL, created_at TEXT NOT NULL)""",
+    # an appeal against a decision: a blocked agent's, or a line the model judge waived.
+    # source: agent | judge.  state: open | accepted | rejected.
+    """CREATE TABLE IF NOT EXISTS appeals (
+        id TEXT PRIMARY KEY, decision_id TEXT NOT NULL, agent TEXT, change_ref TEXT, file TEXT,
+        line INTEGER, snippet TEXT, reason TEXT, source TEXT NOT NULL, state TEXT NOT NULL,
+        created_at TEXT NOT NULL)""",
 ]
 
 JSON_COLS = {"scope", "ban", "require", "decision_ids"}
@@ -143,7 +149,7 @@ class Ledger:
     def reset(self) -> None:
         """Delete every row (the demo and the benchmark start from a clean ledger)."""
         for t in ("decisions", "briefs", "reviews", "findings", "events", "meta", "recalls",
-                  "recall_items"):
+                  "recall_items", "appeals"):
             self.execute(f"DELETE FROM {t}")
 
     def close(self) -> None:

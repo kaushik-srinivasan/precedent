@@ -6,6 +6,7 @@ self-learning) with the decision ledger in the datapack's Postgres.
 from __future__ import annotations
 
 import json
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -59,11 +60,12 @@ class Review:
     conversation_id: str
     surfaced: list[str]
     waived: list[dict] = field(default_factory=list)
+    amendments: list[dict] = field(default_factory=list)   # proposed because of these waivers
 
     def as_dict(self) -> dict:
         return {"id": self.id, "verdict": self.verdict, "findings": self.findings,
                 "artifact_hash": self.artifact_hash, "conversation_id": self.conversation_id,
-                "surfaced": self.surfaced, "waived": self.waived}
+                "surfaced": self.surfaced, "waived": self.waived, "amendments": self.amendments}
 
 
 class Precedent:
@@ -383,6 +385,25 @@ class Precedent:
                                    "title": decisions[f.decision_id]["title"]})
             findings = [f for f in findings if getattr(f, "opinion", {}).get("verdict") != "exception"]
             findings.extend(self._llm_judge(judge, diff, surfaced, findings + flagged, decisions))
+        # every waiver is an appeal against the decision, filed by the judge with its reason;
+        # a decision that keeps being waived gets an amendment proposed for a maintainer
+        amendments: list[dict] = []
+        try:
+            settled = {e["ref"] for e in self.ledger.execute(
+                "SELECT ref FROM events WHERE kind = 'amendment_proposed'")} if waived else set()
+            for w in waived:
+                did = w["decision_id"]
+                if self.EXCEPTIONS_MARK in (decisions[did].get("rule") or ""):
+                    continue   # already amended: its exceptions note covers the judge's waivers
+                self._file_appeal(did, w["reason"], change_ref, w["file"], w["line"],
+                                  w["snippet"], "judge", author_agent)
+                prop = None if did in settled else self._propose_amendment(did)
+                if prop:
+                    settled.add(did)
+                    amendments.append({"decision_id": did, "proposal_id": prop["id"],
+                                       "rule": prop["rule"], "appeals": prop["appeals"]})
+        except Exception:   # the appeals trail is extra; it must never break a review
+            pass
         rid = new_id()
         rows = []
         for f in findings:
@@ -404,6 +425,10 @@ class Precedent:
                 for w in waived) + "\n"
             self.ledger.event("waived", rid, self.agent_id,
                               f"{len(waived)} flagged lines judged to be allowed exceptions")
+        for a in amendments:
+            report += (f"\nAmendment {a['proposal_id']} to {a['decision_id']} was proposed because "
+                       f"its lines keep being waived; a maintainer accepts or rejects it with "
+                       f"`precedent amend {a['proposal_id']} --accept|--reject`.\n")
         digest = self.meko.put_artifact(f"review-{change_ref}.md".replace("/", "-"),
                                         report.encode("utf-8"), "text/markdown", cid)
         violated = sorted({r["decision_id"] for r in rows})
@@ -429,7 +454,8 @@ class Precedent:
         if verdict == "pass":
             # the author's work now follows the rules in force: close its recall notices
             self.recall_ack(author_agent)
-        return Review(rid, verdict, rows, report, digest, cid, sorted(surfaced), waived)
+        return Review(rid, verdict, rows, report, digest, cid, sorted(surfaced), waived,
+                      amendments)
 
     @staticmethod
     def _llm_judge(judge: Callable[[str], str], diff: str, surfaced: dict[str, str],
@@ -475,7 +501,10 @@ class Precedent:
             lines += [f"## {r['decision_id']} {r['title']}",
                       f"`{r['file']}:{r['line']}`  ({r['kind']}, surfaced by {r['surfaced_by']})",
                       "", f"    {r['snippet']}", "",
-                      f"Rule: {r['rule']}", f"Why it exists: {r['origin']}", ""]
+                      f"Rule: {r['rule']}", f"Why it exists: {r['origin']}",
+                      f"If this line is a legitimate exception, appeal with a written reason: "
+                      f"`precedent appeal {r['decision_id']} --reason \"...\"` (MCP tool "
+                      f"precedent_appeal).", ""]
         return "\n".join(lines) + "\n"
 
     # ---------------------------------------------------------------- learn
@@ -578,20 +607,399 @@ class Precedent:
         new = self.learn(title, rule, status="active",
                          origin=kw.pop("origin", f"Supersedes {old_id}."), **kw)
         self.ledger.supersede(old_id, new["id"], self.agent_id)
-        if old.get("memory_id"):
-            try:
-                self.meko.call("memory_update", memory_id=old["memory_id"],
-                               agent_id=old.get("created_by"),
-                               text=f"Decision {old_id} (SUPERSEDED by {new['id']}): "
-                                    f"{old['title']}. No longer in force; follow {new['id']}.")
-            except MekoError:
-                pass  # a promoted memory cannot be edited; the ledger still wins
+        if os.environ.get("PRECEDENT_WRITE_BACK", "1") != "0":
+            try:   # teach Meko the reversal; a Meko error must never undo the supersession
+                new["write_back"] = self.write_back(old_id)
+            except Exception as e:
+                new["write_back"] = {"error": str(e)[:200]}
         try:
             r = self.recall(old_id, new["id"])
             new["recall"] = {k: r[k] for k in ("id", "counts", "conversation_id", "artifact_hash")}
         except Exception as e:  # a failed recall must never undo or block the supersession
             new["recall"] = {"error": str(e)[:200]}
         return new
+
+    # ----------------------------------------------------------- write back
+    def write_back(self, old_id: str, retire: bool | None = None,
+                   verify: int | None = None) -> dict:
+        """Teach Meko that a decision was reversed, so its own search says so.
+
+        The ledger already knows; this changes what Meko returns without it:
+
+        - ``memory_update``: the old decision's memory is rewritten to say what replaced it
+          (Meko refuses this for a memory that was promoted to collective memory);
+        - ``document``: a knowledge-base document is uploaded whose title and first lines
+          read "SUPERSEDED by <new id>: <new title>. <new rule>", with the old text below
+          as history;
+        - ``retire``: only when asked (``retire=True`` or PRECEDENT_WRITE_BACK_RETIRE=1), the
+          old decision's own record documents are deleted with
+          ``knowledgebase_delete_document``, which cannot be undone;
+        - ``memory_add``: when the old memory could not be rewritten, one short memory
+          states the reversal;
+        - ``verify``: only when asked (``verify=N`` or PRECEDENT_WRITE_BACK_VERIFY=N), up to
+          N recent weak searches on the topic are replayed with ``selflearning_verify``
+          (each replay is a metered context search).
+
+        Every step is guarded and reported; nothing here can undo the supersession.
+        """
+        led = self.ledger
+        old = led.decision(old_id)
+        if not old:
+            raise MekoError(f"unknown decision {old_id}")
+        new = led.resolve(old_id)   # the end of the chain: what is law today
+        if not new or new["id"] == old_id or new["status"] == "superseded":
+            new = led.decision(old.get("superseded_by") or "")
+        if not new:
+            raise MekoError(f"{old_id} has not been superseded; there is nothing to write back")
+        if retire is None:
+            retire = os.environ.get("PRECEDENT_WRITE_BACK_RETIRE") == "1"
+        if verify is None:
+            raw = os.environ.get("PRECEDENT_WRITE_BACK_VERIFY", "0")
+            verify = int(raw) if raw.isdigit() else 0
+        cid = None
+        try:
+            cid = self.meko.new_conversation(f"write back: {old_id} superseded by {new['id']}",
+                                             {"kind": "write_back", "agent": self.agent_id})
+        except Exception:
+            pass   # each step below then fails on its own and says so
+
+        def attempt(fn: Callable[[], dict]) -> dict:
+            try:
+                out = fn()
+                return {"ok": not out.get("failed"), **out}
+            except Exception as e:   # a Meko error (or anything else) is a result, not a crash
+                return {"ok": False, "error": str(e)[:200]}
+
+        def update_memory() -> dict:
+            if not old.get("memory_id"):
+                raise MekoError("the old decision has no Meko memory")
+            self.meko.call(
+                "memory_update", memory_id=old["memory_id"], agent_id=old.get("created_by"),
+                conversation_id=cid,
+                text=(f"Decision {old_id} (SUPERSEDED by {new['id']}): {old['title']}. No longer "
+                      f"in force; follow Decision {new['id']} ({new['title']}): {new['rule']}"))
+            return {}
+
+        def upload_record() -> dict:
+            import tempfile
+
+            folder = Path(tempfile.mkdtemp(prefix="precedent-"))
+            path = folder / f"superseded-{old_id.lower()}-by-{new['id'].lower()}.md"
+            path.write_text(self._superseded_record(old, new), encoding="utf-8", newline="\n")
+            try:
+                info = self.meko.upload_knowledge(
+                    path, cid or self.meko.new_conversation(f"write back: {old_id}"))
+            finally:
+                path.unlink(missing_ok=True)
+                folder.rmdir()
+            return {"file": path.name, "key": info.get("key"),
+                    "already_uploaded": bool(info.get("already_uploaded"))}
+
+        def add_memory() -> dict:
+            res = self.meko.call(
+                "memory_add", agent_id=self.agent_id, conversation_id=cid,
+                text=(f"Decision {old_id} ({old['title']}) is superseded by Decision {new['id']} "
+                      f"({new['title']}): {new['rule']}"),
+                metadata=json.dumps({"decision_id": new["id"], "kind": "superseded",
+                                     "supersedes": old_id}))
+            return {"memory_id": find_key(res, "id")}
+
+        steps: dict[str, dict] = {}
+        steps["memory_update"] = attempt(update_memory)
+        steps["document"] = attempt(upload_record)
+        if retire:
+            steps["retire"] = attempt(lambda: self._retire_documents(old, cid))
+        else:
+            steps["retire"] = {"skipped": "the old documents are kept; retire=True (or "
+                                          "PRECEDENT_WRITE_BACK_RETIRE=1) deletes them for good"}
+        before = [json.loads(e["detail"]) for e in led.execute(
+            "SELECT detail FROM events WHERE kind = 'written_back' AND ref = ? ORDER BY created_at",
+            (old_id,)) if (e["detail"] or "").startswith("{")]
+        if steps["memory_update"]["ok"]:
+            steps["memory_add"] = {"skipped": "the old memory itself now states the reversal"}
+        elif any(b.get("memory_add") for b in before):
+            steps["memory_add"] = {"skipped": "an earlier write-back already added the memory"}
+        else:
+            steps["memory_add"] = attempt(add_memory)
+        if verify:
+            steps["verify"] = attempt(lambda: self._verify_searches(old, new, int(verify), cid))
+        else:
+            steps["verify"] = {"skipped": "each replay is a metered context search; verify=N (or "
+                                          "PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"}
+        led.event("written_back", old_id, self.agent_id, json.dumps({
+            "new": new["id"], **{k: v.get("ok") for k, v in steps.items()}}))
+        return {"old": old_id, "new": new["id"], "steps": steps, "conversation_id": cid}
+
+    @staticmethod
+    def _superseded_record(old: dict, new: dict) -> str:
+        """The document that replaces an old decision's record in the knowledge base. The
+        heading carries the new rule, so every passage cut from the document carries it."""
+        def one_line(text: str) -> str:
+            return " ".join((text or "").split())
+
+        when = one_line(old.get("when") or "").rstrip(".")
+        return (f"# SUPERSEDED by {new['id']}: {one_line(new['title'])}. {one_line(new['rule'])}\n\n"
+                f"Decision {old['id']} ({one_line(old['title'])}) is no longer in force. "
+                f"Follow Decision {new['id']} ({one_line(new['title'])}).\n\n"
+                f"- Decision ID: {new['id']}\n- Replaces: {old['id']}\n\n"
+                f"## History (superseded, do not follow)\n\n"
+                f"Decision {old['id']} was replaced by Decision {new['id']} and is kept here as "
+                f"history only. Until then Decision {old['id']} ({one_line(old['title'])}) said: "
+                f"{one_line(old['rule'])}\n"
+                + (f"\nIt applied when {when}.\n" if when else "")
+                + (f"\nWhy it was recorded: {one_line(old['origin'])}\n" if old.get("origin")
+                   else ""))
+
+    def _retire_documents(self, old: dict, cid: str | None) -> dict:
+        """Delete the knowledge-base documents that are the old decision's own record.
+
+        A document counts only when one of its passages names the decision as its own
+        ("Decision ID: D21", or the "Decision D21:" heading that ``publish`` writes).
+        Promoted memories and superseding records are never touched.
+        """
+        res = self.meko.call("knowledgebase_search", conversation_id=cid, agent_id=self.agent_id,
+                             query=f"{old['title']}. {old['rule']}"[:1500], limit=10)
+        own = re.compile(rf"Decision ID:\s*{re.escape(old['id'])}\b|"
+                         rf"\bDecision {re.escape(old['id'])}:")
+        docs: list[str] = []
+        for k in (res.get("results") or []) if isinstance(res, dict) else []:
+            meta = k.get("metadata_filters") or {}
+            if isinstance(meta, str):
+                try:
+                    meta = json.loads(meta)
+                except ValueError:
+                    meta = {}
+            text = k.get("chunk_text") or ""
+            if (not k.get("document_id") or (isinstance(meta, dict) and meta.get("memory_id"))
+                    or "SUPERSEDED by" in text):
+                continue
+            if own.search(text) and k["document_id"] not in docs:
+                docs.append(k["document_id"])
+        deleted, failed = [], []
+        for doc in docs:
+            try:
+                self.meko.call("knowledgebase_delete_document", document_id=doc,
+                               conversation_id=cid)
+                deleted.append(doc)
+            except MekoError as e:
+                failed.append({"document_id": doc, "error": str(e)[:160]})
+        return {"found": len(docs), "deleted": deleted, "failed": failed}
+
+    def _verify_searches(self, old: dict, new: dict, limit: int, cid: str | None) -> dict:
+        """Replay recent weak searches about the reversed decision (Meko self-learning)."""
+        def words(text: str) -> set[str]:
+            return set(re.findall(r"[a-z][a-z0-9_]{3,}", text.lower()))
+
+        topic = words(f"{old['title']} {old['rule']} {old.get('when') or ''} "
+                      f"{new['title']} {new['rule']}")
+        log = self.meko.call("selflearning_query_log", band="all", last="14d",
+                             conversation_id=cid)
+        out = []
+        for r in (log.get("rows") or []) if isinstance(log, dict) else []:
+            if len(out) >= limit:
+                break
+            asked = f"{r.get('query') or ''} {r.get('prompt') or ''}"
+            if r.get("band") == "high" or not r.get("id") or len(words(asked) & topic) < 3:
+                continue
+            v = self.meko.call("selflearning_verify", log_id=r["id"], conversation_id=cid)
+            v = v if isinstance(v, dict) else {}
+            out.append({"log_id": r["id"], "outcome": v.get("outcome"),
+                        "before": (v.get("before") or {}).get("band"),
+                        "after": (v.get("after") or {}).get("band")})
+        return {"replayed": len(out), "results": out}
+
+    # -------------------------------------------------------------- appeals
+    APPEAL_THRESHOLD = 3   # open appeals with a written reason before an amendment is proposed
+    PROPOSAL_MARK = " Proposed exception: "
+    EXCEPTIONS_MARK = " Exceptions: "
+
+    @classmethod
+    def appeal_threshold(cls) -> int:
+        try:
+            return int(os.environ.get("PRECEDENT_APPEAL_THRESHOLD", cls.APPEAL_THRESHOLD))
+        except ValueError:
+            return cls.APPEAL_THRESHOLD
+
+    def _file_appeal(self, decision_id: str, reason: str, change_ref: str, file: str, line: int,
+                     snippet: str, source: str, agent: str) -> dict:
+        return self.ledger.insert("appeals", {
+            "id": new_id(), "decision_id": decision_id, "agent": agent,
+            "change_ref": change_ref or "", "file": file or "", "line": int(line or 0),
+            "snippet": (snippet or "")[:300], "reason": " ".join((reason or "").split())[:500],
+            "source": source, "state": "open"})
+
+    def appeal(self, decision_id: str, reason: str, change_ref: str = "", file: str = "",
+               line: int = 0, snippet: str = "") -> dict:
+        """A blocked agent says why its line is a legitimate exception to a decision.
+
+        The appeal does not unblock the change. It is evidence: when a decision collects
+        ``APPEAL_THRESHOLD`` open appeals with written reasons (from agents, or from lines
+        the model judge waived), an amendment is proposed for a maintainer.
+        """
+        d = self.ledger.decision(decision_id)
+        if not d:
+            raise MekoError(f"unknown decision {decision_id}")
+        if d["status"] == "superseded":
+            cur = self.ledger.resolve(decision_id)
+            raise MekoError(f"{decision_id} is no longer in force" + (
+                f"; the rule today is {cur['id']}" if cur and cur["id"] != decision_id else ""))
+        reason = " ".join((reason or "").split())
+        if not reason:
+            raise MekoError("an appeal needs a written reason")
+        row = self._file_appeal(decision_id, reason, change_ref, file, line, snippet, "agent",
+                                self.agent_id)
+        self.ledger.event("appealed", decision_id, self.agent_id, reason[:300])
+        where = (f" at {file}:{line}" if file else "") + (f" in {change_ref}" if change_ref else "")
+        cid = None
+        try:
+            cid = self.meko.new_conversation(f"appeal against {decision_id}: {d['title'][:50]}",
+                                             {"kind": "appeal", "agent": self.agent_id})
+            self.meko.call(
+                "conversation_add_message", conversation_id=cid, agent_id=self.agent_id,
+                input=f"Appeal against Decision {decision_id} ({d['title']}){where}"
+                      + (f": `{snippet[:200]}`" if snippet else ""),
+                output=f"Appeal {row['id']} filed against Decision {decision_id}. The change "
+                       f"stays blocked until a maintainer amends the decision.",
+                reasoning=reason[:1500],
+                plan=["Record the appeal and its reason in the Postgres ledger",
+                      "Propose an amendment once enough appeals have written reasons"],
+                metadata=json.dumps({"decision_id": decision_id, "appeal_id": row["id"]}))
+        except MekoError:
+            pass   # the appeal is in the ledger; the trace is extra
+        prop = self._propose_amendment(decision_id)
+        n = int(self.ledger.execute(
+            "SELECT COUNT(*) AS n FROM appeals WHERE decision_id = ? AND state = 'open'",
+            (decision_id,))[0]["n"])
+        return {**row, "conversation_id": cid, "open_appeals": n,
+                "amendment": prop["id"] if prop else self._open_amendment(decision_id),
+                "amendment_proposed_now": bool(prop)}
+
+    def appeals(self, decision_id: str | None = None, state: str | None = "open") -> list[dict]:
+        """Appeals on file, oldest first; ``state=None`` lists every state."""
+        where, params = [], []
+        if decision_id:
+            where.append("decision_id = ?")
+            params.append(decision_id)
+        if state:
+            where.append("state = ?")
+            params.append(state)
+        return self.ledger.execute(
+            "SELECT * FROM appeals" + (" WHERE " + " AND ".join(where) if where else "")
+            + " ORDER BY created_at, id", params)
+
+    def _open_amendment(self, decision_id: str) -> str | None:
+        """The id of the amendment proposed for a decision, while it awaits a maintainer."""
+        for e in self.ledger.execute(
+                "SELECT detail FROM events WHERE kind = 'amendment_proposed' AND ref = ?"
+                " ORDER BY created_at DESC", (decision_id,)):
+            prop = self.ledger.decision(e["detail"] or "")
+            if prop and prop["status"] == "proposed":
+                return prop["id"]
+        return None
+
+    @staticmethod
+    def _distinct_reasons(reasons: list[str], most: int = 5) -> list[str]:
+        seen: set[str] = set()
+        out: list[str] = []
+        for r in reasons:
+            key = re.sub(r"[^a-z0-9 ]+", "", " ".join(r.lower().split()))
+            if key and key not in seen and len(out) < most:
+                seen.add(key)
+                out.append(r.strip().rstrip(".").strip() + ".")
+        return out
+
+    def _propose_amendment(self, decision_id: str) -> dict | None:
+        """Propose an amendment once the decision has enough reasoned open appeals.
+
+        At most one proposal is ever made for a decision. The proposal is an ordinary
+        decision in status ``proposed`` (so it is a Meko memory in the proposal state) and
+        carries no check of its own.
+        """
+        threshold = self.appeal_threshold()
+        d = self.ledger.decision(decision_id)
+        if threshold <= 0 or not d or d["status"] == "superseded":
+            return None
+        if self.ledger.execute("SELECT id FROM events WHERE kind = 'amendment_proposed'"
+                               " AND ref = ?", (decision_id,)):
+            return None
+        rows = self.ledger.execute(
+            "SELECT reason FROM appeals WHERE decision_id = ? AND state = 'open'"
+            " AND reason IS NOT NULL AND reason <> '' ORDER BY created_at, id", (decision_id,))
+        if len(rows) < threshold:
+            return None
+        reasons = self._distinct_reasons([r["reason"] for r in rows])
+        rule = (d["rule"].rstrip() + self.PROPOSAL_MARK
+                + " ".join(f"({i}) {r}" for i, r in enumerate(reasons, 1)))
+        prop = self.learn(f"Amend {decision_id}: {d['title']}", rule, scope=d["scope"],
+                          origin=f"Proposed after {len(rows)} appeals against {decision_id}.",
+                          status="proposed", when=d.get("when") or "")
+        self.ledger.event("amendment_proposed", decision_id, self.agent_id, prop["id"])
+        prop.update(amends=decision_id, appeals=len(rows), exceptions=reasons)
+        return prop
+
+    def resolve_amendment(self, proposal_id: str, accept: bool) -> dict:
+        """Maintainer step: accept or reject a proposed amendment.
+
+        Accept: the original decision is superseded by the amended rule, which keeps the
+        original's checks and states the exceptions in words (no pattern is invented, so
+        the check still flags an excepted line and the judge or a person waives it).
+        Reject: the proposal is closed and the original stands. Either way the appeals
+        that led to the proposal are closed with the outcome.
+        """
+        led = self.ledger
+        src = led.execute("SELECT ref FROM events WHERE kind = 'amendment_proposed' AND detail = ?",
+                          (proposal_id,))
+        prop = led.decision(proposal_id)
+        if not src or not prop:
+            raise MekoError(f"{proposal_id} is not a proposed amendment")
+        if prop["status"] != "proposed":
+            raise MekoError(f"amendment {proposal_id} was already accepted or rejected")
+        orig_id = src[0]["ref"]
+        orig = led.decision(orig_id)
+        if not orig:
+            raise MekoError(f"unknown decision {orig_id}")
+        n = int(led.execute("SELECT COUNT(*) AS n FROM appeals WHERE decision_id = ?"
+                            " AND state = 'open'", (orig_id,))[0]["n"])
+        base, _mark, exceptions = prop["rule"].partition(self.PROPOSAL_MARK)
+        out = {"id": proposal_id, "amends": orig_id, "accepted": bool(accept), "appeals": n,
+               "exceptions": exceptions}
+        if accept:
+            if orig["status"] == "superseded":
+                raise MekoError(f"{orig_id} was superseded after the amendment was proposed; "
+                                f"reject {proposal_id} instead")
+            rule = base.rstrip() + self.EXCEPTIONS_MARK + exceptions
+            new = self.supersede(
+                orig_id, orig["title"], rule, decision_id=proposal_id, ban=orig["ban"],
+                require=orig["require"], trigger=orig.get("trigger"), when=orig.get("when") or "",
+                origin=f"Amends {orig_id}: exceptions accepted after {n} appeals.")
+            if prop.get("memory_id"):
+                try:   # the proposal's own memory is replaced by the active decision's memory
+                    self.meko.call("memory_delete_by_id", memory_id=prop["memory_id"],
+                                   agent_id=prop.get("created_by"))
+                except MekoError:
+                    pass
+            state, event = "accepted", "amendment_accepted"
+            out.update(status="active", rule=rule, title=new["title"],
+                       checks={"ban": orig["ban"], "require": orig["require"],
+                               "trigger": orig.get("trigger")},
+                       write_back=new.get("write_back"), recall=new.get("recall"))
+        else:
+            led.set_status(proposal_id, "superseded")   # no successor: briefs drop it
+            if prop.get("memory_id"):
+                try:
+                    self.meko.call(
+                        "memory_update", memory_id=prop["memory_id"],
+                        agent_id=prop.get("created_by"),
+                        text=f"Decision {proposal_id} (REJECTED amendment to {orig_id}): not in "
+                             f"force. Decision {orig_id} stands unchanged.")
+                except MekoError:
+                    pass
+            state, event = "rejected", "amendment_rejected"
+            out.update(status="rejected")
+        led.execute("UPDATE appeals SET state = ? WHERE decision_id = ? AND state = 'open'",
+                    (state, orig_id))
+        led.event(event, orig_id, self.agent_id, proposal_id)
+        return out
 
     # --------------------------------------------------------------- recall
     def recall(self, old_id: str, new_id: str | None = None, tree: dict[str, str] | None = None,
@@ -906,6 +1314,9 @@ class Precedent:
                              " ORDER BY created_at DESC")
         used = [b for b in briefs if decision_id in (b["decision_ids"] or [])]
         dp = getattr(self.meko, "datapack_id", "") or ""
+        appeals = led.execute("SELECT state, COUNT(*) AS n FROM appeals WHERE decision_id = ?"
+                              " GROUP BY state", (decision_id,))
+        by_state = {a["state"]: int(a["n"]) for a in appeals}
 
         def link(cid):
             return self.PORTAL.format(dp=dp, cid=str(cid).replace("-", "")) if cid else None
@@ -927,6 +1338,8 @@ class Precedent:
                                  "code": f["snippet"], "review_trace": link(f["conversation_id"]),
                                  "report_artifact": f["artifact_hash"]} for f in last],
             "briefs_that_carried_it": len(used),
+            "appeals": sum(by_state.values()), "open_appeals": by_state.get("open", 0),
+            "amendment": self._open_amendment(decision_id),
             "last_brief": ({"agent": used[0]["agent"], "trace": link(used[0]["conversation_id"]),
                             "when": used[0]["created_at"][:16]} if used else None),
         }
@@ -967,6 +1380,10 @@ class Precedent:
                     lines.append(f"    review trace {f['review_trace']}")
         else:
             lines.append("Broken by    nobody yet")
+        if x.get("appeals"):
+            lines.append(f"Appeals      {x['appeals']} filed, {x['open_appeals']} open"
+                         + (f"; amendment {x['amendment']} is proposed (precedent amend "
+                            f"{x['amendment']} --accept|--reject)" if x.get("amendment") else ""))
         lines.append(f"In briefs    {x['briefs_that_carried_it']} brief(s) carried it"
                      + (f"; last for {x['last_brief']['agent']} ({x['last_brief']['when'][5:]})"
                         f" {x['last_brief']['trace']}" if x["last_brief"] else ""))

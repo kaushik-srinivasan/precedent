@@ -197,6 +197,15 @@ class FakeMeko:
         res = self._search_chunks(a["query"], int(a.get("limit", 10)))
         return {"results": res, "count": len(res)}
 
+    def _knowledgebase_delete_document(self, a):
+        keep = [c for c in self.s["chunks"] if c.get("document_id") != a["document_id"]
+                or c.get("promoted")]
+        if len(keep) == len(self.s["chunks"]):
+            raise MekoError("document not found")
+        removed = len(self.s["chunks"]) - len(keep)
+        self.s["chunks"] = keep
+        return {"deleted": True, "document_id": a["document_id"], "chunks_removed": removed}
+
     def _context_search(self, a):
         limit = int(a.get("limit", 10))
         mem = self._search_memories(a["query"], limit)

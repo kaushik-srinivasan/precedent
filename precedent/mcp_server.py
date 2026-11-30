@@ -1,7 +1,7 @@
 """Precedent as an MCP server (stdio), for any coding agent.
 
 Exposes tools on top of the Meko datapack: ``precedent_brief``,
-``precedent_review``, ``precedent_learn``, ``precedent_explain``,
+``precedent_review``, ``precedent_appeal``, ``precedent_learn``, ``precedent_explain``,
 ``precedent_recall_notice``, ``precedent_recall_ack`` and ``precedent_stats``. The agent
 identity is taken from ``PRECEDENT_AGENT_ID`` so every trace in Meko shows
 which tool acted.
@@ -38,6 +38,18 @@ TOOLS = [
          "base": {"type": "string"}, "head": {"type": "string"},
          "ref": {"type": "string", "description": "Name of the change, e.g. PR-42."},
          "author": {"type": "string", "description": "Agent that wrote the change."}}}},
+    {"name": "precedent_appeal",
+     "description": "Call when a review blocked your change on a decision and the line is a "
+                    "legitimate exception (the framework requires this form, the decision's "
+                    "own text allows it). Give the decision id and a written reason. The "
+                    "change stays blocked; when a decision collects enough reasoned appeals, "
+                    "an amendment is proposed for a maintainer.",
+     "inputSchema": {"type": "object", "required": ["decision", "reason"], "properties": {
+         "decision": {"type": "string", "description": "Decision id, e.g. D12."},
+         "reason": {"type": "string", "description": "Why this case is an exception."},
+         "ref": {"type": "string", "description": "Name of the change, e.g. PR-42."},
+         "file": {"type": "string"}, "line": {"type": "integer"},
+         "snippet": {"type": "string", "description": "The blocked line."}}}},
     {"name": "precedent_learn",
      "description": "Record a decision the team just made (from a review comment, an incident or "
                     "a design discussion) so that every other coding agent follows it. It is "
@@ -91,6 +103,14 @@ def handle_tool(p, name: str, a: dict) -> str:
                      a.get("ref") or os.path.basename(a["head"].rstrip("/\\")),
                      author_agent=a.get("author") or p.agent_id)
         return r.report + f"\nartifact {r.artifact_hash}"
+    if name == "precedent_appeal":
+        r = p.appeal(a["decision"], a["reason"], change_ref=a.get("ref", ""),
+                     file=a.get("file", ""), line=int(a.get("line") or 0),
+                     snippet=a.get("snippet", ""))
+        return (f"Appeal {r['id']} filed against {a['decision']} ({r['open_appeals']} open). "
+                "Your change stays blocked until a maintainer amends the decision."
+                + (f" Amendment {r['amendment']} is proposed and awaits a maintainer."
+                   if r["amendment"] else ""))
     if name == "precedent_learn":
         d = p.learn(a["title"], a["rule"], scope=a.get("scope"), ban=a.get("ban"),
                     require=a.get("require"), trigger=a.get("trigger"), origin=a.get("origin", ""),

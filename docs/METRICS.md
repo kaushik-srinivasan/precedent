@@ -355,6 +355,28 @@ from the superseded decision's record, because decision ids that do not start wi
 recognised in passages. The agent ignored it. The recogniser was fixed, a test was added, and
 the Precedent arm was run again; the first brief is kept in the transcript.
 
+### Writing the reversal back into Meko
+
+The 0 of 15 above comes from the ledger, outside Meko. `precedent write-back` (run by
+`supersede`) also changes Meko: it rewrites the old memory to say what replaced it, uploads a
+superseding document that begins with the new rule, and can retire the old documents.
+`python -m bench.write_back` measured Meko's hits alone, on a new datapack with the same
+fifteen reversed decisions, before and after.
+
+| Meko alone | Old rule in the context | Old rule with no warning next to it | Current rule in the context |
+|---|---|---|---|
+| Before write-back | 14 of 15 | 14 of 15 | 15 of 15 |
+| After write-back | 12 of 15 | 9 of 15 | 15 of 15 |
+| After also deleting the old documents | 11 of 15 | 5 of 15 | 15 of 15 |
+
+Write-back helps and does not close the gap. Meko accepted 7 of 15 memory edits and refused
+the other 8, every one of them a promoted memory (`memory_is_promoted`); the 5 cases still
+unwarned at the end are all promoted memories. So the ledger join is still what brings the
+count to zero, and the finding for Meko is that collective memory cannot be corrected once
+promoted. The "before" row here skips the memory edit that `supersede` always attempted, so
+it is not the same condition as the 12 of 15 reported above. Meko's self-learning replay
+returned "no change" on the nine searches it was asked to replay.
+
 ## Scale: 20 to 200 decisions
 
 Pre-registered in [PREREG.md](PREREG.md) (experiment 2), run once, no coding agent involved
@@ -469,9 +491,13 @@ flagged lines are default exports that the ADR forbids and that Backstage's own 
 and command loaders now require. In practice the project changed that rule and the ADR was
 never amended: a decision reversed in the code and not in the record. That is the problem
 Precedent is about, found in a real project, running the other way: here the written rule is
-the stale one. The claim is no wider than that: 59 allowed exceptions under one ADR. A
-decision that keeps being waived should itself be flagged for amendment; that is the next change
-planned for Precedent and is not built yet.
+the stale one. The claim is no wider than that: 59 allowed exceptions under one ADR. Precedent now treats that as a signal: a blocked agent can file an appeal with a reason, every
+line the model judge waives counts as one, and after three open appeals against a decision an
+amendment is proposed for a maintainer to accept or reject. Replaying the Backstage lines
+through it (`python -m bench.appeals_backstage`, offline): the 59 lines under ADR003 gave 55
+appeals with nine distinct reasons, and the amendment was proposed at the third, in pull
+request 27088, with three exceptions (Yarn plugins, command modules, backend `alpha.ts`
+entry points). This is a replay on recorded judge answers, not a run on the live service.
 
 What this means: the supersession machinery works on a real ADR folder, and this real project
 did not need it for its one reversal. The stronger evidence for freshness remains the
@@ -618,8 +644,8 @@ Free tier, one-time allowances, counted by the client's local ledger for the who
 
 | Meter | Used | Free allowance |
 |---|---|---|
-| context_searches | 368 | 1,000 |
-| kb_searches | 360 | 1,000 |
+| context_searches | 422 | 1,000 |
+| kb_searches | 420 | 1,000 |
 | memory_searches | 2 | 1,000 |
-| conversation_turns | 659 | 1,000 |
-| memory_adds | 304 | 10,000 |
+| conversation_turns | 704 | 1,000 |
+| memory_adds | 357 | 10,000 |

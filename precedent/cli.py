@@ -9,6 +9,10 @@
     precedent learn --title .. --rule ..  record a decision from a session
     precedent promote D16                 maintainer: make it law, share with the team
     precedent supersede D08 --title ..    replace a decision
+    precedent write-back D08              tell Meko itself that D08 was replaced
+    precedent appeal D08 --reason ".."    a blocked agent says why its line is an exception
+    precedent appeals [D08]               appeals on file (open ones by default)
+    precedent amend D17 --accept|--reject maintainer: decide a proposed amendment
     precedent recall D08 [--tree DIR]     find the work done under a reversed decision
     precedent recall-ack [--agent ID]     an agent's work follows the new rule: stop its notice
     precedent explain D12                 one decision: source session, history, who broke it
@@ -218,6 +222,58 @@ def cmd_supersede(p: Precedent, args) -> int:
     return 0
 
 
+def _steps_text(steps: dict) -> str:
+    return "\n".join(
+        f"  {name:<14}" + ("ok" if s.get("ok") else f"skipped: {s['skipped']}" if "skipped" in s
+                           else f"FAILED: {s.get('error') or s.get('failed')}")
+        for name, s in steps.items())
+
+
+def cmd_write_back(p: Precedent, args) -> int:
+    r = p.write_back(args.decision, retire=True if args.retire else None, verify=args.verify)
+    emit(args, r, f"{r['old']} is superseded by {r['new']}; written back to Meko:\n"
+                  + _steps_text(r["steps"]))
+    return 0
+
+
+def cmd_appeal(p: Precedent, args) -> int:
+    a = p.appeal(args.decision, args.reason, change_ref=args.ref or "", file=args.file or "",
+                 line=args.line or 0, snippet=args.snippet or "")
+    text = (f"appeal {a['id']} filed against {args.decision} "
+            f"({a['open_appeals']} open, an amendment is proposed at {p.appeal_threshold()})")
+    if a["amendment"]:
+        text += (f"\namendment {a['amendment']} "
+                 + ("is now proposed" if a["amendment_proposed_now"] else "is already proposed")
+                 + f"; a maintainer runs: precedent amend {a['amendment']} --accept|--reject")
+    emit(args, a, text)
+    return 0
+
+
+def cmd_appeals(p: Precedent, args) -> int:
+    rows = p.appeals(args.decision, None if args.all else args.state)
+    lines = [f"{len(rows)} appeal(s)" + (f" against {args.decision}" if args.decision else "")
+             + ("" if args.all else f" in state {args.state}")]
+    for r in rows:
+        where = f"{r['file']}:{r['line']}" if r["file"] else "-"
+        lines.append(f"  {r['decision_id']}  [{r['source']}, {r['state']}]  "
+                     f"{r['change_ref'] or '-'}  {where}  by {r['agent']}\n      {r['reason']}")
+    if args.decision:
+        amendment = p._open_amendment(args.decision)
+        if amendment:
+            lines.append(f"amendment {amendment} is proposed and awaits a maintainer")
+    emit(args, rows, "\n".join(lines))
+    return 0
+
+
+def cmd_amend(p: Precedent, args) -> int:
+    r = p.resolve_amendment(args.proposal, accept=args.accept)
+    emit(args, r, (f"{r['amends']} is superseded by {r['id']}; {r['appeals']} appeal(s) accepted\n"
+                   f"rule: {r['rule']}" if r["accepted"] else
+                   f"amendment {r['id']} rejected; {r['amends']} stands and {r['appeals']} "
+                   f"appeal(s) were closed as rejected"))
+    return 0
+
+
 def cmd_recall(p: Precedent, args) -> int:
     changes = {}
     for spec in args.change or []:
@@ -382,6 +438,36 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--change", action="append", metavar="REF=DIR",
                    help="an open change: its name and the directory holding its code")
     s.set_defaults(fn=cmd_recall)
+
+    s = sub.add_parser("write-back", help="tell Meko itself that a decision was replaced")
+    s.add_argument("decision", help="the old (superseded) decision id")
+    s.add_argument("--retire", action="store_true",
+                   help="also DELETE the old decision's own knowledge-base documents (permanent)")
+    s.add_argument("--verify", type=int, metavar="N",
+                   help="replay up to N weak searches (each is a metered context search)")
+    s.set_defaults(fn=cmd_write_back)
+
+    s = sub.add_parser("appeal", help="say why a blocked line is a legitimate exception")
+    s.add_argument("decision")
+    s.add_argument("--reason", required=True)
+    s.add_argument("--ref", help="name of the change, e.g. PR-42")
+    s.add_argument("--file")
+    s.add_argument("--line", type=int)
+    s.add_argument("--snippet", help="the blocked line")
+    s.set_defaults(fn=cmd_appeal)
+
+    s = sub.add_parser("appeals", help="appeals on file")
+    s.add_argument("decision", nargs="?")
+    s.add_argument("--state", default="open", choices=["open", "accepted", "rejected"])
+    s.add_argument("--all", action="store_true", help="every state")
+    s.set_defaults(fn=cmd_appeals)
+
+    s = sub.add_parser("amend", help="maintainer: accept or reject a proposed amendment")
+    s.add_argument("proposal", help="the proposed amendment's decision id")
+    g = s.add_mutually_exclusive_group(required=True)
+    g.add_argument("--accept", action="store_true")
+    g.add_argument("--reject", action="store_true")
+    s.set_defaults(fn=cmd_amend)
 
     s = sub.add_parser("recall-ack", help="close an agent's recall notices: its work is fixed")
     s.add_argument("--agent", dest="ack_agent", help="agent to close them for (default: you)")

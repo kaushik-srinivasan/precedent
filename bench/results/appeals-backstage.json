@@ -1,0 +1,157 @@
+{
+ "source": "bench/results/judge-eval.json (Backstage rows under ADR003, judge gemini-3-flash-preview)",
+ "offline": "in-process fake for Meko, SQLite ledger, recorded judge answers",
+ "threshold": 3,
+ "lines_replayed": 59,
+ "pull_requests": 12,
+ "appeals": 55,
+ "appeals_by_source": {
+  "judge": 55
+ },
+ "appeals_with_a_written_reason": 55,
+ "distinct_reasons": 9,
+ "still_blocking_after_judge": 4,
+ "amendment": {
+  "at_appeal": 3,
+  "in_pull_request": "#27088",
+  "pull_request_number_in_replay": 3,
+  "proposal_id": "D01",
+  "status": "proposed",
+  "title": "Amend ADR003: Avoid Default Exports and Prefer Named Exports",
+  "rule": "We will stop using default exports except when absolutely necessary (such as [`React.lazy`](https://18.react.dev/reference/react/lazy) modules). A workaround exists for those that would prefer to never use `default`: Proposed exception: (1) Yarn plugins require a default export to be recognized and loaded by the Yarn CLI. (2) Backstage repo-tools command modules require a default export for dynamic loading and registration. (3) The Backstage New Backend System requires default exports in alpha.ts for feature discovery.",
+  "origin": "Proposed after 3 appeals against ADR003.",
+  "memory": "Decision D01 (proposed): Amend ADR003: Avoid Default Exports and Prefer Named Exports. We will stop using default exports except when absolutely necessary (such as [`React.lazy`](https://18.react.dev/reference/react/lazy) modules). A workaround exists for those that would prefer to never use `default`: Proposed exception: (1) Yarn plugins require a default export to be recognized and loaded by the Yarn CLI. (2) Backstage repo-tools command modules require a default export for dynamic loading and registration. (3) The Backstage New Backend System requires default exports in alpha.ts for feature discovery. Applies to: the whole repository."
+ },
+ "amendments_proposed_in_total": 1,
+ "explain": {
+  "appeals": 55,
+  "open_appeals": 55,
+  "amendment": "D01"
+ },
+ "per_pull_request": [
+  {
+   "ref": "#24136",
+   "lines_flagged": 1,
+   "waived_by_judge": 1,
+   "still_blocking": 0,
+   "appeals_after": 1
+  },
+  {
+   "ref": "#26844",
+   "lines_flagged": 1,
+   "waived_by_judge": 1,
+   "still_blocking": 0,
+   "appeals_after": 2
+  },
+  {
+   "ref": "#27088",
+   "lines_flagged": 48,
+   "waived_by_judge": 48,
+   "still_blocking": 0,
+   "appeals_after": 50,
+   "amendment_proposed": "D01"
+  },
+  {
+   "ref": "#28848",
+   "lines_flagged": 1,
+   "waived_by_judge": 0,
+   "still_blocking": 1,
+   "appeals_after": 50
+  },
+  {
+   "ref": "#27916",
+   "lines_flagged": 1,
+   "waived_by_judge": 1,
+   "still_blocking": 0,
+   "appeals_after": 51
+  },
+  {
+   "ref": "#29024",
+   "lines_flagged": 1,
+   "waived_by_judge": 1,
+   "still_blocking": 0,
+   "appeals_after": 52
+  },
+  {
+   "ref": "#29308",
+   "lines_flagged": 1,
+   "waived_by_judge": 1,
+   "still_blocking": 0,
+   "appeals_after": 53
+  },
+  {
+   "ref": "#30288",
+   "lines_flagged": 1,
+   "waived_by_judge": 1,
+   "still_blocking": 0,
+   "appeals_after": 54
+  },
+  {
+   "ref": "#30180",
+   "lines_flagged": 1,
+   "waived_by_judge": 1,
+   "still_blocking": 0,
+   "appeals_after": 55
+  },
+  {
+   "ref": "#31092",
+   "lines_flagged": 1,
+   "waived_by_judge": 0,
+   "still_blocking": 1,
+   "appeals_after": 55
+  },
+  {
+   "ref": "#31140",
+   "lines_flagged": 1,
+   "waived_by_judge": 0,
+   "still_blocking": 1,
+   "appeals_after": 55
+  },
+  {
+   "ref": "#31428",
+   "lines_flagged": 1,
+   "waived_by_judge": 0,
+   "still_blocking": 1,
+   "appeals_after": 55
+  }
+ ],
+ "reasons": [
+  {
+   "reason": "The Backstage New Backend System requires default exports in alpha.ts for feature discovery.",
+   "appeals": 17
+  },
+  {
+   "reason": "Required for Backstage framework discovery at the package entry point.",
+   "appeals": 14
+  },
+  {
+   "reason": "Backstage backend system requires default exports for framework discovery of features.",
+   "appeals": 11
+  },
+  {
+   "reason": "Backend modules must be default exports to be loaded by the Backstage backend system.",
+   "appeals": 5
+  },
+  {
+   "reason": "Backend plugins must be default exports to be loaded by the Backstage backend system.",
+   "appeals": 2
+  },
+  {
+   "reason": "The package entry point must provide a default export for the backend loader to function.",
+   "appeals": 2
+  },
+  {
+   "reason": "Required for Backstage framework discovery at the CLI module entry point.",
+   "appeals": 2
+  },
+  {
+   "reason": "Yarn plugins require a default export to be recognized and loaded by the Yarn CLI.",
+   "appeals": 1
+  },
+  {
+   "reason": "Backstage repo-tools command modules require a default export for dynamic loading and registration.",
+   "appeals": 1
+  }
+ ],
+ "scope_of_the_claim": "Recorded answers of one model on 59 flagged lines under one ADR in a sample of merged pull requests. It shows what the appeals logic does with them, not that Backstage's rules are stale."
+}

@@ -133,6 +133,8 @@ Every agent connects to **one Meko datapack**. On top of it, Precedent adds a fe
 |---|---|
 | `review` | A review agent checks the change against team memory and blocks it with the decision, the line, and the reason the decision exists. Runs locally, as an MCP tool, or as a GitHub Action. |
 | `recall` | When a decision is reversed, finds the work already done under the old rule: the agent sessions that were briefed with it (they get a recall notice on their next brief), the open changes that now break the new rule, and the lines already on the main branch. `supersede` issues it; the receipt is written in plain words and stored in Meko. Experiment 5 in [PREREG.md](docs/PREREG.md) will measure it; no result yet. |
+| `appeal` / `amend` | A blocked agent can appeal a decision with a reason, and each line the model judge waives counts as one. After three open appeals Precedent proposes an amendment for a maintainer to accept or reject. Replayed offline on Backstage's recorded lines: 55 appeals under one ADR, the amendment proposed at the third. |
+| `write-back` | On a reversal, also corrects Meko itself: rewrites the old memory, uploads a superseding document, can retire the old ones. |
 | `bootstrap` | Proposes decisions from what a repository already has: ADRs (with their supersession links), CONTRIBUTING and style guides, and review comments. On Django's style guide it proposed 21 rules; of 100 recent Django review comments only 2 passed the rule filter, and neither was a team rule. |
 | `brief` | Before coding, the agent gets only the decisions that govern its task: about 400 tokens instead of a 25,000-token rules file. |
 | `learn` | A decision made in one session (a review comment, an incident, a design call) becomes a Meko memory and a ledger row that every other agent's next brief includes. |
@@ -172,7 +174,7 @@ shaped the design.
 |---|---|
 | Use of Meko (30%) | The table above; [docs/MEKO_USAGE.md](docs/MEKO_USAGE.md); the Postgres ledger joined into retrieval ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)) |
 | Impact and usefulness (25%) | With four drifting rules files, agents wrote to a reversed rule on 45 of 60 tickets and 0 of 15 with Precedent (pre-registered). Reversed rules reaching the agent: 15 of 15 with a rules file, 0 of 15 with Precedent, and 3 of 3 against 0 of 3 on what agents then wrote. The review step on real pull requests ([#1](https://github.com/kaushik-srinivasan/precedent/pull/1), [#2](https://github.com/kaushik-srinivasan/precedent/pull/2)); 14 of 145 decision checks failed without shared context and none with it; Django's 60 latest commits reviewed against rules quoted from its own style guide; 694 Backstage pull requests replayed against its own ADRs |
-| Technical execution (20%) | 112 tests with no network; an offline mode; a GitHub Action; five pre-registered experiments, one of them a null reported as a null; generated [METRICS.md](docs/METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
+| Technical execution (20%) | 130 tests with no network; an offline mode; a GitHub Action; five pre-registered experiments, one of them a null reported as a null; generated [METRICS.md](docs/METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
 | Innovation (15%) | A decision ledger beside vector memory, so reversed decisions stop reaching agents: supersession chains, a model judge that can only waive with a reason, checks stored with the decision, `explain`, and review findings that feed back into briefs |
 | Presentation (10%) | A [guided demo](https://kaushik-srinivasan.github.io/precedent/) with nothing to install, the [video script](VIDEO_SCRIPT.md), a [dashboard](https://kaushik-srinivasan.github.io/precedent/dashboard.html), a [clickable trace page](https://kaushik-srinivasan.github.io/precedent/trace.html) for every blocked change, [slides](docs/presentation.pdf), [pre-registration](docs/PREREG.md) of the experiments still running |
 
@@ -269,7 +271,7 @@ the style guide was a good one. Full output: [bench/results/bootstrap-django.txt
 
 ```bash
 pip install -e ".[dev]"
-python -m pytest                                              # 112 tests, no network
+python -m pytest                                              # 130 tests, no network
 export OPENCODE_BIN=/path/to/opencode                         # free models, no key needed
 python -m demo.story --model-a opencode/<model> --model-b opencode/<model>
 python -m demo.teach D08:claude_code:ledgerline D11:opencode:ledgerline D15:opencode:ledgerline
@@ -293,9 +295,25 @@ demo/story.py     the live cross-agent run; demo/transcripts/story.json is what 
 demo/freshness_story.py   the reversed-decision story the guided demo and video replay
 bench/            10 tickets, 3 context arms, grader, report, dashboard, raw results;
                   stale.py, scale.py, history.py (the pre-registered experiments), tracepage.py
-tests/            112 tests against the in-process fake and SQLite
+tests/            130 tests against the in-process fake and SQLite
 docs/             ARCHITECTURE, MEKO_USAGE, METRICS, PREREG, index.html (guided demo), dashboard.html, trace.html
 ```
+
+## Does writing the reversal back into Meko fix it?
+
+Partly. Measured on Meko's hits alone, with fifteen reversed decisions on a new datapack:
+
+| | Old rule in the context | Old rule with no warning beside it |
+|---|---|---|
+| Before write-back | 14 of 15 | 14 of 15 |
+| After write-back | 12 of 15 | 9 of 15 |
+| After also deleting the old documents | 11 of 15 | 5 of 15 |
+
+Write-back helps but does not close the gap. Meko refused 8 of the 15 memory edits, every one a
+promoted memory, and the 5 cases still unwarned at the end are all promoted memories. The
+ledger join is still what gets the count to zero. The "before" row skips the memory edit that
+a reversal always attempted, so it is not the same condition as the 12 of 15 in the table at
+the top.
 
 ## Honest limits
 

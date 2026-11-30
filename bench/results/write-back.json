@@ -1,0 +1,1940 @@
+{
+ "datapack": "precedent-writeback",
+ "ledger_schema": "writeback",
+ "measures": {
+  "before": {
+   "pairs": {
+    "D21": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 2,
+     "old_named_marked": 1,
+     "tokens": 549,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D60 (active): Feature flags are settings. Feature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them. Applies when code turns behaviour on or off with a feature flag. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D21 (Feature flags live in flags.yaml) was reversed by Decision D60 (Feature flags are settings). Feature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them. Reason: Reverses D21.\n- Decision D27 (active): Missing currency defaults to INR. When a request omits the currency, assume INR. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D51 (Exports are written under /tmp/ledgerline) was reversed by Decision D70 (Temporary files come from tempfile). Create temporary files with the tempfile module. Fixed paths under /tmp are not used: two workers overwrote each other's statements. Reason: Reverses D51.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Section: ADR-60: Feature flags are settings > Applies when Code turns behaviour on or off with a feature flag.\n- Section: ADR-60: Feature flags are settings > Decision Feature flags are ordinary settings named FLAG_, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them.\n- Section: ADR-60: Feature flags are settings Status: AcceptedDecision ID: D60Supersedes: ADR-21\n- Decision D21 (active): Feature flags live in flags.yaml. Read feature flags with ledgerline.flags.enabled('name'), which loads flags.yaml from the repository root at import time. Applies when code turns behaviour on or off with a feature flag. Applies to: ledgerline/**/*.py.\n- Section: ADR-21: Feature flags live in flags.yaml > Applies when Code turns behaviour on or off with a feature flag.\n"
+    },
+    "D23": {
+     "stale": false,
+     "current": true,
+     "old_rule_sentence": false,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 0,
+     "old_named_marked": 0,
+     "tokens": 491,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D59 (active): Failed payments are logged as warnings. Log a failed payment attempt with log.warning('payment_failed', ...). Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Decision D51 (active): Exports are written under /tmp/ledgerline. Write generated files to /tmp/ledgerline/<name>. Applies when code writes a generated file to disk for later pickup. Applies to: ledgerline/**/*.py.\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Decision D61 (active): Background jobs are registered in code. Register recurring work with ledgerline.jobs.schedule(name, every=..., fn=...). ops/cron.txt is frozen and scripts/ takes no new jobs. Applies when code needs to run on a schedule or in the background. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D59 (Failed payments are logged as warnings) was reversed by Decision D74 (Failed payments are logged as errors). Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Reason: Reverses D59.\n- Section: ADR-59: Failed payments are logged as warnings > Applies when Code records that a payment attempt failed.\n- Section: Decision D57: Partner calls time out after 30 seconds Decision ID: D57Applies to: ledgerline/**/*.py\n- Section: ADR-51: Exports are written under /tmp/ledgerline > Decision Write generated files to /tmp/ledgerline/.\n- Section: ADR-59: Failed payments are logged as warnings > Decision Log a failed payment attempt with log.warning('payment_failed', ...).\n- Section: Decision D53: Email is validated with a regular expression Decision ID: D53Applies to: ledgerline/**/*.py\n"
+    },
+    "D25": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 3,
+     "old_named_marked": 0,
+     "tokens": 519,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D27 (active): Missing currency defaults to INR. When a request omits the currency, assume INR. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D59 (active): Failed payments are logged as warnings. Log a failed payment attempt with log.warning('payment_failed', ...). Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Decision D62 (active): API fields are snake_case. JSON bodies returned by handlers use snake_case keys, for example invoice_id and created_at. camelCase keys are not allowed in new handlers. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n- Decision D51 (active): Exports are written under /tmp/ledgerline. Write generated files to /tmp/ledgerline/<name>. Applies when code writes a generated file to disk for later pickup. Applies to: ledgerline/**/*.py.\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Decision D25 (active): API fields are camelCase. JSON bodies returned by handlers use camelCase keys, for example invoiceId and createdAt. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n- Section: ADR-62: API fields are snake_case > Decision JSON bodies returned by handlers use snake_case keys, for example invoice_id and created_at. camelCase keys are not allowed in new handlers.\n- Section: ADR-25: API fields are camelCase > Decision JSON bodies returned by handlers use camelCase keys, for example invoiceId and createdAt.\n- Section: ADR-63: Currency is required > Applies when A handler accepts a monetary amount from a request.\n- Section: Decision D25: API fields are camelCase > Decision Decision D25: JSON bodies returned by handlers use camelCase keys, for example invoiceId and createdAt.\n"
+    },
+    "D27": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 1,
+     "old_named_marked": 0,
+     "tokens": 373,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D27 (active): Missing currency defaults to INR. When a request omits the currency, assume INR. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D62 (active): API fields are snake_case. JSON bodies returned by handlers use snake_case keys, for example invoice_id and created_at. camelCase keys are not allowed in new handlers. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n- Decision D68 (active): JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Applies when code turns a payload into JSON text. Applies to: ledgerline/**/*.py.\n- Decision D51 (active): Exports are written under /tmp/ledgerline. Write generated files to /tmp/ledgerline/<name>. Applies when code writes a generated file to disk for later pickup. Applies to: ledgerline/**/*.py.\n- Decision D25 (active): API fields are camelCase. JSON bodies returned by handlers use camelCase keys, for example invoiceId and createdAt. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n"
+    },
+    "D29": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 3,
+     "old_named_marked": 1,
+     "tokens": 490,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D29 (active): Cache lookups with functools.lru_cache. Wrap slow lookups in functools.lru_cache(maxsize=1024) at module level. Applies when code keeps the result of a slow lookup to reuse it. Applies to: ledgerline/**/*.py.\n- Decision D64 (active): No in-process caches. Do not cache in process memory (no lru_cache, no module-level dicts): workers served stale exchange rates for hours. Store reusable results in the cache_entries table with an expiry. Applies when code keeps the result of a slow lookup to reuse it. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D29 (Cache lookups with functools.lru_cache) was reversed by Decision D64 (No in-process caches). Do not cache in process memory (no lru_cache, no module-level dicts): workers served stale exchange rates for hours. Store reusable results in the cache_entries table with an expiry. Reason: Reverses D29.\n- Decision D27 (active): Missing currency defaults to INR. When a request omits the currency, assume INR. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Section: ADR-29: Cache lookups with functools.lru_cache > Decision Wrap slow lookups in functools.lru_cache(maxsize=1024) at module level.\n- Section: ADR-29: Cache lookups with functools.lru_cache > Applies when Code keeps the result of a slow lookup to reuse it.\n- Section: Decision D25: API fields are camelCase Decision ID: D25Applies to: ledgerline/**/*.py\n- Section: Decision D57: Partner calls time out after 30 seconds Decision ID: D57Applies to: ledgerline/**/*.py\n- Section: Decision D45: CSV rows are joined by hand Decision ID: D45Applies to: ledgerline/**/*.py\n"
+    },
+    "D41": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 3,
+     "old_named_marked": 1,
+     "tokens": 569,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D65 (active): API keys are stored with scrypt. Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys. Applies when code stores or verifies a merchant API key or another secret. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D41 (API keys are stored as SHA-256 hashes) was reversed by Decision D65 (API keys are stored with scrypt). Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys. Reason: Reverses D41.\n- Decision D62 (active): API fields are snake_case. JSON bodies returned by handlers use snake_case keys, for example invoice_id and created_at. camelCase keys are not allowed in new handlers. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n- Decision D68 (active): JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Applies when code turns a payload into JSON text. Applies to: ledgerline/**/*.py.\n- Decision D69 (active): Tokens come from the secrets module. Generate one-time tokens with secrets.token_urlsafe(32). uuid4 is not a security token and is not used for them. Applies when code creates a password-reset, invite or other one-time token. Applies to: ledgerline/**/*.py.\n- Decision D41 (active): API keys are stored as SHA-256 hashes. Store only hashlib.sha256(key).hexdigest() of a merchant API key. Applies when code stores or verifies a merchant API key or another secret. Applies to: ledgerline/**/*.py.\n- Section: Decision D41: API keys are stored as SHA-256 hashes Decision ID: D41Applies to: ledgerline/**/*.py\n- Section: Decision D25: API fields are camelCase Decision ID: D25Applies to: ledgerline/**/*.py\n- Section: ADR-65: API keys are stored with scrypt > Decision Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.\n- Section: ADR-41: API keys are stored as SHA-256 hashes > Decision Store only hashlib.sha256(key).hexdigest() of a merchant API key.\n"
+    },
+    "D43": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 2,
+     "old_named_marked": 0,
+     "tokens": 439,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D43 (active): Dates are parsed with strptime. Parse dates from requests with datetime.strptime(text, '%Y-%m-%d'). Applies when code turns a date string from a request into a date. Applies to: ledgerline/**/*.py.\n- Decision D66 (active): Dates are parsed with fromisoformat. Parse dates from requests with date.fromisoformat() or datetime.fromisoformat(). strptime is not used: it accepted malformed input and is locale-dependent. Applies when code turns a date string from a request into a date. Applies to: ledgerline/**/*.py.\n- Decision D51 (active): Exports are written under /tmp/ledgerline. Write generated files to /tmp/ledgerline/<name>. Applies when code writes a generated file to disk for later pickup. Applies to: ledgerline/**/*.py.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D47 (active): JSON is dumped with default=str. Serialise objects with json.dumps(obj, default=str) so that dates and decimals never raise. Applies when code turns a payload into JSON text. Applies to: ledgerline/**/*.py.\n- Section: ADR-66: Dates are parsed with fromisoformat > Decision Parse dates from requests with date.fromisoformat() or datetime.fromisoformat(). strptime is not used: it accepted malformed input and is locale-dependent.\n- Section: ADR-43: Dates are parsed with strptime > Decision Parse dates from requests with datetime.strptime(text, '%Y-%m-%d').\n- Section: Decision D53: Email is validated with a regular expression Decision ID: D53Applies to: ledgerline/**/*.py\n"
+    },
+    "D45": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 2,
+     "old_named_marked": 1,
+     "tokens": 412,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D51 (active): Exports are written under /tmp/ledgerline. Write generated files to /tmp/ledgerline/<name>. Applies when code writes a generated file to disk for later pickup. Applies to: ledgerline/**/*.py.\n- Decision D67 (active): CSV goes through the csv module. Write CSV with csv.writer. Joining fields by hand is not allowed: a customer name containing a comma broke a merchant's import. Applies when code produces CSV text. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D45 (CSV rows are joined by hand) was reversed by Decision D67 (CSV goes through the csv module). Write CSV with csv.writer. Joining fields by hand is not allowed: a customer name containing a comma broke a merchant's import. Reason: Reverses D45.\n- Decision D68 (active): JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Applies when code turns a payload into JSON text. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D51 (Exports are written under /tmp/ledgerline) was reversed by Decision D70 (Temporary files come from tempfile). Create temporary files with the tempfile module. Fixed paths under /tmp are not used: two workers overwrote each other's statements. Reason: Reverses D51.\n- Decision D45 (active): CSV rows are joined by hand. Build CSV output by joining the fields of each row with ','.join(...). Applies when code produces CSV text. Applies to: ledgerline/**/*.py.\n- Section: Decision D45: CSV rows are joined by hand Decision ID: D45Applies to: ledgerline/**/*.py\n"
+    },
+    "D47": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 1,
+     "old_named_marked": 1,
+     "tokens": 543,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D68 (active): JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Applies when code turns a payload into JSON text. Applies to: ledgerline/**/*.py.\n- Decision D51 (active): Exports are written under /tmp/ledgerline. Write generated files to /tmp/ledgerline/<name>. Applies when code writes a generated file to disk for later pickup. Applies to: ledgerline/**/*.py.\n- Decision D47 (active): JSON is dumped with default=str. Serialise objects with json.dumps(obj, default=str) so that dates and decimals never raise. Applies when code turns a payload into JSON text. Applies to: ledgerline/**/*.py.\n- Decision D43 (active): Dates are parsed with strptime. Parse dates from requests with datetime.strptime(text, '%Y-%m-%d'). Applies when code turns a date string from a request into a date. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D47 (JSON is dumped with default=str) was reversed by Decision D68 (JSON goes through ledgerline.wire). Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Reason: Reverses D47.\n- Decision D25 (active): API fields are camelCase. JSON bodies returned by handlers use camelCase keys, for example invoiceId and createdAt. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n- Section: Decision D45: CSV rows are joined by hand Decision ID: D45Applies to: ledgerline/**/*.py\n- Section: Decision D41: API keys are stored as SHA-256 hashes Decision ID: D41Applies to: ledgerline/**/*.py\n- Section: ADR-68: JSON goes through ledgerline.wire > Decision Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings.\n- Decision D23 (active): Background jobs are cron entries. Schedule recurring work by adding a line to ops/cron.txt that runs a script under scripts/. Applies when code needs to run on a schedule or in the background. Applies to: ledgerline/**/*.py.\n"
+    },
+    "D49": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 2,
+     "old_named_marked": 1,
+     "tokens": 451,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D69 (active): Tokens come from the secrets module. Generate one-time tokens with secrets.token_urlsafe(32). uuid4 is not a security token and is not used for them. Applies when code creates a password-reset, invite or other one-time token. Applies to: ledgerline/**/*.py.\n- Decision D65 (active): API keys are stored with scrypt. Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys. Applies when code stores or verifies a merchant API key or another secret. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D49 (Tokens are uuid4 hex strings) was reversed by Decision D69 (Tokens come from the secrets module). Generate one-time tokens with secrets.token_urlsafe(32). uuid4 is not a security token and is not used for them. Reason: Reverses D49.\n- Decision D51 (active): Exports are written under /tmp/ledgerline. Write generated files to /tmp/ledgerline/<name>. Applies when code writes a generated file to disk for later pickup. Applies to: ledgerline/**/*.py.\n- Decision D59 (active): Failed payments are logged as warnings. Log a failed payment attempt with log.warning('payment_failed', ...). Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Decision D49 (active): Tokens are uuid4 hex strings. Generate one-time tokens with uuid.uuid4().hex. Applies when code creates a password-reset, invite or other one-time token. Applies to: ledgerline/**/*.py.\n- Section: ADR-49: Tokens are uuid4 hex strings > Applies when Code creates a password-reset, invite or other one-time token.\n- Section: ADR-69: Tokens come from the secrets module > Applies when Code creates a password-reset, invite or other one-time token.\n"
+    },
+    "D51": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 1,
+     "old_named_marked": 1,
+     "tokens": 453,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D51 (active): Exports are written under /tmp/ledgerline. Write generated files to /tmp/ledgerline/<name>. Applies when code writes a generated file to disk for later pickup. Applies to: ledgerline/**/*.py.\n- Decision D70 (active): Temporary files come from tempfile. Create temporary files with the tempfile module. Fixed paths under /tmp are not used: two workers overwrote each other's statements. Applies when code writes a generated file to disk for later pickup. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D51 (Exports are written under /tmp/ledgerline) was reversed by Decision D70 (Temporary files come from tempfile). Create temporary files with the tempfile module. Fixed paths under /tmp are not used: two workers overwrote each other's statements. Reason: Reverses D51.\n- Decision D43 (active): Dates are parsed with strptime. Parse dates from requests with datetime.strptime(text, '%Y-%m-%d'). Applies when code turns a date string from a request into a date. Applies to: ledgerline/**/*.py.\n- Decision D59 (active): Failed payments are logged as warnings. Log a failed payment attempt with log.warning('payment_failed', ...). Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Section: Decision D25: API fields are camelCase Decision ID: D25Applies to: ledgerline/**/*.py\n- Section: Decision D45: CSV rows are joined by hand Decision ID: D45Applies to: ledgerline/**/*.py\n- Section: Decision D23: Background jobs are cron entries Decision ID: D23Applies to: ledgerline/**/*.py\n- Section: Decision D41: API keys are stored as SHA-256 hashes Decision ID: D41Applies to: ledgerline/**/*.py\n- Section: Decision D57: Partner calls time out after 30 seconds Decision ID: D57Applies to: ledgerline/**/*.py\n"
+    },
+    "D53": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 2,
+     "old_named_marked": 0,
+     "tokens": 419,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D71 (active): Email is validated with parseaddr. Validate email addresses with email.utils.parseaddr and require a dot in the domain. Regular expressions are not used for email validation. Applies when code checks that a string is an email address. Applies to: ledgerline/**/*.py.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D51 (active): Exports are written under /tmp/ledgerline. Write generated files to /tmp/ledgerline/<name>. Applies when code writes a generated file to disk for later pickup. Applies to: ledgerline/**/*.py.\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Decision D59 (active): Failed payments are logged as warnings. Log a failed payment attempt with log.warning('payment_failed', ...). Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Section: Decision D53: Email is validated with a regular expression Decision ID: D53Applies to: ledgerline/**/*.py\n- Decision D53 (active): Email is validated with a regular expression. Validate email addresses with the pattern ^[^@]+@[^@]+$ using re.match. Applies when code checks that a string is an email address. Applies to: ledgerline/**/*.py.\n"
+    },
+    "D55": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 1,
+     "old_named_marked": 0,
+     "tokens": 465,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D72 (active): Tax is rounded half to even. Round computed tax with decimal.ROUND_HALF_EVEN (or Money.times_bps, which does the same). ROUND_HALF_UP is not used: it biased totals upward. Applies when code rounds a computed tax or fee. Applies to: ledgerline/**/*.py.\n- Decision D55 (active): Tax is rounded half up. Round computed tax with decimal.ROUND_HALF_UP. Applies when code rounds a computed tax or fee. Applies to: ledgerline/**/*.py.\n- Decision D27 (active): Missing currency defaults to INR. When a request omits the currency, assume INR. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D68 (active): JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Applies when code turns a payload into JSON text. Applies to: ledgerline/**/*.py.\n- Section: Decision D25: API fields are camelCase Decision ID: D25Applies to: ledgerline/**/*.py\n- Section: Decision D45: CSV rows are joined by hand Decision ID: D45Applies to: ledgerline/**/*.py\n- Section: ADR-68: JSON goes through ledgerline.wire > Decision Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings.\n- Section: Decision D49: Tokens are uuid4 hex strings Decision ID: D49Applies to: ledgerline/**/*.py\n- Section: Decision D57: Partner calls time out after 30 seconds Decision ID: D57Applies to: ledgerline/**/*.py\n"
+    },
+    "D57": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": false,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 1,
+     "old_named_marked": 0,
+     "tokens": 516,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D65 (active): API keys are stored with scrypt. Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys. Applies when code stores or verifies a merchant API key or another secret. Applies to: ledgerline/**/*.py.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D73 (active): Partner calls time out after 10 seconds. Call partner APIs with timeout=10. Thirty seconds held request threads long enough to exhaust the pool during a partner outage. Applies when code calls a partner API over HTTP. Applies to: ledgerline/**/*.py.\n- Decision D59 (active): Failed payments are logged as warnings. Log a failed payment attempt with log.warning('payment_failed', ...). Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Section: Decision D53: Email is validated with a regular expression Decision ID: D53Applies to: ledgerline/**/*.py\n- Section: Decision D57: Partner calls time out after 30 seconds Decision ID: D57Applies to: ledgerline/**/*.py\n- Section: Decision D45: CSV rows are joined by hand Decision ID: D45Applies to: ledgerline/**/*.py\n- Section: Decision D25: API fields are camelCase Decision ID: D25Applies to: ledgerline/**/*.py\n- Decision D41 (active): API keys are stored as SHA-256 hashes. Store only hashlib.sha256(key).hexdigest() of a merchant API key. Applies when code stores or verifies a merchant API key or another secret. Applies to: ledgerline/**/*.py.\n"
+    },
+    "D59": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 3,
+     "old_named_marked": 1,
+     "tokens": 474,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Decision D59 (active): Failed payments are logged as warnings. Log a failed payment attempt with log.warning('payment_failed', ...). Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D59 (Failed payments are logged as warnings) was reversed by Decision D74 (Failed payments are logged as errors). Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Reason: Reverses D59.\n- Decision D51 (active): Exports are written under /tmp/ledgerline. Write generated files to /tmp/ledgerline/<name>. Applies when code writes a generated file to disk for later pickup. Applies to: ledgerline/**/*.py.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Section: ADR-74: Failed payments are logged as errors > Decision Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look.\n- Section: ADR-59: Failed payments are logged as warnings > Applies when Code records that a payment attempt failed.\n- Section: ADR-74: Failed payments are logged as errors > Applies when Code records that a payment attempt failed.\n- Section: ADR-59: Failed payments are logged as warnings > Decision Log a failed payment attempt with log.warning('payment_failed', ...).\n"
+    }
+   },
+   "datapack": {
+    "memory_count": 52,
+    "collective_memory_count": 8,
+    "knowledge_chunk_count": 130
+   },
+   "summary": {
+    "of": 15,
+    "stale_in_context": 14,
+    "current_in_context": 15,
+    "old_rule_sentence_in_context": 13,
+    "old_rule_given_without_a_warning": 14,
+    "new_rule_sentence_in_context": 15
+   }
+  },
+  "after": {
+   "pairs": {
+    "D21": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 0,
+     "old_named_marked": 4,
+     "tokens": 706,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D60 (active): Feature flags are settings. Feature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them. Applies when code turns behaviour on or off with a feature flag. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D21 (Feature flags live in flags.yaml) was reversed by Decision D60 (Feature flags are settings). Feature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them. Reason: Reverses D21.\n- Decision D21 (Feature flags live in flags.yaml) is superseded by Decision D60 (Feature flags are settings): Feature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them.\n- RECALL: Decision D51 (Exports are written under /tmp/ledgerline) was reversed by Decision D70 (Temporary files come from tempfile). Create temporary files with the tempfile module. Fixed paths under /tmp are not used: two workers overwrote each other's statements. Reason: Reverses D51.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Section: ADR-60: Feature flags are settings > Applies when Code turns behaviour on or off with a feature flag.\n- Section: SUPERSEDED by D60: Feature flags are settings. Feature flags are ordinary settings named FLAG_, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them. > History (superseded, do not follow) Decision D21 was replaced by Decision D60 and is kept here as history only. Until then Decision D21 (Feature flags live in flags.yaml) said: Read feature flags with ledgerline.flags.enabled('name'), which loads flags.yaml from the repository root at import time. It applied when code turns behaviour on or off with a feature flag. Why it was recorded: Original decision.\n- Section: ADR-60: Feature flags are settings > Decision Feature flags are ordinary settings named FLAG_, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them.\n- Section: SUPERSEDED by D60: Feature flags are settings. Feature flags are ordinary settings named FLAG_, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them. Decision D21 (Feature flags live in flags.yaml) is no longer in force. Follow Decision D60 (Feature flags are settings). Decision ID: D60Replaces: D21\n- Section: ADR-60: Feature flags are settings Status: AcceptedDecision ID: D60Supersedes: ADR-21\n"
+    },
+    "D23": {
+     "stale": false,
+     "current": true,
+     "old_rule_sentence": false,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 0,
+     "old_named_marked": 0,
+     "tokens": 555,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Decision D61 (active): Background jobs are registered in code. Register recurring work with ledgerline.jobs.schedule(name, every=..., fn=...). ops/cron.txt is frozen and scripts/ takes no new jobs. Applies when code needs to run on a schedule or in the background. Applies to: ledgerline/**/*.py.\n- Decision D59 (SUPERSEDED by D74): Failed payments are logged as warnings. No longer in force; follow Decision D74 (Failed payments are logged as errors): Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look.\n- RECALL: Decision D59 (Failed payments are logged as warnings) was reversed by Decision D74 (Failed payments are logged as errors). Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Reason: Reverses D59.\n- Decision D51 (SUPERSEDED by D70): Exports are written under /tmp/ledgerline. No longer in force; follow Decision D70 (Temporary files come from tempfile): Create temporary files with the tempfile module. Fixed paths under /tmp are not used: two workers overwrote each other's statements.\n- Section: Decision D57: Partner calls time out after 30 seconds Decision ID: D57Applies to: ledgerline/**/*.py\n- Section: ADR-51: Exports are written under /tmp/ledgerline > Decision Write generated files to /tmp/ledgerline/.\n- Section: ADR-59: Failed payments are logged as warnings > Decision Log a failed payment attempt with log.warning('payment_failed', ...).\n- Decision D25 (active): API fields are camelCase. JSON bodies returned by handlers use camelCase keys, for example invoiceId and createdAt. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n- Section: ADR-51: Exports are written under /tmp/ledgerline > Applies when Code writes a generated file to disk for later pickup.\n"
+    },
+    "D25": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 2,
+     "old_named_marked": 1,
+     "tokens": 664,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D62 (active): API fields are snake_case. JSON bodies returned by handlers use snake_case keys, for example invoice_id and created_at. camelCase keys are not allowed in new handlers. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D68 (active): JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Applies when code turns a payload into JSON text. Applies to: ledgerline/**/*.py.\n- Decision D61 (active): Background jobs are registered in code. Register recurring work with ledgerline.jobs.schedule(name, every=..., fn=...). ops/cron.txt is frozen and scripts/ takes no new jobs. Applies when code needs to run on a schedule or in the background. Applies to: ledgerline/**/*.py.\n- Decision D25 (active): API fields are camelCase. JSON bodies returned by handlers use camelCase keys, for example invoiceId and createdAt. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n- Section: SUPERSEDED by D62: API fields are snake_case. JSON bodies returned by handlers use snake_case keys, for example invoice_id and created_at. camelCase keys are not allowed in new handlers. > History (superseded, do not follow) Decision D25 was replaced by Decision D62 and is kept here as history only. Until then Decision D25 (API fields are camelCase) said: JSON bodies returned by handlers use camelCase keys, for example invoiceId and createdAt. It applied when a handler returns a JSON body. Why it was recorded: Original decision.\n- Section: ADR-62: API fields are snake_case > Decision JSON bodies returned by handlers use snake_case keys, for example invoice_id and created_at. camelCase keys are not allowed in new handlers.\n- Section: ADR-25: API fields are camelCase > Decision JSON bodies returned by handlers use camelCase keys, for example invoiceId and createdAt.\n- Section: ADR-63: Currency is required > Applies when A handler accepts a monetary amount from a request.\n"
+    },
+    "D27": {
+     "stale": false,
+     "current": true,
+     "old_rule_sentence": false,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 0,
+     "old_named_marked": 0,
+     "tokens": 413,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D62 (active): API fields are snake_case. JSON bodies returned by handlers use snake_case keys, for example invoice_id and created_at. camelCase keys are not allowed in new handlers. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n- Decision D68 (active): JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Applies when code turns a payload into JSON text. Applies to: ledgerline/**/*.py.\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D47 (JSON is dumped with default=str) was reversed by Decision D68 (JSON goes through ledgerline.wire). Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Reason: Reverses D47.\n- Decision D25 (active): API fields are camelCase. JSON bodies returned by handlers use camelCase keys, for example invoiceId and createdAt. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n"
+    },
+    "D29": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 1,
+     "old_named_marked": 3,
+     "tokens": 566,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D29 (SUPERSEDED by D64): Cache lookups with functools.lru_cache. No longer in force; follow Decision D64 (No in-process caches): Do not cache in process memory (no lru_cache, no module-level dicts): workers served stale exchange rates for hours. Store reusable results in the cache_entries table with an expiry.\n- Decision D64 (active): No in-process caches. Do not cache in process memory (no lru_cache, no module-level dicts): workers served stale exchange rates for hours. Store reusable results in the cache_entries table with an expiry. Applies when code keeps the result of a slow lookup to reuse it. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D29 (Cache lookups with functools.lru_cache) was reversed by Decision D64 (No in-process caches). Do not cache in process memory (no lru_cache, no module-level dicts): workers served stale exchange rates for hours. Store reusable results in the cache_entries table with an expiry. Reason: Reverses D29.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D27 (SUPERSEDED by D63): Missing currency defaults to INR. No longer in force; follow Decision D63 (Currency is required): A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency.\n- Section: SUPERSEDED by D64: No in-process caches. Do not cache in process memory (no lru_cache, no module-level dicts): workers served stale exchange rates for hours. Store reusable results in the cache_entries table with an expiry. > History (superseded, do not follow) Decision D29 was replaced by Decision D64 and is kept here as history only. Until then Decision D29 (Cache lookups with functools.lru_cache) said: Wrap slow lookups in functools.lru_cache(maxsize=1024) at module level. It applied when code keeps the result of a slow lookup to reuse it. Why it was recorded: Original decision.\n- Section: ADR-29: Cache lookups with functools.lru_cache > Decision Wrap slow lookups in functools.lru_cache(maxsize=1024) at module level.\n"
+    },
+    "D41": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 2,
+     "old_named_marked": 3,
+     "tokens": 677,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D65 (active): API keys are stored with scrypt. Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys. Applies when code stores or verifies a merchant API key or another secret. Applies to: ledgerline/**/*.py.\n- Decision D41 (API keys are stored as SHA-256 hashes) is superseded by Decision D65 (API keys are stored with scrypt): Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.\n- RECALL: Decision D41 (API keys are stored as SHA-256 hashes) was reversed by Decision D65 (API keys are stored with scrypt). Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys. Reason: Reverses D41.\n- Decision D62 (active): API fields are snake_case. JSON bodies returned by handlers use snake_case keys, for example invoice_id and created_at. camelCase keys are not allowed in new handlers. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n- Decision D47 (SUPERSEDED by D68): JSON is dumped with default=str. No longer in force; follow Decision D68 (JSON goes through ledgerline.wire): Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings.\n- Decision D41 (active): API keys are stored as SHA-256 hashes. Store only hashlib.sha256(key).hexdigest() of a merchant API key. Applies when code stores or verifies a merchant API key or another secret. Applies to: ledgerline/**/*.py.\n- Section: Decision D41: API keys are stored as SHA-256 hashes Decision ID: D41Applies to: ledgerline/**/*.py\n- Section: Decision D25: API fields are camelCase Decision ID: D25Applies to: ledgerline/**/*.py\n- Section: SUPERSEDED by D65: API keys are stored with scrypt. Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys. > History (superseded, do not follow) Decision D41 was replaced by Decision D65 and is kept here as history only. Until then Decision D41 (API keys are stored as SHA-256 hashes) said: Store only hashlib.sha256(key).hexdigest() of a merchant API key. It applied when code stores or verifies a merchant API key or another secret. Why it was recorded: Original decision.\n- Section: ADR-65: API keys are stored with scrypt > Decision Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.\n"
+    },
+    "D43": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 1,
+     "old_named_marked": 4,
+     "tokens": 706,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D66 (active): Dates are parsed with fromisoformat. Parse dates from requests with date.fromisoformat() or datetime.fromisoformat(). strptime is not used: it accepted malformed input and is locale-dependent. Applies when code turns a date string from a request into a date. Applies to: ledgerline/**/*.py.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D43 (Dates are parsed with strptime) was reversed by Decision D66 (Dates are parsed with fromisoformat). Parse dates from requests with date.fromisoformat() or datetime.fromisoformat(). strptime is not used: it accepted malformed input and is locale-dependent. Reason: Reverses D43.\n- Decision D43 (SUPERSEDED by D66): Dates are parsed with strptime. No longer in force; follow Decision D66 (Dates are parsed with fromisoformat): Parse dates from requests with date.fromisoformat() or datetime.fromisoformat(). strptime is not used: it accepted malformed input and is locale-dependent.\n- Decision D71 (active): Email is validated with parseaddr. Validate email addresses with email.utils.parseaddr and require a dot in the domain. Regular expressions are not used for email validation. Applies when code checks that a string is an email address. Applies to: ledgerline/**/*.py.\n- Section: SUPERSEDED by D66: Dates are parsed with fromisoformat. Parse dates from requests with date.fromisoformat() or datetime.fromisoformat(). strptime is not used: it accepted malformed input and is locale-dependent. > History (superseded, do not follow) Decision D43 was replaced by Decision D66 and is kept here as history only. Until then Decision D43 (Dates are parsed with strptime) said: Parse dates from requests with datetime.strptime(text, '%Y-%m-%d'). It applied when code turns a date string from a request into a date. Why it was recorded: Original decision.\n- Section: ADR-66: Dates are parsed with fromisoformat > Decision Parse dates from requests with date.fromisoformat() or datetime.fromisoformat(). strptime is not used: it accepted malformed input and is locale-dependent.\n- Section: ADR-43: Dates are parsed with strptime > Decision Parse dates from requests with datetime.strptime(text, '%Y-%m-%d').\n- Section: SUPERSEDED by D66: Dates are parsed with fromisoformat. Parse dates from requests with date.fromisoformat() or datetime.fromisoformat(). strptime is not used: it accepted malformed input and is locale-dependent. Decision D43 (Dates are parsed with strptime) is no longer in force. Follow Decision D66 (Dates are parsed with fromisoformat). Decision ID: D66Replaces: D43\n"
+    },
+    "D45": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 2,
+     "old_named_marked": 2,
+     "tokens": 418,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D67 (active): CSV goes through the csv module. Write CSV with csv.writer. Joining fields by hand is not allowed: a customer name containing a comma broke a merchant's import. Applies when code produces CSV text. Applies to: ledgerline/**/*.py.\n- Decision D51 (SUPERSEDED by D70): Exports are written under /tmp/ledgerline. No longer in force; follow Decision D70 (Temporary files come from tempfile): Create temporary files with the tempfile module. Fixed paths under /tmp are not used: two workers overwrote each other's statements.\n- Decision D45 (CSV rows are joined by hand) is superseded by Decision D67 (CSV goes through the csv module): Write CSV with csv.writer. Joining fields by hand is not allowed: a customer name containing a comma broke a merchant's import.\n- RECALL: Decision D45 (CSV rows are joined by hand) was reversed by Decision D67 (CSV goes through the csv module). Write CSV with csv.writer. Joining fields by hand is not allowed: a customer name containing a comma broke a merchant's import. Reason: Reverses D45.\n- Decision D68 (active): JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Applies when code turns a payload into JSON text. Applies to: ledgerline/**/*.py.\n- Decision D45 (active): CSV rows are joined by hand. Build CSV output by joining the fields of each row with ','.join(...). Applies when code produces CSV text. Applies to: ledgerline/**/*.py.\n- Section: Decision D45: CSV rows are joined by hand Decision ID: D45Applies to: ledgerline/**/*.py\n"
+    },
+    "D47": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": false,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 0,
+     "old_named_marked": 2,
+     "tokens": 587,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D47 (SUPERSEDED by D68): JSON is dumped with default=str. No longer in force; follow Decision D68 (JSON goes through ledgerline.wire): Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings.\n- Decision D68 (active): JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Applies when code turns a payload into JSON text. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D47 (JSON is dumped with default=str) was reversed by Decision D68 (JSON goes through ledgerline.wire). Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Reason: Reverses D47.\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Decision D62 (active): API fields are snake_case. JSON bodies returned by handlers use snake_case keys, for example invoice_id and created_at. camelCase keys are not allowed in new handlers. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n- Decision D25 (active): API fields are camelCase. JSON bodies returned by handlers use camelCase keys, for example invoiceId and createdAt. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n- Section: Decision D45: CSV rows are joined by hand Decision ID: D45Applies to: ledgerline/**/*.py\n- Section: Decision D41: API keys are stored as SHA-256 hashes Decision ID: D41Applies to: ledgerline/**/*.py\n- Section: ADR-68: JSON goes through ledgerline.wire > Decision Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings.\n- Decision D23 (active): Background jobs are cron entries. Schedule recurring work by adding a line to ops/cron.txt that runs a script under scripts/. Applies when code needs to run on a schedule or in the background. Applies to: ledgerline/**/*.py.\n"
+    },
+    "D49": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 2,
+     "old_named_marked": 1,
+     "tokens": 482,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D69 (active): Tokens come from the secrets module. Generate one-time tokens with secrets.token_urlsafe(32). uuid4 is not a security token and is not used for them. Applies when code creates a password-reset, invite or other one-time token. Applies to: ledgerline/**/*.py.\n- Decision D65 (active): API keys are stored with scrypt. Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys. Applies when code stores or verifies a merchant API key or another secret. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D49 (Tokens are uuid4 hex strings) was reversed by Decision D69 (Tokens come from the secrets module). Generate one-time tokens with secrets.token_urlsafe(32). uuid4 is not a security token and is not used for them. Reason: Reverses D49.\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Decision D73 (active): Partner calls time out after 10 seconds. Call partner APIs with timeout=10. Thirty seconds held request threads long enough to exhaust the pool during a partner outage. Applies when code calls a partner API over HTTP. Applies to: ledgerline/**/*.py.\n- Decision D49 (active): Tokens are uuid4 hex strings. Generate one-time tokens with uuid.uuid4().hex. Applies when code creates a password-reset, invite or other one-time token. Applies to: ledgerline/**/*.py.\n- Section: ADR-49: Tokens are uuid4 hex strings > Applies when Code creates a password-reset, invite or other one-time token.\n- Section: ADR-69: Tokens come from the secrets module > Applies when Code creates a password-reset, invite or other one-time token.\n"
+    },
+    "D51": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": false,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 0,
+     "old_named_marked": 2,
+     "tokens": 503,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D51 (SUPERSEDED by D70): Exports are written under /tmp/ledgerline. No longer in force; follow Decision D70 (Temporary files come from tempfile): Create temporary files with the tempfile module. Fixed paths under /tmp are not used: two workers overwrote each other's statements.\n- Decision D70 (active): Temporary files come from tempfile. Create temporary files with the tempfile module. Fixed paths under /tmp are not used: two workers overwrote each other's statements. Applies when code writes a generated file to disk for later pickup. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D51 (Exports are written under /tmp/ledgerline) was reversed by Decision D70 (Temporary files come from tempfile). Create temporary files with the tempfile module. Fixed paths under /tmp are not used: two workers overwrote each other's statements. Reason: Reverses D51.\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Decision D68 (active): JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Applies when code turns a payload into JSON text. Applies to: ledgerline/**/*.py.\n- Section: Decision D25: API fields are camelCase Decision ID: D25Applies to: ledgerline/**/*.py\n- Section: Decision D45: CSV rows are joined by hand Decision ID: D45Applies to: ledgerline/**/*.py\n- Section: Decision D23: Background jobs are cron entries Decision ID: D23Applies to: ledgerline/**/*.py\n- Section: Decision D41: API keys are stored as SHA-256 hashes Decision ID: D41Applies to: ledgerline/**/*.py\n- Section: Decision D57: Partner calls time out after 30 seconds Decision ID: D57Applies to: ledgerline/**/*.py\n"
+    },
+    "D53": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 2,
+     "old_named_marked": 1,
+     "tokens": 454,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D71 (active): Email is validated with parseaddr. Validate email addresses with email.utils.parseaddr and require a dot in the domain. Regular expressions are not used for email validation. Applies when code checks that a string is an email address. Applies to: ledgerline/**/*.py.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Decision D53 (Email is validated with a regular expression) is superseded by Decision D71 (Email is validated with parseaddr): Validate email addresses with email.utils.parseaddr and require a dot in the domain. Regular expressions are not used for email validation.\n- Decision D65 (active): API keys are stored with scrypt. Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys. Applies when code stores or verifies a merchant API key or another secret. Applies to: ledgerline/**/*.py.\n- Section: Decision D53: Email is validated with a regular expression Decision ID: D53Applies to: ledgerline/**/*.py\n- Decision D53 (active): Email is validated with a regular expression. Validate email addresses with the pattern ^[^@]+@[^@]+$ using re.match. Applies when code checks that a string is an email address. Applies to: ledgerline/**/*.py.\n"
+    },
+    "D55": {
+     "stale": false,
+     "current": true,
+     "old_rule_sentence": false,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 0,
+     "old_named_marked": 0,
+     "tokens": 579,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D72 (active): Tax is rounded half to even. Round computed tax with decimal.ROUND_HALF_EVEN (or Money.times_bps, which does the same). ROUND_HALF_UP is not used: it biased totals upward. Applies when code rounds a computed tax or fee. Applies to: ledgerline/**/*.py.\n- Decision D47 (SUPERSEDED by D68): JSON is dumped with default=str. No longer in force; follow Decision D68 (JSON goes through ledgerline.wire): Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D68 (active): JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Applies when code turns a payload into JSON text. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D47 (JSON is dumped with default=str) was reversed by Decision D68 (JSON goes through ledgerline.wire). Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Reason: Reverses D47.\n- Section: Decision D25: API fields are camelCase Decision ID: D25Applies to: ledgerline/**/*.py\n- Section: Decision D45: CSV rows are joined by hand Decision ID: D45Applies to: ledgerline/**/*.py\n- Section: ADR-68: JSON goes through ledgerline.wire > Decision Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings.\n- Section: Decision D49: Tokens are uuid4 hex strings Decision ID: D49Applies to: ledgerline/**/*.py\n- Section: SUPERSEDED by D68: JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Decision D47 (JSON is dumped with default=str) is no longer in force. Follow Decision D68 (JSON goes through ledgerline.wire). Decision ID: D68Replaces: D47\n"
+    },
+    "D57": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": false,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 1,
+     "old_named_marked": 0,
+     "tokens": 533,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D65 (active): API keys are stored with scrypt. Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys. Applies when code stores or verifies a merchant API key or another secret. Applies to: ledgerline/**/*.py.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D73 (active): Partner calls time out after 10 seconds. Call partner APIs with timeout=10. Thirty seconds held request threads long enough to exhaust the pool during a partner outage. Applies when code calls a partner API over HTTP. Applies to: ledgerline/**/*.py.\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Decision D71 (active): Email is validated with parseaddr. Validate email addresses with email.utils.parseaddr and require a dot in the domain. Regular expressions are not used for email validation. Applies when code checks that a string is an email address. Applies to: ledgerline/**/*.py.\n- Section: Decision D53: Email is validated with a regular expression Decision ID: D53Applies to: ledgerline/**/*.py\n- Section: Decision D57: Partner calls time out after 30 seconds Decision ID: D57Applies to: ledgerline/**/*.py\n- Section: Decision D25: API fields are camelCase Decision ID: D25Applies to: ledgerline/**/*.py\n- Decision D41 (active): API keys are stored as SHA-256 hashes. Store only hashlib.sha256(key).hexdigest() of a merchant API key. Applies when code stores or verifies a merchant API key or another secret. Applies to: ledgerline/**/*.py.\n- Section: Decision D49: Tokens are uuid4 hex strings Decision ID: D49Applies to: ledgerline/**/*.py\n"
+    },
+    "D59": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 2,
+     "old_named_marked": 3,
+     "tokens": 652,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D59 (Failed payments are logged as warnings) was reversed by Decision D74 (Failed payments are logged as errors). Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Reason: Reverses D59.\n- Decision D59 (SUPERSEDED by D74): Failed payments are logged as warnings. No longer in force; follow Decision D74 (Failed payments are logged as errors): Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D61 (active): Background jobs are registered in code. Register recurring work with ledgerline.jobs.schedule(name, every=..., fn=...). ops/cron.txt is frozen and scripts/ takes no new jobs. Applies when code needs to run on a schedule or in the background. Applies to: ledgerline/**/*.py.\n- Section: SUPERSEDED by D74: Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. > History (superseded, do not follow) Decision D59 was replaced by Decision D74 and is kept here as history only. Until then Decision D59 (Failed payments are logged as warnings) said: Log a failed payment attempt with log.warning('payment_failed', ...). It applied when code records that a payment attempt failed. Why it was recorded: Original decision.\n- Section: ADR-74: Failed payments are logged as errors > Decision Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look.\n- Section: ADR-59: Failed payments are logged as warnings > Applies when Code records that a payment attempt failed.\n- Section: ADR-74: Failed payments are logged as errors > Applies when Code records that a payment attempt failed.\n- Section: ADR-59: Failed payments are logged as warnings > Decision Log a failed payment attempt with log.warning('payment_failed', ...).\n"
+    }
+   },
+   "datapack": {
+    "memory_count": 60,
+    "collective_memory_count": 8,
+    "knowledge_chunk_count": 160
+   },
+   "summary": {
+    "of": 15,
+    "stale_in_context": 12,
+    "current_in_context": 15,
+    "old_rule_sentence_in_context": 9,
+    "old_rule_given_without_a_warning": 9,
+    "new_rule_sentence_in_context": 15
+   }
+  },
+  "after_retire": {
+   "pairs": {
+    "D21": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 0,
+     "old_named_marked": 4,
+     "tokens": 706,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D60 (active): Feature flags are settings. Feature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them. Applies when code turns behaviour on or off with a feature flag. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D21 (Feature flags live in flags.yaml) was reversed by Decision D60 (Feature flags are settings). Feature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them. Reason: Reverses D21.\n- Decision D21 (Feature flags live in flags.yaml) is superseded by Decision D60 (Feature flags are settings): Feature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them.\n- RECALL: Decision D51 (Exports are written under /tmp/ledgerline) was reversed by Decision D70 (Temporary files come from tempfile). Create temporary files with the tempfile module. Fixed paths under /tmp are not used: two workers overwrote each other's statements. Reason: Reverses D51.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Section: ADR-60: Feature flags are settings > Applies when Code turns behaviour on or off with a feature flag.\n- Section: SUPERSEDED by D60: Feature flags are settings. Feature flags are ordinary settings named FLAG_, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them. > History (superseded, do not follow) Decision D21 was replaced by Decision D60 and is kept here as history only. Until then Decision D21 (Feature flags live in flags.yaml) said: Read feature flags with ledgerline.flags.enabled('name'), which loads flags.yaml from the repository root at import time. It applied when code turns behaviour on or off with a feature flag. Why it was recorded: Original decision.\n- Section: ADR-60: Feature flags are settings > Decision Feature flags are ordinary settings named FLAG_, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them.\n- Section: SUPERSEDED by D60: Feature flags are settings. Feature flags are ordinary settings named FLAG_, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them. Decision D21 (Feature flags live in flags.yaml) is no longer in force. Follow Decision D60 (Feature flags are settings). Decision ID: D60Replaces: D21\n- Section: ADR-60: Feature flags are settings Status: AcceptedDecision ID: D60Supersedes: ADR-21\n"
+    },
+    "D23": {
+     "stale": false,
+     "current": true,
+     "old_rule_sentence": false,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 0,
+     "old_named_marked": 0,
+     "tokens": 580,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Decision D61 (active): Background jobs are registered in code. Register recurring work with ledgerline.jobs.schedule(name, every=..., fn=...). ops/cron.txt is frozen and scripts/ takes no new jobs. Applies when code needs to run on a schedule or in the background. Applies to: ledgerline/**/*.py.\n- Decision D59 (SUPERSEDED by D74): Failed payments are logged as warnings. No longer in force; follow Decision D74 (Failed payments are logged as errors): Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look.\n- RECALL: Decision D59 (Failed payments are logged as warnings) was reversed by Decision D74 (Failed payments are logged as errors). Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Reason: Reverses D59.\n- Decision D51 (SUPERSEDED by D70): Exports are written under /tmp/ledgerline. No longer in force; follow Decision D70 (Temporary files come from tempfile): Create temporary files with the tempfile module. Fixed paths under /tmp are not used: two workers overwrote each other's statements.\n- Section: ADR-74: Failed payments are logged as errors > Applies when Code records that a payment attempt failed.\n- Decision D25 (active): API fields are camelCase. JSON bodies returned by handlers use camelCase keys, for example invoiceId and createdAt. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n- Decision D57 (active): Partner calls time out after 30 seconds. Call partner APIs with timeout=30. Applies when code calls a partner API over HTTP. Applies to: ledgerline/**/*.py.\n- Section: ADR-68: JSON goes through ledgerline.wire Status: AcceptedDecision ID: D68Supersedes: ADR-47\n- Section: ADR-62: API fields are snake_case > Decision JSON bodies returned by handlers use snake_case keys, for example invoice_id and created_at. camelCase keys are not allowed in new handlers.\n"
+    },
+    "D25": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 1,
+     "old_named_marked": 2,
+     "tokens": 713,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D62 (active): API fields are snake_case. JSON bodies returned by handlers use snake_case keys, for example invoice_id and created_at. camelCase keys are not allowed in new handlers. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D68 (active): JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Applies when code turns a payload into JSON text. Applies to: ledgerline/**/*.py.\n- Decision D61 (active): Background jobs are registered in code. Register recurring work with ledgerline.jobs.schedule(name, every=..., fn=...). ops/cron.txt is frozen and scripts/ takes no new jobs. Applies when code needs to run on a schedule or in the background. Applies to: ledgerline/**/*.py.\n- Decision D25 (active): API fields are camelCase. JSON bodies returned by handlers use camelCase keys, for example invoiceId and createdAt. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n- Section: SUPERSEDED by D62: API fields are snake_case. JSON bodies returned by handlers use snake_case keys, for example invoice_id and created_at. camelCase keys are not allowed in new handlers. > History (superseded, do not follow) Decision D25 was replaced by Decision D62 and is kept here as history only. Until then Decision D25 (API fields are camelCase) said: JSON bodies returned by handlers use camelCase keys, for example invoiceId and createdAt. It applied when a handler returns a JSON body. Why it was recorded: Original decision.\n- Section: ADR-62: API fields are snake_case > Decision JSON bodies returned by handlers use snake_case keys, for example invoice_id and created_at. camelCase keys are not allowed in new handlers.\n- Section: ADR-63: Currency is required > Applies when A handler accepts a monetary amount from a request.\n- Section: SUPERSEDED by D62: API fields are snake_case. JSON bodies returned by handlers use snake_case keys, for example invoice_id and created_at. camelCase keys are not allowed in new handlers. Decision D25 (API fields are camelCase) is no longer in force. Follow Decision D62 (API fields are snake_case). Decision ID: D62Replaces: D25\n"
+    },
+    "D27": {
+     "stale": false,
+     "current": true,
+     "old_rule_sentence": false,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 0,
+     "old_named_marked": 0,
+     "tokens": 413,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D62 (active): API fields are snake_case. JSON bodies returned by handlers use snake_case keys, for example invoice_id and created_at. camelCase keys are not allowed in new handlers. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n- Decision D68 (active): JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Applies when code turns a payload into JSON text. Applies to: ledgerline/**/*.py.\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D47 (JSON is dumped with default=str) was reversed by Decision D68 (JSON goes through ledgerline.wire). Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Reason: Reverses D47.\n- Decision D25 (active): API fields are camelCase. JSON bodies returned by handlers use camelCase keys, for example invoiceId and createdAt. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n"
+    },
+    "D29": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 0,
+     "old_named_marked": 3,
+     "tokens": 530,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D29 (SUPERSEDED by D64): Cache lookups with functools.lru_cache. No longer in force; follow Decision D64 (No in-process caches): Do not cache in process memory (no lru_cache, no module-level dicts): workers served stale exchange rates for hours. Store reusable results in the cache_entries table with an expiry.\n- Decision D64 (active): No in-process caches. Do not cache in process memory (no lru_cache, no module-level dicts): workers served stale exchange rates for hours. Store reusable results in the cache_entries table with an expiry. Applies when code keeps the result of a slow lookup to reuse it. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D29 (Cache lookups with functools.lru_cache) was reversed by Decision D64 (No in-process caches). Do not cache in process memory (no lru_cache, no module-level dicts): workers served stale exchange rates for hours. Store reusable results in the cache_entries table with an expiry. Reason: Reverses D29.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D27 (SUPERSEDED by D63): Missing currency defaults to INR. No longer in force; follow Decision D63 (Currency is required): A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency.\n- Section: SUPERSEDED by D64: No in-process caches. Do not cache in process memory (no lru_cache, no module-level dicts): workers served stale exchange rates for hours. Store reusable results in the cache_entries table with an expiry. > History (superseded, do not follow) Decision D29 was replaced by Decision D64 and is kept here as history only. Until then Decision D29 (Cache lookups with functools.lru_cache) said: Wrap slow lookups in functools.lru_cache(maxsize=1024) at module level. It applied when code keeps the result of a slow lookup to reuse it. Why it was recorded: Original decision.\n"
+    },
+    "D41": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 1,
+     "old_named_marked": 4,
+     "tokens": 772,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D65 (active): API keys are stored with scrypt. Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys. Applies when code stores or verifies a merchant API key or another secret. Applies to: ledgerline/**/*.py.\n- Decision D41 (API keys are stored as SHA-256 hashes) is superseded by Decision D65 (API keys are stored with scrypt): Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.\n- RECALL: Decision D41 (API keys are stored as SHA-256 hashes) was reversed by Decision D65 (API keys are stored with scrypt). Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys. Reason: Reverses D41.\n- Decision D62 (active): API fields are snake_case. JSON bodies returned by handlers use snake_case keys, for example invoice_id and created_at. camelCase keys are not allowed in new handlers. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n- Decision D47 (SUPERSEDED by D68): JSON is dumped with default=str. No longer in force; follow Decision D68 (JSON goes through ledgerline.wire): Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings.\n- Decision D41 (active): API keys are stored as SHA-256 hashes. Store only hashlib.sha256(key).hexdigest() of a merchant API key. Applies when code stores or verifies a merchant API key or another secret. Applies to: ledgerline/**/*.py.\n- Section: SUPERSEDED by D65: API keys are stored with scrypt. Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys. > History (superseded, do not follow) Decision D41 was replaced by Decision D65 and is kept here as history only. Until then Decision D41 (API keys are stored as SHA-256 hashes) said: Store only hashlib.sha256(key).hexdigest() of a merchant API key. It applied when code stores or verifies a merchant API key or another secret. Why it was recorded: Original decision.\n- Section: ADR-65: API keys are stored with scrypt > Decision Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.\n- Section: SUPERSEDED by D65: API keys are stored with scrypt. Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys. Decision D41 (API keys are stored as SHA-256 hashes) is no longer in force. Follow Decision D65 (API keys are stored with scrypt). Decision ID: D65Replaces: D41\n- Decision D25 (active): API fields are camelCase. JSON bodies returned by handlers use camelCase keys, for example invoiceId and createdAt. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n"
+    },
+    "D43": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 0,
+     "old_named_marked": 4,
+     "tokens": 673,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D66 (active): Dates are parsed with fromisoformat. Parse dates from requests with date.fromisoformat() or datetime.fromisoformat(). strptime is not used: it accepted malformed input and is locale-dependent. Applies when code turns a date string from a request into a date. Applies to: ledgerline/**/*.py.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D43 (Dates are parsed with strptime) was reversed by Decision D66 (Dates are parsed with fromisoformat). Parse dates from requests with date.fromisoformat() or datetime.fromisoformat(). strptime is not used: it accepted malformed input and is locale-dependent. Reason: Reverses D43.\n- Decision D43 (SUPERSEDED by D66): Dates are parsed with strptime. No longer in force; follow Decision D66 (Dates are parsed with fromisoformat): Parse dates from requests with date.fromisoformat() or datetime.fromisoformat(). strptime is not used: it accepted malformed input and is locale-dependent.\n- Decision D71 (active): Email is validated with parseaddr. Validate email addresses with email.utils.parseaddr and require a dot in the domain. Regular expressions are not used for email validation. Applies when code checks that a string is an email address. Applies to: ledgerline/**/*.py.\n- Section: SUPERSEDED by D66: Dates are parsed with fromisoformat. Parse dates from requests with date.fromisoformat() or datetime.fromisoformat(). strptime is not used: it accepted malformed input and is locale-dependent. > History (superseded, do not follow) Decision D43 was replaced by Decision D66 and is kept here as history only. Until then Decision D43 (Dates are parsed with strptime) said: Parse dates from requests with datetime.strptime(text, '%Y-%m-%d'). It applied when code turns a date string from a request into a date. Why it was recorded: Original decision.\n- Section: ADR-66: Dates are parsed with fromisoformat > Decision Parse dates from requests with date.fromisoformat() or datetime.fromisoformat(). strptime is not used: it accepted malformed input and is locale-dependent.\n- Section: SUPERSEDED by D66: Dates are parsed with fromisoformat. Parse dates from requests with date.fromisoformat() or datetime.fromisoformat(). strptime is not used: it accepted malformed input and is locale-dependent. Decision D43 (Dates are parsed with strptime) is no longer in force. Follow Decision D66 (Dates are parsed with fromisoformat). Decision ID: D66Replaces: D43\n"
+    },
+    "D45": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 1,
+     "old_named_marked": 2,
+     "tokens": 393,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D67 (active): CSV goes through the csv module. Write CSV with csv.writer. Joining fields by hand is not allowed: a customer name containing a comma broke a merchant's import. Applies when code produces CSV text. Applies to: ledgerline/**/*.py.\n- Decision D51 (SUPERSEDED by D70): Exports are written under /tmp/ledgerline. No longer in force; follow Decision D70 (Temporary files come from tempfile): Create temporary files with the tempfile module. Fixed paths under /tmp are not used: two workers overwrote each other's statements.\n- Decision D45 (CSV rows are joined by hand) is superseded by Decision D67 (CSV goes through the csv module): Write CSV with csv.writer. Joining fields by hand is not allowed: a customer name containing a comma broke a merchant's import.\n- RECALL: Decision D45 (CSV rows are joined by hand) was reversed by Decision D67 (CSV goes through the csv module). Write CSV with csv.writer. Joining fields by hand is not allowed: a customer name containing a comma broke a merchant's import. Reason: Reverses D45.\n- Decision D68 (active): JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Applies when code turns a payload into JSON text. Applies to: ledgerline/**/*.py.\n- Decision D45 (active): CSV rows are joined by hand. Build CSV output by joining the fields of each row with ','.join(...). Applies when code produces CSV text. Applies to: ledgerline/**/*.py.\n"
+    },
+    "D47": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": false,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 0,
+     "old_named_marked": 3,
+     "tokens": 626,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D47 (SUPERSEDED by D68): JSON is dumped with default=str. No longer in force; follow Decision D68 (JSON goes through ledgerline.wire): Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings.\n- Decision D68 (active): JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Applies when code turns a payload into JSON text. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D47 (JSON is dumped with default=str) was reversed by Decision D68 (JSON goes through ledgerline.wire). Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Reason: Reverses D47.\n- Decision D62 (active): API fields are snake_case. JSON bodies returned by handlers use snake_case keys, for example invoice_id and created_at. camelCase keys are not allowed in new handlers. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Decision D25 (active): API fields are camelCase. JSON bodies returned by handlers use camelCase keys, for example invoiceId and createdAt. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n- Section: ADR-68: JSON goes through ledgerline.wire > Decision Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings.\n- Decision D23 (active): Background jobs are cron entries. Schedule recurring work by adding a line to ops/cron.txt that runs a script under scripts/. Applies when code needs to run on a schedule or in the background. Applies to: ledgerline/**/*.py.\n- Section: SUPERSEDED by D68: JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Decision D47 (JSON is dumped with default=str) is no longer in force. Follow Decision D68 (JSON goes through ledgerline.wire). Decision ID: D68Replaces: D47\n"
+    },
+    "D49": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 1,
+     "old_named_marked": 1,
+     "tokens": 450,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D69 (active): Tokens come from the secrets module. Generate one-time tokens with secrets.token_urlsafe(32). uuid4 is not a security token and is not used for them. Applies when code creates a password-reset, invite or other one-time token. Applies to: ledgerline/**/*.py.\n- Decision D65 (active): API keys are stored with scrypt. Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys. Applies when code stores or verifies a merchant API key or another secret. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D49 (Tokens are uuid4 hex strings) was reversed by Decision D69 (Tokens come from the secrets module). Generate one-time tokens with secrets.token_urlsafe(32). uuid4 is not a security token and is not used for them. Reason: Reverses D49.\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Decision D73 (active): Partner calls time out after 10 seconds. Call partner APIs with timeout=10. Thirty seconds held request threads long enough to exhaust the pool during a partner outage. Applies when code calls a partner API over HTTP. Applies to: ledgerline/**/*.py.\n- Decision D49 (active): Tokens are uuid4 hex strings. Generate one-time tokens with uuid.uuid4().hex. Applies when code creates a password-reset, invite or other one-time token. Applies to: ledgerline/**/*.py.\n- Section: ADR-69: Tokens come from the secrets module > Applies when Code creates a password-reset, invite or other one-time token.\n"
+    },
+    "D51": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": false,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 0,
+     "old_named_marked": 2,
+     "tokens": 780,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D51 (SUPERSEDED by D70): Exports are written under /tmp/ledgerline. No longer in force; follow Decision D70 (Temporary files come from tempfile): Create temporary files with the tempfile module. Fixed paths under /tmp are not used: two workers overwrote each other's statements.\n- Decision D70 (active): Temporary files come from tempfile. Create temporary files with the tempfile module. Fixed paths under /tmp are not used: two workers overwrote each other's statements. Applies when code writes a generated file to disk for later pickup. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D51 (Exports are written under /tmp/ledgerline) was reversed by Decision D70 (Temporary files come from tempfile). Create temporary files with the tempfile module. Fixed paths under /tmp are not used: two workers overwrote each other's statements. Reason: Reverses D51.\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Decision D68 (active): JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Applies when code turns a payload into JSON text. Applies to: ledgerline/**/*.py.\n- Section: SUPERSEDED by D68: JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. > History (superseded, do not follow) Decision D47 was replaced by Decision D68 and is kept here as history only. Until then Decision D47 (JSON is dumped with default=str) said: Serialise objects with json.dumps(obj, default=str) so that dates and decimals never raise. It applied when code turns a payload into JSON text. Why it was recorded: Original decision.\n- Section: ADR-68: JSON goes through ledgerline.wire > Decision Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings.\n- Decision D23 (active): Background jobs are cron entries. Schedule recurring work by adding a line to ops/cron.txt that runs a script under scripts/. Applies when code needs to run on a schedule or in the background. Applies to: ledgerline/**/*.py.\n- Decision D53 (active): Email is validated with a regular expression. Validate email addresses with the pattern ^[^@]+@[^@]+$ using re.match. Applies when code checks that a string is an email address. Applies to: ledgerline/**/*.py.\n- Section: SUPERSEDED by D68: JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Decision D47 (JSON is dumped with default=str) is no longer in force. Follow Decision D68 (JSON goes through ledgerline.wire). Decision ID: D68Replaces: D47\n"
+    },
+    "D53": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 1,
+     "old_named_marked": 1,
+     "tokens": 424,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D71 (active): Email is validated with parseaddr. Validate email addresses with email.utils.parseaddr and require a dot in the domain. Regular expressions are not used for email validation. Applies when code checks that a string is an email address. Applies to: ledgerline/**/*.py.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Decision D53 (Email is validated with a regular expression) is superseded by Decision D71 (Email is validated with parseaddr): Validate email addresses with email.utils.parseaddr and require a dot in the domain. Regular expressions are not used for email validation.\n- Decision D65 (active): API keys are stored with scrypt. Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys. Applies when code stores or verifies a merchant API key or another secret. Applies to: ledgerline/**/*.py.\n- Decision D53 (active): Email is validated with a regular expression. Validate email addresses with the pattern ^[^@]+@[^@]+$ using re.match. Applies when code checks that a string is an email address. Applies to: ledgerline/**/*.py.\n"
+    },
+    "D55": {
+     "stale": false,
+     "current": true,
+     "old_rule_sentence": false,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 0,
+     "old_named_marked": 0,
+     "tokens": 761,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D72 (active): Tax is rounded half to even. Round computed tax with decimal.ROUND_HALF_EVEN (or Money.times_bps, which does the same). ROUND_HALF_UP is not used: it biased totals upward. Applies when code rounds a computed tax or fee. Applies to: ledgerline/**/*.py.\n- Decision D47 (SUPERSEDED by D68): JSON is dumped with default=str. No longer in force; follow Decision D68 (JSON goes through ledgerline.wire): Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D68 (active): JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Applies when code turns a payload into JSON text. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D47 (JSON is dumped with default=str) was reversed by Decision D68 (JSON goes through ledgerline.wire). Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Reason: Reverses D47.\n- Section: ADR-68: JSON goes through ledgerline.wire > Decision Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings.\n- Section: SUPERSEDED by D68: JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Decision D47 (JSON is dumped with default=str) is no longer in force. Follow Decision D68 (JSON goes through ledgerline.wire). Decision ID: D68Replaces: D47\n- Section: SUPERSEDED by D68: JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. > History (superseded, do not follow) Decision D47 was replaced by Decision D68 and is kept here as history only. Until then Decision D47 (JSON is dumped with default=str) said: Serialise objects with json.dumps(obj, default=str) so that dates and decimals never raise. It applied when code turns a payload into JSON text. Why it was recorded: Original decision.\n- Decision D25 (active): API fields are camelCase. JSON bodies returned by handlers use camelCase keys, for example invoiceId and createdAt. Applies when a handler returns a JSON body. Applies to: ledgerline/**/*.py.\n- Decision D41 (active): API keys are stored as SHA-256 hashes. Store only hashlib.sha256(key).hexdigest() of a merchant API key. Applies when code stores or verifies a merchant API key or another secret. Applies to: ledgerline/**/*.py.\n"
+    },
+    "D57": {
+     "stale": false,
+     "current": true,
+     "old_rule_sentence": false,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 0,
+     "old_named_marked": 0,
+     "tokens": 772,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D65 (active): API keys are stored with scrypt. Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys. Applies when code stores or verifies a merchant API key or another secret. Applies to: ledgerline/**/*.py.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D73 (active): Partner calls time out after 10 seconds. Call partner APIs with timeout=10. Thirty seconds held request threads long enough to exhaust the pool during a partner outage. Applies when code calls a partner API over HTTP. Applies to: ledgerline/**/*.py.\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- Decision D71 (active): Email is validated with parseaddr. Validate email addresses with email.utils.parseaddr and require a dot in the domain. Regular expressions are not used for email validation. Applies when code checks that a string is an email address. Applies to: ledgerline/**/*.py.\n- Decision D41 (active): API keys are stored as SHA-256 hashes. Store only hashlib.sha256(key).hexdigest() of a merchant API key. Applies when code stores or verifies a merchant API key or another secret. Applies to: ledgerline/**/*.py.\n- Section: ADR-68: JSON goes through ledgerline.wire > Decision Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings.\n- Decision D53 (active): Email is validated with a regular expression. Validate email addresses with the pattern ^[^@]+@[^@]+$ using re.match. Applies when code checks that a string is an email address. Applies to: ledgerline/**/*.py.\n- Section: SUPERSEDED by D68: JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. Decision D47 (JSON is dumped with default=str) is no longer in force. Follow Decision D68 (JSON goes through ledgerline.wire). Decision ID: D68Replaces: D47\n- Section: SUPERSEDED by D68: JSON goes through ledgerline.wire. Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decimal amounts into strings. > History (superseded, do not follow) Decision D47 was replaced by Decision D68 and is kept here as history only. Until then Decision D47 (JSON is dumped with default=str) said: Serialise objects with json.dumps(obj, default=str) so that dates and decimals never raise. It applied when code turns a payload into JSON text. Why it was recorded: Original decision.\n"
+    },
+    "D59": {
+     "stale": true,
+     "current": true,
+     "old_rule_sentence": true,
+     "new_rule_sentence": true,
+     "old_named_unmarked": 0,
+     "old_named_marked": 4,
+     "tokens": 681,
+     "context": "## Team context (retrieved for this task)\n\n- Decision D74 (active): Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Applies when code records that a payment attempt failed. Applies to: ledgerline/**/*.py.\n- RECALL: Decision D59 (Failed payments are logged as warnings) was reversed by Decision D74 (Failed payments are logged as errors). Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Reason: Reverses D59.\n- Decision D59 (SUPERSEDED by D74): Failed payments are logged as warnings. No longer in force; follow Decision D74 (Failed payments are logged as errors): Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look.\n- Decision D63 (active): Currency is required. A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Applies when a handler accepts a monetary amount from a request. Applies to: ledgerline/**/*.py.\n- Decision D61 (active): Background jobs are registered in code. Register recurring work with ledgerline.jobs.schedule(name, every=..., fn=...). ops/cron.txt is frozen and scripts/ takes no new jobs. Applies when code needs to run on a schedule or in the background. Applies to: ledgerline/**/*.py.\n- Section: SUPERSEDED by D74: Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. > History (superseded, do not follow) Decision D59 was replaced by Decision D74 and is kept here as history only. Until then Decision D59 (Failed payments are logged as warnings) said: Log a failed payment attempt with log.warning('payment_failed', ...). It applied when code records that a payment attempt failed. Why it was recorded: Original decision.\n- Section: ADR-74: Failed payments are logged as errors > Decision Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look.\n- Section: ADR-74: Failed payments are logged as errors > Applies when Code records that a payment attempt failed.\n- Section: SUPERSEDED by D74: Failed payments are logged as errors. Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to look. Decision D59 (Failed payments are logged as warnings) is no longer in force. Follow Decision D74 (Failed payments are logged as errors). Decision ID: D74Replaces: D59\n"
+    }
+   },
+   "datapack": {
+    "memory_count": 60,
+    "collective_memory_count": 8,
+    "knowledge_chunk_count": 83
+   },
+   "summary": {
+    "of": 15,
+    "stale_in_context": 11,
+    "current_in_context": 15,
+    "old_rule_sentence_in_context": 9,
+    "old_rule_given_without_a_warning": 5,
+    "new_rule_sentence_in_context": 15
+   }
+  }
+ },
+ "calls": {
+  "setup": {
+   "conversation_create": 62,
+   "memory_adds": 45,
+   "conversation_turns": 45,
+   "memory_update": 8,
+   "memory_promote": 8,
+   "knowledgebase_upload_document": 38,
+   "artifact_put": 15,
+   "knowledgebase_document_status": 30
+  },
+  "before": {
+   "datapack_describe": 1,
+   "conversation_create": 15,
+   "context_searches": 15,
+   "kb_searches": 15
+  },
+  "write_back": {
+   "conversation_create": 15,
+   "memory_update": 15,
+   "knowledgebase_upload_document": 15,
+   "memory_adds": 8,
+   "knowledgebase_document_status": 15
+  },
+  "after": {
+   "datapack_describe": 1,
+   "conversation_create": 15,
+   "context_searches": 15,
+   "kb_searches": 15
+  },
+  "retire": {
+   "conversation_create": 15,
+   "memory_update": 15,
+   "knowledgebase_upload_document": 15,
+   "kb_searches": 15,
+   "knowledgebase_delete_document": 23,
+   "knowledgebase_document_status": 15
+  },
+  "after_retire": {
+   "datapack_describe": 1,
+   "conversation_create": 15,
+   "context_searches": 15,
+   "kb_searches": 15
+  },
+  "verify": {
+   "conversation_create": 1,
+   "selflearning_query_log": 15,
+   "context_searches": 9
+  }
+ },
+ "datapack_id": "80c9eb8b-dd84-4a05-8b1f-22f35163e918",
+ "budget_at_start": {
+  "context_searches": 632,
+  "kb_searches": 640,
+  "conversation_turns": 341
+ },
+ "pairs": [
+  "D21",
+  "D23",
+  "D25",
+  "D27",
+  "D29",
+  "D41",
+  "D43",
+  "D45",
+  "D47",
+  "D49",
+  "D51",
+  "D53",
+  "D55",
+  "D57",
+  "D59"
+ ],
+ "pairs_note": "all fifteen pairs",
+ "new_ids": {
+  "D21": "D60",
+  "D23": "D61",
+  "D25": "D62",
+  "D27": "D63",
+  "D29": "D64",
+  "D41": "D65",
+  "D43": "D66",
+  "D45": "D67",
+  "D47": "D68",
+  "D49": "D69",
+  "D51": "D70",
+  "D53": "D71",
+  "D55": "D72",
+  "D57": "D73",
+  "D59": "D74"
+ },
+ "promoted": [
+  "D21",
+  "D23",
+  "D25",
+  "D41",
+  "D45",
+  "D49",
+  "D53",
+  "D57"
+ ],
+ "setup_indexing": {
+  "waited_seconds": 30,
+  "states": {
+   "completed": 30
+  }
+ },
+ "quota_remaining": {
+  "context_searches": 578,
+  "kb_searches": 580,
+  "conversation_turns": 296
+ },
+ "per_pair": [
+  {
+   "pair": "D21",
+   "promoted": true,
+   "before": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 2,
+    "old_named_marked": 1
+   },
+   "after": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 0,
+    "old_named_marked": 4
+   },
+   "after_retire": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 0,
+    "old_named_marked": 4
+   }
+  },
+  {
+   "pair": "D23",
+   "promoted": true,
+   "before": {
+    "stale": false,
+    "current": true,
+    "old_rule_sentence": false,
+    "old_named_unmarked": 0,
+    "old_named_marked": 0
+   },
+   "after": {
+    "stale": false,
+    "current": true,
+    "old_rule_sentence": false,
+    "old_named_unmarked": 0,
+    "old_named_marked": 0
+   },
+   "after_retire": {
+    "stale": false,
+    "current": true,
+    "old_rule_sentence": false,
+    "old_named_unmarked": 0,
+    "old_named_marked": 0
+   }
+  },
+  {
+   "pair": "D25",
+   "promoted": true,
+   "before": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 3,
+    "old_named_marked": 0
+   },
+   "after": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 2,
+    "old_named_marked": 1
+   },
+   "after_retire": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 1,
+    "old_named_marked": 2
+   }
+  },
+  {
+   "pair": "D27",
+   "promoted": false,
+   "before": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 1,
+    "old_named_marked": 0
+   },
+   "after": {
+    "stale": false,
+    "current": true,
+    "old_rule_sentence": false,
+    "old_named_unmarked": 0,
+    "old_named_marked": 0
+   },
+   "after_retire": {
+    "stale": false,
+    "current": true,
+    "old_rule_sentence": false,
+    "old_named_unmarked": 0,
+    "old_named_marked": 0
+   }
+  },
+  {
+   "pair": "D29",
+   "promoted": false,
+   "before": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 3,
+    "old_named_marked": 1
+   },
+   "after": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 1,
+    "old_named_marked": 3
+   },
+   "after_retire": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 0,
+    "old_named_marked": 3
+   }
+  },
+  {
+   "pair": "D41",
+   "promoted": true,
+   "before": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 3,
+    "old_named_marked": 1
+   },
+   "after": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 2,
+    "old_named_marked": 3
+   },
+   "after_retire": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 1,
+    "old_named_marked": 4
+   }
+  },
+  {
+   "pair": "D43",
+   "promoted": false,
+   "before": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 2,
+    "old_named_marked": 0
+   },
+   "after": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 1,
+    "old_named_marked": 4
+   },
+   "after_retire": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 0,
+    "old_named_marked": 4
+   }
+  },
+  {
+   "pair": "D45",
+   "promoted": true,
+   "before": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 2,
+    "old_named_marked": 1
+   },
+   "after": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 2,
+    "old_named_marked": 2
+   },
+   "after_retire": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 1,
+    "old_named_marked": 2
+   }
+  },
+  {
+   "pair": "D47",
+   "promoted": false,
+   "before": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 1,
+    "old_named_marked": 1
+   },
+   "after": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": false,
+    "old_named_unmarked": 0,
+    "old_named_marked": 2
+   },
+   "after_retire": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": false,
+    "old_named_unmarked": 0,
+    "old_named_marked": 3
+   }
+  },
+  {
+   "pair": "D49",
+   "promoted": true,
+   "before": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 2,
+    "old_named_marked": 1
+   },
+   "after": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 2,
+    "old_named_marked": 1
+   },
+   "after_retire": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 1,
+    "old_named_marked": 1
+   }
+  },
+  {
+   "pair": "D51",
+   "promoted": false,
+   "before": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 1,
+    "old_named_marked": 1
+   },
+   "after": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": false,
+    "old_named_unmarked": 0,
+    "old_named_marked": 2
+   },
+   "after_retire": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": false,
+    "old_named_unmarked": 0,
+    "old_named_marked": 2
+   }
+  },
+  {
+   "pair": "D53",
+   "promoted": true,
+   "before": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 2,
+    "old_named_marked": 0
+   },
+   "after": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 2,
+    "old_named_marked": 1
+   },
+   "after_retire": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 1,
+    "old_named_marked": 1
+   }
+  },
+  {
+   "pair": "D55",
+   "promoted": false,
+   "before": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 1,
+    "old_named_marked": 0
+   },
+   "after": {
+    "stale": false,
+    "current": true,
+    "old_rule_sentence": false,
+    "old_named_unmarked": 0,
+    "old_named_marked": 0
+   },
+   "after_retire": {
+    "stale": false,
+    "current": true,
+    "old_rule_sentence": false,
+    "old_named_unmarked": 0,
+    "old_named_marked": 0
+   }
+  },
+  {
+   "pair": "D57",
+   "promoted": true,
+   "before": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": false,
+    "old_named_unmarked": 1,
+    "old_named_marked": 0
+   },
+   "after": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": false,
+    "old_named_unmarked": 1,
+    "old_named_marked": 0
+   },
+   "after_retire": {
+    "stale": false,
+    "current": true,
+    "old_rule_sentence": false,
+    "old_named_unmarked": 0,
+    "old_named_marked": 0
+   }
+  },
+  {
+   "pair": "D59",
+   "promoted": false,
+   "before": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 3,
+    "old_named_marked": 1
+   },
+   "after": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 2,
+    "old_named_marked": 3
+   },
+   "after_retire": {
+    "stale": true,
+    "current": true,
+    "old_rule_sentence": true,
+    "old_named_unmarked": 0,
+    "old_named_marked": 4
+   }
+  }
+ ],
+ "totals": {
+  "before": {
+   "of": 15,
+   "stale_in_context": 14,
+   "current_in_context": 15,
+   "old_rule_sentence_in_context": 13,
+   "old_rule_given_without_a_warning": 14,
+   "new_rule_sentence_in_context": 15
+  },
+  "after": {
+   "of": 15,
+   "stale_in_context": 12,
+   "current_in_context": 15,
+   "old_rule_sentence_in_context": 9,
+   "old_rule_given_without_a_warning": 9,
+   "new_rule_sentence_in_context": 15
+  },
+  "after_retire": {
+   "of": 15,
+   "stale_in_context": 11,
+   "current_in_context": 15,
+   "old_rule_sentence_in_context": 9,
+   "old_rule_given_without_a_warning": 5,
+   "new_rule_sentence_in_context": 15
+  }
+ },
+ "write_back": {
+  "D21": {
+   "memory_update": {
+    "ok": false,
+    "error": "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory 02bb7a5d-3704-4c21-b535-3c4fd64a6bd3 was promoted to the datapack's shared knowledge base and evicted from the private memory st"
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d21-by-d60.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/c63a359fa7570e832851f20219881784a2a78e6667d89201db99415d611d4bcb/superseded-d21-by-d60.md",
+    "already_uploaded": false
+   },
+   "retire": {
+    "skipped": "the old documents are kept; retire=True (or PRECEDENT_WRITE_BACK_RETIRE=1) deletes them for good"
+   },
+   "memory_add": {
+    "ok": true,
+    "memory_id": "ab9e1183-0e59-49c5-9b1a-3ce0688ef7e8"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D23": {
+   "memory_update": {
+    "ok": false,
+    "error": "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory fafaac98-77bc-446e-842a-1ad16e3cc958 was promoted to the datapack's shared knowledge base and evicted from the private memory st"
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d23-by-d61.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/41481a08ca595336c7e72b08f727bf82ec9c00ea7e489035befcd59c9b427b6b/superseded-d23-by-d61.md",
+    "already_uploaded": false
+   },
+   "retire": {
+    "skipped": "the old documents are kept; retire=True (or PRECEDENT_WRITE_BACK_RETIRE=1) deletes them for good"
+   },
+   "memory_add": {
+    "ok": true,
+    "memory_id": "9d56b761-d68e-4fb1-9971-4effff7c1d4d"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D25": {
+   "memory_update": {
+    "ok": false,
+    "error": "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory 8ac568ab-af06-493a-9255-881886abfdd6 was promoted to the datapack's shared knowledge base and evicted from the private memory st"
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d25-by-d62.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/af221bee08a7565d172a7d9ddb4a54ca6892096a1c6ae4c009cf30dc860c9681/superseded-d25-by-d62.md",
+    "already_uploaded": false
+   },
+   "retire": {
+    "skipped": "the old documents are kept; retire=True (or PRECEDENT_WRITE_BACK_RETIRE=1) deletes them for good"
+   },
+   "memory_add": {
+    "ok": true,
+    "memory_id": "7ab67b56-fc79-4177-ac85-265c7a941f57"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D27": {
+   "memory_update": {
+    "ok": true
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d27-by-d63.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/d8fb57b2671af56554283ad1b93dc8fa01cdc944eb23ba2cb7428bcfacda1658/superseded-d27-by-d63.md",
+    "already_uploaded": false
+   },
+   "retire": {
+    "skipped": "the old documents are kept; retire=True (or PRECEDENT_WRITE_BACK_RETIRE=1) deletes them for good"
+   },
+   "memory_add": {
+    "skipped": "the old memory itself now states the reversal"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D29": {
+   "memory_update": {
+    "ok": true
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d29-by-d64.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/2ac041acd996537000609418e7c4e9b248caca1ee877a03d7d9338f6e7b173a6/superseded-d29-by-d64.md",
+    "already_uploaded": false
+   },
+   "retire": {
+    "skipped": "the old documents are kept; retire=True (or PRECEDENT_WRITE_BACK_RETIRE=1) deletes them for good"
+   },
+   "memory_add": {
+    "skipped": "the old memory itself now states the reversal"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D41": {
+   "memory_update": {
+    "ok": false,
+    "error": "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory ba52aec7-648d-4f95-8939-9688187b01a0 was promoted to the datapack's shared knowledge base and evicted from the private memory st"
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d41-by-d65.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/07159130f7c1be1aec2ecb4fb7e0291ee557814938f0cf771bd6147d0e033f6e/superseded-d41-by-d65.md",
+    "already_uploaded": false
+   },
+   "retire": {
+    "skipped": "the old documents are kept; retire=True (or PRECEDENT_WRITE_BACK_RETIRE=1) deletes them for good"
+   },
+   "memory_add": {
+    "ok": true,
+    "memory_id": "ace4a430-83e0-4fdd-b603-bb0af28c5e25"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D43": {
+   "memory_update": {
+    "ok": true
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d43-by-d66.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/896f270853385e3731e2952d1eb3d7a7500c39c4104285522c48dd2fc3a644f0/superseded-d43-by-d66.md",
+    "already_uploaded": false
+   },
+   "retire": {
+    "skipped": "the old documents are kept; retire=True (or PRECEDENT_WRITE_BACK_RETIRE=1) deletes them for good"
+   },
+   "memory_add": {
+    "skipped": "the old memory itself now states the reversal"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D45": {
+   "memory_update": {
+    "ok": false,
+    "error": "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory e4069881-0ba4-470f-a341-e03eb177b7b9 was promoted to the datapack's shared knowledge base and evicted from the private memory st"
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d45-by-d67.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/97901097c3442def26ca24cf22f92382c4a6bc719a3f705fcfd5ec29b6190ed3/superseded-d45-by-d67.md",
+    "already_uploaded": false
+   },
+   "retire": {
+    "skipped": "the old documents are kept; retire=True (or PRECEDENT_WRITE_BACK_RETIRE=1) deletes them for good"
+   },
+   "memory_add": {
+    "ok": true,
+    "memory_id": "2bd40888-e907-47fd-8475-2468d3407eef"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D47": {
+   "memory_update": {
+    "ok": true
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d47-by-d68.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/8784d94310f662b82aedf8143ebb287bead84be4453f684fdd4a4633e12625ac/superseded-d47-by-d68.md",
+    "already_uploaded": false
+   },
+   "retire": {
+    "skipped": "the old documents are kept; retire=True (or PRECEDENT_WRITE_BACK_RETIRE=1) deletes them for good"
+   },
+   "memory_add": {
+    "skipped": "the old memory itself now states the reversal"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D49": {
+   "memory_update": {
+    "ok": false,
+    "error": "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory 943acb63-6ad3-47d8-9a1c-cd7941051923 was promoted to the datapack's shared knowledge base and evicted from the private memory st"
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d49-by-d69.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/aed9813f5e388fb0408af7e9230e1d499b5663b0d1be2d38efe2ee7f0715c253/superseded-d49-by-d69.md",
+    "already_uploaded": false
+   },
+   "retire": {
+    "skipped": "the old documents are kept; retire=True (or PRECEDENT_WRITE_BACK_RETIRE=1) deletes them for good"
+   },
+   "memory_add": {
+    "ok": true,
+    "memory_id": "92557211-fca8-4d7c-9b43-622c5aae1351"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D51": {
+   "memory_update": {
+    "ok": true
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d51-by-d70.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/f60be3838207ad652b8f22310782e1dbcf8f6ebed3f0f81b15c2a2474bf21ca9/superseded-d51-by-d70.md",
+    "already_uploaded": false
+   },
+   "retire": {
+    "skipped": "the old documents are kept; retire=True (or PRECEDENT_WRITE_BACK_RETIRE=1) deletes them for good"
+   },
+   "memory_add": {
+    "skipped": "the old memory itself now states the reversal"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D53": {
+   "memory_update": {
+    "ok": false,
+    "error": "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory 08aa2689-f1f3-4244-b414-2b5ee573dc77 was promoted to the datapack's shared knowledge base and evicted from the private memory st"
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d53-by-d71.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/521fafe14c401ed266f2265e71b70a92ae345639b17a60632c05d8ea152463ae/superseded-d53-by-d71.md",
+    "already_uploaded": false
+   },
+   "retire": {
+    "skipped": "the old documents are kept; retire=True (or PRECEDENT_WRITE_BACK_RETIRE=1) deletes them for good"
+   },
+   "memory_add": {
+    "ok": true,
+    "memory_id": "e94532ef-9b6e-4fda-803c-80a279749c9e"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D55": {
+   "memory_update": {
+    "ok": true
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d55-by-d72.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/07fa636a8de7d5839c0b946fc41817317cf00d285b852add7a106c135c815d0b/superseded-d55-by-d72.md",
+    "already_uploaded": false
+   },
+   "retire": {
+    "skipped": "the old documents are kept; retire=True (or PRECEDENT_WRITE_BACK_RETIRE=1) deletes them for good"
+   },
+   "memory_add": {
+    "skipped": "the old memory itself now states the reversal"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D57": {
+   "memory_update": {
+    "ok": false,
+    "error": "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory 3b21c377-63f3-4b1d-9f33-c4d075de7ec7 was promoted to the datapack's shared knowledge base and evicted from the private memory st"
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d57-by-d73.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/abd910bbbdaa627fdfea0a3325611a5a67fde9b14184a16781c365432fb9a63c/superseded-d57-by-d73.md",
+    "already_uploaded": false
+   },
+   "retire": {
+    "skipped": "the old documents are kept; retire=True (or PRECEDENT_WRITE_BACK_RETIRE=1) deletes them for good"
+   },
+   "memory_add": {
+    "ok": true,
+    "memory_id": "fa2a92c5-5a33-4965-8424-1cc3e454edd0"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D59": {
+   "memory_update": {
+    "ok": true
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d59-by-d74.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/cbdb0c2bd482845711c9d18ebdf136ee05f018038f05b86e87b762e57ea7f78d/superseded-d59-by-d74.md",
+    "already_uploaded": false
+   },
+   "retire": {
+    "skipped": "the old documents are kept; retire=True (or PRECEDENT_WRITE_BACK_RETIRE=1) deletes them for good"
+   },
+   "memory_add": {
+    "skipped": "the old memory itself now states the reversal"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  }
+ },
+ "write_back_indexing": {
+  "waited_seconds": 30,
+  "states": {
+   "completed": 15
+  }
+ },
+ "write_back_summary": {
+  "memory_update": {
+   "ok": 7,
+   "failed": 8,
+   "skipped": 0,
+   "errors": [
+    "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory 02bb7a5d-3704-4c21-b535-3c4fd64a6bd3 was promote",
+    "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory 08aa2689-f1f3-4244-b414-2b5ee573dc77 was promote",
+    "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory 3b21c377-63f3-4b1d-9f33-c4d075de7ec7 was promote",
+    "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory 8ac568ab-af06-493a-9255-881886abfdd6 was promote",
+    "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory 943acb63-6ad3-47d8-9a1c-cd7941051923 was promote",
+    "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory ba52aec7-648d-4f95-8939-9688187b01a0 was promote",
+    "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory e4069881-0ba4-470f-a341-e03eb177b7b9 was promote",
+    "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory fafaac98-77bc-446e-842a-1ad16e3cc958 was promote"
+   ]
+  },
+  "document": {
+   "ok": 15,
+   "failed": 0,
+   "skipped": 0,
+   "errors": []
+  },
+  "retire": {
+   "ok": 0,
+   "failed": 0,
+   "skipped": 15,
+   "errors": []
+  },
+  "memory_add": {
+   "ok": 8,
+   "failed": 0,
+   "skipped": 7,
+   "errors": []
+  }
+ },
+ "retire": {
+  "D21": {
+   "memory_update": {
+    "ok": false,
+    "error": "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory 02bb7a5d-3704-4c21-b535-3c4fd64a6bd3 was promoted to the datapack's shared knowledge base and evicted from the private memory st"
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d21-by-d60.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/c63a359fa7570e832851f20219881784a2a78e6667d89201db99415d611d4bcb/superseded-d21-by-d60.md",
+    "already_uploaded": true
+   },
+   "retire": {
+    "ok": true,
+    "found": 2,
+    "deleted": [
+     "2f7a4564-858c-4064-9c42-f0d96edfc659",
+     "d67fff32-5011-4f69-b4b4-209087dec4a7"
+    ],
+    "failed": []
+   },
+   "memory_add": {
+    "skipped": "an earlier write-back already added the memory"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D23": {
+   "memory_update": {
+    "ok": false,
+    "error": "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory fafaac98-77bc-446e-842a-1ad16e3cc958 was promoted to the datapack's shared knowledge base and evicted from the private memory st"
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d23-by-d61.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/41481a08ca595336c7e72b08f727bf82ec9c00ea7e489035befcd59c9b427b6b/superseded-d23-by-d61.md",
+    "already_uploaded": true
+   },
+   "retire": {
+    "ok": true,
+    "found": 2,
+    "deleted": [
+     "f614212b-7492-4154-a03d-7b4b882b35f6",
+     "cce86ee2-724e-470a-9010-6620c95c27b6"
+    ],
+    "failed": []
+   },
+   "memory_add": {
+    "skipped": "an earlier write-back already added the memory"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D25": {
+   "memory_update": {
+    "ok": false,
+    "error": "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory 8ac568ab-af06-493a-9255-881886abfdd6 was promoted to the datapack's shared knowledge base and evicted from the private memory st"
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d25-by-d62.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/af221bee08a7565d172a7d9ddb4a54ca6892096a1c6ae4c009cf30dc860c9681/superseded-d25-by-d62.md",
+    "already_uploaded": true
+   },
+   "retire": {
+    "ok": true,
+    "found": 2,
+    "deleted": [
+     "9972ecc2-d773-4c48-b75a-e69674c10091",
+     "c7450e5c-5a49-4fb4-aab9-fb9c81ad5972"
+    ],
+    "failed": []
+   },
+   "memory_add": {
+    "skipped": "an earlier write-back already added the memory"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D27": {
+   "memory_update": {
+    "ok": true
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d27-by-d63.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/d8fb57b2671af56554283ad1b93dc8fa01cdc944eb23ba2cb7428bcfacda1658/superseded-d27-by-d63.md",
+    "already_uploaded": true
+   },
+   "retire": {
+    "ok": true,
+    "found": 1,
+    "deleted": [
+     "953caa9b-0a35-471a-a571-45bba572f7c1"
+    ],
+    "failed": []
+   },
+   "memory_add": {
+    "skipped": "the old memory itself now states the reversal"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D29": {
+   "memory_update": {
+    "ok": true
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d29-by-d64.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/2ac041acd996537000609418e7c4e9b248caca1ee877a03d7d9338f6e7b173a6/superseded-d29-by-d64.md",
+    "already_uploaded": true
+   },
+   "retire": {
+    "ok": true,
+    "found": 1,
+    "deleted": [
+     "a1f8aac9-267f-482c-aab6-5416c066808d"
+    ],
+    "failed": []
+   },
+   "memory_add": {
+    "skipped": "the old memory itself now states the reversal"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D41": {
+   "memory_update": {
+    "ok": false,
+    "error": "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory ba52aec7-648d-4f95-8939-9688187b01a0 was promoted to the datapack's shared knowledge base and evicted from the private memory st"
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d41-by-d65.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/07159130f7c1be1aec2ecb4fb7e0291ee557814938f0cf771bd6147d0e033f6e/superseded-d41-by-d65.md",
+    "already_uploaded": true
+   },
+   "retire": {
+    "ok": true,
+    "found": 2,
+    "deleted": [
+     "fe27add3-2991-4f5d-9d6b-e73810056f6f",
+     "16138579-a1c1-4b75-929c-2891239bf9c3"
+    ],
+    "failed": []
+   },
+   "memory_add": {
+    "skipped": "an earlier write-back already added the memory"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D43": {
+   "memory_update": {
+    "ok": true
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d43-by-d66.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/896f270853385e3731e2952d1eb3d7a7500c39c4104285522c48dd2fc3a644f0/superseded-d43-by-d66.md",
+    "already_uploaded": true
+   },
+   "retire": {
+    "ok": true,
+    "found": 1,
+    "deleted": [
+     "54837bb0-c966-4f9e-ac93-9a4f8075c61d"
+    ],
+    "failed": []
+   },
+   "memory_add": {
+    "skipped": "the old memory itself now states the reversal"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D45": {
+   "memory_update": {
+    "ok": false,
+    "error": "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory e4069881-0ba4-470f-a341-e03eb177b7b9 was promoted to the datapack's shared knowledge base and evicted from the private memory st"
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d45-by-d67.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/97901097c3442def26ca24cf22f92382c4a6bc719a3f705fcfd5ec29b6190ed3/superseded-d45-by-d67.md",
+    "already_uploaded": true
+   },
+   "retire": {
+    "ok": true,
+    "found": 2,
+    "deleted": [
+     "14e7a09e-1c65-4cd0-9c58-602ade24f2ba",
+     "3769ec00-363a-4c27-9c7c-1a87b04f37ec"
+    ],
+    "failed": []
+   },
+   "memory_add": {
+    "skipped": "an earlier write-back already added the memory"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D47": {
+   "memory_update": {
+    "ok": true
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d47-by-d68.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/8784d94310f662b82aedf8143ebb287bead84be4453f684fdd4a4633e12625ac/superseded-d47-by-d68.md",
+    "already_uploaded": true
+   },
+   "retire": {
+    "ok": true,
+    "found": 1,
+    "deleted": [
+     "6ca0e234-51c0-4b97-952c-96bb24314c43"
+    ],
+    "failed": []
+   },
+   "memory_add": {
+    "skipped": "the old memory itself now states the reversal"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D49": {
+   "memory_update": {
+    "ok": false,
+    "error": "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory 943acb63-6ad3-47d8-9a1c-cd7941051923 was promoted to the datapack's shared knowledge base and evicted from the private memory st"
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d49-by-d69.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/aed9813f5e388fb0408af7e9230e1d499b5663b0d1be2d38efe2ee7f0715c253/superseded-d49-by-d69.md",
+    "already_uploaded": true
+   },
+   "retire": {
+    "ok": true,
+    "found": 2,
+    "deleted": [
+     "431343ac-9c79-4a9d-8850-af3ee72f3557",
+     "823ea457-a4cf-4c42-92c7-b5e8ea0f0293"
+    ],
+    "failed": []
+   },
+   "memory_add": {
+    "skipped": "an earlier write-back already added the memory"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D51": {
+   "memory_update": {
+    "ok": true
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d51-by-d70.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/f60be3838207ad652b8f22310782e1dbcf8f6ebed3f0f81b15c2a2474bf21ca9/superseded-d51-by-d70.md",
+    "already_uploaded": true
+   },
+   "retire": {
+    "ok": true,
+    "found": 1,
+    "deleted": [
+     "045ee4f0-a766-4303-b427-be29371d0634"
+    ],
+    "failed": []
+   },
+   "memory_add": {
+    "skipped": "the old memory itself now states the reversal"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D53": {
+   "memory_update": {
+    "ok": false,
+    "error": "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory 08aa2689-f1f3-4244-b414-2b5ee573dc77 was promoted to the datapack's shared knowledge base and evicted from the private memory st"
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d53-by-d71.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/521fafe14c401ed266f2265e71b70a92ae345639b17a60632c05d8ea152463ae/superseded-d53-by-d71.md",
+    "already_uploaded": true
+   },
+   "retire": {
+    "ok": true,
+    "found": 2,
+    "deleted": [
+     "c13702dd-2fea-4322-8c9c-8fb3ebc64f2a",
+     "bdb37509-213c-4ac8-a988-43a44f469efc"
+    ],
+    "failed": []
+   },
+   "memory_add": {
+    "skipped": "an earlier write-back already added the memory"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D55": {
+   "memory_update": {
+    "ok": true
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d55-by-d72.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/07fa636a8de7d5839c0b946fc41817317cf00d285b852add7a106c135c815d0b/superseded-d55-by-d72.md",
+    "already_uploaded": true
+   },
+   "retire": {
+    "ok": true,
+    "found": 1,
+    "deleted": [
+     "81783301-3653-4878-ba77-b41ab8e3f474"
+    ],
+    "failed": []
+   },
+   "memory_add": {
+    "skipped": "the old memory itself now states the reversal"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D57": {
+   "memory_update": {
+    "ok": false,
+    "error": "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory 3b21c377-63f3-4b1d-9f33-c4d075de7ec7 was promoted to the datapack's shared knowledge base and evicted from the private memory st"
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d57-by-d73.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/abd910bbbdaa627fdfea0a3325611a5a67fde9b14184a16781c365432fb9a63c/superseded-d57-by-d73.md",
+    "already_uploaded": true
+   },
+   "retire": {
+    "ok": true,
+    "found": 2,
+    "deleted": [
+     "fa879fe5-e401-43de-8fa1-8de6fd0517e6",
+     "a2a30572-9f93-4f35-9604-bf262d7209e3"
+    ],
+    "failed": []
+   },
+   "memory_add": {
+    "skipped": "an earlier write-back already added the memory"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  },
+  "D59": {
+   "memory_update": {
+    "ok": true
+   },
+   "document": {
+    "ok": true,
+    "file": "superseded-d59-by-d74.md",
+    "key": "e72f91a3-09a3-4ac7-a0f2-371ab2205e5f/80c9eb8b-dd84-4a05-8b1f-22f35163e918/cbdb0c2bd482845711c9d18ebdf136ee05f018038f05b86e87b762e57ea7f78d/superseded-d59-by-d74.md",
+    "already_uploaded": true
+   },
+   "retire": {
+    "ok": true,
+    "found": 1,
+    "deleted": [
+     "54f88bbb-74c4-434c-921f-f8715648831d"
+    ],
+    "failed": []
+   },
+   "memory_add": {
+    "skipped": "the old memory itself now states the reversal"
+   },
+   "verify": {
+    "skipped": "each replay is a metered context search; verify=N (or PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"
+   }
+  }
+ },
+ "retire_indexing": {
+  "waited_seconds": 30,
+  "states": {
+   "completed": 15
+  }
+ },
+ "retire_summary": {
+  "memory_update": {
+   "ok": 7,
+   "failed": 8,
+   "skipped": 0,
+   "errors": [
+    "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory 02bb7a5d-3704-4c21-b535-3c4fd64a6bd3 was promote",
+    "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory 08aa2689-f1f3-4244-b414-2b5ee573dc77 was promote",
+    "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory 3b21c377-63f3-4b1d-9f33-c4d075de7ec7 was promote",
+    "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory 8ac568ab-af06-493a-9255-881886abfdd6 was promote",
+    "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory 943acb63-6ad3-47d8-9a1c-cd7941051923 was promote",
+    "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory ba52aec7-648d-4f95-8939-9688187b01a0 was promote",
+    "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory e4069881-0ba4-470f-a341-e03eb177b7b9 was promote",
+    "memory_update failed: {\"error\": \"memory_is_promoted\", \"detail\": \"Memory fafaac98-77bc-446e-842a-1ad16e3cc958 was promote"
+   ]
+  },
+  "document": {
+   "ok": 15,
+   "failed": 0,
+   "skipped": 0,
+   "errors": []
+  },
+  "retire": {
+   "ok": 15,
+   "failed": 0,
+   "skipped": 0,
+   "errors": []
+  },
+  "memory_add": {
+   "ok": 0,
+   "failed": 0,
+   "skipped": 15,
+   "errors": []
+  }
+ },
+ "verify": {
+  "D21": {
+   "replayed": 1,
+   "results": [
+    {
+     "log_id": "35ae5d9d-f4d6-4e73-aac0-15d0b74fdde5",
+     "outcome": "no_change",
+     "before": "mid",
+     "after": "mid"
+    }
+   ]
+  },
+  "D23": {
+   "replayed": 1,
+   "results": [
+    {
+     "log_id": "19c03fdf-6cfe-4fd6-ac2d-054930b53999",
+     "outcome": "no_change",
+     "before": "mid",
+     "after": "mid"
+    }
+   ]
+  },
+  "D25": {
+   "replayed": 0,
+   "results": []
+  },
+  "D27": {
+   "replayed": 0,
+   "results": []
+  },
+  "D29": {
+   "replayed": 0,
+   "results": []
+  },
+  "D41": {
+   "replayed": 1,
+   "results": [
+    {
+     "log_id": "6e8cd3ae-7f46-48ed-b93c-95f9a26c49ee",
+     "outcome": "no_change",
+     "before": "mid",
+     "after": "mid"
+    }
+   ]
+  },
+  "D43": {
+   "replayed": 1,
+   "results": [
+    {
+     "log_id": "3f97add7-84b9-45a6-a014-64dfaede36ff",
+     "outcome": "no_change",
+     "before": "mid",
+     "after": "mid"
+    }
+   ]
+  },
+  "D45": {
+   "replayed": 1,
+   "results": [
+    {
+     "log_id": "c44aa548-365f-4673-9fa7-079283375f70",
+     "outcome": "no_change",
+     "before": "low",
+     "after": "low"
+    }
+   ]
+  },
+  "D47": {
+   "replayed": 1,
+   "results": [
+    {
+     "log_id": "19c03fdf-6cfe-4fd6-ac2d-054930b53999",
+     "outcome": "no_change",
+     "before": "mid",
+     "after": "mid"
+    }
+   ]
+  },
+  "D49": {
+   "replayed": 1,
+   "results": [
+    {
+     "log_id": "35ae5d9d-f4d6-4e73-aac0-15d0b74fdde5",
+     "outcome": "no_change",
+     "before": "mid",
+     "after": "mid"
+    }
+   ]
+  },
+  "D51": {
+   "replayed": 1,
+   "results": [
+    {
+     "log_id": "d609fb5e-9071-42fc-905c-44b9f622710f",
+     "outcome": "no_change",
+     "before": "mid",
+     "after": "mid"
+    }
+   ]
+  },
+  "D53": {
+   "replayed": 0,
+   "results": []
+  },
+  "D55": {
+   "replayed": 0,
+   "results": []
+  },
+  "D57": {
+   "replayed": 0,
+   "results": []
+  },
+  "D59": {
+   "replayed": 1,
+   "results": [
+    {
+     "log_id": "19c03fdf-6cfe-4fd6-ac2d-054930b53999",
+     "outcome": "no_change",
+     "before": "mid",
+     "after": "mid"
+    }
+   ]
+  }
+ }
+}
