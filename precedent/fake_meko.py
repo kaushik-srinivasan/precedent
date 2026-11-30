@@ -125,6 +125,9 @@ class FakeMeko:
         return {"conversations": [{k: c[k] for k in ("id", "agent_id", "title")}
                                   for c in self.s["conversations"].values()]}
 
+    def _memory_get_by_id(self, a):
+        return self.s["memories"].get(a["memory_id"]) or {}
+
     def _track_token_usage(self, a):
         self._conv(a["conversation_id"])["token_usage"].append(
             {k: a.get(k) for k in ("name", "input_tokens", "output_tokens", "model")})

@@ -8,6 +8,7 @@
     precedent learn --title .. --rule ..  record a decision from a session
     precedent promote D16                 maintainer: make it law, share with the team
     precedent supersede D08 --title ..    replace a decision
+    precedent explain D12                 one decision: source session, history, who broke it
     precedent gaps [--verify LOG_ID]      Meko self-learning: what agents could not find
     precedent tidy                        drop memories Meko extracted from ticket turns
     precedent stats                       SQL metrics from the Postgres ledger
@@ -242,6 +243,12 @@ def cmd_ledger(p: Precedent, args) -> int:
     return 0
 
 
+def cmd_explain(p: Precedent, args) -> int:
+    x = p.explain(args.decision)
+    emit(args, x, p.render_explain(x))
+    return 0
+
+
 def cmd_stats(p: Precedent, args) -> int:
     s = p.stats()
     lines = [f"ledger: {s['ledger_backend']}",
@@ -337,6 +344,10 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("action", choices=["export", "import"])
     s.add_argument("file")
     s.set_defaults(fn=cmd_ledger)
+
+    s = sub.add_parser("explain", help="why a decision exists, who recorded it, who broke it")
+    s.add_argument("decision")
+    s.set_defaults(fn=cmd_explain)
 
     sub.add_parser("stats").set_defaults(fn=cmd_stats)
 

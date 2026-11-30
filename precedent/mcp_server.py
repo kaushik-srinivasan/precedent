@@ -49,6 +49,12 @@ TOOLS = [
                  "description": "Regexes that must not appear in added code."},
          "require": {"type": "array", "items": {"type": "string"}},
          "trigger": {"type": "string"}}}},
+    {"name": "precedent_explain",
+     "description": "Explain one team decision: what it says, which agent recorded it and in "
+                    "which session, what it replaced or was replaced by, how it is checked, who "
+                    "broke it, and the Meko traces to open.",
+     "inputSchema": {"type": "object", "required": ["decision"], "properties": {
+         "decision": {"type": "string", "description": "Decision id, e.g. D12."}}}},
     {"name": "precedent_stats",
      "description": "Team memory metrics from the Postgres ledger: tokens saved, repeat mistakes "
                     "per decision, review pass rate per agent.",
@@ -71,6 +77,8 @@ def handle_tool(p, name: str, a: dict) -> str:
                     require=a.get("require"), trigger=a.get("trigger"), origin=a.get("origin", ""),
                     when=a.get("when", ""))
         return f"Recorded {d['id']} (proposed): {d['title']}. Every agent's next brief includes it."
+    if name == "precedent_explain":
+        return p.render_explain(p.explain(a["decision"]))
     if name == "precedent_stats":
         return json.dumps(p.stats(), indent=2, default=str)
     raise ValueError(f"unknown tool {name}")

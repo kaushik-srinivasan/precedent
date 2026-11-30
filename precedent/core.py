@@ -460,6 +460,7 @@ class Precedent:
                        metadata=json.dumps({"decision_id": d["id"]}))
         self.ledger.upsert_decision(d, status=status, memory_id=mem_id, created_by=self.agent_id)
         self.ledger.event("learned", d["id"], self.agent_id, origin[:300])
+        self.ledger.event("trace", d["id"], self.agent_id, cid)
         d.update(status=status, memory_id=mem_id, conversation_id=cid)
         return d
 
@@ -617,6 +618,112 @@ class Precedent:
                        output_tokens=int(result.get("output_tokens") or 0),
                        model=str(result.get("model") or ""),
                        message_id=find_key(msg, "message_id"))
+
+    # -------------------------------------------------------------- explain
+    PORTAL = "https://cloud.mekodata.ai/datapacks/{dp}/conversations/{cid}"
+
+    def explain(self, decision_id: str) -> dict:
+        """Everything needed to answer "why did the agent do that?" for one decision:
+        what it says, who recorded it and in which session, what it replaced or was
+        replaced by, how it is checked, how often it was broken and by whom, and the
+        Meko traces to open."""
+        d = self.ledger.decision(decision_id)
+        if not d:
+            raise MekoError(f"unknown decision {decision_id}")
+        led = self.ledger
+        events = led.execute("SELECT kind, agent, detail, created_at FROM events WHERE ref = ?"
+                             " ORDER BY created_at", (decision_id,))
+        trace = next((e["detail"] for e in events if e["kind"] == "trace"), None)
+        if trace is None:
+            try:  # decisions recorded before traces were kept: find the session by its title
+                convs = self.meko.call("conversation_list", limit=200)
+                items = convs.get("conversations", convs) if isinstance(convs, dict) else convs
+                for c in items or []:
+                    if str(c.get("title", "")).startswith(f"decision {decision_id}:"):
+                        trace = c.get("id") or c.get("conversation_id")
+                        break
+            except MekoError:
+                trace = None
+        replaces = [r["id"] for r in led.execute(
+            "SELECT id FROM decisions WHERE superseded_by = ? ORDER BY id", (decision_id,))]
+        current = led.resolve(decision_id)
+        broken = led.execute(
+            """SELECT f.author_agent AS agent, COUNT(DISTINCT f.review_id) AS reviews,
+                      COUNT(*) AS findings FROM findings f WHERE f.decision_id = ?
+               GROUP BY f.author_agent ORDER BY COUNT(*) DESC""", (decision_id,))
+        last = led.execute(
+            """SELECT f.file, f.line, f.snippet, r.change_ref, r.conversation_id, r.artifact_hash,
+                      f.created_at FROM findings f JOIN reviews r ON r.id = f.review_id
+               WHERE f.decision_id = ? ORDER BY f.created_at DESC LIMIT 3""", (decision_id,))
+        briefs = led.execute("SELECT decision_ids, agent, conversation_id, created_at FROM briefs"
+                             " ORDER BY created_at DESC")
+        used = [b for b in briefs if decision_id in (b["decision_ids"] or [])]
+        dp = getattr(self.meko, "datapack_id", "") or ""
+
+        def link(cid):
+            return self.PORTAL.format(dp=dp, cid=str(cid).replace("-", "")) if cid else None
+
+        return {
+            "id": d["id"], "title": d["title"], "rule": d["rule"], "status": d["status"],
+            "applies_when": d.get("when") or "", "scope": d["scope"],
+            "recorded_by": d.get("created_by"), "recorded_at": d.get("created_at"),
+            "origin": d.get("origin") or "", "source_trace": link(trace),
+            "collective_memory": bool(d.get("collective")), "memory_id": d.get("memory_id"),
+            "document": d.get("kb_doc"),
+            "superseded_by": d.get("superseded_by"), "replaces": replaces,
+            "law_today": current["id"] if current else None,
+            "checks": {"ban": d["ban"], "require": d["require"], "trigger": d.get("trigger")},
+            "history": [{"when": e["created_at"][:16], "event": e["kind"], "by": e["agent"]}
+                        for e in events if e["kind"] != "trace"],
+            "broken_by": broken,
+            "recent_findings": [{"change": f["change_ref"], "where": f"{f['file']}:{f['line']}",
+                                 "code": f["snippet"], "review_trace": link(f["conversation_id"]),
+                                 "report_artifact": f["artifact_hash"]} for f in last],
+            "briefs_that_carried_it": len(used),
+            "last_brief": ({"agent": used[0]["agent"], "trace": link(used[0]["conversation_id"]),
+                            "when": used[0]["created_at"][:16]} if used else None),
+        }
+
+    @staticmethod
+    def render_explain(x: dict) -> str:
+        lines = [f"# {x['id']} {x['title']}", "", x["rule"], ""]
+        state = x["status"].upper()
+        if x["superseded_by"]:
+            state += f" - superseded by {x['superseded_by']} (law today: {x['law_today']})"
+        lines.append(f"Status       {state}"
+                     + ("  [collective memory]" if x["collective_memory"] else ""))
+        if x["replaces"]:
+            lines.append(f"Replaces     {', '.join(x['replaces'])}")
+        lines.append(f"Recorded by  {x['recorded_by']} on {str(x['recorded_at'])[:10]}")
+        if x["origin"]:
+            lines.append(f"Why          {x['origin']}")
+        if x["applies_when"]:
+            lines.append(f"Applies when {x['applies_when']}")
+        if x["source_trace"]:
+            lines.append(f"Source trace {x['source_trace']}")
+        chk = x["checks"]
+        if chk["ban"] or chk["require"]:
+            lines.append("Checked by   " + "; ".join(
+                ([f"must not match {p}" for p in chk["ban"]])
+                + ([f"must contain {p}" for p in chk["require"]])))
+        if x["history"]:
+            lines.append("History      " + "  ->  ".join(
+                f"{h['event']} by {h['by']} ({h['when'][5:]})" for h in x["history"]))
+        lines.append("")
+        if x["broken_by"]:
+            lines.append("Broken by    " + "; ".join(
+                f"{b['agent']}: {b['findings']} finding(s) in {b['reviews']} review(s)"
+                for b in x["broken_by"]))
+            for f in x["recent_findings"]:
+                lines.append(f"  {f['change']}  {f['where']}  {f['code'][:80]}")
+                if f["review_trace"]:
+                    lines.append(f"    review trace {f['review_trace']}")
+        else:
+            lines.append("Broken by    nobody yet")
+        lines.append(f"In briefs    {x['briefs_that_carried_it']} brief(s) carried it"
+                     + (f"; last for {x['last_brief']['agent']} ({x['last_brief']['when'][5:]})"
+                        f" {x['last_brief']['trace']}" if x["last_brief"] else ""))
+        return "\n".join(lines) + "\n"
 
     def stats(self) -> dict:
         return {"ledger_backend": self.ledger.backend,

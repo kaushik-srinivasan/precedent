@@ -271,3 +271,26 @@ def test_ledger_full_text_fills_a_brief_when_meko_returns_nothing(p):
     assert "D15" in b.decision_ids
     assert any("ledger full-text" in n for n in b.notes)
     assert p.ledger.lexical("zzz qqq") == []
+
+
+def test_explain_answers_why_in_one_screen(p):
+    claude = p.as_agent("claude_code:ledgerline")
+    d = claude.learn("Webhooks are HMAC-signed", "Every outgoing webhook carries a signature.",
+                     require=["X-Ledgerline-Signature"], trigger="(?i)webhook",
+                     origin="October partner security test")
+    old = checks.read_tree(TEMPLATE)
+    new = dict(old, **{"ledgerline/webhooks.py": "def send_webhook(u):\n    return u\n"})
+    p.review(old, new, "PR-101", author_agent="opencode:x")
+    p.as_agent("opencode:x").brief("Send a webhook when an invoice is paid")
+    p.promote(d["id"])
+    x = p.explain(d["id"])
+    assert x["recorded_by"] == "claude_code:ledgerline" and x["status"] == "active"
+    assert x["source_trace"].endswith(d["conversation_id"])
+    assert x["broken_by"][0]["agent"] == "opencode:x" and x["recent_findings"][0]["change"] == "PR-101"
+    assert [h["event"] for h in x["history"]][:2] == ["learned", "published"] or "promoted" in [
+        h["event"] for h in x["history"]]
+    text = p.render_explain(x)
+    assert "Why          October partner security test" in text and "PR-101" in text
+    newer = p.supersede(d["id"], "Webhooks are signed with Ed25519", "Sign webhooks with Ed25519.")
+    assert p.explain(d["id"])["law_today"] == newer["id"]
+    assert p.explain(newer["id"])["replaces"] == [d["id"]]

@@ -25,6 +25,7 @@ Every agent connects to **one Meko datapack**. On top of it, Precedent adds a fe
 | `review` | A review agent checks the change against team memory and blocks it with the decision, the line, and the reason the decision exists. |
 | `learn` | A decision made in one session (a review comment, an incident, a design call) becomes a Meko memory and a ledger row that every other agent's next brief includes. |
 | `promote` / `supersede` | A maintainer turns a proposal into team law (Meko collective memory), or replaces a decision so that no agent is handed the old one again. |
+| `explain` | One decision on one screen: what it says, which agent recorded it in which session, what it replaced, who broke it, and the Meko traces to open. |
 | `gaps` | Meko's self-learning log shows what agents asked for and could not find, and proves a fix worked. |
 | `tidy` | Keeps the datapack's memory to decisions by removing the ticket echoes Meko extracts from saved turns. |
 
@@ -82,6 +83,11 @@ the caveats and what did not work.
 Charts: [docs/dashboard.html](docs/dashboard.html). Slides: [docs/presentation.pdf](docs/presentation.pdf).
 
 <!-- measured:end -->
+
+Two further experiments are pre-registered in [docs/PREREG.md](docs/PREREG.md), pushed before
+any run: whether agents write code that follows a *reversed* decision under an ADR-log rules
+file, plain retrieval or Precedent (15 tickets, end to end), and how context size and brief
+recall behave from 20 to 200 decisions. Results will be reported whatever they show.
 
 ## Try it in one minute (no account)
 
