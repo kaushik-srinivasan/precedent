@@ -16,9 +16,9 @@ agent from it, and reviews every change against it.
 - **Try it, nothing to install:** https://kaushik-srinivasan.github.io/precedent/
 - **A real pull request, blocked for following a reversed rule, then fixed and merged:**
   [pull request #3](https://github.com/kaushik-srinivasan/precedent/pull/3)
-- **A rule changed while a pull request was open:** [pull request #5](https://github.com/kaushik-srinivasan/precedent/pull/5)
+- **A rule changed while a pull request was open:** [pull request #6](https://github.com/kaushik-srinivasan/precedent/pull/6)
   had passed review; the team then reversed the temporary-file rule, and the pull request turned
-  red with no new commit. `precedent-recall` is a required check on `main`, so it cannot be merged
+  red with no new commit. `precedent-recall` is a required check on `main`, so nobody but a repository administrator can merge it
   until it follows the new rule. The receipt for the person who changed a rule:
   https://kaushik-srinivasan.github.io/precedent/recall.html
 - **Run it live on your own Meko datapack, about a minute:** `python -m demo.live`
