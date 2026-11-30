@@ -1,4 +1,4 @@
-"""Precedent: brief, review, learn, supersede, close gaps.
+"""Precedent: brief, review, learn, supersede, recall, close gaps.
 
 Every operation composes Meko (semantic context, traces, artifacts,
 self-learning) with the decision ledger in the datapack's Postgres.
@@ -20,6 +20,7 @@ from .tokens import count_tokens
 DECISION_RX = re.compile(r"\bDecision ([A-Z]{1,5}\d{2,4})\b")
 ADR_RX = re.compile(r"\bADR-(\d{2,3})\b")
 DECISION_ID_RX = re.compile(r"Decision ID:\s*([A-Z]{1,5}\d{2,4}?)(?=[A-Z]|\b)")
+_fresh_id = new_id   # recall() takes a ``new_id`` argument, which hides the function there
 
 
 def memory_text(d: dict, status: str = "active") -> str:
@@ -199,6 +200,11 @@ class Precedent:
                     chosen.append(cur)
                     notes.append(f"{cur['id']} added by ledger full-text search")
         text = self._render_brief(task, chosen, excerpts, quality)
+        notice = self.recall_notice(self.agent_id)
+        if notice:
+            # this agent was briefed with a decision that has since been reversed
+            text = f"## Recall notice\n\n{notice}\n\n{text}"
+            notes.append("recall notice prepended")
         tokens = count_tokens(text)
         baseline = int(self.ledger.get_meta("baseline_tokens", 0) or 0)
         ids = [c["id"] for c in chosen]
@@ -576,7 +582,183 @@ class Precedent:
                                     f"{old['title']}. No longer in force; follow {new['id']}.")
             except MekoError:
                 pass  # a promoted memory cannot be edited; the ledger still wins
+        try:
+            r = self.recall(old_id, new["id"])
+            new["recall"] = {k: r[k] for k in ("id", "counts", "conversation_id", "artifact_hash")}
+        except Exception as e:  # a failed recall must never undo or block the supersession
+            new["recall"] = {"error": str(e)[:200]}
         return new
+
+    # --------------------------------------------------------------- recall
+    def recall(self, old_id: str, new_id: str | None = None, tree: dict[str, str] | None = None,
+               changes: dict[str, dict[str, str]] | None = None) -> dict:
+        """Find the work already done under a decision that was reversed.
+
+        Three kinds of work: sessions that were briefed with the old decision
+        (they are told in their next brief), open changes that break the new
+        decision (``changes``: change name -> files), and lines already on the
+        main branch that break it (``tree``: path -> text).
+        """
+        led = self.ledger
+        old = led.decision(old_id)
+        if not old:
+            raise MekoError(f"unknown decision {old_id}")
+        new_id = new_id or old.get("superseded_by")
+        if not new_id:
+            raise MekoError(f"{old_id} has not been reversed; there is nothing to recall")
+        new = led.decision(new_id)
+        if not new:
+            raise MekoError(f"unknown decision {new_id}")
+        who, when = self._reversal(old_id, new)
+        changes = changes or {}
+        items: list[dict] = []
+
+        def item(kind: str, state: str, ref: str | None, agent: str | None = None,
+                 file: str | None = None, line: int | None = None,
+                 snippet: str | None = None) -> None:
+            items.append({"kind": kind, "ref": ref, "agent": agent, "file": file, "line": line,
+                          "snippet": snippet, "state": state})
+
+        # sessions in flight: every agent session that was briefed with the old decision
+        seen: set = set()
+        for b in led.execute("SELECT agent, conversation_id, decision_ids, created_at FROM briefs"
+                             " ORDER BY created_at"):
+            key = (b["agent"], b["conversation_id"])
+            if old_id in (b["decision_ids"] or []) and b["created_at"] <= when and key not in seen:
+                seen.add(key)
+                item("session", "notified", b["conversation_id"], b["agent"])
+        # open changes: run the new decision's check on each one
+        reviews = led.execute("SELECT change_ref, author_agent, verdict, created_at FROM reviews"
+                              " ORDER BY created_at")
+        authors = {r["change_ref"]: r["author_agent"] for r in reviews}
+        for ref, files in changes.items():
+            for f in checks.check_decision(new, checks.added_lines({}, files)):
+                item("change", "blocked", ref, authors.get(ref), f.file, f.line, f.snippet)
+        # changes that passed review under the old decision and that we were not given to re-check
+        for r in reviews:
+            ref = r["change_ref"]
+            if (r["verdict"] == "pass" and ref not in changes and ("change", ref) not in seen
+                    and old["created_at"] <= r["created_at"] <= when):
+                seen.add(("change", ref))
+                item("change", "open", ref, r["author_agent"])
+        # lines already on the main branch that the new decision bans
+        for f in checks.check_decision(new, checks.added_lines({}, tree or {})):
+            if f.kind == "ban":
+                item("shipped", "open", f"{f.file}:{f.line}", None, f.file, f.line, f.snippet)
+
+        rid = _fresh_id()
+        led.insert("recalls", {"id": rid, "old_id": old_id, "new_id": new_id,
+                               "issued_by": self.agent_id})
+        items = [led.insert("recall_items", {"id": _fresh_id(), "recall_id": rid, **it})
+                 for it in items]
+        counts = {k: sum(1 for it in items if it["kind"] == k)
+                  for k in ("session", "change", "shipped")}
+        led.event("recalled", old_id, self.agent_id,
+                  f"recall {rid}: reversed by {new_id}; {counts['session']} sessions, "
+                  f"{counts['change']} changes, {counts['shipped']} shipped lines")
+        receipt = self._render_recall(old, new, who, when, items)
+        cid = digest = None
+        try:
+            cid = self.meko.new_conversation(f"recall: {old_id} reversed by {new_id}",
+                                             {"kind": "recall", "agent": self.agent_id})
+            self.meko.call(
+                "conversation_add_message", conversation_id=cid, agent_id=self.agent_id,
+                input=f"Recall the work done under {old_id}, which was reversed by {new_id}",
+                output=receipt[:8000],
+                reasoning=(f"{old_id} was reversed by {new_id} ({who}, {when[:16]}). Found "
+                           f"{counts['session']} sessions briefed with the old decision, "
+                           f"{counts['change']} changes and {counts['shipped']} shipped lines "
+                           f"that need attention.")[:1500],
+                plan=["List the sessions that were briefed with the old decision",
+                      "Run the new decision's check on open changes and on the main branch",
+                      "Store the recall, tell the affected sessions and keep the receipt"],
+                metadata=json.dumps({"recall_id": rid, "old_id": old_id, "new_id": new_id,
+                                     "counts": counts}))
+            self.meko.call(
+                "memory_add", agent_id=self.agent_id,
+                text=(f"RECALL: Decision {old_id} ({old['title']}) was reversed by Decision "
+                      f"{new_id} ({new['title']}). {new['rule']} "
+                      f"Reason: {new.get('origin') or 'not recorded'}"),
+                metadata=json.dumps({"decision_id": new_id, "kind": "recall", "recalls": old_id}))
+            digest = self.meko.put_artifact(f"recall-{old_id}-{new_id}.md", receipt.encode("utf-8"),
+                                            "text/markdown", cid)
+        except MekoError:
+            pass  # the recall and its items are already in the ledger; the trace is extra
+        return {"id": rid, "old": old_id, "new": new_id, "counts": counts, "items": items,
+                "receipt": receipt, "conversation_id": cid, "artifact_hash": digest}
+
+    def _reversal(self, old_id: str, new: dict) -> tuple[str, str]:
+        """Who reversed a decision and when, from the ledger's supersession event."""
+        rows = self.ledger.execute(
+            "SELECT agent, created_at FROM events WHERE kind = 'superseded' AND ref = ?"
+            " ORDER BY created_at DESC", (old_id,))
+        if rows:
+            return rows[0]["agent"] or "unknown", rows[0]["created_at"]
+        return new.get("created_by") or "unknown", new["created_at"]
+
+    def recall_notice(self, agent_id: str, conversation_id: str | None = None) -> str | None:
+        """The notice for an agent (or one of its sessions) that was briefed with a
+        decision that has since been reversed; None when no recall applies."""
+        rows = self.ledger.execute(
+            """SELECT DISTINCT r.old_id, r.new_id FROM recall_items i
+               JOIN recalls r ON r.id = i.recall_id
+               WHERE i.kind = 'session' AND (i.agent = ? OR i.ref = ?)
+               ORDER BY r.old_id, r.new_id""", (agent_id, conversation_id or ""))
+        parts = []
+        for r in rows:
+            old, new = self.ledger.decision(r["old_id"]), self.ledger.decision(r["new_id"])
+            if not old or not new:
+                continue
+            who, when = self._reversal(old["id"], new)
+            parts.append(
+                f"{old['id']} ({old['title']}) was reversed by {new['id']} ({new['title']}). "
+                f"You were briefed with the old rule; check the work you did under it.\n"
+                f"Old rule: {old['rule']}\n"
+                f"New rule: {new['rule']}\n"
+                f"Reason: {new.get('origin') or 'not recorded'}\n"
+                f"Reversed by {who} on {when[:16].replace('T', ' ')} UTC.")
+        return "\n\n".join(parts) or None
+
+    @staticmethod
+    def _render_recall(old: dict, new: dict, who: str, when: str, items: list[dict]) -> str:
+        sessions = [i for i in items if i["kind"] == "session"]
+        blocked = [i for i in items if i["kind"] == "change" and i["state"] == "blocked"]
+        unchecked = [i for i in items if i["kind"] == "change" and i["state"] == "open"]
+        shipped = [i for i in items if i["kind"] == "shipped"]
+        lines = [f"# Recall: {old['id']} was reversed by {new['id']}", "",
+                 "## What changed and why", "",
+                 f"- Old rule ({old['id']} {old['title']}): {old['rule']}",
+                 f"- New rule ({new['id']} {new['title']}): {new['rule']}",
+                 f"- Why: {new.get('origin') or 'no reason was recorded'}",
+                 f"- Reversed by {who} on {when[:16].replace('T', ' ')} UTC", "",
+                 "## Who was told", ""]
+        if sessions:
+            lines.append("These agent sessions were given the old rule. Each one sees a recall "
+                         "notice at the top of its next brief.")
+            lines += [f"- {i['agent']} (session {i['ref']})" for i in sessions]
+        else:
+            lines.append("No agent session was given the old rule.")
+        lines += ["", "## What was stopped", ""]
+        if blocked:
+            lines.append("These open changes break the new rule and must be fixed before they "
+                         "merge.")
+            lines += [f"- {i['ref']}" + (f" by {i['agent']}" if i["agent"] else "")
+                      + f": `{i['file']}:{i['line']}`  `{i['snippet']}`" for i in blocked]
+        else:
+            lines.append("No open change breaks the new rule.")
+        if unchecked:
+            lines += ["", "These changes passed review while the old rule was in force and were "
+                          "not checked again here. Someone should look at them."]
+            lines += [f"- {i['ref']} by {i['agent'] or 'unknown'}" for i in unchecked]
+        lines += ["", "## What already shipped and where", ""]
+        if shipped:
+            lines.append("These lines on the main branch break the new rule and are still to "
+                         "be fixed.")
+            lines += [f"- `{i['file']}:{i['line']}`  `{i['snippet']}`" for i in shipped]
+        else:
+            lines.append("No line on the main branch breaks the new rule (or the main branch "
+                         "was not given to check).")
+        return "\n".join(lines) + "\n"
 
     # ----------------------------------------------------------------- tidy
     def tidy(self, dry_run: bool = False) -> dict:

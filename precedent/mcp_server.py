@@ -1,7 +1,8 @@
 """Precedent as an MCP server (stdio), for any coding agent.
 
-Exposes four tools on top of the Meko datapack: ``precedent_brief``,
-``precedent_review``, ``precedent_learn`` and ``precedent_stats``. The agent
+Exposes tools on top of the Meko datapack: ``precedent_brief``,
+``precedent_review``, ``precedent_learn``, ``precedent_explain``,
+``precedent_recall_notice`` and ``precedent_stats``. The agent
 identity is taken from ``PRECEDENT_AGENT_ID`` so every trace in Meko shows
 which tool acted.
 
@@ -22,7 +23,9 @@ TOOLS = [
     {"name": "precedent_brief",
      "description": "Call BEFORE writing or changing code. Returns the team decisions (with IDs) "
                     "that govern the task, retrieved from the team's shared Meko memory and "
-                    "checked against the decision ledger so nothing superseded is returned.",
+                    "checked against the decision ledger so nothing superseded is returned. "
+                    "It starts with a recall notice when a decision you were given earlier "
+                    "has since been reversed.",
      "inputSchema": {"type": "object", "required": ["task"], "properties": {
          "task": {"type": "string", "description": "What you are about to build or change."},
          "files": {"type": "array", "items": {"type": "string"},
@@ -55,6 +58,14 @@ TOOLS = [
                     "broke it, and the Meko traces to open.",
      "inputSchema": {"type": "object", "required": ["decision"], "properties": {
          "decision": {"type": "string", "description": "Decision id, e.g. D12."}}}},
+    {"name": "precedent_recall_notice",
+     "description": "Check whether a decision this agent was briefed with has since been "
+                    "reversed. Returns the notice (old rule, new rule, reason, who reversed it "
+                    "and when) or 'no recall applies'.",
+     "inputSchema": {"type": "object", "properties": {
+         "agent": {"type": "string", "description": "Agent id (default: the calling agent)."},
+         "conversation": {"type": "string",
+                          "description": "Trace id of an earlier brief, if known."}}}},
     {"name": "precedent_stats",
      "description": "Team memory metrics from the Postgres ledger: tokens saved, repeat mistakes "
                     "per decision, review pass rate per agent.",
@@ -79,6 +90,9 @@ def handle_tool(p, name: str, a: dict) -> str:
         return f"Recorded {d['id']} (proposed): {d['title']}. Every agent's next brief includes it."
     if name == "precedent_explain":
         return p.render_explain(p.explain(a["decision"]))
+    if name == "precedent_recall_notice":
+        return p.recall_notice(a.get("agent") or p.agent_id,
+                               a.get("conversation")) or "no recall applies"
     if name == "precedent_stats":
         return json.dumps(p.stats(), indent=2, default=str)
     raise ValueError(f"unknown tool {name}")

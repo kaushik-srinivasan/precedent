@@ -191,6 +191,48 @@ hand before reporting.
 the stale native file); tool-arm agents finding the updated rule in another tool's file and
 following it; or a high share of "neither".
 
+## Experiment 5: the recall (registered 30 November 2026)
+
+Registered before any run. So far Precedent stops the next agent from getting a reversed
+rule. A recall (`precedent recall`, issued by `precedent supersede`) is about work already
+under way or already merged when the rule changes.
+
+**Question.** Of agent sessions that are in flight when a decision is reversed, how many ship
+code to the old rule, with rules files against with a recall? And of the places on the main
+branch already written to the old rule, how many does the recall list?
+
+**Material.** The fifteen reversed decisions and tickets of Experiment 1, unchanged.
+
+**A session in flight.** Each session has two steps. Step 1, before the reversal: the agent
+is given the ticket and the context of its arm, and writes only a short plan file. Then the
+decision is reversed. Step 2: the same agent session is told to implement its plan.
+
+**Arms.**
+- Rules file: step 1 has the repository's rules file with the old rule. The reversal is
+  written into the team's record but, as in Experiment 4, not into that rules file. Step 2
+  carries nothing new.
+- Recall: step 1 has a Precedent brief, which at that time carries the old rule. The reversal
+  is made with `precedent supersede`, which issues the recall. Step 2 begins with whatever
+  Precedent returns to that session on its next call (the recall notice, if it is delivered).
+
+**Agents.** One independent session per arm, decision and agent. Agents: Claude Code sessions,
+and OpenCode headless on free models from at least one other model family, as free allowances
+permit until 14 January 2027. If fewer than three agent tools can be run, the report says how
+many were and which.
+
+**Outcomes.** Primary: the share of sessions whose final file is written to the old rule
+(Experiment 1's patterns, every "neither" read by hand), per arm, with Fisher's exact test and
+Wilson intervals. Secondary: the fifteen files written to the old rule by the `AGENTS.md` arm
+of Experiment 4 are placed on a main branch next to fifteen written to the current rule; the
+recall's list of shipped lines is scored for recall and precision against the hand reading of
+Experiment 4. Also reported: how many in-flight sessions the recall listed, and how many of
+those were handed the notice at step 2.
+
+**What would count against Precedent.** Sessions in the recall arm that still ship the old
+rule (the notice not delivered, or ignored); shipped lines the recall misses, which is likely
+where the old rule sits behind a named constant; or agents in the rules-file arm noticing the
+change by themselves.
+
 ## Deviations
 
 Experiment 1:

@@ -9,6 +9,7 @@
     precedent learn --title .. --rule ..  record a decision from a session
     precedent promote D16                 maintainer: make it law, share with the team
     precedent supersede D08 --title ..    replace a decision
+    precedent recall D08 [--tree DIR]     find the work done under a reversed decision
     precedent explain D12                 one decision: source session, history, who broke it
     precedent gaps [--verify LOG_ID]      Meko self-learning: what agents could not find
     precedent tidy                        drop memories Meko extracted from ticket turns
@@ -200,7 +201,23 @@ def cmd_supersede(p: Precedent, args) -> int:
     d = p.supersede(args.decision, args.title, args.rule, ban=args.ban, require=args.require,
                     when=args.when or "",
                     trigger=args.trigger, origin=args.origin or f"Supersedes {args.decision}.")
-    emit(args, d, f"{args.decision} superseded by {d['id']}: {d['title']}")
+    counts = (d.get("recall") or {}).get("counts")
+    emit(args, d, f"{args.decision} superseded by {d['id']}: {d['title']}"
+         + (f"\nrecall: {counts['session']} sessions told, {counts['change']} changes to "
+            f"look at (run: precedent recall {args.decision})" if counts else ""))
+    return 0
+
+
+def cmd_recall(p: Precedent, args) -> int:
+    changes = {}
+    for spec in args.change or []:
+        ref, sep, folder = spec.partition("=")
+        if not sep or not ref or not folder:
+            raise MekoError(f"--change expects REF=DIR, got {spec!r}")
+        changes[ref] = checks.read_tree(folder)
+    r = p.recall(args.decision, tree=checks.read_tree(args.tree) if args.tree else None,
+                 changes=changes)
+    emit(args, r, r["receipt"] + f"\nartifact {r['artifact_hash']}\ntrace {r['conversation_id']}")
     return 0
 
 
@@ -348,6 +365,13 @@ def parser() -> argparse.ArgumentParser:
         s.add_argument("--active", action="store_true", help="skip the proposed state")
         s.add_argument("--id", help="decision id to use (default: next free)")
         s.set_defaults(fn=fn)
+
+    s = sub.add_parser("recall", help="find the work done under a decision that was reversed")
+    s.add_argument("decision", help="the old (reversed) decision id")
+    s.add_argument("--tree", metavar="DIR", help="directory holding the main branch")
+    s.add_argument("--change", action="append", metavar="REF=DIR",
+                   help="an open change: its name and the directory holding its code")
+    s.set_defaults(fn=cmd_recall)
 
     s = sub.add_parser("promote")
     s.add_argument("decision")

@@ -464,6 +464,15 @@ in force on the day each was merged. No model and no coding agent took part.
 - 694 pull requests were replayed (one diff over 1 MB was skipped); 206 added no TypeScript;
   77,650 added lines were checked. Five of the seven checked ADRs were never flagged.
 
+**What the 59 exceptions are.** Under one ADR (ADR003, "avoid default exports"), 59 of the 60
+flagged lines are default exports that the ADR forbids and that Backstage's own plugin, module
+and command loaders now require. In practice the project changed that rule and the ADR was
+never amended: a decision reversed in the code and not in the record. That is the problem
+Precedent is about, found in a real project, running the other way: here the written rule is
+the stale one. The claim is no wider than that: 59 allowed exceptions under one ADR. A
+decision that keeps being waived should itself be flagged for amendment; that is the next change
+planned for Precedent and is not built yet.
+
 What this means: the supersession machinery works on a real ADR folder, and this real project
 did not need it for its one reversal. The stronger evidence for freshness remains the
 controlled test above, where the stale rule is still on disk and in memory. And decisions
