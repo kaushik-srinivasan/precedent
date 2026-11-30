@@ -123,8 +123,13 @@ def test_recall_workflow_rechecks_open_pull_requests_and_sets_a_status():
     for words in ("statuses: write", "contents: read", "pull-requests: read", "precedent-recall",
                   "precedent ledger import precedent-ledger.json", "workflow_dispatch",
                   "gh pr list --state open", "refs/pull/$number/head", "git worktree add",
-                  "PROJECT_DIR: demo/ledgerline"):
+                  "PROJECT_DIR: demo/ledgerline", "github.event_name == 'pull_request'",
+                  'if [ -n "$PR_NUMBER" ]', "PR_SHA: ${{ github.event.pull_request.head.sha }}",
+                  "types: [opened, synchronize, reopened]"):
         assert words in text
+    assert "pull_request_target" not in text
+    # values a pull request controls reach the script through the environment, never inline
+    assert "${{" not in text.split("precedent ledger import precedent-ledger.json; fi", 1)[1]
     try:
         import yaml
     except ImportError:
@@ -132,6 +137,11 @@ def test_recall_workflow_rechecks_open_pull_requests_and_sets_a_status():
     wf = yaml.safe_load(text)
     on = wf.get("on", wf.get(True))                           # YAML 1.1 reads the key `on` as true
     assert on["push"]["paths"] == ["precedent-ledger.json"] and "workflow_dispatch" in on
+    # every pull request gets the status from the start, so it can be a required check
+    assert on["pull_request"]["types"] == ["opened", "synchronize", "reopened"]
+    # Precedent and the decisions always come from the default branch, never from the change
+    checkout = wf["jobs"]["recall"]["steps"][0]["with"]
+    assert checkout["ref"] == "${{ github.event.repository.default_branch }}"
     assert wf["permissions"] == {"contents": "read", "pull-requests": "read", "statuses": "write"}
     steps = wf["jobs"]["recall"]["steps"]
     assert "precedent review" in steps[-1]["run"] and "context=precedent-recall" in steps[-1]["run"]

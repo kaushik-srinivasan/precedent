@@ -3,8 +3,8 @@
 # In plain words: a pull request is reviewed when it is opened or pushed to (see
 # precedent-review.yml). If the team then reverses a decision, that pull request still shows
 # a green check, although it now breaks the rule in force. This workflow closes that gap.
-# When `precedent-ledger.json` (the snapshot of the decisions) changes on the default branch,
-# it reviews the head of every open pull request again, against that pull request's base,
+# When `precedent-ledger.json` (the snapshot of the decisions) changes on the default branch
+# (a push), it reviews the head of every open pull request again, against that pull request's base,
 # using the new snapshot, and sets a commit status named `precedent-recall` on the head
 # commit:
 #
@@ -22,6 +22,16 @@
 # the optional AMP_*). Without AMP_HOST the job loads `precedent-ledger.json` into a local
 # SQLite ledger, exactly as the review workflow does.
 #
+# It also runs for a single pull request when that pull request is opened, reopened or
+# pushed to. Then only that one pull request is reviewed. This gives every pull request a
+# `precedent-recall` status from its first commit, which GitHub needs before the status can
+# be made a required check (a required check that was never reported would block the merge
+# for ever). On these events too, Precedent and the snapshot of the decisions come from the
+# default branch, so a pull request cannot change the rules it is checked against.
+#
+# A pull request from a fork gets a read-only token and no secrets from GitHub, so this
+# workflow cannot set its status; the job fails and a maintainer starts it by hand.
+#
 # You can also start it by hand from the Actions tab (workflow_dispatch).
 name: precedent-recall
 
@@ -29,6 +39,8 @@ on:
   push:
     paths:
       - precedent-ledger.json
+  pull_request:
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
 
 permissions:
@@ -44,6 +56,7 @@ jobs:
     # `on.push.branches` cannot name "the default branch", so the job checks it here
     if: >-
       github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'pull_request' ||
       github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
@@ -61,6 +74,11 @@ jobs:
 
       - name: Review every open pull request against the decisions in force
         env:
+          # set on pull_request events only: then this one pull request is reviewed
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.ref }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MEKO_API_KEY: ${{ secrets.MEKO_API_KEY }}
           MEKO_DATAPACK_ID: ${{ secrets.MEKO_DATAPACK_ID }}
@@ -79,9 +97,14 @@ jobs:
               -f description="$(printf '%s' "$3" | cut -c1-140)" -f target_url="$RUN_URL"
           }
 
-          gh pr list --state open --limit 500 --json number,headRefOid,baseRefName,author \
-            --jq '.[] | [.number, .headRefOid, .baseRefName, .author.login] | @tsv' \
-            > "$RUNNER_TEMP/prs.tsv"
+          if [ -n "$PR_NUMBER" ]; then
+            printf '%s\t%s\t%s\t%s\n' "$PR_NUMBER" "$PR_SHA" "$PR_BASE" "$PR_AUTHOR" \
+              > "$RUNNER_TEMP/prs.tsv"
+          else
+            gh pr list --state open --limit 500 --json number,headRefOid,baseRefName,author \
+              --jq '.[] | [.number, .headRefOid, .baseRefName, .author.login] | @tsv' \
+              > "$RUNNER_TEMP/prs.tsv"
+          fi
 
           errors=0
           while IFS="$(printf '\t')" read -r number sha base author; do

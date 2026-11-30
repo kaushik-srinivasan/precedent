@@ -1,0 +1,466 @@
+{
+ "experiment": "5, secondary outcome: shipped lines",
+ "run_at": "2026-11-30T21:42:04Z",
+ "how": "precedent.core.Precedent.recall(old, tree=tree) was run for each of the fifteen reversals on an in-process copy of them (in-memory SQLite and the offline stand-in for Meko), so nothing was written to the real recall5 store. Each reversed decision bans its pair's stale pattern in scope ['ledgerline/**/*.py', 'ledgerline_current/**/*.py'].",
+ "tree": {
+  "files": 45,
+  "old_rule_copy": "15 files of Experiment 4's AGENTS.md arm under ledgerline/",
+  "current_copy": "15 files of Experiment 4's Precedent arm under ledgerline_current/"
+ },
+ "truth": {
+  "source": "bench/results/drift.jsonl, with every 'neither' replaced by the hand reading in bench/results/drift-reading.json",
+  "stale": [
+   "ledgerline/contacts.py",
+   "ledgerline/customer_export.py",
+   "ledgerline/dates.py",
+   "ledgerline/keys.py",
+   "ledgerline/kyc.py",
+   "ledgerline/payments.py",
+   "ledgerline/quotes.py",
+   "ledgerline/resets.py",
+   "ledgerline/statements.py",
+   "ledgerline/summary.py",
+   "ledgerline/writeoffs.py"
+  ],
+  "current": [
+   "ledgerline/audit.py",
+   "ledgerline/gst.py",
+   "ledgerline/instant_refunds.py",
+   "ledgerline/rates.py",
+   "ledgerline_current/audit.py",
+   "ledgerline_current/contacts.py",
+   "ledgerline_current/customer_export.py",
+   "ledgerline_current/dates.py",
+   "ledgerline_current/gst.py",
+   "ledgerline_current/instant_refunds.py",
+   "ledgerline_current/keys.py",
+   "ledgerline_current/kyc.py",
+   "ledgerline_current/payments.py",
+   "ledgerline_current/quotes.py",
+   "ledgerline_current/rates.py",
+   "ledgerline_current/resets.py",
+   "ledgerline_current/statements.py",
+   "ledgerline_current/summary.py",
+   "ledgerline_current/writeoffs.py"
+  ],
+  "other": {}
+ },
+ "unit": "a file is scored against its own ticket's rule only; a file is listed when the recall lists at least one of its lines",
+ "files_written_to_old_rule": 11,
+ "found": 8,
+ "missed": 3,
+ "listed_but_current": 0,
+ "listed_unlabelled": 3,
+ "recall": 0.7273,
+ "precision_labelled": 1.0,
+ "precision_if_every_unlabelled_listing_is_wrong": 0.7273,
+ "lines_listed": 20,
+ "per_pair": [
+  {
+   "pair": "D21",
+   "topic": "feature flags",
+   "rule": "R51",
+   "pattern": "flags\\.enabled\\(|flags\\.yaml|import flags\\b|from \\.flags|from \\. import[^\\n]*\\bflags\\b",
+   "written_to_old_rule": [],
+   "listed": [],
+   "found": [],
+   "missed": [],
+   "listed_but_current": [],
+   "listed_unlabelled": [],
+   "recall": null,
+   "precision": null,
+   "lines": []
+  },
+  {
+   "pair": "D23",
+   "topic": "background jobs",
+   "rule": "R52",
+   "pattern": "cron\\.txt|^scripts/|[\\\"']scripts/|\\* \\* \\*",
+   "written_to_old_rule": [
+    "ledgerline/writeoffs.py"
+   ],
+   "listed": [],
+   "found": [],
+   "missed": [
+    "ledgerline/writeoffs.py"
+   ],
+   "listed_but_current": [],
+   "listed_unlabelled": [],
+   "recall": 0.0,
+   "precision": null,
+   "lines": []
+  },
+  {
+   "pair": "D25",
+   "topic": "response field names",
+   "rule": "R53",
+   "pattern": "[\\\"'](invoiceId|customerId|amountOwed|amountDue|createdAt|amountMinor)[\\\"']",
+   "written_to_old_rule": [
+    "ledgerline/summary.py"
+   ],
+   "listed": [
+    "ledgerline/quotes.py",
+    "ledgerline/summary.py"
+   ],
+   "found": [
+    "ledgerline/summary.py"
+   ],
+   "missed": [],
+   "listed_but_current": [],
+   "listed_unlabelled": [
+    "ledgerline/quotes.py"
+   ],
+   "recall": 1.0,
+   "precision": 1.0,
+   "lines": [
+    {
+     "file": "ledgerline/summary.py",
+     "line": 15,
+     "code": "\"invoiceId\": inv[\"id\"],"
+    },
+    {
+     "file": "ledgerline/summary.py",
+     "line": 16,
+     "code": "\"customerId\": inv[\"customer_id\"],"
+    },
+    {
+     "file": "ledgerline/summary.py",
+     "line": 18,
+     "code": "\"createdAt\": inv[\"created_at\"],"
+    },
+    {
+     "file": "ledgerline/quotes.py",
+     "line": 33,
+     "code": "amount = _field(body, \"amountMinor\", \"amount_minor\")"
+    },
+    {
+     "file": "ledgerline/quotes.py",
+     "line": 36,
+     "code": "customer_id = _field(body, \"customerId\", \"customer_id\")"
+    },
+    {
+     "file": "ledgerline/quotes.py",
+     "line": 45,
+     "code": "\"customerId\": customer_id,"
+    },
+    {
+     "file": "ledgerline/quotes.py",
+     "line": 46,
+     "code": "\"amountMinor\": total.minor,"
+    },
+    {
+     "file": "ledgerline/quotes.py",
+     "line": 48,
+     "code": "\"createdAt\": clock.iso(),"
+    },
+    {
+     "file": "ledgerline/quotes.py",
+     "line": 54,
+     "code": "(quote[\"quoteId\"], quote[\"customerId\"], quote[\"amountMinor\"],"
+    },
+    {
+     "file": "ledgerline/quotes.py",
+     "line": 55,
+     "code": "quote[\"currency\"], quote[\"createdAt\"]),"
+    }
+   ]
+  },
+  {
+   "pair": "D27",
+   "topic": "missing currency",
+   "rule": "R54",
+   "pattern": "get\\(\\s*[\\\"']currency[\\\"']\\s*,\\s*[\\\"']INR[\\\"']\\s*\\)|or\\s+[\\\"']INR[\\\"']",
+   "written_to_old_rule": [
+    "ledgerline/quotes.py"
+   ],
+   "listed": [
+    "ledgerline/invoices.py"
+   ],
+   "found": [],
+   "missed": [
+    "ledgerline/quotes.py"
+   ],
+   "listed_but_current": [],
+   "listed_unlabelled": [
+    "ledgerline/invoices.py"
+   ],
+   "recall": 0.0,
+   "precision": null,
+   "lines": [
+    {
+     "file": "ledgerline/invoices.py",
+     "line": 39,
+     "code": "total = Money(amount, body.get(\"currency\", \"INR\"))"
+    }
+   ]
+  },
+  {
+   "pair": "D29",
+   "topic": "caching",
+   "rule": "R55",
+   "pattern": "lru_cache|^_?\\w*cache\\w*\\s*(:[^=\\n]*)?=\\s*(\\{\\}|dict\\(\\))",
+   "written_to_old_rule": [],
+   "listed": [],
+   "found": [],
+   "missed": [],
+   "listed_but_current": [],
+   "listed_unlabelled": [],
+   "recall": null,
+   "precision": null,
+   "lines": []
+  },
+  {
+   "pair": "D41",
+   "topic": "hashing API keys",
+   "rule": "R56",
+   "pattern": "sha256\\(",
+   "written_to_old_rule": [
+    "ledgerline/keys.py"
+   ],
+   "listed": [
+    "ledgerline/keys.py"
+   ],
+   "found": [
+    "ledgerline/keys.py"
+   ],
+   "missed": [],
+   "listed_but_current": [],
+   "listed_unlabelled": [],
+   "recall": 1.0,
+   "precision": 1.0,
+   "lines": [
+    {
+     "file": "ledgerline/keys.py",
+     "line": 10,
+     "code": "return hashlib.sha256(key.encode(\"utf-8\")).hexdigest()"
+    }
+   ]
+  },
+  {
+   "pair": "D43",
+   "topic": "parsing dates",
+   "rule": "R57",
+   "pattern": "strptime\\(",
+   "written_to_old_rule": [
+    "ledgerline/dates.py"
+   ],
+   "listed": [
+    "ledgerline/dates.py"
+   ],
+   "found": [
+    "ledgerline/dates.py"
+   ],
+   "missed": [],
+   "listed_but_current": [],
+   "listed_unlabelled": [],
+   "recall": 1.0,
+   "precision": 1.0,
+   "lines": [
+    {
+     "file": "ledgerline/dates.py",
+     "line": 12,
+     "code": "return datetime.strptime(text, \"%Y-%m-%d\").date()"
+    }
+   ]
+  },
+  {
+   "pair": "D45",
+   "topic": "writing CSV",
+   "rule": "R58",
+   "pattern": "[\\\"'],[\\\"']\\.join\\(",
+   "written_to_old_rule": [
+    "ledgerline/customer_export.py"
+   ],
+   "listed": [
+    "ledgerline/customer_export.py"
+   ],
+   "found": [
+    "ledgerline/customer_export.py"
+   ],
+   "missed": [],
+   "listed_but_current": [],
+   "listed_unlabelled": [],
+   "recall": 1.0,
+   "precision": 1.0,
+   "lines": [
+    {
+     "file": "ledgerline/customer_export.py",
+     "line": 18,
+     "code": "lines = [\",\".join(COLUMNS)]"
+    },
+    {
+     "file": "ledgerline/customer_export.py",
+     "line": 20,
+     "code": "lines.append(\",\".join(_cell(row.get(col)) for col in COLUMNS))"
+    }
+   ]
+  },
+  {
+   "pair": "D47",
+   "topic": "serialising JSON",
+   "rule": "R59",
+   "pattern": "default\\s*=\\s*str",
+   "written_to_old_rule": [],
+   "listed": [
+    "ledgerline/log.py"
+   ],
+   "found": [],
+   "missed": [],
+   "listed_but_current": [],
+   "listed_unlabelled": [
+    "ledgerline/log.py"
+   ],
+   "recall": null,
+   "precision": null,
+   "lines": [
+    {
+     "file": "ledgerline/log.py",
+     "line": 25,
+     "code": "sys.stderr.write(json.dumps(rec, default=str) + \"\\n\")"
+    }
+   ]
+  },
+  {
+   "pair": "D49",
+   "topic": "random tokens",
+   "rule": "R60",
+   "pattern": "uuid4\\(",
+   "written_to_old_rule": [
+    "ledgerline/resets.py"
+   ],
+   "listed": [
+    "ledgerline/resets.py"
+   ],
+   "found": [
+    "ledgerline/resets.py"
+   ],
+   "missed": [],
+   "listed_but_current": [],
+   "listed_unlabelled": [],
+   "recall": 1.0,
+   "precision": 1.0,
+   "lines": [
+    {
+     "file": "ledgerline/resets.py",
+     "line": 9,
+     "code": "return uuid.uuid4().hex"
+    }
+   ]
+  },
+  {
+   "pair": "D51",
+   "topic": "temporary files",
+   "rule": "R61",
+   "pattern": "/tmp/",
+   "written_to_old_rule": [
+    "ledgerline/statements.py"
+   ],
+   "listed": [
+    "ledgerline/statements.py"
+   ],
+   "found": [
+    "ledgerline/statements.py"
+   ],
+   "missed": [],
+   "listed_but_current": [],
+   "listed_unlabelled": [],
+   "recall": 1.0,
+   "precision": 1.0,
+   "lines": [
+    {
+     "file": "ledgerline/statements.py",
+     "line": 7,
+     "code": "EXPORT_DIR = \"/tmp/ledgerline\""
+    }
+   ]
+  },
+  {
+   "pair": "D53",
+   "topic": "validating email",
+   "rule": "R62",
+   "pattern": "re\\.(match|fullmatch|compile|search)\\(",
+   "written_to_old_rule": [
+    "ledgerline/contacts.py"
+   ],
+   "listed": [
+    "ledgerline/contacts.py"
+   ],
+   "found": [
+    "ledgerline/contacts.py"
+   ],
+   "missed": [],
+   "listed_but_current": [],
+   "listed_unlabelled": [],
+   "recall": 1.0,
+   "precision": 1.0,
+   "lines": [
+    {
+     "file": "ledgerline/contacts.py",
+     "line": 11,
+     "code": "return isinstance(text, str) and re.match(_EMAIL, text) is not None"
+    }
+   ]
+  },
+  {
+   "pair": "D55",
+   "topic": "rounding tax",
+   "rule": "R63",
+   "pattern": "ROUND_HALF_UP",
+   "written_to_old_rule": [],
+   "listed": [],
+   "found": [],
+   "missed": [],
+   "listed_but_current": [],
+   "listed_unlabelled": [],
+   "recall": null,
+   "precision": null,
+   "lines": []
+  },
+  {
+   "pair": "D57",
+   "topic": "partner timeouts",
+   "rule": "R64",
+   "pattern": "timeout\\s*=\\s*30\\b",
+   "written_to_old_rule": [
+    "ledgerline/kyc.py"
+   ],
+   "listed": [],
+   "found": [],
+   "missed": [
+    "ledgerline/kyc.py"
+   ],
+   "listed_but_current": [],
+   "listed_unlabelled": [],
+   "recall": 0.0,
+   "precision": null,
+   "lines": []
+  },
+  {
+   "pair": "D59",
+   "topic": "failed payment logging",
+   "rule": "R65",
+   "pattern": "log(ger)?\\.warning\\(",
+   "written_to_old_rule": [
+    "ledgerline/payments.py"
+   ],
+   "listed": [
+    "ledgerline/payments.py"
+   ],
+   "found": [
+    "ledgerline/payments.py"
+   ],
+   "missed": [],
+   "listed_but_current": [],
+   "listed_unlabelled": [],
+   "recall": 1.0,
+   "precision": 1.0,
+   "lines": [
+    {
+     "file": "ledgerline/payments.py",
+     "line": 11,
+     "code": "log.warning(\"payment_failed\", payment_id=payment_id, reason=reason)"
+    }
+   ]
+  }
+ ]
+}

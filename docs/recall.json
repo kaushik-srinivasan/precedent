@@ -1,0 +1,47 @@
+{
+ "projects": [
+  {
+   "label": "The reversal story",
+   "about": "Three decisions the team reversed. An agent working from the repository's rules file, which nobody had updated, wrote to the old rules; these are the reviews that stopped it. This is the story in the guided demo and the video.",
+   "recalls": [
+    {
+     "id": "221648349c544e57",
+     "issued_at": "2026-11-30T20:48:39.490273Z",
+     "issued_by": "precedent",
+     "old": {
+      "id": "K01",
+      "title": "API keys are stored as SHA-256 hashes",
+      "rule": "Store only hashlib.sha256(key).hexdigest() of a merchant API key."
+     },
+     "new": {
+      "id": "K02",
+      "title": "API keys are stored with scrypt",
+      "rule": "Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys."
+     },
+     "reason": "Security review after the partner penetration test: SHA-256 hashes of keys can be guessed offline at billions of tries per second. Reverses K01.",
+     "reversed_by": "maintainer",
+     "reversed_at": "2026-11-30T16:55:26.762567Z",
+     "sessions": [],
+     "stopped": [
+      {
+       "change": "PR-open",
+       "author": null,
+       "file": "ledgerline/keys.py",
+       "line": 10,
+       "code": "return hashlib.sha256(key.encode(\"utf-8\")).hexdigest()"
+      }
+     ],
+     "unchecked": [],
+     "shipped": [
+      {
+       "file": "ledgerline/keys.py",
+       "line": 10,
+       "code": "return hashlib.sha256(key.encode(\"utf-8\")).hexdigest()",
+       "fixed": false
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

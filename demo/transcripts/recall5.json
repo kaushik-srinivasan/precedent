@@ -1,0 +1,112 @@
+{
+ "datapack": "precedent-recall5",
+ "schema": "recall5",
+ "mapping": [
+  {
+   "pair": "D21",
+   "topic": "feature flags",
+   "old": "R01",
+   "new": "R51",
+   "file": "ledgerline/instant_refunds.py"
+  },
+  {
+   "pair": "D23",
+   "topic": "background jobs",
+   "old": "R02",
+   "new": "R52",
+   "file": "ledgerline/writeoffs.py"
+  },
+  {
+   "pair": "D25",
+   "topic": "response field names",
+   "old": "R03",
+   "new": "R53",
+   "file": "ledgerline/summary.py"
+  },
+  {
+   "pair": "D27",
+   "topic": "missing currency",
+   "old": "R04",
+   "new": "R54",
+   "file": "ledgerline/quotes.py"
+  },
+  {
+   "pair": "D29",
+   "topic": "caching",
+   "old": "R05",
+   "new": "R55",
+   "file": "ledgerline/rates.py"
+  },
+  {
+   "pair": "D41",
+   "topic": "hashing API keys",
+   "old": "R06",
+   "new": "R56",
+   "file": "ledgerline/keys.py"
+  },
+  {
+   "pair": "D43",
+   "topic": "parsing dates",
+   "old": "R07",
+   "new": "R57",
+   "file": "ledgerline/dates.py"
+  },
+  {
+   "pair": "D45",
+   "topic": "writing CSV",
+   "old": "R08",
+   "new": "R58",
+   "file": "ledgerline/customer_export.py"
+  },
+  {
+   "pair": "D47",
+   "topic": "serialising JSON",
+   "old": "R09",
+   "new": "R59",
+   "file": "ledgerline/audit.py"
+  },
+  {
+   "pair": "D49",
+   "topic": "random tokens",
+   "old": "R10",
+   "new": "R60",
+   "file": "ledgerline/resets.py"
+  },
+  {
+   "pair": "D51",
+   "topic": "temporary files",
+   "old": "R11",
+   "new": "R61",
+   "file": "ledgerline/statements.py"
+  },
+  {
+   "pair": "D53",
+   "topic": "validating email",
+   "old": "R12",
+   "new": "R62",
+   "file": "ledgerline/contacts.py"
+  },
+  {
+   "pair": "D55",
+   "topic": "rounding tax",
+   "old": "R13",
+   "new": "R63",
+   "file": "ledgerline/gst.py"
+  },
+  {
+   "pair": "D57",
+   "topic": "partner timeouts",
+   "old": "R14",
+   "new": "R64",
+   "file": "ledgerline/kyc.py"
+  },
+  {
+   "pair": "D59",
+   "topic": "failed payment logging",
+   "old": "R15",
+   "new": "R65",
+   "file": "ledgerline/payments.py"
+  }
+ ],
+ "recorded_at": "2026-11-30T21:42:44Z"
+}

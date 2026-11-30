@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precedent: the receipt for a changed rule</title>
+<style>
+:root{--bg:#f7f7f9;--card:#fff;--ink:#16181d;--mute:#5d6470;--line:#dfe2e8;--accent:#4338ca;--red:#b42318;--redbg:#fef3f2;--green:#067647;--greenbg:#ecfdf3;--amber:#93370d;--amberbg:#fffaeb;--code:#101828;--codeink:#e4e7ec}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--ink:#eceef2;--mute:#9aa3b2;--line:#2a2f38;--accent:#a5b4fc;--red:#fda29b;--redbg:#3a1512;--green:#75e0a7;--greenbg:#0c2a1c;--amber:#fec84b;--amberbg:#33240a;--code:#0b0d11;--codeink:#e4e7ec}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+header{padding:22px 28px 14px;border-bottom:1px solid var(--line);background:var(--card)}
+header h1{margin:0 0 4px;font-size:22px}
+header p{margin:0;color:var(--mute);max-width:980px}
+nav{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+nav button{font:inherit;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+nav button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--card)}
+main{display:grid;grid-template-columns:340px 1fr;min-height:calc(100vh - 130px)}
+@media (max-width:860px){main{grid-template-columns:1fr}}
+#list{border-right:1px solid var(--line);padding:10px;overflow:auto;max-height:calc(100vh - 130px)}
+@media (max-width:860px){#list{max-height:260px;border-right:0;border-bottom:1px solid var(--line)}}
+#list h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:14px 8px 6px}
+#list .about{font-size:12.5px;color:var(--mute);margin:0 8px 8px}
+.item{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:8px;padding:8px 10px;cursor:pointer}
+.item:hover{background:var(--card)}
+.item[aria-current=true]{background:var(--card);border-color:var(--accent)}
+.item b{display:block;overflow-wrap:anywhere}
+.item span{font-size:12.5px;color:var(--mute)}
+#detail{padding:22px 28px 60px;max-width:1000px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;vertical-align:middle}
+.block{background:var(--redbg);color:var(--red)}
+.active{background:var(--greenbg);color:var(--green)}
+.superseded,.proposed{background:var(--amberbg);color:var(--amber)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0}
+.card h3{margin:0 0 6px;font-size:17px}
+.rule{font-size:15.5px;margin:6px 0 2px}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+pre{background:var(--code);color:var(--codeink);padding:10px 12px;border-radius:8px;overflow:auto;font:13px/1.45 ui-monospace,Consolas,monospace;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+ol.tl{list-style:none;margin:14px 0 0;padding:0;border-left:2px solid var(--line)}
+ol.tl li{position:relative;padding:0 0 14px 18px}
+ol.tl li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--accent)}
+ol.tl li.bad::before{border-color:var(--red);background:var(--red)}
+ol.tl .t{font-weight:600}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:14px;margin-top:8px}
+.kv div:nth-child(odd){color:var(--mute)}
+code{font:13px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.chain{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin:10px 0}
+.chain .d{flex:1 1 280px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.chain .arrow{align-self:center;color:var(--mute);font-size:20px}
+header p.big{font-size:17px;color:var(--ink);margin:6px 0 8px}
+header p.lead{font-size:18px;font-weight:600;color:var(--ink);margin:2px 0}
+#page{padding:8px 28px 60px;max-width:1040px}
+.card h4{margin:18px 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.card p{margin:4px 0}
+ul.rows{list-style:none;margin:6px 0;padding:0}
+ul.rows li{padding:8px 0;border-top:1px solid var(--line)}
+.pr{border-left:3px solid var(--red);padding:2px 0 2px 12px;margin:10px 0 0;max-width:980px}
+</style>
+</head>
+<body>
+<header>
+  <h1>You changed a rule. Here is the receipt.</h1>
+  <p class="lead">Change a rule once; every agent, open change and shipped line is accounted for.</p>
+  <p class="big"><b>2</b> pieces of work accounted for in the most recent rule change: 0 agent sessions told, 1 open change stopped, 1 shipped line listed. <span class="mute">K01 &rarr; K02, The reversal story, 2026-11-30 20:48 UTC.</span></p>
+  <p>When a team reverses a rule, the agents already working from the old one do not find out by themselves, and neither do the changes waiting for review or the code that is already merged. Precedent issues a recall: it tells the agent sessions that were given the old rule, stops the open changes that break the new one, and lists the lines that already shipped. Each receipt below is one recall, newest first. <a href="./">Try a ticket</a> · <a href="trace.html">Why was this change blocked?</a> · <a href="explain.html">Explain a decision</a> · <a href="dashboard.html">Results dashboard</a></p>
+  <p class="pr"><b>On a real pull request.</b> <a href="https://github.com/kaushik-srinivasan/precedent/pull/5">Pull request #5</a> passed review. The team then reversed the temporary-file rule, and the pull request turned red with no new commit: its status <code>precedent-recall</code> now reads &ldquo;Breaks S02 Temporary files come from tempfile&rdquo;.</p>
+</header>
+<div id="page">
+<section class="card" id="221648349c544e57">
+<h3>K01 &rarr; K02 &middot; API keys are stored with scrypt <span class="badge block">rule changed</span></h3>
+<div class="mute small">The reversal story &middot; receipt written 2026-11-30 20:48 UTC &middot; 0 agent sessions told, 1 open change stopped, 1 shipped line listed</div>
+<h4>What changed and why</h4>
+<div class="chain">
+<div class="d"><b>Old rule &middot; K01 API keys are stored as SHA-256 hashes</b> <span class="badge superseded">no longer in force</span><div class="small">Store only hashlib.sha256(key).hexdigest() of a merchant API key.</div></div>
+<div class="arrow">&rarr;</div>
+<div class="d"><b>New rule &middot; K02 API keys are stored with scrypt</b> <span class="badge active">in force</span><div class="small">Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.</div></div>
+</div>
+<div class="kv">
+<div>Why</div><div>Security review after the partner penetration test: SHA-256 hashes of keys can be guessed offline at billions of tries per second. Reverses K01.</div>
+<div>Changed by</div><div>maintainer</div>
+<div>When</div><div>2026-11-30 16:55 UTC</div>
+</div>
+<h4>Who was told</h4>
+<p>No agent session had been given the old rule.</p>
+<h4>What was stopped</h4>
+<p class="small mute">These open changes break the new rule. They are blocked until they are fixed.</p>
+<div class="small"><b>PR-open</b> &middot; <code>ledgerline/keys.py:10</code></div><pre>return hashlib.sha256(key.encode(&quot;utf-8&quot;)).hexdigest()</pre>
+<h4>What already shipped and where</h4>
+<p class="small mute">These lines on the main branch were written to the old rule and break the new one.</p>
+<div class="small"><code>ledgerline/keys.py:10</code></div><pre>return hashlib.sha256(key.encode(&quot;utf-8&quot;)).hexdigest()</pre>
+</section>
+</div>
+</body>
+</html>
