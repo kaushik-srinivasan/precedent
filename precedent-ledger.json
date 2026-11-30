@@ -543,5 +543,51 @@
   "collective": 0,
   "applies_when": "code turns behaviour on or off with a feature flag",
   "created_at": "2026-11-30T16:55:30.928969Z"
+ },
+ {
+  "id": "R01",
+  "slug": "api-keys-are-stored-as-sha-256-hashes",
+  "title": "Reset tokens are uuid4 hex strings",
+  "rule": "Generate password reset tokens with uuid.uuid4().hex.",
+  "source": "learned",
+  "status": "superseded",
+  "superseded_by": "R02",
+  "scope": [
+   "ledgerline/**/*.py"
+  ],
+  "ban": [],
+  "require": [],
+  "trigger_rx": null,
+  "origin": "ADR-049, when password resets were added.",
+  "memory_id": null,
+  "kb_doc": null,
+  "created_by": "claude_code:ledgerline",
+  "collective": 1,
+  "applies_when": "code creates a password reset token or another security token",
+  "created_at": "2026-11-30T16:54:52.026534Z"
+ },
+ {
+  "id": "R02",
+  "slug": "api-keys-are-stored-with-scrypt",
+  "title": "Reset tokens come from the secrets module",
+  "rule": "Generate password reset tokens with secrets.token_urlsafe(32). uuid4 is not a security token and must not be used for resets.",
+  "source": "learned",
+  "status": "active",
+  "superseded_by": null,
+  "scope": [
+   "ledgerline/**/*.py"
+  ],
+  "ban": [
+   "uuid4\\("
+  ],
+  "require": [],
+  "trigger_rx": null,
+  "origin": "Security review: uuid4 gives 122 bits from a generator that is not meant for secrets. Reverses R01.",
+  "memory_id": null,
+  "kb_doc": null,
+  "created_by": "maintainer",
+  "collective": 0,
+  "applies_when": "code creates a password reset token or another security token",
+  "created_at": "2026-11-30T16:55:26.614323Z"
  }
 ]
