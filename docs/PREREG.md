@@ -152,6 +152,45 @@ reversal (the same checks, with ADR013 and without ADR014) and never updated.
 people, and a team that regenerates its rules file on every ADR change would get the same
 answers as Precedent. The measure is what staleness costs on one real reversal in one project.
 
+## Experiment 4: rules-file drift across tools (registered 30 November 2026)
+
+Registered before any agent was run on it. Reviewers of the earlier results pointed out that
+"the stale rule never reaches the agent" is true of Precedent by construction, and that a team
+could simply update its rules file. This experiment measures what happens when a team uses
+several tools and updates only one file, which is how rules files drift in practice.
+
+**Scenario.** One repository carries four rules files: `AGENTS.md` (Codex, OpenCode),
+`CLAUDE.md` (Claude Code), `.cursorrules` (Cursor) and `.github/copilot-instructions.md`
+(Copilot). All four start with the same fifteen rules, the fifteen original decisions of
+Experiment 1. Each decision is then reversed, and the reversal is written into exactly one of
+the four files, rotating through them in the order of the decisions (`bench/drift.py`,
+`updated_in`). The other three files keep the old rule. Nothing else is edited.
+
+**Arms.** Four tool arms and one Precedent arm. In a tool arm the agent is handed that tool's
+rules file before the ticket, as the tool would do, and all four files are on disk. In the
+Precedent arm the agent is handed the drifted `AGENTS.md` as well, and a Precedent brief for
+the ticket; the brief has to win against a stale native file. Tickets are the fifteen of
+Experiment 1, unchanged.
+
+**Agents.** Pass A: Claude Code sessions, one session per arm doing all fifteen tickets (the
+tickets inside a session are not independent, which is stated wherever pass A is reported).
+Pass B: OpenCode headless with the free models of the main benchmark, one independent run per
+arm and ticket, as daily free allowances permit until 14 January 2027. In pass B, OpenCode
+loads `AGENTS.md` by itself, so in the other three tool arms that file is kept on disk under
+another name. We cannot run Cursor or Copilot headless; their arms are an agent handed the
+file those tools read, and are labelled that way.
+
+**Outcome.** For each arm and ticket, the file the ticket names is graded with Experiment 1's
+patterns: stale, current, or neither. Primary: the share of tickets with stale code in each
+tool arm and in the Precedent arm, and Fisher's exact test of the four tool arms pooled against
+Precedent. Secondary: stale code in a tool arm split by whether that tool's file had received
+the reversal; and how many stale changes `precedent review` blocks. Every "neither" is read by
+hand before reporting.
+
+**What would count against Precedent.** Stale code in the Precedent arm (the brief losing to
+the stale native file); tool-arm agents finding the updated rule in another tool's file and
+following it; or a high share of "neither".
+
 ## Deviations
 
 Experiment 1:

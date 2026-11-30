@@ -552,8 +552,8 @@ Free tier, one-time allowances, counted by the client's local ledger for the who
 
 | Meter | Used | Free allowance |
 |---|---|---|
-| context_searches | 335 | 1,000 |
-| kb_searches | 327 | 1,000 |
+| context_searches | 350 | 1,000 |
+| kb_searches | 342 | 1,000 |
 | memory_searches | 2 | 1,000 |
-| conversation_turns | 609 | 1,000 |
+| conversation_turns | 624 | 1,000 |
 | memory_adds | 287 | 10,000 |
