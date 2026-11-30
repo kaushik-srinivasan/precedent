@@ -27,6 +27,7 @@ def main() -> int:
     t = json.loads((ROOT / "demo/transcripts/freshness.json").read_text("utf-8"))
     head = json.loads((ROOT / "docs/metrics.json").read_text("utf-8"))["headline"]
     ctx = json.loads((ROOT / "bench/results/stale-contexts.json").read_text("utf-8"))["summary"]
+    drift = json.loads((ROOT / "bench/results/drift-reading.json").read_text("utf-8"))
     stories = [dict(s, label=LABELS[s["key"]], ticket_text=s["ticket"], ticket=PLAIN[s["key"]])
                for s in t["stories"]]
     runs: dict = {}
@@ -53,12 +54,10 @@ def main() -> int:
         "explain": {k: re.sub(r"https://cloud\.mekodata\.ai/\S+", "(Meko trace)", v["text"])
                     for k, v in t["explain"].items()},
         "tiles": [
-            [f"{ctx['adr_log']['stale_in_context']} of {ctx['adr_log']['of']} → "
-             f"{ctx['precedent']['stale_in_context']} of {ctx['precedent']['of']}",
-             "reversed rules that still reached the agent",
-             f"Rules file, then Precedent, on {ctx['precedent']['of']} reversed decisions. In the three "
-             f"tasks above the agent with the rules file wrote the old rule {stale_agents} times out of {n}; "
-             f"the agent with the brief, {n - fresh_agents}."],
+            [f"{drift['tools_pooled_stale']} of {drift['tools_pooled_n']} → 0 of 15",
+             "tickets written to a rule the team had reversed",
+             "Four tools, four rules files, and each reversal reached one file. Agents handed their own "
+             "tool's file, then an agent that also got a Precedent brief. Pre-registered."],
             [f"{head['A_NONE'].replace(' of ', ' of ')} → 0",
              "team decisions broken by agents",
              f"Without shared context, then with Precedent, over {head['ALL_RUNS']} graded runs of real "

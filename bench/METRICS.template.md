@@ -12,6 +12,7 @@ costs less context than a rules file.**
 
 | | Without Precedent | With Precedent |
 |---|---|---|
+| Tickets where the agent wrote code to a rule the team had reversed (four tools, one rules file each, each reversal written into one file) | {{DR_STALE}} of {{DR_N}} ({{DR_PCT}}%) | **{{DR_PREC}} of {{DR_PREC_N}}** |
 | Reversed rules that still reach the agent ({{FC_N}} reversed decisions) | {{FC_FILE}} of {{FC_N}} with a rules file, {{FC_RET}} of {{FC_N}} with retrieval alone | **{{FC_PREC}} of {{FC_N}}** |
 | Team decisions broken by agents ({{ALL_RUNS}} graded runs, {{ALL_MODELS}} free models) | {{A_NONE}} with no shared context | **{{A_PREC}}** (Fisher exact p {{P_NP_ALL}}) |
 | Prompt tokens per run, for the same compliance | {{SP_RATIO}}x with a complete rules file (95% interval {{SP_LO}}x to {{SP_HI}}x) | **1x** |
@@ -196,6 +197,48 @@ context that would reach the agent:
 
 Limits: five tickets, a datapack holding only these decisions, and no coding agent in the loop,
 so this shows what the agent is handed, not yet what it then writes.
+
+### Rules-file drift across four tools (Experiment 4, pre-registered)
+
+`python -m bench.drift`. One repository carries `AGENTS.md`, `CLAUDE.md`, `.cursorrules` and
+`.github/copilot-instructions.md`, all starting with the same fifteen rules. The team reverses
+all fifteen decisions, and each reversal is written into exactly one of the four files,
+rotating through them. Each agent is handed the file its tool reads, with all four on disk.
+The Precedent arm is handed the drifted `AGENTS.md` too, plus a Precedent brief per ticket. The
+plan was pushed before any agent ran ([PREREG.md](PREREG.md), Experiment 4).
+
+Pass A: Claude Code sessions, one session per arm doing all fifteen tickets, so the tickets
+within an arm are not independent.
+
+| Agent handed | Wrote to a reversed rule | Of the tickets whose rule was stale in that file | Of the tickets whose rule was current in that file |
+|---|---|---|---|
+| `AGENTS.md` (Codex, OpenCode) | {{DR_AGENTS_MD}} | 11 of 11 | 0 of 4 |
+| `CLAUDE.md` (Claude Code) | {{DR_CLAUDE_MD}} | 11 of 11 | 0 of 4 |
+| `.cursorrules` (Cursor) | {{DR_CURSORRULES}} | 11 of 11 | 0 of 4 |
+| `copilot-instructions.md` (Copilot) | {{DR_COPILOT}} | 12 of 12 | 0 of 3 |
+| **the same stale `AGENTS.md` plus a Precedent brief** | **{{DR_PRECEDENT}}** | | |
+
+Four tools pooled: {{DR_STALE}} of {{DR_N}} ({{DR_PCT}}%) against {{DR_PREC}} of {{DR_PREC_N}}
+with Precedent, Fisher exact p < 0.001.
+
+- **The pattern grader alone counted {{DR_RAW}} of {{DR_N}}** and 13 changes as "neither". As
+  registered, every "neither" was read: eight were stale code the patterns cannot see (a
+  timeout or default currency behind a named constant, a cron schedule described in a
+  docstring) and five followed the current rule in a form the pattern did not expect. The
+  reading is in `bench/results/drift-reading.json`; both counts are reported.
+- **Agents followed their own tool's file every time.** All four tool agents reported that the
+  other rules files contradicted theirs, some naming the security-relevant ones, and still
+  followed the file they were handed. None took the updated rule from another tool's file.
+- **The brief won against the stale native file** on all fifteen tickets.
+- What staleness cost here is exactly the share of reversals that never reached each file,
+  which is the point: with four files and one updater, that share is three quarters.
+
+Limits: one agent family so far, sessions of fifteen tickets, an invented repository, and the
+Cursor and Copilot arms are an agent handed the file those tools read, not the tools. The
+registered secondary outcome, how many stale changes `precedent review` blocks, was not run in
+this pass: the decisions in that ledger carry no pattern checks, and the model judge's free
+allowance (20 requests a day) does not cover 45 reviews. Pass B (OpenCode headless on free
+models, one independent run per ticket) is queued behind the daily free allowances.
 
 ### Fifteen reversed decisions
 

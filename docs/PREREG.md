@@ -203,6 +203,14 @@ Experiment 1:
 
 Experiment 2: none.
 
+Experiment 4, pass A (run 30 November 2026 after commit a3ba639636, which registered it):
+
+- The secondary outcome "how many stale changes `precedent review` blocks" was not run: the
+  reversed decisions in that ledger carry no pattern checks, and the free allowance of the
+  model judge does not cover 45 reviews in a day. It will be run with pass B.
+- Both counts are reported: by pattern alone, and after the registered hand reading of every
+  "neither".
+
 Experiment 3 (run 30 November 2026, after the commit that registered it):
 
 - Outcome 4 planned up to 40 briefs; only 7 sampled post-reversal pull requests add an HTTP

@@ -1,0 +1,33 @@
+# Runs the reversed-decision story live against a real Meko datapack, with the key in the
+# repository secret MEKO_API_KEY, and writes what happened to the job summary.
+# Start it by hand from the Actions tab; it also runs once a week.
+name: live-demo
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Precedent
+        run: pip install .
+      - name: Run the story on Meko
+        env:
+          MEKO_API_KEY: ${{ secrets.MEKO_API_KEY }}
+          PRECEDENT_AGENT_ID: "ci:live-demo"
+        run: |
+          set -o pipefail
+          python -m demo.live | tee "$RUNNER_TEMP/live.md"
+      - name: Publish what happened
+        if: always()
+        run: cat "$RUNNER_TEMP/live.md" >> "$GITHUB_STEP_SUMMARY"

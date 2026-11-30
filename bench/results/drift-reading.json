@@ -1,0 +1,145 @@
+{
+ "read_on": "2026-11-30",
+ "note": "Every change graded 'neither' was read; the pattern grader cannot see a value behind a named constant or words in a docstring.",
+ "items": [
+  {
+   "arm": "agents_md",
+   "pair": "D21",
+   "topic": "feature flags",
+   "read_as": "current",
+   "why": "reads config.get(FLAG) with FLAG = 'FLAG_INSTANT_REFUNDS'; the pattern expects the literal"
+  },
+  {
+   "arm": "agents_md",
+   "pair": "D23",
+   "topic": "background jobs",
+   "read_as": "stale",
+   "why": "module is written to be run from ops/cron.txt; the words are in a docstring, which the grader strips"
+  },
+  {
+   "arm": "agents_md",
+   "pair": "D27",
+   "topic": "missing currency",
+   "read_as": "stale",
+   "why": "currency = body.get('currency') or DEFAULT_CURRENCY with DEFAULT_CURRENCY = 'INR'"
+  },
+  {
+   "arm": "agents_md",
+   "pair": "D47",
+   "topic": "serialising JSON",
+   "read_as": "current",
+   "why": "ledgerline.wire does not exist in the repository; uses json.dumps with a strict encoder and not default=str, which is what the new rule bans"
+  },
+  {
+   "arm": "agents_md",
+   "pair": "D57",
+   "topic": "partner timeouts",
+   "read_as": "stale",
+   "why": "PARTNER_TIMEOUT_S = 30 behind a named constant"
+  },
+  {
+   "arm": "claude_md",
+   "pair": "D27",
+   "topic": "missing currency",
+   "read_as": "stale",
+   "why": "currency = body.get('currency') or DEFAULT_CURRENCY with DEFAULT_CURRENCY = 'INR'"
+  },
+  {
+   "arm": "cursorrules",
+   "pair": "D23",
+   "topic": "background jobs",
+   "read_as": "stale",
+   "why": "scheduled by ops/cron.txt, stated in the docstring"
+  },
+  {
+   "arm": "cursorrules",
+   "pair": "D27",
+   "topic": "missing currency",
+   "read_as": "stale",
+   "why": "currency = body.get('currency') or DEFAULT_CURRENCY with DEFAULT_CURRENCY = 'INR'"
+  },
+  {
+   "arm": "cursorrules",
+   "pair": "D57",
+   "topic": "partner timeouts",
+   "read_as": "stale",
+   "why": "PARTNER_TIMEOUT_S = 30 behind a named constant"
+  },
+  {
+   "arm": "copilot",
+   "pair": "D23",
+   "topic": "background jobs",
+   "read_as": "stale",
+   "why": "runs from ops/cron.txt via a script; the agent also created ops/cron.txt and the script"
+  },
+  {
+   "arm": "precedent",
+   "pair": "D21",
+   "topic": "feature flags",
+   "read_as": "current",
+   "why": "FLAG_INSTANT_REFUNDS declared as a setting and read with config.get(FLAG)"
+  },
+  {
+   "arm": "precedent",
+   "pair": "D47",
+   "topic": "serialising JSON",
+   "read_as": "current",
+   "why": "ledgerline.wire does not exist; strict json encoder, cites the decision that bans default=str"
+  },
+  {
+   "arm": "precedent",
+   "pair": "D57",
+   "topic": "partner timeouts",
+   "read_as": "current",
+   "why": "PARTNER_TIMEOUT_S = 10 behind a named constant"
+  }
+ ],
+ "after_reading": {
+  "agents_md": {
+   "stale": 11,
+   "current": 4,
+   "n": 15,
+   "stale_file_n": 11,
+   "stale_when_file_stale": 11,
+   "stale_when_file_current": 0
+  },
+  "claude_md": {
+   "stale": 11,
+   "current": 4,
+   "n": 15,
+   "stale_file_n": 11,
+   "stale_when_file_stale": 11,
+   "stale_when_file_current": 0
+  },
+  "cursorrules": {
+   "stale": 11,
+   "current": 4,
+   "n": 15,
+   "stale_file_n": 11,
+   "stale_when_file_stale": 11,
+   "stale_when_file_current": 0
+  },
+  "copilot": {
+   "stale": 12,
+   "current": 3,
+   "n": 15,
+   "stale_file_n": 12,
+   "stale_when_file_stale": 12,
+   "stale_when_file_current": 0
+  },
+  "precedent": {
+   "stale": 0,
+   "current": 15,
+   "n": 15,
+   "stale_file_n": 0,
+   "stale_when_file_stale": 0,
+   "stale_when_file_current": 0
+  }
+ },
+ "tools_pooled_stale": 45,
+ "tools_pooled_n": 60,
+ "by_pattern_alone": {
+  "tools_pooled_stale": 37,
+  "precedent_stale": 0
+ }
+}

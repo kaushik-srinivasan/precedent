@@ -52,7 +52,7 @@ a{color:var(--accent)}
 <div class="wrap">
   <h1>Precedent</h1>
   <p class="pitch"><b>When your team changes a rule, your AI coding agents find out.</b> Old rules stop reaching them, and code written to an old rule is stopped, with the reason.</p>
-  <p class="plain">Teams give AI coding agents a file of rules. Then a rule changes, the file is not updated, and the agent keeps following the old rule. Precedent keeps the team's decisions in one shared memory (built on <a href="https://mekodata.ai">Meko</a>) that knows which rule replaced which. Try it below: nothing to install.</p>
+  <p class="plain">Teams give each AI coding tool its own file of rules. Then a rule changes, one file gets updated, and agents on the other tools keep following the old rule. Precedent keeps the team's decisions in one shared memory (built on <a href="https://mekodata.ai">Meko</a>) that knows which rule replaced which. Try it below: nothing to install.</p>
 
   <div class="step">1 · Pick a task for the agent</div>
   <div class="row" id="tickets"></div>
@@ -72,6 +72,8 @@ a{color:var(--accent)}
   <div class="tiles" id="tiles"></div>
   <p class="mute small" id="note"></p>
   <div class="links">
+    <a href="https://github.com/kaushik-srinivasan/precedent/pull/3">The same story as a real pull request: blocked, fixed, merged</a>
+    <a href="explain.html">Any decision explained in plain words</a>
     <a href="trace.html">Every blocked change, with its trail</a>
     <a href="dashboard.html">Results dashboard</a>
     <a href="https://github.com/kaushik-srinivasan/precedent">Code and method on GitHub</a>

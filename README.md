@@ -3,12 +3,17 @@
 **When your team changes a rule, your AI coding agents find out.** Old rules stop reaching
 them, and code written to an old rule is stopped in review, with the reason.
 
-Teams give coding agents a file of rules. A rule changes, the file is not updated, and the agent
-keeps following the old rule. Precedent keeps the team's decisions in one shared memory on
+Teams keep a rules file for each coding tool: `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, Copilot
+instructions. A rule changes, one file gets updated, and agents on the other tools keep following
+the old rule. Precedent keeps the team's decisions in one shared memory on
 [Meko](https://mekodata.ai) with a ledger that knows which decision replaced which, briefs every
 agent from it, and reviews every change against it.
 
 - **Try it, nothing to install:** https://kaushik-srinivasan.github.io/precedent/
+- **A real pull request, blocked for following a reversed rule, then fixed and merged:**
+  [pull request #3](https://github.com/kaushik-srinivasan/precedent/pull/3)
+- **Run it live on your own Meko datapack, about a minute:** `python -m demo.live`
+- **Any decision explained in plain words:** https://kaushik-srinivasan.github.io/precedent/explain.html
 - **Every blocked change with its whole trail:** https://kaushik-srinivasan.github.io/precedent/trace.html
 - **Results dashboard:** https://kaushik-srinivasan.github.io/precedent/dashboard.html
 - **Video script:** [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md) · **Method and raw numbers:** [docs/METRICS.md](docs/METRICS.md)
@@ -21,11 +26,20 @@ Theme 1, *One Memory, Every Coding Agent*.
 <!-- measured:start -->
 | | Without Precedent | With Precedent |
 |---|---|---|
-| **Reversed rules that still reach the agent** (15 reversed decisions) | 15 of 15 with a rules file, 12 of 15 with retrieval alone | **0 of 15** |
+| **Tickets where the agent wrote code to a rule the team had reversed** (four tools, one rules file each, each reversal written into one file) | 45 of 60 (75%) | **0 of 15** |
 | **Team decisions broken by agents** (120 graded runs, 3 free models) | 14 of 145 with no shared context | **0 of 145** (p < 0.001) |
 | **Prompt tokens per run, for the same compliance** | 2.2x with a complete rules file | **1x** |
 
-- **It stays current.** 15 decisions were reversed. The old rule was still in what the
+- **Rules files drift; the ledger does not.** A team uses four coding tools, each with its own
+  rules file. Fifteen decisions are reversed and each reversal is written into one of the four
+  files, as happens when whoever made the change updates the file of the tool they use.
+  Agents handed their tool's file wrote code to a reversed rule on 45 of 60
+  tickets: every ticket whose rule was stale in their own file, although the updated rule was
+  in another file in the same repository and the agents noticed the contradiction. The agent
+  that also got a Precedent brief wrote to the current rule on 15 of 15,
+  with the same stale `AGENTS.md` in front of it (pre-registered; Fisher exact p < 0.001;
+  Claude Code sessions, the free-model pass is running).
+- **The stale rule never reaches the agent.** 15 decisions were reversed. The old rule was still in what the
   agent was handed 15 times out of 15 with a rules file, 12 of 15 with
   Meko's hits used as they come, and 0 of 15 with Precedent, which resolves every hit
   against the ledger. With agents in the loop, on three reversed decisions, the agent working
@@ -84,7 +98,10 @@ In briefs    6 brief(s) carried it
 ```
 
 A second agent, given a Precedent brief for the same ticket, was handed K02 and not K01, wrote
-scrypt, and passed. This ran for real on three reversed decisions with two coding agents
+scrypt, and passed. The same two changes are
+[pull request #3](https://github.com/kaushik-srinivasan/precedent/pull/3) on this repository:
+the review check failed on the first commit, passed on the second, and the pull request was
+merged. This ran for real on three reversed decisions with two coding agents
 ([demo/freshness_story.py](demo/freshness_story.py), transcript in
 [demo/transcripts/freshness.json](demo/transcripts/freshness.json)); the
 [guided demo](https://kaushik-srinivasan.github.io/precedent/) replays it.
@@ -143,8 +160,8 @@ shaped the design.
 | Criterion | Where to look |
 |---|---|
 | Use of Meko (30%) | The table above; [docs/MEKO_USAGE.md](docs/MEKO_USAGE.md); the Postgres ledger joined into retrieval ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)) |
-| Impact and usefulness (25%) | Reversed rules reaching the agent: 15 of 15 with a rules file, 0 of 15 with Precedent, and 3 of 3 against 0 of 3 on what agents then wrote. The review step on real pull requests ([#1](https://github.com/kaushik-srinivasan/precedent/pull/1), [#2](https://github.com/kaushik-srinivasan/precedent/pull/2)); 14 of 145 decision checks failed without shared context and none with it; Django's 60 latest commits reviewed against rules quoted from its own style guide; 694 Backstage pull requests replayed against its own ADRs |
-| Technical execution (20%) | 81 tests with no network; an offline mode; a GitHub Action; three pre-registered experiments, one of them a null reported as a null; generated [METRICS.md](docs/METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
+| Impact and usefulness (25%) | With four drifting rules files, agents wrote to a reversed rule on 45 of 60 tickets and 0 of 15 with Precedent (pre-registered). Reversed rules reaching the agent: 15 of 15 with a rules file, 0 of 15 with Precedent, and 3 of 3 against 0 of 3 on what agents then wrote. The review step on real pull requests ([#1](https://github.com/kaushik-srinivasan/precedent/pull/1), [#2](https://github.com/kaushik-srinivasan/precedent/pull/2)); 14 of 145 decision checks failed without shared context and none with it; Django's 60 latest commits reviewed against rules quoted from its own style guide; 694 Backstage pull requests replayed against its own ADRs |
+| Technical execution (20%) | 81 tests with no network; an offline mode; a GitHub Action; four pre-registered experiments, one of them a null reported as a null; generated [METRICS.md](docs/METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
 | Innovation (15%) | A decision ledger beside vector memory, so reversed decisions stop reaching agents: supersession chains, a model judge that can only waive with a reason, checks stored with the decision, `explain`, and review findings that feed back into briefs |
 | Presentation (10%) | A [guided demo](https://kaushik-srinivasan.github.io/precedent/) with nothing to install, the [video script](VIDEO_SCRIPT.md), a [dashboard](https://kaushik-srinivasan.github.io/precedent/dashboard.html), a [clickable trace page](https://kaushik-srinivasan.github.io/precedent/trace.html) for every blocked change, [slides](docs/presentation.pdf), [pre-registration](docs/PREREG.md) of the experiments still running |
 
@@ -287,6 +304,11 @@ that Backstage's own loaders now require, which its ADR never recorded). What he
 applied the reversal correctly, and no brief carried the superseded ADR. Details in
 [METRICS.md](docs/METRICS.md#a-real-projects-own-history-backstage); every block is on the
 [trace page](https://kaushik-srinivasan.github.io/precedent/trace.html).
+- **The drift experiment has one agent family so far.** Its 45 of 60 comes from Claude Code
+  sessions, one session per arm, so the tickets in an arm are not independent; the pass with
+  free models and one run per ticket is still running. The Cursor and Copilot arms are an agent
+  handed the file those tools read, not the tools themselves. By pattern alone the count was 37
+  of 60; eight more were found by reading every unclear change, as registered.
 - **Agents handed both the old and the new ADR have not written to the old one so far.** In
   the 17 runs of the pre-registered agent experiment completed to date (one model), no run in
   any arm produced code to the stale rule. The stale rule does its damage when the context

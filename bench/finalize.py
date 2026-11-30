@@ -20,11 +20,20 @@ from .report import ARM_NAME, ARM_ORDER, load, markdown, summarise
 ROOT = Path(__file__).resolve().parent.parent
 README_BLOCK = """| | Without Precedent | With Precedent |
 |---|---|---|
-| **Reversed rules that still reach the agent** ({{FC_N}} reversed decisions) | {{FC_FILE}} of {{FC_N}} with a rules file, {{FC_RET}} of {{FC_N}} with retrieval alone | **{{FC_PREC}} of {{FC_N}}** |
+| **Tickets where the agent wrote code to a rule the team had reversed** (four tools, one rules file each, each reversal written into one file) | {{DR_STALE}} of {{DR_N}} ({{DR_PCT}}%) | **{{DR_PREC}} of {{DR_PREC_N}}** |
 | **Team decisions broken by agents** ({{ALL_RUNS}} graded runs, {{ALL_MODELS}} free models) | {{A_NONE}} with no shared context | **{{A_PREC}}** (p {{P_NP_ALL}}) |
 | **Prompt tokens per run, for the same compliance** | {{SP_RATIO}}x with a complete rules file | **1x** |
 
-- **It stays current.** {{FC_N}} decisions were reversed. The old rule was still in what the
+- **Rules files drift; the ledger does not.** A team uses four coding tools, each with its own
+  rules file. Fifteen decisions are reversed and each reversal is written into one of the four
+  files, as happens when whoever made the change updates the file of the tool they use.
+  Agents handed their tool's file wrote code to a reversed rule on {{DR_STALE}} of {{DR_N}}
+  tickets: every ticket whose rule was stale in their own file, although the updated rule was
+  in another file in the same repository and the agents noticed the contradiction. The agent
+  that also got a Precedent brief wrote to the current rule on {{DR_PREC_N}} of {{DR_PREC_N}},
+  with the same stale `AGENTS.md` in front of it (pre-registered; Fisher exact p < 0.001;
+  Claude Code sessions, the free-model pass is running).
+- **The stale rule never reaches the agent.** {{FC_N}} decisions were reversed. The old rule was still in what the
   agent was handed {{FC_FILE}} times out of {{FC_N}} with a rules file, {{FC_RET}} of {{FC_N}} with
   Meko's hits used as they come, and {{FC_PREC}} of {{FC_N}} with Precedent, which resolves every hit
   against the ledger. With agents in the loop, on three reversed decisions, the agent working
@@ -77,6 +86,13 @@ def _extra_values() -> dict:
     out.update(J_EXC=j["backstage"]["exceptions"], J_WAIVED=j["backstage"]["exceptions_waived"],
                J_LEFT=j["backstage"]["blocking_after_judge"], J_CTRL=j["ledgerline"]["lines"],
                J_CTRL_KEPT=j["ledgerline"]["real_breaks_kept"])
+    d = json.loads((res / "drift-reading.json").read_text("utf-8"))
+    t = d["after_reading"]
+    out.update(DR_STALE=d["tools_pooled_stale"], DR_N=d["tools_pooled_n"],
+               DR_PCT=round(100 * d["tools_pooled_stale"] / d["tools_pooled_n"]),
+               DR_RAW=d["by_pattern_alone"]["tools_pooled_stale"],
+               DR_PREC=t["precedent"]["stale"], DR_PREC_N=t["precedent"]["n"],
+               **{f"DR_{k.upper()}": f"{v['stale']} of {v['n']}" for k, v in t.items()})
     return out
 
 def table(header: list[str], rows: list[list]) -> str:
