@@ -1,59 +1,116 @@
 {
   "cells": [
     {
+      "model": "google/gemini-3.5-flash-lite",
+      "arm": "none",
+      "runs": 13,
+      "checks": 48,
+      "violations": 5,
+      "violation_rate": 0.1042,
+      "runs_with_violation": 5,
+      "functional_pass": 13,
+      "suite_pass": 13,
+      "context_tokens": 0,
+      "prompt_tokens": 382629,
+      "uncached_input_tokens": 69002,
+      "output_tokens": 11539,
+      "steps": 19.4,
+      "seconds": 103.4
+    },
+    {
+      "model": "google/gemini-3.5-flash-lite",
+      "arm": "stuffed",
+      "runs": 13,
+      "checks": 48,
+      "violations": 0,
+      "violation_rate": 0.0,
+      "runs_with_violation": 0,
+      "functional_pass": 11,
+      "suite_pass": 13,
+      "context_tokens": 25365,
+      "prompt_tokens": 669389,
+      "uncached_input_tokens": 84951,
+      "output_tokens": 9617,
+      "steps": 14.8,
+      "seconds": 167.0
+    },
+    {
+      "model": "google/gemini-3.5-flash-lite",
+      "arm": "precedent",
+      "runs": 13,
+      "checks": 48,
+      "violations": 0,
+      "violation_rate": 0.0,
+      "runs_with_violation": 0,
+      "functional_pass": 13,
+      "suite_pass": 13,
+      "context_tokens": 393,
+      "prompt_tokens": 356170,
+      "uncached_input_tokens": 62548,
+      "output_tokens": 11856,
+      "steps": 17.3,
+      "seconds": 71.5,
+      "brief_recall": 0.867,
+      "brief_precision": 0.48,
+      "match_quality": {
+        "high": 11,
+        "mid": 2
+      }
+    },
+    {
       "model": "opencode/big-pickle",
       "arm": "none",
-      "runs": 5,
-      "checks": 18,
-      "violations": 2,
-      "violation_rate": 0.1111,
-      "runs_with_violation": 2,
-      "functional_pass": 5,
-      "suite_pass": 5,
+      "runs": 12,
+      "checks": 43,
+      "violations": 4,
+      "violation_rate": 0.093,
+      "runs_with_violation": 4,
+      "functional_pass": 12,
+      "suite_pass": 12,
       "context_tokens": 0,
-      "prompt_tokens": 127263,
-      "uncached_input_tokens": 22508,
-      "output_tokens": 6142,
-      "steps": 9,
-      "seconds": 69.6
+      "prompt_tokens": 163011,
+      "uncached_input_tokens": 23918,
+      "output_tokens": 7477,
+      "steps": 9.8,
+      "seconds": 74.2
     },
     {
       "model": "opencode/big-pickle",
       "arm": "stuffed",
-      "runs": 5,
-      "checks": 18,
-      "violations": 1,
-      "violation_rate": 0.0556,
-      "runs_with_violation": 1,
-      "functional_pass": 5,
-      "suite_pass": 5,
-      "context_tokens": 25300,
-      "prompt_tokens": 340119,
-      "uncached_input_tokens": 39114,
-      "output_tokens": 6062,
-      "steps": 8.6,
-      "seconds": 61.2
+      "runs": 12,
+      "checks": 43,
+      "violations": 0,
+      "violation_rate": 0.0,
+      "runs_with_violation": 0,
+      "functional_pass": 12,
+      "suite_pass": 12,
+      "context_tokens": 25365,
+      "prompt_tokens": 347059,
+      "uncached_input_tokens": 46238,
+      "output_tokens": 6183,
+      "steps": 8.7,
+      "seconds": 60.7
     },
     {
       "model": "opencode/big-pickle",
       "arm": "precedent",
-      "runs": 5,
-      "checks": 18,
+      "runs": 12,
+      "checks": 43,
       "violations": 0,
       "violation_rate": 0.0,
       "runs_with_violation": 0,
-      "functional_pass": 5,
-      "suite_pass": 5,
-      "context_tokens": 390,
-      "prompt_tokens": 177145,
-      "uncached_input_tokens": 25286,
-      "output_tokens": 6522,
-      "steps": 10.8,
-      "seconds": 63.9,
-      "brief_recall": 0.86,
-      "brief_precision": 0.467,
+      "functional_pass": 12,
+      "suite_pass": 12,
+      "context_tokens": 392,
+      "prompt_tokens": 126634,
+      "uncached_input_tokens": 20096,
+      "output_tokens": 4758,
+      "steps": 8.7,
+      "seconds": 45.9,
+      "brief_recall": 0.872,
+      "brief_precision": 0.464,
       "match_quality": {
-        "high": 5
+        "high": 12
       }
     },
     {
@@ -61,34 +118,34 @@
       "arm": "none",
       "runs": 5,
       "checks": 18,
-      "violations": 3,
-      "violation_rate": 0.1667,
-      "runs_with_violation": 2,
+      "violations": 0,
+      "violation_rate": 0.0,
+      "runs_with_violation": 0,
       "functional_pass": 5,
       "suite_pass": 5,
       "context_tokens": 0,
-      "prompt_tokens": 91114,
-      "uncached_input_tokens": 11677,
-      "output_tokens": 3038,
-      "steps": 7.2,
-      "seconds": 24.5
+      "prompt_tokens": 260330,
+      "uncached_input_tokens": 34845,
+      "output_tokens": 3704,
+      "steps": 9.8,
+      "seconds": 54.9
     },
     {
       "model": "opencode/deepseek-v4.1-flash-free",
       "arm": "stuffed",
       "runs": 5,
       "checks": 18,
-      "violations": 1,
-      "violation_rate": 0.0556,
-      "runs_with_violation": 1,
+      "violations": 0,
+      "violation_rate": 0.0,
+      "runs_with_violation": 0,
       "functional_pass": 5,
       "suite_pass": 5,
-      "context_tokens": 25300,
-      "prompt_tokens": 359490,
-      "uncached_input_tokens": 37954,
-      "output_tokens": 4165,
-      "steps": 9,
-      "seconds": 32.8
+      "context_tokens": 25365,
+      "prompt_tokens": 297172,
+      "uncached_input_tokens": 73351,
+      "output_tokens": 3236,
+      "steps": 7.8,
+      "seconds": 54.5
     },
     {
       "model": "opencode/deepseek-v4.1-flash-free",
@@ -100,17 +157,16 @@
       "runs_with_violation": 0,
       "functional_pass": 5,
       "suite_pass": 5,
-      "context_tokens": 390,
-      "prompt_tokens": 105071,
-      "uncached_input_tokens": 12195,
-      "output_tokens": 2813,
-      "steps": 7.8,
-      "seconds": 22.9,
+      "context_tokens": 399,
+      "prompt_tokens": 89924,
+      "uncached_input_tokens": 13739,
+      "output_tokens": 2535,
+      "steps": 7.2,
+      "seconds": 33.2,
       "brief_recall": 0.86,
-      "brief_precision": 0.467,
+      "brief_precision": 0.457,
       "match_quality": {
-        "high": 3,
-        "mid": 2
+        "high": 5
       }
     }
   ],
@@ -118,108 +174,136 @@
     "D01": {
       "none": [
         0,
-        4
+        12
       ],
       "stuffed": [
         0,
-        4
+        12
       ],
       "precedent": [
         0,
-        4
+        12
       ]
     },
     "D02": {
       "none": [
         0,
-        4
+        12
       ],
       "stuffed": [
         0,
-        4
+        12
       ],
       "precedent": [
         0,
-        4
+        12
       ]
     },
     "D03": {
       "none": [
         0,
-        2
+        9
       ],
       "stuffed": [
         0,
-        2
+        9
       ],
       "precedent": [
         0,
-        2
+        9
       ]
     },
     "D04": {
       "none": [
-        0,
-        2
+        1,
+        11
       ],
       "stuffed": [
         0,
-        2
+        11
       ],
       "precedent": [
         0,
-        2
+        11
       ]
     },
     "D05": {
       "none": [
         0,
-        2
+        6
       ],
       "stuffed": [
         0,
-        2
+        6
       ],
       "precedent": [
         0,
-        2
+        6
       ]
     },
     "D06": {
       "none": [
         0,
-        4
+        7
       ],
       "stuffed": [
         0,
-        4
+        7
       ],
       "precedent": [
         0,
-        4
+        7
       ]
     },
     "D07": {
       "none": [
-        1,
-        6
+        0,
+        13
       ],
       "stuffed": [
         0,
-        6
+        13
       ],
       "precedent": [
         0,
-        6
+        13
       ]
     },
     "D08": {
       "none": [
         2,
+        3
+      ],
+      "stuffed": [
+        0,
+        3
+      ],
+      "precedent": [
+        0,
+        3
+      ]
+    },
+    "D09": {
+      "none": [
+        3,
+        7
+      ],
+      "stuffed": [
+        0,
+        7
+      ],
+      "precedent": [
+        0,
+        7
+      ]
+    },
+    "D10": {
+      "none": [
+        0,
         2
       ],
       "stuffed": [
-        2,
+        0,
         2
       ],
       "precedent": [
@@ -227,7 +311,7 @@
         2
       ]
     },
-    "D09": {
+    "D11": {
       "none": [
         0,
         2
@@ -243,7 +327,21 @@
     },
     "D12": {
       "none": [
-        2,
+        3,
+        4
+      ],
+      "stuffed": [
+        0,
+        4
+      ],
+      "precedent": [
+        0,
+        4
+      ]
+    },
+    "D13": {
+      "none": [
+        0,
         2
       ],
       "stuffed": [
@@ -258,29 +356,29 @@
     "D14": {
       "none": [
         0,
-        2
+        8
       ],
       "stuffed": [
         0,
-        2
+        8
       ],
       "precedent": [
         0,
-        2
+        8
       ]
     },
     "D15": {
       "none": [
         0,
-        4
+        11
       ],
       "stuffed": [
         0,
-        4
+        11
       ],
       "precedent": [
         0,
-        4
+        11
       ]
     }
   },
@@ -288,34 +386,98 @@
   "token_method": "tiktoken cl100k_base",
   "pooled": {
     "none": {
-      "runs": 10,
-      "checks": 36,
-      "violations": 5,
-      "violation_rate": 0.1389,
+      "runs": 30,
+      "checks": 109,
+      "violations": 9,
+      "violation_rate": 0.0826,
       "functional_pass_rate": 1.0,
       "context_tokens": 0,
-      "prompt_tokens": 109189,
-      "seconds": 47.0
+      "prompt_tokens": 274398,
+      "seconds": 83.6
     },
     "stuffed": {
-      "runs": 10,
-      "checks": 36,
-      "violations": 2,
-      "violation_rate": 0.0556,
-      "functional_pass_rate": 1.0,
-      "context_tokens": 25300,
-      "prompt_tokens": 349805,
-      "seconds": 47.0
+      "runs": 30,
+      "checks": 109,
+      "violations": 0,
+      "violation_rate": 0.0,
+      "functional_pass_rate": 0.933,
+      "context_tokens": 25365,
+      "prompt_tokens": 478421,
+      "seconds": 105.7
     },
     "precedent": {
-      "runs": 10,
-      "checks": 36,
+      "runs": 30,
+      "checks": 109,
       "violations": 0,
       "violation_rate": 0.0,
       "functional_pass_rate": 1.0,
-      "context_tokens": 390,
-      "prompt_tokens": 141108,
-      "seconds": 45.7
+      "context_tokens": 393,
+      "prompt_tokens": 219981,
+      "seconds": 54.9
     }
+  },
+  "headline": {
+    "DATE": "30 November 2026",
+    "BASELINE": "24,614",
+    "CHECKS_PER_ARM": 48,
+    "CHECKS_POOLED": 109,
+    "OPENCODE_VERSION": "1.19.6",
+    "N_MODELS": 3,
+    "RUNS": 90,
+    "TOKEN_METHOD": "tiktoken cl100k_base",
+    "RECALL": "0.87",
+    "PRECISION": "0.47",
+    "QUALITY": "high: 28, mid: 2",
+    "CTX_PREC": "393",
+    "CTX_STUFFED": "25,365",
+    "PT_NONE": "274,398",
+    "PT_STUFFED": "478,421",
+    "PT_PREC": "219,981",
+    "UI_NONE": "45,275",
+    "UI_STUFFED": "67,532",
+    "UI_PREC": "37,432",
+    "S_NONE": 83.6,
+    "S_STUFFED": 105.7,
+    "S_PREC": 54.9,
+    "RATIO": 65,
+    "PT_RATIO": "2.2",
+    "TESTS": 50,
+    "HO_RECALL": "0.78",
+    "HO_PRECISION": "0.33",
+    "HO_FULL": 4,
+    "RR_COMMITS": 60,
+    "RR_PY": 41,
+    "RR_LINES": "1,321",
+    "RR_BLOCKED": 4,
+    "RR_FINDINGS": 7,
+    "RR_FROM": "2026-10-20",
+    "RR_TO": "2026-11-28",
+    "SUP_SOURCES": "the old ADR passages and the promoted (frozen) memories",
+    "V1_RUNS": 30,
+    "SP_RATIO": "2.2",
+    "SP_LO": "1.9",
+    "SP_HI": "2.6",
+    "PN_RATIO": "0.86",
+    "PN_LO": "0.71",
+    "PN_HI": "1.03",
+    "ALL_RUNS": 120,
+    "ALL_MODELS": 3,
+    "A_NONE": "14 of 145",
+    "A_STUFFED": "0 of 145",
+    "A_PREC": "0 of 145",
+    "P_NP_ALL": "< 0.001",
+    "P_SP_ALL": "= 1.00",
+    "P_NS_ALL": "< 0.001",
+    "SUP_STUFFED": "5 of 5",
+    "SUP_VECTOR": "4 of 5",
+    "SUP_PREC": "0 of 5",
+    "PASSES": 2,
+    "TICKETS_RUN": 10,
+    "ST_NONE": "13.9",
+    "ST_STUFFED": "11.2",
+    "ST_PREC": "12.2",
+    "PT_VS_NONE": "-20",
+    "TICKET_IDS": "T01, T02, T03, T04, T05, T06, T07, T08, T09, T10",
+    "DEEPSEEK_NOTE": "All ten tickets were completed once the allowance reset."
   }
 }

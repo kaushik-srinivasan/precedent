@@ -111,6 +111,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--offline", action="store_true")
     ap.add_argument("--no-trace", action="store_true")
     ap.add_argument("--force", action="store_true", help="re-run even if a result exists")
+    ap.add_argument("--pause", type=int, default=0,
+                    help="seconds to wait between runs (for per-minute token limits)")
+    ap.add_argument("--max-failures", type=int, default=2,
+                    help="stop after this many agent failures in a row")
     args = ap.parse_args(argv)
 
     from precedent.cli import build
@@ -134,8 +138,8 @@ def main(argv: list[str] | None = None) -> int:
         for arm in args.arms.split(","):
             if (args.agent, args.model, arm, tid) in done:
                 continue
-            if failures >= 2:
-                print("two agent failures in a row (rate limit or outage?); stopping. "
+            if failures >= args.max_failures:
+                print("agent failures in a row (rate limit or outage?); stopping. "
                       "Re-run the same command later to fill the gaps.", flush=True)
                 return 3
             context, extra = context_for(arm, task, precedent, agent_id)
@@ -152,6 +156,8 @@ def main(argv: list[str] | None = None) -> int:
                    **extra}
             rec.update(grade(run_dir, before, task, decisions))
             failures = 0 if res.ok else failures + 1
+            if args.pause:
+                time.sleep(args.pause * (3 if not res.ok else 1))
             with out_path.open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps(rec) + "\n")
             if arm == "precedent" and not args.no_trace and extra.get("conversation_id"):

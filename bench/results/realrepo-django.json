@@ -1,0 +1,903 @@
+{
+ "commits": [
+  {
+   "sha": "7028aa69a2319c1898a025815c5b7871d462fc3d",
+   "subject": "Fixed formatting with blacken-docs 1.21.0.",
+   "date": "2026-11-28T23:01:06Z",
+   "python_files": 0,
+   "added_lines": 0,
+   "findings": [],
+   "verdict": "no python changes"
+  },
+  {
+   "sha": "c896b3e536e55ca6cf55515b236ba11cfda072b0",
+   "subject": "Fixed #37538, Refs CVE-2026-84429 -- Ignored unparsable media ranges in Accept headers.",
+   "date": "2026-11-27T08:34:53Z",
+   "python_files": 2,
+   "added_lines": 33,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "776178fd75ec02faf888222802ed238d966dbcb35e1dc438977561f986f8c123",
+   "trace": "a5b5cad0078244c79753673486e188f8",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "f0e7bd90884b5da0a7418f3c78d1fd309c905014",
+   "subject": "Fixed #37531, Refs #37004 -- Preserved ordering of sliced querysets in model formsets.",
+   "date": "2026-11-23T21:46:09Z",
+   "python_files": 2,
+   "added_lines": 22,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "5fab856822767c6481187df9720b753e7bef532a8b941e376a8dfee91649e8bb",
+   "trace": "a7d824222b8e4fee9ebce0f7b3bca069",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "07305982d35506750322ecbc54d3818df3aa5790",
+   "subject": "Fixed #37517 -- Corrected parameter names in password hashers docs.",
+   "date": "2026-11-19T14:22:27Z",
+   "python_files": 0,
+   "added_lines": 0,
+   "findings": [],
+   "verdict": "no python changes"
+  },
+  {
+   "sha": "8afdd2bda1063a737bca7e3ecfa41bbbaf03c161",
+   "subject": "Fixed #37536, Refs #36593 -- Skipped deferred foreign keys in automatic admin changelist joins.",
+   "date": "2026-11-23T21:46:53Z",
+   "python_files": 2,
+   "added_lines": 31,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "e9c8b8e168d1a39e270dd13ddba5f36a4fbefa51db2f7d51236fd6668ad20f8c",
+   "trace": "2f2016514b804eab8e20f4f2021011a1",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "baa7a80973d32beaa90beed500bd91b17f7c3172",
+   "subject": "Refs CVE-2026-15830 -- Fixed GEOSLimitTest failures on GEOS 3.11.",
+   "date": "2026-11-24T19:36:03Z",
+   "python_files": 1,
+   "added_lines": 10,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "ebc8b850dd4d185e200c42e6d9a92388d8fb85bf49a3562e822b21a94e6cbec7",
+   "trace": "333aadefa7e548709f1ea7262d79734b",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "9bb0da7b7e503fe0adb96ff15ced69f94af19ce0",
+   "subject": "Added stub release notes and release date for 6.1.4, 6.0.11, and 5.2.20.",
+   "date": "2026-11-25T11:38:58Z",
+   "python_files": 0,
+   "added_lines": 0,
+   "findings": [],
+   "verdict": "no python changes"
+  },
+  {
+   "sha": "f14af5a88472ca10e2e94b37d6c17ee48cbdeb4d",
+   "subject": "Refs #32831 -- Made memcached tests run sequentially.",
+   "date": "2026-11-20T16:55:53Z",
+   "python_files": 1,
+   "added_lines": 4,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "65a49f3f053d346ab468bfbe695685cd436c29ca1f2b7d3508a44c087d40c725",
+   "trace": "178d706838974e378e3a82b123c4772b",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "8d4c9fb164a444c04b87a76c0fa107dc75116260",
+   "subject": "Ran memcached tests on scheduled_tests and coverage_tests workflows.",
+   "date": "2026-11-20T16:52:54Z",
+   "python_files": 0,
+   "added_lines": 0,
+   "findings": [],
+   "verdict": "no python changes"
+  },
+  {
+   "sha": "29d2c0ba4ec475d355f7a18a1a6ab47ddea4a7ca",
+   "subject": "Fixed #37474 -- Fixed crash when cloning combined queries ordered by unselected fields.",
+   "date": "2026-11-04T16:38:04Z",
+   "python_files": 2,
+   "added_lines": 11,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "2173dc2e68717d8b18690a0f2498aea3f5cb0b26c2b9ae1fb9a9f5c648c20f2c",
+   "trace": "0156450603b6477583595401f1150ccd",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "bafcd3390d48a4cb7fb135948ec10f4fd421a303",
+   "subject": "Fixed #37530, #37518 -- Fixed raw block closing tag matching for comment and verbatim tags.",
+   "date": "2026-11-23T13:21:24Z",
+   "python_files": 3,
+   "added_lines": 62,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "5f4666c0bcb2b386d8ebdbceb7c2b074b3deb29b21685eaabeadf6dd87c4bf56",
+   "trace": "da64e3b8a4b542429c1f91c03fb41901",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "1deaff32a95c3c031e503201fc23931292f25a64",
+   "subject": "Fixed #37529 -- Added compatibility with pylibmc 1.8.0.",
+   "date": "2026-11-20T18:08:48Z",
+   "python_files": 1,
+   "added_lines": 31,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "bc467a1ad3859c59f1c4cd75d9c043a5ab4a7d8ccd3263e377173df01df4f6f5",
+   "trace": "9410d6bbc8484b078f31c72d14d278fa",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "2ae04cbd4151d6e84a8a0d5ee63527120f215e33",
+   "subject": "Refs #37529 -- Added tests for cache operations with zero timeouts.",
+   "date": "2026-11-20T18:08:02Z",
+   "python_files": 1,
+   "added_lines": 7,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "c84edb1a13d5805bf604a39df6702870a6e382e872ed013762ea385a7d6292e7",
+   "trace": "f7e843a3a8af414786a29b539e543627",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "5df78b265b12c242bb28827b96ac26267a068bd0",
+   "subject": "Refs #36005 -- Bumped minimum supported version of PyLibMC.",
+   "date": "2026-11-20T14:38:22Z",
+   "python_files": 0,
+   "added_lines": 0,
+   "findings": [],
+   "verdict": "no python changes"
+  },
+  {
+   "sha": "10b25774fabaed05fd400968ba6a01b15318bdea",
+   "subject": "Fixed #37505 -- Fixed crash when combining querysets with Meta.ordering referencing related fields.",
+   "date": "2026-11-16T14:28:44Z",
+   "python_files": 2,
+   "added_lines": 32,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "1c13d12bc58adca4a11b26fd21bc2dac8daebb5e8f214e19a74d33403848c946",
+   "trace": "cfa8f2a8ed1f4aa899136b0f59e2dd75",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "0eae0b2584ed1e13d696ae1a5d8016a5c2dc7149",
+   "subject": "Fixed test_rs_driver_instantiated_from_index on Windows.",
+   "date": "2026-11-21T15:48:37Z",
+   "python_files": 1,
+   "added_lines": 3,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "ec4046cf5fb21b0258306173c3410be91a36fe7f034be541ee7d5d1272555eee",
+   "trace": "030a659fdc7f4cd7b38e70dd18817f5e",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "c67d872765e05ebd009fadf7de8d834b01bae9e4",
+   "subject": "Fixed #37513 -- Raised DoesNotExist for missing non-nullable FKs with FETCH_PEERS.",
+   "date": "2026-11-19T05:03:36Z",
+   "python_files": 2,
+   "added_lines": 14,
+   "findings": [
+    {
+     "decision_id": "D01",
+     "file": "tests/many_to_one/tests.py",
+     "line": 7,
+     "snippet": "with self.assertRaises(Reporter.DoesNotExist):"
+    }
+   ],
+   "verdict": "block",
+   "artifact": "51dc014deb3c594cdd6ae6a832884b286d0101f68888e1423df9997afbba1805",
+   "trace": "987e3b14356c49508eaf65b7ce0028be",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "03b95b8fbab990ebbe399a4676e4ad581fe9acfd",
+   "subject": "Updated translations from Transifex.",
+   "date": "2026-11-18T11:17:40Z",
+   "python_files": 0,
+   "added_lines": 0,
+   "findings": [],
+   "verdict": "no python changes"
+  },
+  {
+   "sha": "9e2e5a31e2ef2e8673d3c2a38d2a391dbf42cf23",
+   "subject": "Fixed #37499 -- Clarified QuerySet.contains() error for unset primary keys.",
+   "date": "2026-11-16T09:21:54Z",
+   "python_files": 2,
+   "added_lines": 4,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "a302524df594a04fdd200fb4096aa872ad9b5fa824f8b70819081f91f813b456",
+   "trace": "2ec91870d6054954843107521675c4f9",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "102c3c327d4974a58883b47a68f8d85da0be3648",
+   "subject": "Fixed #37423 -- Enforced integer expiry times for file-based sessions.",
+   "date": "2026-10-21T06:55:09Z",
+   "python_files": 2,
+   "added_lines": 31,
+   "findings": [
+    {
+     "decision_id": "D02",
+     "file": "tests/sessions_tests/tests.py",
+     "line": 12,
+     "snippet": "self.assertFalse(os.path.exists(session_file))"
+    },
+    {
+     "decision_id": "D02",
+     "file": "tests/sessions_tests/tests.py",
+     "line": 25,
+     "snippet": "self.assertFalse(os.path.exists(session_file))"
+    }
+   ],
+   "verdict": "block",
+   "artifact": "a0122575a007f8b9fe663512f17986754d86faa4247f4176d91249ddc014aaea",
+   "trace": "d73b80bd13d543b5810978fde8875a80",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "d3954c981368eb4439be63f2f165d400f33bcd70",
+   "subject": "Fixed #37491 -- Reraised RecursionError as ValueError for deeply nested GeoJSON.",
+   "date": "2026-11-12T08:19:14Z",
+   "python_files": 2,
+   "added_lines": 25,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "fc3d390f412af55c34ab4da1aefb095895578b5dbf40367b73e7743e9b8c2504",
+   "trace": "160bbf9a527146648cf82057075476ef",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "29b7829d6a6ff553feabc99688504a61aa00de3f",
+   "subject": "Fixed #36067 -- Removed \"Delete?\" in admin TabularInline when deletion is not allowed.",
+   "date": "2026-10-28T18:26:29Z",
+   "python_files": 2,
+   "added_lines": 125,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "56285045180ecba81edd8508f22106c9d625237afedd2e1b6a95d8d249eeccd6",
+   "trace": "ebfb974674c04ee58bb3dd41248bc604",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "03158f2189346e35831586dfd0381e37eacb685d",
+   "subject": "Added stub release notes and release date for 6.0.11 and 5.2.20.",
+   "date": "2026-11-16T14:24:07Z",
+   "python_files": 0,
+   "added_lines": 0,
+   "findings": [],
+   "verdict": "no python changes"
+  },
+  {
+   "sha": "f24f38c6b2825f15628c07bf2892f1664eed9361",
+   "subject": "Refs #37498 -- Moved GEOSGeometryBase._GEOS_CLASSES set up to a staticmethod.",
+   "date": "2026-11-13T09:01:24Z",
+   "python_files": 1,
+   "added_lines": 27,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "e7e0a0fbeeeafc4709da41bdf738d8ff1a926f54ec08aeb53299c6dca94412a5",
+   "trace": "0565c056ced04016875444566468efbc",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "9102fd76e3af8f9b0aeffc724f17fa3690236138",
+   "subject": "Added a cooldown for JavaScript dependencies.",
+   "date": "2026-11-13T01:50:51Z",
+   "python_files": 0,
+   "added_lines": 0,
+   "findings": [],
+   "verdict": "no python changes"
+  },
+  {
+   "sha": "c57c20ff4e8b98b21fa85029614f36c933830790",
+   "subject": "Fixed #37442 -- Fixed JSONL deserialization of Unicode line separators.",
+   "date": "2026-10-21T03:35:10Z",
+   "python_files": 2,
+   "added_lines": 29,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "16d084ebe541abc0ca27d31164df7375a5a4371a5fa7825d671db6d555ccc72c",
+   "trace": "c8e1ef0831444b5d8e9bfa4014439723",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "a868478f9e1c02e1b7ecbc06f1f5393d41ab1e9d",
+   "subject": "Refs #37483, #34118 -- Used inspect.iscoroutinefunction() instead of deprecated asyncio alias.",
+   "date": "2026-11-06T20:53:57Z",
+   "python_files": 1,
+   "added_lines": 1,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "6cb86a675f2d941d2bdf8d5b765b02458074b67eafb6da23e13004c56ef436a9",
+   "trace": "64ef358e38f646d9ae7c6be74ffb1bec",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "b75b85e9ac025c30309dc7f80f39c448031898bd",
+   "subject": "Refs #36664 -- Used os.path.commonpath() instead of deprecated os.path.commonprefix().",
+   "date": "2026-11-06T21:23:11Z",
+   "python_files": 1,
+   "added_lines": 1,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "1f18f95fa545b3aec8cc202d4dbfcd6589d929d65063a9cc27c3de12bc78b3ec",
+   "trace": "5491a0c1932a41b2b9ec7dfaeebfcb27",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "b6c9fda92318089b7cae8e4e74eb597af5fd0a2d",
+   "subject": "Added tests for gdal.Driver instantiation.",
+   "date": "2026-11-12T19:15:23Z",
+   "python_files": 3,
+   "added_lines": 43,
+   "findings": [
+    {
+     "decision_id": "D02",
+     "file": "tests/gis_tests/gdal_tests/test_driver.py",
+     "line": 3,
+     "snippet": "self.assertTrue("
+    }
+   ],
+   "verdict": "block",
+   "artifact": "2b59ea3adeb47ebf3c5130abcf79bedfad3228bc8538de534500b0c12fe47028",
+   "trace": "d33ce237b28648b0bf4679d8dfa3fdb6",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "60cecbf8c842122eb96628dadb22258dea1360f5",
+   "subject": "Fixed release script to raise AssertionError for missing DEST_FOLDER.",
+   "date": "2026-11-12T20:57:33Z",
+   "python_files": 1,
+   "added_lines": 4,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "63d203b2edac48bdd04352dcdb5528d79993b3af1a95da559d85b71e19192557",
+   "trace": "0375eb8df27444fe890bea3c54052e7d",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "6c8143cf012e562dd713d91490853d7909a83a5f",
+   "subject": "Fixed #36670 -- Improved selector colors in admin m2m filter_vertical widget.",
+   "date": "2026-11-02T23:48:13Z",
+   "python_files": 2,
+   "added_lines": 18,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "fffe13991561ee5fe3b855f3da578f65cc0501786f28853974f4e1e2c8537e3c",
+   "trace": "7e9ed3314fb749dfbad85f1d1067a487",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "2c64002f0df87e66411d16dcceb1c7e5e6e22157",
+   "subject": "Refs #37159 -- Documented building release wheel reproducibly.",
+   "date": "2026-08-11T13:59:52Z",
+   "python_files": 1,
+   "added_lines": 9,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "1988bd784ce0e5af61b1190e90a4996ccdb923fa6793928f8ca63f0b3184e2b1",
+   "trace": "d6ac007aa98445be8525b3de8ff664c0",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "a0f2e29e0a98ee14aa808ebe38ec5fb79c8af71f",
+   "subject": "Fixed #37317 -- Deprecated passing table names to createcachetable.",
+   "date": "2026-11-05T19:36:15Z",
+   "python_files": 2,
+   "added_lines": 30,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "536243fd8143021ebd8d3e9e1eec27954d31c4930e4ad5ce0ca5d15b0d537d30",
+   "trace": "b78f20bc7b8e4a0397cd041224c0ef16",
+   "surfaced": [
+    "D01",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "2d89a635128e1fe91fb01ebd6ec2672ab1f2dd0a",
+   "subject": "Fixed #33752 -- Added support for exception groups to technical 500 debug pages.",
+   "date": "2026-11-10T18:30:31Z",
+   "python_files": 2,
+   "added_lines": 146,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "fcd028cc90bd9c37c8aab9bb831f9e6beb5b6ffc1697ec751fce95dbac4698dc",
+   "trace": "5d5bd2a61aa54076bc9f2ba773bcc665",
+   "surfaced": [
+    "D01",
+    "D04"
+   ]
+  },
+  {
+   "sha": "5d6d1f051e0930537b8eda9760d05441d4279594",
+   "subject": "Fixed #37471 -- Made models.E050 detect generic relations with database-level on_delete.",
+   "date": "2026-11-05T07:18:27Z",
+   "python_files": 2,
+   "added_lines": 35,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "006d01a95e315931cf8a6bb01b4423cfb13c82a8311b75dfe11bbed1e463e94e",
+   "trace": "a4efe8a2ae764e959ca5e57789c7babb",
+   "surfaced": [
+    "D01",
+    "D05"
+   ]
+  },
+  {
+   "sha": "9600da0b98b98b00e310c66b964f259ad5932daa",
+   "subject": "Bumped minimum Playwright version to 1.65.0.",
+   "date": "2026-11-11T13:19:46Z",
+   "python_files": 0,
+   "added_lines": 0,
+   "findings": [],
+   "verdict": "no python changes"
+  },
+  {
+   "sha": "95636a4d7e8827832a8574dfcb9ae3d301c58d32",
+   "subject": "Clarified AUTHORS guidance for trivial contributions.",
+   "date": "2026-11-10T12:46:56Z",
+   "python_files": 0,
+   "added_lines": 0,
+   "findings": [],
+   "verdict": "no python changes"
+  },
+  {
+   "sha": "9425a85c90c2640f45e311fe2dd1f912553100d1",
+   "subject": "Fixed #37489 -- Added comment documenting Field.template_name.",
+   "date": "2026-11-09T13:47:26Z",
+   "python_files": 1,
+   "added_lines": 2,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "43504c5a28b3c421d389b1c0ee18993d1b5cff3d6ff1add7e44872d94059ad59",
+   "trace": "a84cf9f7536f4cdeb39c03c81a4c3264",
+   "surfaced": []
+  },
+  {
+   "sha": "3f079b9d84a52bf0b04f5ede7125c898fa2a0bcf",
+   "subject": "Fixed #36998 -- Rejected firstof tags without arguments before \"as\".",
+   "date": "2026-06-23T18:39:49Z",
+   "python_files": 2,
+   "added_lines": 10,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "3dc472e7e40660a96043e27d286ab5a039a296a8f37ba4e9c598db9af40f6b86",
+   "trace": "d9a045421bc6417b95b40a1270d355e5",
+   "surfaced": []
+  },
+  {
+   "sha": "2d50268e63b2ea6faeb69b8d39f36c6b5b57c645",
+   "subject": "Fixed #37081 -- Allowed dots in fixture directory paths in loaddata.",
+   "date": "2026-05-01T22:55:16Z",
+   "python_files": 2,
+   "added_lines": 64,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "883ac2062b8be1360b2df4c634d13176b4e893c5455a876eaba227fc81e35825",
+   "trace": "2efe79c81fbf417396bd5e4c02a245eb",
+   "surfaced": [
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "6a8248f13fe7b51c4414eeaf3554a666464b2636",
+   "subject": "Fixed #18543 -- Corrected ImageField validation documentation.",
+   "date": "2026-10-28T07:38:07Z",
+   "python_files": 0,
+   "added_lines": 0,
+   "findings": [],
+   "verdict": "no python changes"
+  },
+  {
+   "sha": "a1f2b45ce5a327f42437bdb620a817839d0bd067",
+   "subject": "Fixed #30306 -- Added input_type to Textarea widget.",
+   "date": "2026-08-29T19:23:45Z",
+   "python_files": 2,
+   "added_lines": 15,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "ca33d0b0d02a54260e1d708a22be916734e6428da5977f1706e8258bcce6c4b4",
+   "trace": "04c6d1678dbd46bd9c90b9379de3e835",
+   "surfaced": []
+  },
+  {
+   "sha": "d9d05f104e3187bd42b4bc288234ef1523a2cc73",
+   "subject": "Fixed #36642 -- Fixed capitalization of locale suggestions in makemessages.",
+   "date": "2026-11-05T14:49:45Z",
+   "python_files": 2,
+   "added_lines": 19,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "afe2969318c414e24cf258c19f1aecfe49a455b1b18720d19a9624daf772726c",
+   "trace": "89a30116424541208d74b8c5cccf0233",
+   "surfaced": [
+    "D04"
+   ]
+  },
+  {
+   "sha": "f93a84a80c8706e4b9b2ce130ed5e88409117b72",
+   "subject": "Refs #36642 -- Added makemessages test for en_001 locale.",
+   "date": "2026-11-06T14:16:07Z",
+   "python_files": 1,
+   "added_lines": 9,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "2f7a8ef2bd3581f905e9bc091ab3d94b86b125cd2bd100d50759c237400ec70a",
+   "trace": "d7273dbc9f0644d3898015bdca80f533",
+   "surfaced": [
+    "D01",
+    "D04"
+   ]
+  },
+  {
+   "sha": "6675dac0ffbaf15eaf725324192de01dc2b17acb",
+   "subject": "Fixed #37482 -- Corrected parse_time() docs about UTC offsets.",
+   "date": "2026-11-06T13:55:58Z",
+   "python_files": 1,
+   "added_lines": 2,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "6fb910b3bc33e5a3a4136ada4278c778b2ab4730e4b0c23ff332bb2d9df0f1d2",
+   "trace": "7c59b806063a41dd9c6132db629779be",
+   "surfaced": []
+  },
+  {
+   "sha": "8e3dec67c42f1557fe0ecb11b620ed707b01f498",
+   "subject": "Fixed #37330 -- Fixed QuerySet.values() crash with an annotation transform.",
+   "date": "2026-09-05T19:23:06Z",
+   "python_files": 2,
+   "added_lines": 72,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "86829dd6cdebe396c3744c96b0217b83770b9e295d4d24fa663b2bca62cec0d8",
+   "trace": "678c254d134244ca9579dc1f9a04afb8",
+   "surfaced": [
+    "D03",
+    "D04",
+    "D05"
+   ]
+  },
+  {
+   "sha": "368bef0b2e7a8b74b417af5bb8427758b9e3876a",
+   "subject": "Refs #37330 -- Added further annotations tests for QuerySet.values().",
+   "date": "2026-11-05T20:04:41Z",
+   "python_files": 1,
+   "added_lines": 36,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "4dc2096a2bb83ebd6ab53bf5942b0e87c8ff97287c0a5ea71a66446b7c8024c2",
+   "trace": "8997a14d66a44e84ae6daee16bc3af2e",
+   "surfaced": [
+    "D01",
+    "D02"
+   ]
+  },
+  {
+   "sha": "c392a758e6d3764ca5414a42baaad5082475e20a",
+   "subject": "Fixed #36022 -- Renamed django-admin to django.",
+   "date": "2025-01-02T13:31:55Z",
+   "python_files": 13,
+   "added_lines": 159,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "3d326b68219fa7d456a2149fe5f8d082cc5dcb05d33c32a35b98cde69faa86c4",
+   "trace": "38c8fd1379b442a4a045079ec4607384",
+   "surfaced": []
+  },
+  {
+   "sha": "b3997c604720ff061e9d3588c86a9bf7ca07fa32",
+   "subject": "Fixed #20551 -- Renamed duplicate \"initial\" fixtures in gis_tests.",
+   "date": "2026-10-05T13:54:31Z",
+   "python_files": 9,
+   "added_lines": 13,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "a35a9b7ea5bf5008c8b92c8e5fefb0138c35d6231085ec9263c4fcc1f1d5f9e9",
+   "trace": "63545e8a43954408a44991b8529140d1",
+   "surfaced": [
+    "D01",
+    "D02",
+    "D05"
+   ]
+  },
+  {
+   "sha": "89e3b1bfcf312d20397c6dd7bc7970c46f384851",
+   "subject": "Refs CVE-2026-15307 -- Optimized lookup preparation of GeoJSON geometries.",
+   "date": "2026-11-05T13:17:18Z",
+   "python_files": 1,
+   "added_lines": 2,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "11a697fc5e19a52a8fc4deedcffbe839cc094b896f0524aff25575434f32355e",
+   "trace": "c2ff8105be19464cafb56769ff3cb08b",
+   "surfaced": [
+    "D04"
+   ]
+  },
+  {
+   "sha": "9208dcfec84e49b56b63cb59bcbcb3cbe66f8846",
+   "subject": "Fixed #37388 -- Improved unsafe user input examples in security reporting docs.",
+   "date": "2026-10-03T19:07:42Z",
+   "python_files": 0,
+   "added_lines": 0,
+   "findings": [],
+   "verdict": "no python changes"
+  },
+  {
+   "sha": "ca3f31b255dee9d046eba41cbdb2adcfc4297588",
+   "subject": "Refs #37132 -- Fixed outdated change note reference.",
+   "date": "2026-11-04T21:57:31Z",
+   "python_files": 0,
+   "added_lines": 0,
+   "findings": [],
+   "verdict": "no python changes"
+  },
+  {
+   "sha": "a7629749fa2886d0dcb8ddf2df1842fd85511093",
+   "subject": "Fixed #37452 -- Made virtual environment activation cross-shell compatible for Windows users in docs",
+   "date": "2026-11-04T21:23:47Z",
+   "python_files": 0,
+   "added_lines": 0,
+   "findings": [],
+   "verdict": "no python changes"
+  },
+  {
+   "sha": "82dcd4693877348df739559d3c8c14b136cf4442",
+   "subject": "Added reporter's right of first refusal to contributing docs.",
+   "date": "2026-11-04T14:10:34Z",
+   "python_files": 0,
+   "added_lines": 0,
+   "findings": [],
+   "verdict": "no python changes"
+  },
+  {
+   "sha": "3b29f6e8d8f3928d1cc3278aafb698c0212168a1",
+   "subject": "Refs #37371 -- Added test databases to .gitignore.",
+   "date": "2026-10-03T17:17:20Z",
+   "python_files": 0,
+   "added_lines": 0,
+   "findings": [],
+   "verdict": "no python changes"
+  },
+  {
+   "sha": "1860f0a3f41e54f265e57de76d320ea0887d6b1c",
+   "subject": "Fixed #37469 -- Made psycopg adapter UTF8Dumper handle None.",
+   "date": "2026-11-03T20:07:50Z",
+   "python_files": 2,
+   "added_lines": 3,
+   "findings": [],
+   "verdict": "pass",
+   "artifact": "a1b9b7815993b89c5fe580b6ed7cc2f435eaa06a122e5dd0d24476762501ecb7",
+   "trace": "5b5928546fee47c48ad0356c4883c63f",
+   "surfaced": []
+  },
+  {
+   "sha": "2382f40aed50332d2325563ea9097853561d45e8",
+   "subject": "Added requirement for a single vulnerability per email.",
+   "date": "2026-11-03T17:00:26Z",
+   "python_files": 0,
+   "added_lines": 0,
+   "findings": [],
+   "verdict": "no python changes"
+  },
+  {
+   "sha": "5bd95c57a279fad1ac9432d9b7705b8fdf0336c9",
+   "subject": "Added CVE-2026-108147, CVE-2026-111211, CVE-2026-111362, CVE-2026-113593, CVE-2026-113733, and CVE-2",
+   "date": "2026-11-03T15:27:09Z",
+   "python_files": 0,
+   "added_lines": 0,
+   "findings": [],
+   "verdict": "no python changes"
+  },
+  {
+   "sha": "9c0674b6498a90a7d1ec359d454ae29f716da2c8",
+   "subject": "Added stub release notes for 6.1.4.",
+   "date": "2026-11-03T15:25:04Z",
+   "python_files": 0,
+   "added_lines": 0,
+   "findings": [],
+   "verdict": "no python changes"
+  },
+  {
+   "sha": "3a2ec4378b53c7b8ff5283ad7eba624ffa6f2b2f",
+   "subject": "Fixed CVE-2026-114582 -- Blocked file and network access when setting SRS on GDAL 3.9+.",
+   "date": "2026-10-20T01:54:23Z",
+   "python_files": 7,
+   "added_lines": 127,
+   "findings": [
+    {
+     "decision_id": "D01",
+     "file": "tests/gis_tests/gdal_tests/test_srs.py",
+     "line": 41,
+     "snippet": "self.assertRaises(GDALException),"
+    },
+    {
+     "decision_id": "D01",
+     "file": "tests/gis_tests/gdal_tests/test_srs.py",
+     "line": 50,
+     "snippet": "self.assertRaises(GDALException),"
+    },
+    {
+     "decision_id": "D03",
+     "file": "tests/gis_tests/gdal_tests/test_srs.py",
+     "line": 11,
+     "snippet": "dictionary.write_text(f\"4326,{srlist[0].wkt}\\n\", encoding=\"utf-8\")"
+    }
+   ],
+   "verdict": "block",
+   "artifact": "c1029e2b7d67ce7edc958d7f1eb2fab966ed08573cf3d6e0aab3dc887e2c96b3",
+   "trace": "956fc4ce1d244929b74a6cae327ff758",
+   "surfaced": []
+  }
+ ],
+ "summary": {
+  "commits": 60,
+  "with_python": 41,
+  "added_lines": 1321,
+  "blocked": 4,
+  "findings": 7,
+  "per_decision": {
+   "D01": 3,
+   "D02": 3,
+   "D03": 1
+  },
+  "from": "2026-10-20T01:54:23Z",
+  "to": "2026-11-28T23:01:06Z"
+ }
+}

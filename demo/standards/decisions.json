@@ -155,7 +155,7 @@
     ],
     "ban": [
       "(?i)\\boffset\\b",
-      "[\\\"']page[\\\"']|\\bpage_size\\b|\\bpage_number\\b|\\bpage\\s*=\\s*"
+      "[\\\"']page[\\\"']|\\bpage_size\\b|\\bpage_number\\b|\\bpage\\s*=\\s*(int\\(|max\\(|min\\()"
     ],
     "require": [
       "cursor"

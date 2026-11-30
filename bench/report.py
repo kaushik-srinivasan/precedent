@@ -20,18 +20,26 @@ ARM_NAME = {"none": "No shared context", "stuffed": "Stuffed rules file",
 
 
 def load(label: str, balanced: bool = True) -> list[dict]:
-    path = ROOT / "bench" / "results" / f"{label}.jsonl"
+    """Rows of one result file, or of several: ``"v2,v2r2"`` pools repeat passes.
+
+    Within a file a re-run replaces the earlier row. Arms are compared on
+    identical cells only: a (pass, model, ticket) is kept when all three arms ran.
+    """
     latest: dict[tuple, dict] = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        r = json.loads(line)
-        latest[(r["model"], r["arm"], r["task"])] = r  # a re-run replaces the earlier row
+    for one in label.split(","):
+        path = ROOT / "bench" / "results" / f"{one}.jsonl"
+        if not path.is_file():
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            r = json.loads(line)
+            r["label"] = one
+            latest[(one, r["model"], r["arm"], r["task"])] = r
     rows = list(latest.values())
     if not balanced:
         return rows
-    # compare arms on identical cells only: keep a (model, ticket) when all three arms ran
-    complete = {(m, t) for (m, _a, t) in latest
-                if all(latest.get((m, a, t), {}).get("agent_ok") for a in ARM_ORDER)}
-    return [r for r in rows if (r["model"], r["task"]) in complete]
+    complete = {(lb, m, t) for (lb, m, _a, t) in latest
+                if all(latest.get((lb, m, a, t), {}).get("agent_ok") for a in ARM_ORDER)}
+    return [r for r in rows if (r["label"], r["model"], r["task"]) in complete]
 
 
 def summarise(rows: list[dict]) -> dict:

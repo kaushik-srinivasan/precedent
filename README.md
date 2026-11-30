@@ -21,7 +21,7 @@ Every agent connects to **one Meko datapack**. On top of it, Precedent adds a fe
 
 | Verb | What happens |
 |---|---|
-| `brief` | Before coding, the agent gets only the decisions that govern its task: about 390 tokens instead of a 25,300-token rules file. |
+| `brief` | Before coding, the agent gets only the decisions that govern its task: about 400 tokens instead of a 25,000-token rules file. |
 | `review` | A review agent checks the change against team memory and blocks it with the decision, the line, and the reason the decision exists. |
 | `learn` | A decision made in one session (a review comment, an incident, a design call) becomes a Meko memory and a ledger row that every other agent's next brief includes. |
 | `promote` / `supersede` | A maintainer turns a proposal into team law (Meko collective memory), or replaces a decision so that no agent is handed the old one again. |
@@ -36,45 +36,52 @@ often does each agent break it. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## Measured
 
-Feature tickets on a demo invoicing service, run headless by real coding agents (OpenCode with
-two different models), under three ways of supplying team context: 5 tickets,
-30 graded runs so far (ten tickets are defined; the free model allowance ran out).
+<!-- measured:start -->
+**Rules-file compliance at about half the prompt tokens, without stale rules.**
+
+120 graded runs of real coding agents (OpenCode driving 3 free models) on
+feature tickets for a demo invoicing service, under three ways of supplying team context.
 Violations are counted by deterministic checks on the lines each agent added; token counts are
 the agents' own.
 
-| Model | Context arm | Runs | Decision checks violated | Runs with a violation | Hidden test passed | Context tokens | Prompt tokens per run | Seconds |
-|---|---|---|---|---|---|---|---|---|
-| big-pickle | No shared context | 5 | 2/18 (11%) | 2/5 | 5/5 | 0 | 127,263 | 69.6 |
-| big-pickle | Stuffed rules file | 5 | 1/18 (6%) | 1/5 | 5/5 | 25,300 | 340,119 | 61.2 |
-| big-pickle | Precedent + Meko | 5 | 0/18 (0%) | 0/5 | 5/5 | 390 | 177,145 | 63.9 |
-| deepseek-v4.1-flash-free | No shared context | 5 | 3/18 (17%) | 2/5 | 5/5 | 0 | 91,114 | 24.5 |
-| deepseek-v4.1-flash-free | Stuffed rules file | 5 | 1/18 (6%) | 1/5 | 5/5 | 25,300 | 359,490 | 32.8 |
-| deepseek-v4.1-flash-free | Precedent + Meko | 5 | 0/18 (0%) | 0/5 | 5/5 | 390 | 105,071 | 22.9 |
+| Context given to the agent | Decision checks failed (all runs) | 95% interval | Prompt tokens per run | Stale rule reached the agent |
+|---|---|---|---|---|
+| No shared context | 14/145 (10%) | 6% to 16% | 233,096 | n/a |
+| Full rules file | 0/145 (0%) | 0% to 3% | 446,267 | 5 of 5 |
+| Precedent + Meko | 0/145 (0%) | 0% to 3% | 200,263 | 0 of 5 |
 
-- **No decision check failed with Precedent** (0 of 36), against 5 of 36 with no shared
-  context and 2 of 36 with the whole rules file in the prompt. The rules file buried the
-  pagination decision among 25,000 tokens: both models still broke it.
-- **65x less shared context** per task than the rules file, and **2.5x fewer prompt tokens per
-  run** (agent-reported, all steps). Against sending nothing, Precedent costs 29% more prompt
-  tokens, because agents take more steps when they have decisions to satisfy.
-- The sample is small (30 runs, 36 checks per arm): Fisher exact p = 0.05 against no context
-  and p = 0.49 against the rules file. On violations alone this sample does not separate
-  Precedent from stuffing; the token cost and the next result do.
-- **When the team reverses a decision** (5 reversed decisions, 5 tickets, no agent in the
-  loop): the stale rule reached the agent's context 5 of 5 times with the rules file, 4 of 5
-  times with Meko's hits used as-is, and 0 of 5 times after the ledger join. The current rule
-  was present every time.
-- **Out-of-sample retrieval:** on ten held-out tickets the brief found 78% of the applicable
-  decisions (86% on the tickets it was tuned on).
+- **Against no shared context, Precedent wins on violations:** 14 of 145 decision checks failed
+  without it, 0 of 145 with it (Fisher exact p < 0.001).
+- **Against the full rules file, it does not win on violations** (0 of 145 against
+  0 of 145, p = 1.00). A rules file holding every decision gets agents to comply just
+  as well.
+- **Its edge over the rules file is cost:** the rules file made agents read 2.2x the
+  prompt tokens per run (95% interval 1.9x to 2.6x). Against sending nothing,
+  Precedent costs 0.86x (0.71x to 1.03x).
+- **And freshness:** after the team reversed five decisions, the stale rule reached the agent's
+  context 5 of 5 times with the rules file, 4 of 5 with Meko's hits used
+  as-is, and 0 of 5 after the ledger join (context only, no agent in the loop).
+- **On a real repository:** five rules quoted from Django's own coding-style document were
+  recorded as decisions, and the review agent read the 60 most recent commits on
+  Django's main branch. It flagged 4 commits with 7 findings, each a
+  literal match of a written rule that the project's linters do not enforce.
+- **Out-of-sample retrieval:** on ten held-out tickets the brief found 0.78 of the
+  applicable decisions (recall; 0.87 on benchmark tickets).
 - **Learn once, apply everywhere, live:** a decision recorded from a Claude Code session was
   enforced by the review agent minutes later, then followed, unprompted, by an OpenCode agent
   on another model and by a fresh Claude Code agent. Transcript:
   [demo/transcripts/story.json](demo/transcripts/story.json).
+- **Two people, two accounts:** a teammate's separate Meko account gets the decision in its
+  brief and is blocked by it in review ([docs/MEKO_USAGE.md](docs/MEKO_USAGE.md)).
 - **Self-learning loop:** the first webhook search scored 0.21 (weak) in Meko's search log;
   after the decision was added, Meko's replay scored 0.83 (strong).
 
-Method, raw data, caveats and what did not work: [docs/METRICS.md](docs/METRICS.md).
+The benchmark ran in two passes with two versions of the brief; the figures above pool them,
+and [docs/METRICS.md](docs/METRICS.md) reports each separately, with the method, the raw data,
+the caveats and what did not work.
 Charts: [docs/dashboard.html](docs/dashboard.html). Slides: [docs/presentation.pdf](docs/presentation.pdf).
+
+<!-- measured:end -->
 
 ## Try it in one minute (no account)
 

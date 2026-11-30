@@ -18,6 +18,48 @@ from precedent.cli import build
 from .report import ARM_NAME, ARM_ORDER, load, markdown, summarise
 
 ROOT = Path(__file__).resolve().parent.parent
+README_BLOCK = """**Rules-file compliance at about half the prompt tokens, without stale rules.**
+
+{{ALL_RUNS}} graded runs of real coding agents (OpenCode driving {{ALL_MODELS}} free models) on
+feature tickets for a demo invoicing service, under three ways of supplying team context.
+Violations are counted by deterministic checks on the lines each agent added; token counts are
+the agents' own.
+
+{{HEADLINE_TABLE}}
+
+- **Against no shared context, Precedent wins on violations:** {{A_NONE}} decision checks failed
+  without it, {{A_PREC}} with it (Fisher exact p {{P_NP_ALL}}).
+- **Against the full rules file, it does not win on violations** ({{A_STUFFED}} against
+  {{A_PREC}}, p {{P_SP_ALL}}). A rules file holding every decision gets agents to comply just
+  as well.
+- **Its edge over the rules file is cost:** the rules file made agents read {{SP_RATIO}}x the
+  prompt tokens per run (95% interval {{SP_LO}}x to {{SP_HI}}x). Against sending nothing,
+  Precedent costs {{PN_RATIO}}x ({{PN_LO}}x to {{PN_HI}}x).
+- **And freshness:** after the team reversed five decisions, the stale rule reached the agent's
+  context {{SUP_STUFFED}} times with the rules file, {{SUP_VECTOR}} with Meko's hits used
+  as-is, and {{SUP_PREC}} after the ledger join (context only, no agent in the loop).
+- **On a real repository:** five rules quoted from Django's own coding-style document were
+  recorded as decisions, and the review agent read the {{RR_COMMITS}} most recent commits on
+  Django's main branch. It flagged {{RR_BLOCKED}} commits with {{RR_FINDINGS}} findings, each a
+  literal match of a written rule that the project's linters do not enforce.
+- **Out-of-sample retrieval:** on ten held-out tickets the brief found {{HO_RECALL}} of the
+  applicable decisions (recall; {{RECALL}} on benchmark tickets).
+- **Learn once, apply everywhere, live:** a decision recorded from a Claude Code session was
+  enforced by the review agent minutes later, then followed, unprompted, by an OpenCode agent
+  on another model and by a fresh Claude Code agent. Transcript:
+  [demo/transcripts/story.json](demo/transcripts/story.json).
+- **Two people, two accounts:** a teammate's separate Meko account gets the decision in its
+  brief and is blocked by it in review ([docs/MEKO_USAGE.md](docs/MEKO_USAGE.md)).
+- **Self-learning loop:** the first webhook search scored 0.21 (weak) in Meko's search log;
+  after the decision was added, Meko's replay scored 0.83 (strong).
+
+The benchmark ran in two passes with two versions of the brief; the figures above pool them,
+and [docs/METRICS.md](docs/METRICS.md) reports each separately, with the method, the raw data,
+the caveats and what did not work.
+Charts: [docs/dashboard.html](docs/dashboard.html). Slides: [docs/presentation.pdf](docs/presentation.pdf).
+
+"""
+
 METERS = {"context_searches": 1000, "kb_searches": 1000, "memory_searches": 1000,
           "conversation_turns": 1000, "memory_adds": 10000}
 
@@ -26,6 +68,105 @@ def table(header: list[str], rows: list[list]) -> str:
     out = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
     out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
     return "\n".join(out)
+
+
+def headline_values(all_ok: list[dict]) -> dict:
+    """Violations pooled over every pass, for the headline."""
+    from .stats import fisher_exact, wilson
+
+    def kn(arm):
+        rs = [r for r in all_ok if r["arm"] == arm]
+        return sum(r["violations"] for r in rs), sum(len(r["applicable"]) for r in rs), rs
+
+    out = {"ALL_RUNS": len(all_ok), "ALL_MODELS": len({r["model"] for r in all_ok})}
+    stats = {}
+    for arm, key in (("none", "A_NONE"), ("stuffed", "A_STUFFED"), ("precedent", "A_PREC")):
+        k, n, rs = kn(arm)
+        lo, hi = wilson(k, n)
+        stats[arm] = (k, n, lo, hi, round(sum(r["prompt_tokens"] for r in rs) / max(1, len(rs))))
+        out[key] = f"{k} of {n}"
+
+    def pv(x, y):
+        v = fisher_exact(stats[x][0], stats[x][1] - stats[x][0], stats[y][0], stats[y][1] - stats[y][0])
+        return "< 0.001" if v < 0.001 else (f"= {v:.3f}" if v < 0.01 else f"= {v:.2f}")
+
+    out.update(P_NP_ALL=pv("none", "precedent"), P_SP_ALL=pv("stuffed", "precedent"),
+               P_NS_ALL=pv("none", "stuffed"))
+    sup_path = ROOT / "bench" / "results" / "supersession.json"
+    sup = json.loads(sup_path.read_text("utf-8"))["summary"] if sup_path.is_file() else {}
+
+    def stale(a):
+        return f"{sup[a]['stale_exposed']} of {sup[a]['tickets']}" if a in sup else "n/a"
+
+    out.update(SUP_STUFFED=stale("stuffed"), SUP_VECTOR=stale("vector_only"),
+               SUP_PREC=stale("precedent"))
+    names = {"none": "No shared context", "stuffed": "Full rules file", "precedent": "Precedent + Meko"}
+    out["HEADLINE_TABLE"] = table(
+        ["Context given to the agent", "Decision checks failed (all runs)", "95% interval",
+         "Prompt tokens per run", "Stale rule reached the agent"],
+        [[names[a], f"{stats[a][0]}/{stats[a][1]} ({100 * stats[a][0] / stats[a][1]:.0f}%)",
+          f"{100 * stats[a][2]:.0f}% to {100 * stats[a][3]:.0f}%", f"{stats[a][4]:,}",
+          {"none": "n/a", "stuffed": stale("stuffed"), "precedent": stale("precedent")}[a]]
+         for a in ("none", "stuffed", "precedent")])
+    return out
+
+
+def token_values(ok: list[dict]) -> dict:
+    """Prompt-token ratios between arms, per model and pooled, with bootstrap intervals."""
+    from .stats import ratio_ci
+
+    by: dict[tuple, dict] = {}
+    for r in ok:
+        by.setdefault((r["label"], r["model"], r["task"]), {})[r["arm"]] = r["prompt_tokens"]
+    cells = [(k, v) for k, v in by.items() if {"none", "stuffed", "precedent"} <= set(v)]
+
+    def row(name, items):
+        sp = ratio_ci([(v["stuffed"], v["precedent"]) for _k, v in items])
+        pn = ratio_ci([(v["precedent"], v["none"]) for _k, v in items])
+        return [name, len(items), f"{sp[0]:.2f}x ({sp[1]:.2f} to {sp[2]:.2f})",
+                f"{pn[0]:.2f}x ({pn[1]:.2f} to {pn[2]:.2f})"], sp, pn
+
+    rows = []
+    for m in sorted({k[1] for k, _v in cells}):
+        rows.append(row(f"`{m.split('/')[-1]}`", [(k, v) for k, v in cells if k[1] == m])[0])
+    pooled, sp, pn = row("All models", cells)
+    rows.append(pooled)
+    return {"TOKEN_RATIO_TABLE": table(
+        ["Model", "Paired runs", "Rules file / Precedent (95% interval)",
+         "Precedent / no context (95% interval)"], rows),
+        "SP_RATIO": f"{sp[0]:.1f}", "SP_LO": f"{sp[1]:.1f}", "SP_HI": f"{sp[2]:.1f}",
+        "PN_RATIO": f"{pn[0]:.2f}", "PN_LO": f"{pn[1]:.2f}", "PN_HI": f"{pn[2]:.2f}"}
+
+
+def per_model_values(s: dict, first_pass: str) -> dict:
+    """Per-model significance, and the table of the earlier pass for comparison."""
+    from .stats import fisher_exact
+
+    cells = {(c["model"], c["arm"]): c for c in s["cells"]}
+    rows = []
+    for m in sorted({c["model"] for c in s["cells"]}):
+        n, st, pr = (cells.get((m, a)) for a in ("none", "stuffed", "precedent"))
+        if not (n and st and pr):
+            continue
+
+        def frac(c):
+            return f"{c['violations']}/{c['checks']}"
+
+        def pv(x, y):
+            return f"{fisher_exact(x['violations'], x['checks'] - x['violations'], y['violations'], y['checks'] - y['violations']):.2f}"
+
+        rows.append([f"`{m.split('/')[-1]}`", n["runs"], frac(n), frac(st), frac(pr), pv(n, pr),
+                     pv(st, pr)])
+    out = {"STATS_PER_MODEL": table(
+        ["Model", "Runs per arm", "No context", "Stuffed", "Precedent",
+         "p (none vs Precedent)", "p (stuffed vs Precedent)"], rows)}
+    try:
+        v1 = summarise(load(first_pass))
+        out["V1_TABLE"] = markdown(v1).split("\n\n")[0]
+        out["V1_RUNS"] = sum(c["runs"] for c in v1["cells"])
+    except Exception:
+        out["V1_TABLE"], out["V1_RUNS"] = "(no earlier pass on disk)", 0
+    return out
 
 
 def extra_values(p: dict, arm_name: dict, arm_order: list) -> dict:
@@ -61,6 +202,22 @@ def extra_values(p: dict, arm_name: dict, arm_order: list) -> dict:
         misses = "; ".join(f"{r['id']} missed {', '.join(r['missed'])}" for r in ho["rows"] if r["missed"])
         out.update(HO_RECALL=f"{ho['recall']:.2f}", HO_PRECISION=f"{ho['precision']:.2f}",
                    HO_FULL=ho["full_recall_tickets"], HO_MISSES=misses)
+    rr = json.loads((res / "realrepo-django.json").read_text("utf-8")) if (res / "realrepo-django.json").is_file() else None
+    if rr:
+        from .realrepo import DECISIONS as RR_DECISIONS
+
+        s_ = rr["summary"]
+        examples: dict[str, str] = {}
+        for c in rr["commits"]:
+            for f in c["findings"]:
+                examples.setdefault(f["decision_id"], f"`{f['snippet'][:70]}` ({c['sha'][:10]})")
+        out.update(
+            RR_COMMITS=s_["commits"], RR_PY=s_["with_python"], RR_LINES=f"{s_['added_lines']:,}",
+            RR_BLOCKED=s_["blocked"], RR_FINDINGS=s_["findings"], RR_FROM=s_["from"][:10],
+            RR_TO=s_["to"][:10],
+            RR_TABLE=table(["Rule (from Django's coding style)", "Findings", "Example"],
+                           [[d["title"], s_["per_decision"].get(d["id"], 0),
+                             examples.get(d["id"], "-")] for d in RR_DECISIONS]))
     sup = json.loads((res / "supersession.json").read_text("utf-8")) if (res / "supersession.json").is_file() else None
     if sup:
         s = sup["summary"]
@@ -82,12 +239,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--label", default="main")
     ap.add_argument("--offline", action="store_true")
     ap.add_argument("--tests", type=int, default=0, help="number of tests, for the README")
+    ap.add_argument("--first-pass", default="main",
+                    help="label of the earlier pass, reported separately")
     args = ap.parse_args(argv)
 
     rows = load(args.label)
     s = summarise(rows)
     p = s["pooled"]
     ok = [r for r in rows if r.get("agent_ok")]
+    labels = args.label if args.first_pass in args.label.split(",") else f"{args.first_pass},{args.label}"
+    all_ok = [r for r in load(labels) if r.get("agent_ok")]
     prec = [r for r in ok if r["arm"] == "precedent"]
     models = sorted({r["model"] for r in ok})
     titles = {d["id"]: d["title"] for d in json.loads(
@@ -189,6 +350,10 @@ def main(argv: list[str] | None = None) -> int:
                              [[m, use.get(m, 0), f"{cap:,}"] for m, cap in METERS.items()]),
         "TESTS": args.tests or "40+",
         **extra_values(p, ARM_NAME, ARM_ORDER),
+        **per_model_values(s, args.first_pass),
+        **token_values(all_ok),
+        **headline_values(all_ok),
+        "PASSES": len({r["label"] for r in ok}),
         "TICKETS_RUN": len({r["task"] for r in ok}),
         "ST_NONE": f"{mean(r['steps'] for r in ok if r['arm'] == 'none'):.1f}",
         "ST_STUFFED": f"{mean(r['steps'] for r in ok if r['arm'] == 'stuffed'):.1f}",
@@ -208,11 +373,19 @@ def main(argv: list[str] | None = None) -> int:
     for extra in (ROOT / "README.md", ROOT / "docs" / "MEKO_USAGE.md"):
         targets[extra] = extra.read_text(encoding="utf-8").replace("QUOTA_TABLE\n",
                                                                    "{{QUOTA_TABLE}}\n")
+    readme = ROOT / "README.md"
+    rt = targets[readme]
+    if "<!-- measured:start -->" in rt:
+        a, b = rt.index("<!-- measured:start -->"), rt.index("<!-- measured:end -->")
+        targets[readme] = rt[:a] + "<!-- measured:start -->\n" + README_BLOCK + rt[b:]
     for path, text in targets.items():
         for k, v in values.items():
             text = text.replace("{{" + k + "}}", str(v))
         path.write_text(text, encoding="utf-8", newline="\n")
         print("wrote", path.relative_to(ROOT))
+    s["headline"] = {k: v for k, v in values.items()
+                     if isinstance(v, (int, float, str)) and len(str(v).splitlines()) <= 1
+                     and len(str(v)) < 80}
     (ROOT / "docs" / "metrics.json").write_text(json.dumps(s, indent=2), encoding="utf-8")
     return 0
 

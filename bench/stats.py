@@ -6,6 +6,7 @@ these are the honest tools: no normal approximation, no pooling tricks.
 """
 from __future__ import annotations
 
+import random
 from math import comb, sqrt
 
 
@@ -52,3 +53,25 @@ def compare(arms: dict[str, tuple[int, int]]) -> dict:
             (a, n1), (c, n2) = arms[x], arms[y]
             out["p"][f"{x} vs {y}"] = round(fisher_exact(a, n1 - a, c, n2 - c), 4)
     return out
+
+
+def ratio_ci(pairs: list[tuple[float, float]], draws: int = 10000, seed: int = 7
+             ) -> tuple[float, float, float]:
+    """Ratio of means sum(a)/sum(b) over paired runs, with a 95% bootstrap interval.
+
+    Each pair is the same ticket, model and pass under two arms, so resampling
+    pairs keeps ticket difficulty matched between the arms.
+    """
+    if not pairs or not sum(b for _a, b in pairs):
+        return (0.0, 0.0, 0.0)
+    point = sum(a for a, _b in pairs) / sum(b for _a, b in pairs)
+    rng = random.Random(seed)
+    n = len(pairs)
+    sims = []
+    for _ in range(draws):
+        sample = [pairs[rng.randrange(n)] for _ in range(n)]
+        den = sum(b for _a, b in sample)
+        if den:
+            sims.append(sum(a for a, _b in sample) / den)
+    sims.sort()
+    return (point, sims[int(0.025 * len(sims))], sims[int(0.975 * len(sims)) - 1])

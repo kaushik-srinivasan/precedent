@@ -69,6 +69,7 @@ class Precedent:
         self.ledger = ledger
         self.agent_id = self.meko.agent_id
         self.auto_tidy = True
+        self.review_max_files = 4   # changed files that get their own Meko retrieval
 
     def as_agent(self, agent_id: str) -> "Precedent":
         return Precedent(self.meko, self.ledger, agent_id)
@@ -339,7 +340,7 @@ class Precedent:
                                          {"kind": "review", "author": author_agent})
         files = sorted({p for p, _n, _t in added})
         surfaced: dict[str, str] = {}
-        for path in files[:4]:
+        for path in files[:self.review_max_files]:
             code = "\n".join(t.strip() for p, _n, t in added if p == path)[:900]
             _res, hits = self._retrieve(
                 f"Team decisions that apply to this change in {path}:\n{code}", cid,

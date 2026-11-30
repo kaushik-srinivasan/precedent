@@ -144,7 +144,9 @@ DECISIONS = [
         origin="Learned in review of PR 212: an offset-paginated export duplicated rows while invoices "
                "were being created.",
         scope=["ledgerline/**/*.py"],
-        ban=[r"(?i)\boffset\b", r"[\"']page[\"']|\bpage_size\b|\bpage_number\b|\bpage\s*=\s*"],
+        # a local variable called `page` (one page of rows) is fine; page NUMBERS are not
+        ban=[r"(?i)\boffset\b",
+             r"[\"']page[\"']|\bpage_size\b|\bpage_number\b|\bpage\s*=\s*(int\(|max\(|min\()"],
         require=[r"cursor"], trigger=r"(?i)def list_\w+|\bLIMIT\b",
     ),
     dict(
