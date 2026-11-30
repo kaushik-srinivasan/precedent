@@ -7,22 +7,28 @@ those rows, so the tables cannot drift from the data.
 
 ## Headline
 
-**Team decisions that agents follow, that are enforced in review with the reason, and that stay current when the team changes its mind.**
+**When a team changes a rule, its coding agents find out; agents follow team decisions; and it
+costs less context than a rules file.**
+
+| | Without Precedent | With Precedent |
+|---|---|---|
+| Reversed rules that still reach the agent ({{FC_N}} reversed decisions) | {{FC_FILE}} of {{FC_N}} with a rules file, {{FC_RET}} of {{FC_N}} with retrieval alone | **{{FC_PREC}} of {{FC_N}}** |
+| Team decisions broken by agents ({{ALL_RUNS}} graded runs, {{ALL_MODELS}} free models) | {{A_NONE}} with no shared context | **{{A_PREC}}** (Fisher exact p {{P_NP_ALL}}) |
+| Prompt tokens per run, for the same compliance | {{SP_RATIO}}x with a complete rules file (95% interval {{SP_LO}}x to {{SP_HI}}x) | **1x** |
 
 {{HEADLINE_TABLE}}
 
-- **Against no shared context, Precedent wins on violations.** {{A_NONE}} decision checks failed
-  with no shared context and {{A_PREC}} with Precedent (Fisher exact p {{P_NP_ALL}}, all
-  {{ALL_RUNS}} runs pooled).
-- **Against the full rules file, it does not win on violations:** {{A_STUFFED}} against
-  {{A_PREC}} (p {{P_SP_ALL}}). A rules file that contains every decision gets agents to
-  comply just as well.
-- **Its edge over the rules file is cost.** The rules file made agents read {{SP_RATIO}}x the
-  prompt tokens per run (95% interval {{SP_LO}}x to {{SP_HI}}x, paired by ticket and model).
-  Against sending nothing, Precedent's cost is {{PN_RATIO}}x ({{PN_LO}}x to {{PN_HI}}x).
-- **And freshness.** After the team reversed five decisions, the stale rule reached the agent's
-  context {{SUP_STUFFED}} times with the rules file, {{SUP_VECTOR}} with Meko's hits used as-is
-  and {{SUP_PREC}} with Precedent (context only, no agent in the loop; see below).
+- **Freshness.** See "When the team reverses a decision": {{FC_FILE}} of {{FC_N}} against
+  {{FC_PREC}} of {{FC_N}} on what the agent is handed, and 3 of 3 against 0 of 3 on what agents
+  then wrote in the story run.
+- **Compliance.** {{A_NONE}} decision checks failed with no shared context and {{A_PREC}} with
+  Precedent (Fisher exact p {{P_NP_ALL}}, all {{ALL_RUNS}} runs pooled).
+- **Cost.** A complete rules file made agents read {{SP_RATIO}}x the prompt tokens per run (95%
+  interval {{SP_LO}}x to {{SP_HI}}x, paired by ticket and model). Against sending nothing,
+  Precedent's cost is {{PN_RATIO}}x ({{PN_LO}}x to {{PN_HI}}x).
+- **Where it ties.** Against a complete, up-to-date rules file, compliance is the same:
+  {{A_STUFFED}} against {{A_PREC}} (p {{P_SP_ALL}}). Ties and nulls are collected under
+  "What these numbers do and do not show".
 
 The pooled figures combine two versions of the brief (see "Two passes"); each is also reported
 on its own.
@@ -191,6 +197,49 @@ context that would reach the agent:
 Limits: five tickets, a datapack holding only these decisions, and no coding agent in the loop,
 so this shows what the agent is handed, not yet what it then writes.
 
+### Fifteen reversed decisions
+
+`python -m bench.stale_contexts` repeats the count on the fifteen reversed decisions of the
+pre-registered agent experiment, with that experiment's own three contexts, and scores the text
+itself: is the superseded rule's sentence in what the agent is handed, and is the current one?
+
+| Context | Stale rule in the context | Current rule in the context |
+|---|---|---|
+| ADR log as a rules file (2,078 tokens) | {{FC_FILE}} of {{FC_N}} | {{FC_N}} of {{FC_N}} |
+| Retrieval alone (Meko hits as they come) | {{FC_RET}} of {{FC_N}} | {{FC_RET_CUR}} of {{FC_N}} |
+| Precedent (Meko + ledger) | {{FC_PREC}} of {{FC_N}} | {{FC_PREC_CUR}} of {{FC_N}} |
+
+Rules file against Precedent, Fisher exact p < 0.001. This count was added on 30 November 2026
+and is not part of the pre-registration; no coding agent runs in it.
+
+### Agents in the loop: one story, three reversed decisions
+
+`python -m demo.freshness_story` (transcript: `demo/transcripts/freshness.json`). Three
+decisions were recorded on a new Meko datapack, promoted to collective memory and written into
+the repository's rules file; then the team reversed all three with `precedent supersede`, and
+nobody edited the rules file. Two coding agents (Claude Code sessions) were given the same
+three tickets: one in the repository with that rules file, one in a repository with a Precedent
+brief per ticket.
+
+| | Wrote to the old rule | `precedent review` |
+|---|---|---|
+| Agent with the rules file | 3 of 3 tickets | blocked 2 on patterns; the third (a timeout of 30 behind a named constant) passed the pattern and was blocked by the model judge |
+| Agent with Precedent briefs | 0 of 3 tickets | passed 3 of 3 |
+
+`precedent explain K02` then shows the trail: the decision, that it replaces K01, who recorded
+it and why, the change that broke it, and the Meko traces.
+
+This is a demonstration with three tickets and one agent per arm, not a powered experiment, and
+the rules file here holds only the old rule. In the pre-registered experiment (Experiment 1 in
+[PREREG.md](PREREG.md)), where the context holds both the old and the new ADR, none of the 17
+runs completed so far produced code to the stale rule in any arm; that experiment is still
+running and will be reported whatever it shows.
+
+The first story run also found a bug: the brief for one ticket quoted a knowledge-base passage
+from the superseded decision's record, because decision ids that do not start with "D" were not
+recognised in passages. The agent ignored it. The recogniser was fixed, a test was added, and
+the Precedent arm was run again; the first brief is kept in the transcript.
+
 ## Scale: 20 to 200 decisions
 
 Pre-registered in [PREREG.md](PREREG.md) (experiment 2), run once, no coding agent involved
@@ -313,6 +362,31 @@ Agreement with the benchmark grader is by construction for `ban` patterns, becau
 the same checks. What this exercise tests is the trigger logic that decides when a `require`
 applies without being told which ticket it is, plus retrieval, artifacts and the ledger writes
 on real agent output.
+
+## Model judge next to the pattern checks
+
+Pattern checks are cheap and exact, and wrong in two ways: they flag lines a decision allows,
+and they miss a banned value they cannot see. `precedent review --judge gemini:<model>` adds a
+model's second opinion (`precedent/judge.py`). Each flagged line goes to the model with the
+full text of the decision; a line judged an allowed exception is waived, with the reason in the
+report, and a real break or an unclear answer still blocks. Decisions that retrieval surfaced
+but no pattern flagged are also put to the model. `python -m bench.judge_eval` measured it with
+`gemini-3-flash-preview` on Google's free tier, about six requests in all.
+
+| Lines flagged by the pattern checks | Read by hand as | Model judge |
+|---|---|---|
+| Backstage, 60 lines in 13 merged pull requests | 1 real break, {{J_EXC}} allowed exceptions | kept the real break; waived {{J_WAIVED}} of the {{J_EXC}} exceptions; {{J_LEFT}} lines still block |
+| ledgerline benchmark, {{J_CTRL}} lines the ledger holds as violations | {{J_CTRL}} breaks | kept {{J_CTRL_KEPT}}; waived 1 |
+
+The hand reading of the Backstage lines was published before the judge was written. The four
+exceptions the judge still blocks are three frontend plugin definitions it considered internal
+files and one module that is loaded with `React.lazy` in another file it was not shown. The one
+ledgerline line it waived is `page = rows[:limit]` under the pagination decision, which our own
+regrade had already identified as a grader false positive (see "What did not work"). In the
+story run the judge blocked a change the pattern had passed (`PARTNER_TIMEOUT_S = 30`).
+
+Limits: one model, one run, {{J_CTRL}} control lines, and the model sees the flagged line and
+the decision but not the whole file.
 
 ## What these numbers do and do not show
 

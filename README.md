@@ -1,36 +1,97 @@
 # Precedent
 
-**Team decisions for coding agents that stay current.** When a team reverses a decision, a
-rules file keeps handing the agent the old rule: in our test the stale rule was still in the
-agent's context **5 times out of 5 with a rules file, 4 of 5 with retrieval alone, and 0 of 5
-with Precedent**, which resolves every hit from [Meko](https://mekodata.ai) against a decision
-ledger that knows what replaced what. And when a change breaks a decision that is in force,
-Precedent's review step blocks it and says which decision, on which line, and why it exists.
+**When your team changes a rule, your AI coding agents find out.** Old rules stop reaching
+them, and code written to an old rule is stopped in review, with the reason.
 
-- **Results dashboard:** https://kaushik-srinivasan.github.io/precedent/
-- **Why was a change blocked? Pick one and see the whole trail:**
-  https://kaushik-srinivasan.github.io/precedent/trace.html
-- **Blocked, fixed and merged on this repository:**
-  [pull request #2](https://github.com/kaushik-srinivasan/precedent/pull/2)
-- [Method and raw numbers](docs/METRICS.md) · [pre-registered experiments](docs/PREREG.md)
+Teams give coding agents a file of rules. A rule changes, the file is not updated, and the agent
+keeps following the old rule. Precedent keeps the team's decisions in one shared memory on
+[Meko](https://mekodata.ai) with a ledger that knows which decision replaced which, briefs every
+agent from it, and reviews every change against it.
 
-Built on the Meko context engine for
-[ContextCon: Remember Everything](https://www.hackerearth.com/lp/challenges/contextcon)
-(Theme 1, *One Memory, Every Coding Agent*).
+- **Try it, nothing to install:** https://kaushik-srinivasan.github.io/precedent/
+- **Every blocked change with its whole trail:** https://kaushik-srinivasan.github.io/precedent/trace.html
+- **Results dashboard:** https://kaushik-srinivasan.github.io/precedent/dashboard.html
+- **Video script:** [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md) · **Method and raw numbers:** [docs/METRICS.md](docs/METRICS.md)
+
+Built for [ContextCon: Remember Everything](https://www.hackerearth.com/lp/challenges/contextcon),
+Theme 1, *One Memory, Every Coding Agent*.
+
+## Three results
+
+<!-- measured:start -->
+| | Without Precedent | With Precedent |
+|---|---|---|
+| **Reversed rules that still reach the agent** (15 reversed decisions) | 15 of 15 with a rules file, 12 of 15 with retrieval alone | **0 of 15** |
+| **Team decisions broken by agents** (120 graded runs, 3 free models) | 14 of 145 with no shared context | **0 of 145** (p < 0.001) |
+| **Prompt tokens per run, for the same compliance** | 2.2x with a complete rules file | **1x** |
+
+- **It stays current.** 15 decisions were reversed. The old rule was still in what the
+  agent was handed 15 times out of 15 with a rules file, 12 of 15 with
+  Meko's hits used as they come, and 0 of 15 with Precedent, which resolves every hit
+  against the ledger. With agents in the loop, on three reversed decisions, the agent working
+  from the repository's rules file wrote the old rule 3 times out of 3 and the agent working
+  from a Precedent brief never did; `precedent review` then blocked the stale changes with the
+  decision and the reason.
+- **Agents follow team decisions.** With no shared context, agents broke 14 of 145 applicable
+  decisions; with Precedent, 0 of 145 (Fisher exact p < 0.001).
+- **It costs less context.** A complete rules file made agents read 2.2x the prompt
+  tokens per run (95% interval 1.9x to 2.6x) for the same compliance, and from 20 to
+  200 decisions it grows from 1,070 to 9,096 tokens while the brief stays near
+  309.
+- **Review is patterns plus a model judge.** Regular-expression checks flagged 60 lines in
+  Backstage's merged pull requests, of which one was a real break. A free-tier model judge
+  (`precedent review --judge`) waived 55 of the 59 false alarms, each with a
+  written reason, and kept the real one. On the benchmark's own violations it kept
+  15 of 16; the one it waived is a line our regrade had already found to be
+  a grader error. It also caught a stale timeout hidden behind a named constant that the
+  pattern had passed.
+- **One ticket, design to merge:** [pull request #2](https://github.com/kaushik-srinivasan/precedent/pull/2)
+  was designed by a Claude Code agent from its brief, implemented by an OpenCode agent, blocked
+  by the review check for an unsigned webhook, fixed and merged.
+- **Two people, two accounts:** a teammate's separate Meko account gets the decision in its
+  brief and is blocked by it in review ([docs/MEKO_USAGE.md](docs/MEKO_USAGE.md)).
+- **Learn once, apply everywhere:** a decision recorded from a Claude Code session was enforced
+  by the review agent minutes later, then followed, unprompted, by an OpenCode agent on another
+  model ([transcript](demo/transcripts/story.json)).
+- **Meko's self-learning loop:** the first webhook search scored 0.21 (weak) in Meko's search
+  log; after the decision was added, Meko's replay scored 0.83 (strong).
+
+Method, raw data and every caveat: [docs/METRICS.md](docs/METRICS.md). Where Precedent ties or
+came back null is listed under [Honest limits](#honest-limits).
+<!-- measured:end -->
+
+## The story in one screen
+
+The team stored API keys as SHA-256 hashes, then a security review reversed that: keys are now
+hashed with scrypt. The repository's rules file still says SHA-256. An agent working from the
+rules file writes SHA-256. `precedent review` stops it:
 
 ```
-$ precedent review --base main --head my-branch --ref PR-2
+$ precedent review --base main --head api-keys --ref keys-rules-file
 - Verdict: BLOCK
-## D12 Webhooks are HMAC-signed
-ledgerline/payment_events.py   expected pattern not found: X-Ledgerline-Signature
-Rule: Every outgoing webhook must carry an X-Ledgerline-Signature header ...
-Why it exists: Learned in a Claude Code session while fixing the spoofed-webhook finding
-               from the October partner security test.
+## K02 API keys are stored with scrypt
+ledgerline/keys.py:10    return hashlib.sha256(key.encode("utf-8")).hexdigest()
+Rule: Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast
+      to resist offline guessing and must not be used for keys.
+Why it exists: Security review after the partner penetration test: SHA-256 hashes of keys can
+               be guessed offline at billions of tries per second. Reverses K01.
+
+$ precedent explain K02
+Status       ACTIVE
+Replaces     K01
+Broken by    claude_code:rules-file: 1 finding(s) in 1 review(s)
+In briefs    6 brief(s) carried it
 ```
+
+A second agent, given a Precedent brief for the same ticket, was handed K02 and not K01, wrote
+scrypt, and passed. This ran for real on three reversed decisions with two coding agents
+([demo/freshness_story.py](demo/freshness_story.py), transcript in
+[demo/transcripts/freshness.json](demo/transcripts/freshness.json)); the
+[guided demo](https://kaushik-srinivasan.github.io/precedent/) replays it.
 
 ![Architecture](docs/architecture.svg)
 
-## The problem
+## Why teams need it
 
 Teams run Claude Code in the terminal, Cursor in the IDE and Codex or OpenCode in the
 background. Each one starts from zero. Standards are copied into one rules file per tool and the
@@ -69,7 +130,7 @@ often does each agent break it. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 | Token accounting | `track_token_usage` (`core.py: trace_run`) | Each agent run's real prompt and output tokens on the trace | A complete rules file costs 2.2x the prompt tokens of a brief (95% interval 1.9x to 2.6x) |
 | Artifacts | `precedent review` (`artifact_put`) | Every review report and the design note, content-addressed | Each review row in the ledger carries the hash of its stored report; `explain` prints it |
 | Self-learning | `precedent gaps`, `gaps --verify` | Which agent searches came back weak, and proof a fix worked | The webhook search went from 0.21 (weak) to 0.83 (strong) in Meko's own replay |
-| Postgres in the datapack (AMP) | `ledger.py`, `precedent stats`, `explain` | Supersession, scope, checks, who broke what, full-text fallback | Stale rule reached the agent's context 0 of 5 times after the ledger join, 4 of 5 with Meko's hits alone |
+| Postgres in the datapack (AMP) | `ledger.py`, `precedent stats`, `explain` | Supersession, scope, checks, who broke what, full-text fallback | The stale rule reached the agent 0 of 15 times after the ledger join, 12 of 15 with Meko's hits alone |
 | Sharing between accounts | `demo/two_accounts.py` | A second Meko account invited as Contributor | The teammate's change was blocked citing a decision another account's agent recorded |
 | Projects and datapacks | `precedent init` | Datapack, AMP cluster and project in one command | Six datapacks, one Postgres cluster with a schema per experiment |
 
@@ -82,70 +143,10 @@ shaped the design.
 | Criterion | Where to look |
 |---|---|
 | Use of Meko (30%) | The table above; [docs/MEKO_USAGE.md](docs/MEKO_USAGE.md); the Postgres ledger joined into retrieval ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)) |
-| Impact and usefulness (25%) | The review step on real pull requests ([#1](https://github.com/kaushik-srinivasan/precedent/pull/1), [#2](https://github.com/kaushik-srinivasan/precedent/pull/2)); 14 of 145 decision checks failed without shared context and none with it; Django's 60 latest commits reviewed against rules quoted from its own style guide; 694 Backstage pull requests replayed against its own ADRs |
-| Technical execution (20%) | 74 tests with no network; an offline mode; a GitHub Action; three pre-registered experiments, one of them a null reported as a null; generated [METRICS.md](docs/METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
-| Innovation (15%) | A decision ledger beside vector memory: supersession chains, checks stored with the decision, `explain`, and review findings that feed back into briefs |
-| Presentation (10%) | [Dashboard](https://kaushik-srinivasan.github.io/precedent/), a [clickable trace page](https://kaushik-srinivasan.github.io/precedent/trace.html) for every blocked change, [slides](docs/presentation.pdf), [pre-registration](docs/PREREG.md) of the experiments still running |
-
-## Measured
-
-<!-- measured:start -->
-**Team decisions that agents follow, that are enforced in review with the reason, and that stay current when the team changes its mind.**
-
-120 graded runs of real coding agents (OpenCode driving 3 free models) on
-feature tickets for a demo invoicing service, under three ways of supplying team context.
-Violations are counted by deterministic checks on the lines each agent added; token counts are
-the agents' own.
-
-| Context given to the agent | Decision checks failed (all runs) | 95% interval | Prompt tokens per run | Stale rule reached the agent |
-|---|---|---|---|---|
-| No shared context | 14/145 (10%) | 6% to 16% | 233,096 | n/a |
-| Full rules file | 0/145 (0%) | 0% to 3% | 446,267 | 5 of 5 |
-| Precedent + Meko | 0/145 (0%) | 0% to 3% | 200,263 | 0 of 5 |
-
-- **Against no shared context, Precedent wins on violations:** 14 of 145 decision checks failed
-  without it, 0 of 145 with it (Fisher exact p < 0.001).
-- **Against the full rules file, it does not win on violations** (0 of 145 against
-  0 of 145, p = 1.00). A rules file holding every decision gets agents to comply just
-  as well.
-- **Its edge over the rules file is cost:** the rules file made agents read 2.2x the
-  prompt tokens per run (95% interval 1.9x to 2.6x). Against sending nothing,
-  Precedent costs 0.86x (0.71x to 1.03x).
-- **And freshness:** after the team reversed five decisions, the stale rule reached the agent's
-  context 5 of 5 times with the rules file, 4 of 5 with Meko's hits used
-  as-is, and 0 of 5 after the ledger join (context only, no agent in the loop).
-- **At scale** (20 to 200 decisions, pre-registered, context only): the brief stays near
-  309 tokens while a one-line-per-decision rules file grows from 1,070 to
-  9,096 tokens. The price is recall, which fell from 0.76 to 0.69.
-- **One ticket, design to merge:** [pull request #2](https://github.com/kaushik-srinivasan/precedent/pull/2)
-  was designed by a Claude Code agent from its brief, implemented by an OpenCode agent, blocked
-  by the review check for an unsigned webhook, fixed and merged.
-- **On a real repository:** five rules quoted from Django's own coding-style document were
-  recorded as decisions, and the review agent read the 60 most recent commits on
-  Django's main branch. It flagged 4 commits with 7 findings, each a
-  literal match of a written rule that the project's linters do not enforce.
-- **Out-of-sample retrieval:** on ten held-out tickets the brief found 0.78 of the
-  applicable decisions (recall; 0.87 on benchmark tickets).
-- **Learn once, apply everywhere, live:** a decision recorded from a Claude Code session was
-  enforced by the review agent minutes later, then followed, unprompted, by an OpenCode agent
-  on another model and by a fresh Claude Code agent. Transcript:
-  [demo/transcripts/story.json](demo/transcripts/story.json).
-- **Two people, two accounts:** a teammate's separate Meko account gets the decision in its
-  brief and is blocked by it in review ([docs/MEKO_USAGE.md](docs/MEKO_USAGE.md)).
-- **Self-learning loop:** the first webhook search scored 0.21 (weak) in Meko's search log;
-  after the decision was added, Meko's replay scored 0.83 (strong).
-
-The benchmark ran in two passes with two versions of the brief; the figures above pool them,
-and [docs/METRICS.md](docs/METRICS.md) reports each separately, with the method, the raw data,
-the caveats and what did not work.
-Charts: [docs/dashboard.html](docs/dashboard.html). Slides: [docs/presentation.pdf](docs/presentation.pdf).
-
-<!-- measured:end -->
-
-Two further experiments are pre-registered in [docs/PREREG.md](docs/PREREG.md), pushed before
-any run: whether agents write code that follows a *reversed* decision under an ADR-log rules
-file, plain retrieval or Precedent (15 tickets, end to end), and how context size and brief
-recall behave from 20 to 200 decisions. Results will be reported whatever they show.
+| Impact and usefulness (25%) | Reversed rules reaching the agent: 15 of 15 with a rules file, 0 of 15 with Precedent, and 3 of 3 against 0 of 3 on what agents then wrote. The review step on real pull requests ([#1](https://github.com/kaushik-srinivasan/precedent/pull/1), [#2](https://github.com/kaushik-srinivasan/precedent/pull/2)); 14 of 145 decision checks failed without shared context and none with it; Django's 60 latest commits reviewed against rules quoted from its own style guide; 694 Backstage pull requests replayed against its own ADRs |
+| Technical execution (20%) | 78 tests with no network; an offline mode; a GitHub Action; three pre-registered experiments, one of them a null reported as a null; generated [METRICS.md](docs/METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
+| Innovation (15%) | A decision ledger beside vector memory, so reversed decisions stop reaching agents: supersession chains, a model judge that can only waive with a reason, checks stored with the decision, `explain`, and review findings that feed back into briefs |
+| Presentation (10%) | A [guided demo](https://kaushik-srinivasan.github.io/precedent/) with nothing to install, the [video script](VIDEO_SCRIPT.md), a [dashboard](https://kaushik-srinivasan.github.io/precedent/dashboard.html), a [clickable trace page](https://kaushik-srinivasan.github.io/precedent/trace.html) for every blocked change, [slides](docs/presentation.pdf), [pre-registration](docs/PREREG.md) of the experiments still running |
 
 ## Try it in one minute (no account)
 
@@ -205,6 +206,10 @@ precedent review --base path/to/main --head path/to/branch --ref PR-42 \
 The report is stored in Meko as an artifact, the reasoning as a conversation turn with a
 decision trace, and each finding as a row in the ledger.
 
+Add `--judge gemini:gemini-3-flash-preview` (Google's free tier, `GEMINI_API_KEY`) for a
+model's second opinion: it waives flagged lines the decision allows, with a written reason,
+and checks decisions that no pattern flagged. A real break or an unclear answer still blocks.
+
 [.github/workflows/precedent-review.yml](.github/workflows/precedent-review.yml) runs the same
 review on every pull request and fails the job when a decision is broken. It is live on this
 repository: [pull request #1](https://github.com/kaushik-srinivasan/precedent/pull/1) was
@@ -213,19 +218,6 @@ blocked for using `smtplib` against decision D16, then passed once the change we
 listed addresses), so CI loads `precedent-ledger.json`, written by
 `precedent ledger export precedent-ledger.json`; retrieval, traces and the stored report still
 go to Meko, with a Contributor's key.
-
-## A real project's history, pre-registered
-
-We replayed 694 merged pull requests from [Backstage](https://github.com/backstage/backstage)
-against its own ADRs, in merge order, with ADR013 (`node-fetch`) superseded by ADR014 (native
-`fetch`) at the moment it really was. The plan was public before any pull request was listed
-([PREREG.md](docs/PREREG.md), Experiment 3). The result is mostly a null and is reported as
-one: after the reversal nobody added `node-fetch`, so a stale rules file would have cost this
-project nothing, and of 60 flagged lines only 1 was a real break (the rest are default exports
-that Backstage's own loaders now require, which its ADR never recorded). What held: the replay
-applied the reversal correctly, and no brief carried the superseded ADR. Details in
-[METRICS.md](docs/METRICS.md#a-real-projects-own-history-backstage); every block is on the
-[trace page](https://kaushik-srinivasan.github.io/precedent/trace.html).
 
 ## Start from what a repository already has
 
@@ -257,6 +249,11 @@ python -m bench.run --model opencode/<model> --label main     # 30 runs per mode
 python -m bench.report --label main && python -m bench.dashboard --label main
 ```
 
+Two further experiments are pre-registered in [docs/PREREG.md](docs/PREREG.md), pushed before
+any run: whether agents write code that follows a *reversed* decision under an ADR-log rules
+file, plain retrieval or Precedent (15 tickets, end to end), and how context size and brief
+recall behave from 20 to 200 decisions. Results will be reported whatever they show.
+
 ## Repository map
 
 ```
@@ -265,21 +262,43 @@ integrations/     Claude Code, OpenCode, Codex, Cursor
 demo/ledgerline/  the demo repository agents work on
 demo/standards/   15 decisions (11 ADRs, 4 learned in sessions) and 20 org handbooks
 demo/story.py     the live cross-agent run; demo/transcripts/story.json is what happened
+demo/freshness_story.py   the reversed-decision story the guided demo and video replay
 bench/            10 tickets, 3 context arms, grader, report, dashboard, raw results;
                   stale.py, scale.py, history.py (the pre-registered experiments), tracepage.py
-tests/            74 tests against the in-process fake and SQLite
-docs/             ARCHITECTURE, MEKO_USAGE, METRICS, PREREG, dashboard.html, trace.html
+tests/            78 tests against the in-process fake and SQLite
+docs/             ARCHITECTURE, MEKO_USAGE, METRICS, PREREG, index.html (guided demo), dashboard.html, trace.html
 ```
 
 ## Honest limits
 
+What did not work or did not differ, in one place. Nothing here is left out of
+[docs/METRICS.md](docs/METRICS.md).
+
+- **Against a complete, up-to-date rules file, agents comply just as well** (0 of 145 decision
+  checks failed in both arms). Precedent's advantages over a rules file are the two in the
+  table above: it stays current, and it costs less context.
+- **A real project's history was mostly a null.** We replayed 694 merged pull requests from [Backstage](https://github.com/backstage/backstage)
+against its own ADRs, in merge order, with ADR013 (`node-fetch`) superseded by ADR014 (native
+`fetch`) at the moment it really was. The plan was public before any pull request was listed
+([PREREG.md](docs/PREREG.md), Experiment 3). The result is mostly a null and is reported as
+one: after the reversal nobody added `node-fetch`, so a stale rules file would have cost this
+project nothing, and of 60 flagged lines only 1 was a real break (the rest are default exports
+that Backstage's own loaders now require, which its ADR never recorded). What held: the replay
+applied the reversal correctly, and no brief carried the superseded ADR. Details in
+[METRICS.md](docs/METRICS.md#a-real-projects-own-history-backstage); every block is on the
+[trace page](https://kaushik-srinivasan.github.io/precedent/trace.html).
+- **Agents handed both the old and the new ADR have not written to the old one so far.** In
+  the 17 runs of the pre-registered agent experiment completed to date (one model), no run in
+  any arm produced code to the stale rule. The stale rule does its damage when the context
+  holds only the old rule, as in the story above.
 - The demo repository is small. A capable model already infers most conventions from the code
   it can read, which is why the no-context arm is not a disaster. The decisions that still get
   broken are the ones code cannot express.
 - Free model tiers cap daily use, so the repeat of the ten benchmark tickets is partial; the
   arms are compared only on (model, ticket) cells where all three completed.
-- Checks are regular expressions on added lines. A model judge (`--judge`) exists but was not
-  part of the measurements.
+- Checks are regular expressions on added lines, with an optional model judge. The judge was
+  measured once, with one free-tier model, on 76 lines; it still blocks 4 lines a reader would
+  allow.
 - Retrieval was tuned on the ten benchmark tickets (recall 0.86); on ten held-out tickets it is
   0.78, and at 200 decisions it falls to 0.69.
 - Sharing between people was tested with one invited teammate account (Contributor); see

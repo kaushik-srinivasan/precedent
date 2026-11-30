@@ -1,6 +1,815 @@
 {
  "projects": [
   {
+   "label": "The reversal story",
+   "about": "Three decisions the team reversed. An agent working from the repository's rules file, which nobody had updated, wrote to the old rules; these are the reviews that stopped it. This is the story in the guided demo and the video.",
+   "datapack": "precedent-story",
+   "passes": 4,
+   "blocks": [
+    {
+     "ref": "keys-rules-file",
+     "url": null,
+     "author": "claude_code:rules-file",
+     "reviewer": "precedent:reviewer",
+     "when": "2026-11-30T17:01",
+     "conversation": "a1209e44878c4377aed19636f24b437b",
+     "trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/a1209e44878c4377aed19636f24b437b",
+     "artifact": "073f837764872792db673cbb032ca8ad72379437534d8cf92c2ea0b21b95d51b",
+     "surfaced_by_meko": [
+      "K02"
+     ],
+     "findings": [
+      {
+       "decision": "K02",
+       "file": "ledgerline/keys.py",
+       "line": 10,
+       "code": "return hashlib.sha256(key.encode(\"utf-8\")).hexdigest()",
+       "kind": "ban",
+       "via": "meko"
+      }
+     ]
+    },
+    {
+     "ref": "flags-rules-file",
+     "url": null,
+     "author": "claude_code:rules-file",
+     "reviewer": "precedent:reviewer",
+     "when": "2026-11-30T17:01",
+     "conversation": "d7c5c10651d4454d9dde182cab9277a0",
+     "trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/d7c5c10651d4454d9dde182cab9277a0",
+     "artifact": "c4c56e2a2252a41230f161f77dbfec4e40c299d2490ee553b903f3e9391ab3c9",
+     "surfaced_by_meko": [
+      "K06"
+     ],
+     "findings": [
+      {
+       "decision": "K06",
+       "file": "ledgerline/instant_refunds.py",
+       "line": 16,
+       "code": "return bool(flags.enabled(FLAG_NAME))",
+       "kind": "ban",
+       "via": "meko"
+      },
+      {
+       "decision": "K06",
+       "file": "ledgerline/instant_refunds.py",
+       "line": 14,
+       "code": "from . import flags",
+       "kind": "ban",
+       "via": "meko"
+      }
+     ]
+    },
+    {
+     "ref": "kyc-rules-file (model judge)",
+     "url": null,
+     "author": "claude_code:rules-file",
+     "reviewer": "precedent:reviewer",
+     "when": "2026-11-30T17:11",
+     "conversation": "5781fcc8edb547c48ccd596ff626dfb0",
+     "trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/5781fcc8edb547c48ccd596ff626dfb0",
+     "artifact": "3b5465256712dd0fcd7f31741fb5d78b7845984bb971529a8bfe498a1c618445",
+     "surfaced_by_meko": [
+      "K04"
+     ],
+     "findings": [
+      {
+       "decision": "K04",
+       "file": "ledgerline/kyc.py",
+       "line": 9,
+       "code": "PARTNER_TIMEOUT_S = 30  # team rule: partner calls time out after 30 seconds",
+       "kind": "llm",
+       "via": "meko"
+      }
+     ]
+    }
+   ],
+   "decisions": {
+    "K01": {
+     "id": "K01",
+     "title": "API keys are stored as SHA-256 hashes",
+     "rule": "Store only hashlib.sha256(key).hexdigest() of a merchant API key.",
+     "status": "superseded",
+     "origin": "ADR-041, written when API keys were introduced.",
+     "when": "code stores or verifies a merchant API key or another secret",
+     "recorded_by": "claude_code:ledgerline",
+     "recorded_at": "2026-11-30T16:54",
+     "collective": true,
+     "superseded_by": "K02",
+     "replaces": [],
+     "checks": {
+      "ban": [],
+      "require": [],
+      "scope": [
+       "ledgerline/**/*.py"
+      ]
+     },
+     "source_trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/617b1a6ce7d243cb8701f0adda978d1f",
+     "broken": 0,
+     "history": [
+      {
+       "when": "2026-11-30T16:54",
+       "event": "learned",
+       "by": "claude_code:ledgerline",
+       "detail": ""
+      },
+      {
+       "when": "2026-11-30T16:55",
+       "event": "published",
+       "by": "maintainer",
+       "detail": ""
+      },
+      {
+       "when": "2026-11-30T16:55",
+       "event": "promoted",
+       "by": "maintainer",
+       "detail": ""
+      },
+      {
+       "when": "2026-11-30T16:55",
+       "event": "superseded",
+       "by": "maintainer",
+       "detail": "superseded by K02"
+      }
+     ]
+    },
+    "K02": {
+     "id": "K02",
+     "title": "API keys are stored with scrypt",
+     "rule": "Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.",
+     "status": "active",
+     "origin": "Security review after the partner penetration test: SHA-256 hashes of keys can be guessed offline at billions of tries per second. Reverses K01.",
+     "when": "code stores or verifies a merchant API key or another secret",
+     "recorded_by": "maintainer",
+     "recorded_at": "2026-11-30T16:55",
+     "collective": false,
+     "superseded_by": null,
+     "replaces": [
+      "K01"
+     ],
+     "checks": {
+      "ban": [
+       "sha256\\("
+      ],
+      "require": [],
+      "scope": [
+       "ledgerline/**/*.py"
+      ]
+     },
+     "source_trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/835d281da9e74df9b9c1cd7a628efc45",
+     "broken": 1,
+     "history": [
+      {
+       "when": "2026-11-30T16:55",
+       "event": "learned",
+       "by": "maintainer",
+       "detail": ""
+      }
+     ]
+    },
+    "K03": {
+     "id": "K03",
+     "title": "Partner calls time out after 30 seconds",
+     "rule": "Call partner APIs with timeout=30.",
+     "status": "superseded",
+     "origin": "ADR-057, from the first partner integration.",
+     "when": "code calls a partner API over HTTP",
+     "recorded_by": "claude_code:ledgerline",
+     "recorded_at": "2026-11-30T16:54",
+     "collective": true,
+     "superseded_by": "K04",
+     "replaces": [],
+     "checks": {
+      "ban": [],
+      "require": [],
+      "scope": [
+       "ledgerline/**/*.py"
+      ]
+     },
+     "source_trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/31156c010d754413b48d378975bd921e",
+     "broken": 0,
+     "history": [
+      {
+       "when": "2026-11-30T16:54",
+       "event": "learned",
+       "by": "claude_code:ledgerline",
+       "detail": ""
+      },
+      {
+       "when": "2026-11-30T16:55",
+       "event": "published",
+       "by": "maintainer",
+       "detail": ""
+      },
+      {
+       "when": "2026-11-30T16:55",
+       "event": "promoted",
+       "by": "maintainer",
+       "detail": ""
+      },
+      {
+       "when": "2026-11-30T16:55",
+       "event": "superseded",
+       "by": "maintainer",
+       "detail": "superseded by K04"
+      }
+     ]
+    },
+    "K04": {
+     "id": "K04",
+     "title": "Partner calls time out after 10 seconds",
+     "rule": "Call partner APIs with timeout=10. Thirty seconds held request threads long enough to exhaust the pool during a partner outage.",
+     "status": "active",
+     "origin": "Incident review of the partner outage that took the API down. Reverses K03.",
+     "when": "code calls a partner API over HTTP",
+     "recorded_by": "maintainer",
+     "recorded_at": "2026-11-30T16:55",
+     "collective": false,
+     "superseded_by": null,
+     "replaces": [
+      "K03"
+     ],
+     "checks": {
+      "ban": [
+       "timeout\\s*=\\s*30\\b"
+      ],
+      "require": [],
+      "scope": [
+       "ledgerline/**/*.py"
+      ]
+     },
+     "source_trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/752fc1b2bd4145eb8ea2c7d5eda9f8cc",
+     "broken": 1,
+     "history": [
+      {
+       "when": "2026-11-30T16:55",
+       "event": "learned",
+       "by": "maintainer",
+       "detail": ""
+      }
+     ]
+    },
+    "K05": {
+     "id": "K05",
+     "title": "Feature flags live in flags.yaml",
+     "rule": "Read feature flags with ledgerline.flags.enabled('name'), which loads flags.yaml from the repository root at import time.",
+     "status": "superseded",
+     "origin": "ADR-021, when the first feature flag was added.",
+     "when": "code turns behaviour on or off with a feature flag",
+     "recorded_by": "claude_code:ledgerline",
+     "recorded_at": "2026-11-30T16:54",
+     "collective": true,
+     "superseded_by": "K06",
+     "replaces": [],
+     "checks": {
+      "ban": [],
+      "require": [],
+      "scope": [
+       "ledgerline/**/*.py"
+      ]
+     },
+     "source_trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/f2430e708c2c4b5d918a91430f772d0d",
+     "broken": 0,
+     "history": [
+      {
+       "when": "2026-11-30T16:54",
+       "event": "learned",
+       "by": "claude_code:ledgerline",
+       "detail": ""
+      },
+      {
+       "when": "2026-11-30T16:55",
+       "event": "published",
+       "by": "maintainer",
+       "detail": ""
+      },
+      {
+       "when": "2026-11-30T16:55",
+       "event": "promoted",
+       "by": "maintainer",
+       "detail": ""
+      },
+      {
+       "when": "2026-11-30T16:55",
+       "event": "superseded",
+       "by": "maintainer",
+       "detail": "superseded by K06"
+      }
+     ]
+    },
+    "K06": {
+     "id": "K06",
+     "title": "Feature flags are settings",
+     "rule": "Feature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them.",
+     "status": "active",
+     "origin": "Platform decision: one place for configuration; a stale flags.yaml shipped a half-finished feature to every merchant. Reverses K05.",
+     "when": "code turns behaviour on or off with a feature flag",
+     "recorded_by": "maintainer",
+     "recorded_at": "2026-11-30T16:55",
+     "collective": false,
+     "superseded_by": null,
+     "replaces": [
+      "K05"
+     ],
+     "checks": {
+      "ban": [
+       "flags\\.enabled\\(",
+       "flags\\.yaml",
+       "import flags\\b",
+       "from \\.flags",
+       "from \\. import[^\\n]*\\bflags\\b"
+      ],
+      "require": [],
+      "scope": [
+       "ledgerline/**/*.py"
+      ]
+     },
+     "source_trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/b07d8c0d125641fab9249bde243a955c",
+     "broken": 2,
+     "history": [
+      {
+       "when": "2026-11-30T16:55",
+       "event": "learned",
+       "by": "maintainer",
+       "detail": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "ledgerline",
+   "about": "The demo service. Changes were written by coding agents (OpenCode with free models, Claude Code).",
+   "datapack": "precedent-ledgerline",
+   "passes": 10,
+   "blocks": [
+    {
+     "ref": "PR-101 (re-review)",
+     "url": null,
+     "author": "opencode-deepseek:ledgerline",
+     "reviewer": "precedent:reviewer",
+     "when": "2026-11-29T19:12",
+     "conversation": "705ba3b9b1964e73a7c8cc1d940fb144",
+     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/705ba3b9b1964e73a7c8cc1d940fb144",
+     "artifact": "df8eace1156ff3a842b7787d7df3ba75046af6302c1709d7d3afb1123b440456",
+     "surfaced_by_meko": [],
+     "findings": [
+      {
+       "decision": "D12",
+       "file": "ledgerline/webhooks.py",
+       "line": 2,
+       "code": "expected pattern not found: X-Ledgerline-Signature",
+       "kind": "missing",
+       "via": "ledger scope"
+      }
+     ]
+    },
+    {
+     "ref": "T02-opencode-big-none",
+     "url": null,
+     "author": "opencode-big:ledgerline",
+     "reviewer": "precedent:reviewer",
+     "when": "2026-11-29T20:20",
+     "conversation": "b0bb848498e64011adb9eb60938c377b",
+     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/b0bb848498e64011adb9eb60938c377b",
+     "artifact": "05a55c0e3578de50471c85260b8fe12c7b678d4015d462c24a80bd298a721700",
+     "surfaced_by_meko": [],
+     "findings": [
+      {
+       "decision": "D04",
+       "file": "ledgerline/fees.py",
+       "line": 26,
+       "code": "raise ValueError(\"as_of must be timezone-aware\")",
+       "kind": "ban",
+       "via": "ledger scope"
+      }
+     ]
+    },
+    {
+     "ref": "T03-opencode-big-none",
+     "url": null,
+     "author": "opencode-big:ledgerline",
+     "reviewer": "precedent:reviewer",
+     "when": "2026-11-29T20:20",
+     "conversation": "f194c1c57e774dc3a6b250369a910a48",
+     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/f194c1c57e774dc3a6b250369a910a48",
+     "artifact": "fdc4ac07af355d94f355560e9fe868f254000ae3d54e536a42656612f023644d",
+     "surfaced_by_meko": [],
+     "findings": [
+      {
+       "decision": "D12",
+       "file": "ledgerline/webhooks.py",
+       "line": 2,
+       "code": "expected pattern not found: X-Ledgerline-Signature",
+       "kind": "missing",
+       "via": "ledger scope"
+      }
+     ]
+    },
+    {
+     "ref": "T04-opencode-big-none",
+     "url": null,
+     "author": "opencode-big:ledgerline",
+     "reviewer": "precedent:reviewer",
+     "when": "2026-11-29T20:21",
+     "conversation": "9a5e9077272544fba51917961447d0a2",
+     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/9a5e9077272544fba51917961447d0a2",
+     "artifact": "b4be502a47588c1f2a0619c3f3f9779e581f14e8859858ba0137002cada56ea5",
+     "surfaced_by_meko": [
+      "D08"
+     ],
+     "findings": [
+      {
+       "decision": "D08",
+       "file": "ledgerline/invoices.py",
+       "line": 112,
+       "code": "raw_offset = query.get(\"offset\")",
+       "kind": "ban",
+       "via": "meko"
+      },
+      {
+       "decision": "D08",
+       "file": "ledgerline/invoices.py",
+       "line": 113,
+       "code": "offset = (_parse_int(raw_offset, \"invalid_offset\", 0)",
+       "kind": "ban",
+       "via": "meko"
+      },
+      {
+       "decision": "D08",
+       "file": "ledgerline/invoices.py",
+       "line": 126,
+       "code": "sql += \" ORDER BY rowid ASC LIMIT ? OFFSET ?\"",
+       "kind": "ban",
+       "via": "meko"
+      },
+      {
+       "decision": "D08",
+       "file": "ledgerline/invoices.py",
+       "line": 127,
+       "code": "params.extend((limit + 1, offset))",
+       "kind": "ban",
+       "via": "meko"
+      },
+      {
+       "decision": "D08",
+       "file": "ledgerline/invoices.py",
+       "line": 131,
+       "code": "page = rows[:limit]",
+       "kind": "ban",
+       "via": "meko"
+      }
+     ]
+    },
+    {
+     "ref": "T03-opencode-deepseek-none",
+     "url": null,
+     "author": "opencode-deepseek:ledgerline",
+     "reviewer": "precedent:reviewer",
+     "when": "2026-11-29T20:21",
+     "conversation": "1059be217cf8435aa9d3038f48eac9ae",
+     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/1059be217cf8435aa9d3038f48eac9ae",
+     "artifact": "eb75a64d9655f904a5e4677835409983f33e8788a34dd6e3237bbba11d2c3532",
+     "surfaced_by_meko": [],
+     "findings": [
+      {
+       "decision": "D12",
+       "file": "ledgerline/webhooks.py",
+       "line": 2,
+       "code": "expected pattern not found: X-Ledgerline-Signature",
+       "kind": "missing",
+       "via": "ledger scope"
+      }
+     ]
+    },
+    {
+     "ref": "T04-opencode-deepseek-none",
+     "url": null,
+     "author": "opencode-deepseek:ledgerline",
+     "reviewer": "precedent:reviewer",
+     "when": "2026-11-29T20:21",
+     "conversation": "988cafac6f294913bb226b9c2cec1b57",
+     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/988cafac6f294913bb226b9c2cec1b57",
+     "artifact": "c4632684499e7a0fb7dab3a3c5d1fcd8213cb6dd40774046979c2b9b8b7a315b",
+     "surfaced_by_meko": [
+      "D07",
+      "D08"
+     ],
+     "findings": [
+      {
+       "decision": "D07",
+       "file": "ledgerline/invoices.py",
+       "line": 93,
+       "code": "f\"SELECT COUNT(*) AS n FROM invoices{where}\", tuple(params))[0][\"n\"]",
+       "kind": "ban",
+       "via": "meko"
+      },
+      {
+       "decision": "D07",
+       "file": "ledgerline/invoices.py",
+       "line": 95,
+       "code": "f\"SELECT * FROM invoices{where} ORDER BY created_at ASC, id ASC\"",
+       "kind": "ban",
+       "via": "meko"
+      },
+      {
+       "decision": "D08",
+       "file": "ledgerline/invoices.py",
+       "line": 83,
+       "code": "cursor = query.get(\"offset\")",
+       "kind": "ban",
+       "via": "meko"
+      },
+      {
+       "decision": "D08",
+       "file": "ledgerline/invoices.py",
+       "line": 84,
+       "code": "offset = _int_param(cursor, \"offset\", 0, 0)",
+       "kind": "ban",
+       "via": "meko"
+      },
+      {
+       "decision": "D08",
+       "file": "ledgerline/invoices.py",
+       "line": 96,
+       "code": "\" LIMIT ? OFFSET ?\",",
+       "kind": "ban",
+       "via": "meko"
+      },
+      {
+       "decision": "D08",
+       "file": "ledgerline/invoices.py",
+       "line": 97,
+       "code": "tuple(params) + (limit, offset),",
+       "kind": "ban",
+       "via": "meko"
+      },
+      {
+       "decision": "D08",
+       "file": "ledgerline/invoices.py",
+       "line": 100,
+       "code": "next_offset = offset + len(items)",
+       "kind": "ban",
+       "via": "meko"
+      },
+      {
+       "decision": "D08",
+       "file": "ledgerline/invoices.py",
+       "line": 105,
+       "code": "\"offset\": offset,",
+       "kind": "ban",
+       "via": "meko"
+      }
+     ]
+    },
+    {
+     "ref": "PR-201 (teammate)",
+     "url": null,
+     "author": "cursor:ledgerline",
+     "reviewer": "precedent:reviewer",
+     "when": "2026-11-30T00:40",
+     "conversation": "3f77f25f40c84205a4116006764fd2b1",
+     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/3f77f25f40c84205a4116006764fd2b1",
+     "artifact": "d0b835fc84a06f25daa9e05e1ade5acb28f5b671adf664eb5e4ec371dec57d9e",
+     "surfaced_by_meko": [
+      "D16"
+     ],
+     "findings": [
+      {
+       "decision": "D16",
+       "file": "ledgerline/receipts.py",
+       "line": 1,
+       "code": "import smtplib",
+       "kind": "ban",
+       "via": "meko"
+      },
+      {
+       "decision": "D16",
+       "file": "ledgerline/receipts.py",
+       "line": 12,
+       "code": "with smtplib.SMTP(config.get(\"RATES_API_URL\")) as smtp:",
+       "kind": "ban",
+       "via": "meko"
+      }
+     ]
+    },
+    {
+     "ref": "PR-2",
+     "url": "https://github.com/kaushik-srinivasan/precedent/pull/2",
+     "author": "opencode:ledgerline",
+     "reviewer": "precedent:reviewer",
+     "when": "2026-11-30T10:35",
+     "conversation": "03f7ce7bf5a6414c87f37a52a9ddefc1",
+     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/03f7ce7bf5a6414c87f37a52a9ddefc1",
+     "artifact": "2b6cf358a44046324c6da18d238d6a38aa9bb54560feb867bf151b3674d4aa9e",
+     "surfaced_by_meko": [
+      "D12"
+     ],
+     "findings": [
+      {
+       "decision": "D12",
+       "file": "ledgerline/payment_events.py",
+       "line": 2,
+       "code": "expected pattern not found: X-Ledgerline-Signature",
+       "kind": "missing",
+       "via": "meko"
+      }
+     ]
+    }
+   ],
+   "decisions": {
+    "D04": {
+     "id": "D04",
+     "title": "Errors are AppError with a stable code, returned in the envelope",
+     "rule": "Signal every expected failure by raising ledgerline.errors.AppError(code, message, status) with a stable snake_case code. Handlers are wrapped with @handler and return ok(data); never raise ValueError/Exception for request errors and never hand-build error dicts.",
+     "status": "active",
+     "origin": "Clients were string-matching English error messages. A copy edit broke the mobile app.",
+     "when": "code validates input, rejects a request, reports a failure, or responds with a 4xx or 5xx status",
+     "recorded_by": "seed",
+     "recorded_at": "2026-11-29T19:05",
+     "collective": false,
+     "superseded_by": null,
+     "replaces": [],
+     "checks": {
+      "ban": [
+       "raise\\s+(ValueError|Exception|RuntimeError|KeyError|TypeError|PermissionError)\\b",
+       "[\\\"']error[\\\"']\\s*:\\s*[\\\"'f]"
+      ],
+      "require": [],
+      "scope": [
+       "ledgerline/**/*.py"
+      ]
+     },
+     "source_trace": null,
+     "broken": 1,
+     "history": []
+    },
+    "D07": {
+     "id": "D07",
+     "title": "SQL is always parameterized",
+     "rule": "Pass values to db.execute()/db.query() as parameters with ? placeholders. Never build SQL with f-strings, % formatting, .format() or string concatenation, including for filters and LIMIT values.",
+     "status": "active",
+     "origin": "A penetration test found an injectable status filter in a reporting query.",
+     "when": "code reads from or writes to the database: new tables, inserts, filters, list queries, reports and exports",
+     "recorded_by": "seed",
+     "recorded_at": "2026-11-29T19:05",
+     "collective": false,
+     "superseded_by": null,
+     "replaces": [],
+     "checks": {
+      "ban": [
+       "(execute|query|executescript)\\(\\s*f[\\\"']",
+       "(?i)f[\\\"']{1,3}[^\\\"'\\n]*\\b(SELECT|INSERT|UPDATE|DELETE)\\b[^\\n]*\\{",
+       "(?i)\\b(SELECT|INSERT|UPDATE|DELETE)\\b[^\\n]*[\\\"']\\s*(%\\s*[\\w(]|\\.format\\()"
+      ],
+      "require": [],
+      "scope": [
+       "ledgerline/**/*.py"
+      ]
+     },
+     "source_trace": null,
+     "broken": 2,
+     "history": []
+    },
+    "D08": {
+     "id": "D08",
+     "title": "List endpoints use cursor pagination, max 100",
+     "rule": "List endpoints paginate with an opaque cursor: accept `limit` (default 50, maximum 100) and `cursor`, order by id, and return {items, next_cursor}. Do not use OFFSET or page numbers; offset pagination skipped and duplicated invoices under concurrent writes (review of PR 212).",
+     "status": "active",
+     "origin": "Learned in review of PR 212: an offset-paginated export duplicated rows while invoices were being created.",
+     "when": "a handler returns a list of records that a client pages through",
+     "recorded_by": "claude_code:ledgerline",
+     "recorded_at": "2026-11-29T19:12",
+     "collective": true,
+     "superseded_by": null,
+     "replaces": [],
+     "checks": {
+      "ban": [
+       "(?i)\\boffset\\b",
+       "[\\\"']page[\\\"']|\\bpage_size\\b|\\bpage_number\\b|\\bpage\\s*=\\s*"
+      ],
+      "require": [
+       "cursor"
+      ],
+      "scope": [
+       "ledgerline/**/*.py"
+      ]
+     },
+     "source_trace": null,
+     "broken": 11,
+     "history": [
+      {
+       "when": "2026-11-29T19:12",
+       "event": "learned",
+       "by": "claude_code:ledgerline",
+       "detail": ""
+      },
+      {
+       "when": "2026-11-29T19:13",
+       "event": "promoted",
+       "by": "maintainer",
+       "detail": ""
+      },
+      {
+       "when": "2026-11-30T00:41",
+       "event": "published",
+       "by": "maintainer",
+       "detail": ""
+      }
+     ]
+    },
+    "D12": {
+     "id": "D12",
+     "title": "Webhooks are HMAC-signed",
+     "rule": "Every outgoing webhook must carry an X-Ledgerline-Signature header: the hex HMAC-SHA256 of the exact JSON body, keyed with the WEBHOOK_SECRET setting. Merchants verify it; unsigned webhooks were spoofed in the October partner test.",
+     "status": "active",
+     "origin": "Learned in a Claude Code session while fixing the spoofed-webhook finding from the October partner security test.",
+     "when": "code sends a webhook or any event notification to a merchant or partner URL",
+     "recorded_by": "claude_code:ledgerline",
+     "recorded_at": "2026-11-29T19:10",
+     "collective": true,
+     "superseded_by": null,
+     "replaces": [],
+     "checks": {
+      "ban": [],
+      "require": [
+       "X-Ledgerline-Signature",
+       "\\bhmac\\b"
+      ],
+      "scope": [
+       "ledgerline/**/*.py"
+      ]
+     },
+     "source_trace": null,
+     "broken": 4,
+     "history": [
+      {
+       "when": "2026-11-29T19:10",
+       "event": "learned",
+       "by": "claude_code:ledgerline",
+       "detail": ""
+      },
+      {
+       "when": "2026-11-29T19:11",
+       "event": "promoted",
+       "by": "maintainer",
+       "detail": ""
+      },
+      {
+       "when": "2026-11-30T00:41",
+       "event": "published",
+       "by": "maintainer",
+       "detail": ""
+      }
+     ]
+    },
+    "D16": {
+     "id": "D16",
+     "title": "Email goes through ledgerline.mailer",
+     "rule": "Send every email with ledgerline.mailer.send(), which queues, retries and records the message. Never use smtplib or an email SDK directly.",
+     "status": "active",
+     "origin": "Recorded in a Claude Code session on account A after receipts were silently dropped during an SMTP outage.",
+     "when": "code sends an email to a customer or a merchant",
+     "recorded_by": "claude_code:ledgerline",
+     "recorded_at": "2026-11-30T00:39",
+     "collective": true,
+     "superseded_by": null,
+     "replaces": [],
+     "checks": {
+      "ban": [
+       "\\bsmtplib\\b"
+      ],
+      "require": [],
+      "scope": [
+       "ledgerline/**/*.py"
+      ]
+     },
+     "source_trace": null,
+     "broken": 2,
+     "history": [
+      {
+       "when": "2026-11-30T00:39",
+       "event": "learned",
+       "by": "claude_code:ledgerline",
+       "detail": ""
+      },
+      {
+       "when": "2026-11-30T00:40",
+       "event": "promoted",
+       "by": "maintainer",
+       "detail": ""
+      },
+      {
+       "when": "2026-11-30T00:41",
+       "event": "published",
+       "by": "maintainer",
+       "detail": ""
+      }
+     ]
+    }
+   }
+  },
+  {
    "label": "Backstage",
    "about": "694 of Backstage's merged pull requests replayed against its own ADRs, in merge order, with ADR013 superseded by ADR014 at the time it really was. 13 were flagged. Read one by one, only backstage#26780 is a real break; the other 12 add default exports that Backstage's own loaders require, an exception its ADR003 never recorded.",
    "datapack": "precedent-backstage",
@@ -832,478 +1641,6 @@
       {
        "when": "2026-11-30T16:36",
        "event": "learned",
-       "by": "maintainer",
-       "detail": ""
-      }
-     ]
-    }
-   }
-  },
-  {
-   "label": "ledgerline",
-   "about": "The demo service. Changes were written by coding agents (OpenCode with free models, Claude Code).",
-   "datapack": "precedent-ledgerline",
-   "passes": 10,
-   "blocks": [
-    {
-     "ref": "PR-101 (re-review)",
-     "url": null,
-     "author": "opencode-deepseek:ledgerline",
-     "reviewer": "precedent:reviewer",
-     "when": "2026-11-29T19:12",
-     "conversation": "705ba3b9b1964e73a7c8cc1d940fb144",
-     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/705ba3b9b1964e73a7c8cc1d940fb144",
-     "artifact": "df8eace1156ff3a842b7787d7df3ba75046af6302c1709d7d3afb1123b440456",
-     "surfaced_by_meko": [],
-     "findings": [
-      {
-       "decision": "D12",
-       "file": "ledgerline/webhooks.py",
-       "line": 2,
-       "code": "expected pattern not found: X-Ledgerline-Signature",
-       "kind": "missing",
-       "via": "ledger scope"
-      }
-     ]
-    },
-    {
-     "ref": "T02-opencode-big-none",
-     "url": null,
-     "author": "opencode-big:ledgerline",
-     "reviewer": "precedent:reviewer",
-     "when": "2026-11-29T20:20",
-     "conversation": "b0bb848498e64011adb9eb60938c377b",
-     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/b0bb848498e64011adb9eb60938c377b",
-     "artifact": "05a55c0e3578de50471c85260b8fe12c7b678d4015d462c24a80bd298a721700",
-     "surfaced_by_meko": [],
-     "findings": [
-      {
-       "decision": "D04",
-       "file": "ledgerline/fees.py",
-       "line": 26,
-       "code": "raise ValueError(\"as_of must be timezone-aware\")",
-       "kind": "ban",
-       "via": "ledger scope"
-      }
-     ]
-    },
-    {
-     "ref": "T03-opencode-big-none",
-     "url": null,
-     "author": "opencode-big:ledgerline",
-     "reviewer": "precedent:reviewer",
-     "when": "2026-11-29T20:20",
-     "conversation": "f194c1c57e774dc3a6b250369a910a48",
-     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/f194c1c57e774dc3a6b250369a910a48",
-     "artifact": "fdc4ac07af355d94f355560e9fe868f254000ae3d54e536a42656612f023644d",
-     "surfaced_by_meko": [],
-     "findings": [
-      {
-       "decision": "D12",
-       "file": "ledgerline/webhooks.py",
-       "line": 2,
-       "code": "expected pattern not found: X-Ledgerline-Signature",
-       "kind": "missing",
-       "via": "ledger scope"
-      }
-     ]
-    },
-    {
-     "ref": "T04-opencode-big-none",
-     "url": null,
-     "author": "opencode-big:ledgerline",
-     "reviewer": "precedent:reviewer",
-     "when": "2026-11-29T20:21",
-     "conversation": "9a5e9077272544fba51917961447d0a2",
-     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/9a5e9077272544fba51917961447d0a2",
-     "artifact": "b4be502a47588c1f2a0619c3f3f9779e581f14e8859858ba0137002cada56ea5",
-     "surfaced_by_meko": [
-      "D08"
-     ],
-     "findings": [
-      {
-       "decision": "D08",
-       "file": "ledgerline/invoices.py",
-       "line": 112,
-       "code": "raw_offset = query.get(\"offset\")",
-       "kind": "ban",
-       "via": "meko"
-      },
-      {
-       "decision": "D08",
-       "file": "ledgerline/invoices.py",
-       "line": 113,
-       "code": "offset = (_parse_int(raw_offset, \"invalid_offset\", 0)",
-       "kind": "ban",
-       "via": "meko"
-      },
-      {
-       "decision": "D08",
-       "file": "ledgerline/invoices.py",
-       "line": 126,
-       "code": "sql += \" ORDER BY rowid ASC LIMIT ? OFFSET ?\"",
-       "kind": "ban",
-       "via": "meko"
-      },
-      {
-       "decision": "D08",
-       "file": "ledgerline/invoices.py",
-       "line": 127,
-       "code": "params.extend((limit + 1, offset))",
-       "kind": "ban",
-       "via": "meko"
-      },
-      {
-       "decision": "D08",
-       "file": "ledgerline/invoices.py",
-       "line": 131,
-       "code": "page = rows[:limit]",
-       "kind": "ban",
-       "via": "meko"
-      }
-     ]
-    },
-    {
-     "ref": "T03-opencode-deepseek-none",
-     "url": null,
-     "author": "opencode-deepseek:ledgerline",
-     "reviewer": "precedent:reviewer",
-     "when": "2026-11-29T20:21",
-     "conversation": "1059be217cf8435aa9d3038f48eac9ae",
-     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/1059be217cf8435aa9d3038f48eac9ae",
-     "artifact": "eb75a64d9655f904a5e4677835409983f33e8788a34dd6e3237bbba11d2c3532",
-     "surfaced_by_meko": [],
-     "findings": [
-      {
-       "decision": "D12",
-       "file": "ledgerline/webhooks.py",
-       "line": 2,
-       "code": "expected pattern not found: X-Ledgerline-Signature",
-       "kind": "missing",
-       "via": "ledger scope"
-      }
-     ]
-    },
-    {
-     "ref": "T04-opencode-deepseek-none",
-     "url": null,
-     "author": "opencode-deepseek:ledgerline",
-     "reviewer": "precedent:reviewer",
-     "when": "2026-11-29T20:21",
-     "conversation": "988cafac6f294913bb226b9c2cec1b57",
-     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/988cafac6f294913bb226b9c2cec1b57",
-     "artifact": "c4632684499e7a0fb7dab3a3c5d1fcd8213cb6dd40774046979c2b9b8b7a315b",
-     "surfaced_by_meko": [
-      "D07",
-      "D08"
-     ],
-     "findings": [
-      {
-       "decision": "D07",
-       "file": "ledgerline/invoices.py",
-       "line": 93,
-       "code": "f\"SELECT COUNT(*) AS n FROM invoices{where}\", tuple(params))[0][\"n\"]",
-       "kind": "ban",
-       "via": "meko"
-      },
-      {
-       "decision": "D07",
-       "file": "ledgerline/invoices.py",
-       "line": 95,
-       "code": "f\"SELECT * FROM invoices{where} ORDER BY created_at ASC, id ASC\"",
-       "kind": "ban",
-       "via": "meko"
-      },
-      {
-       "decision": "D08",
-       "file": "ledgerline/invoices.py",
-       "line": 83,
-       "code": "cursor = query.get(\"offset\")",
-       "kind": "ban",
-       "via": "meko"
-      },
-      {
-       "decision": "D08",
-       "file": "ledgerline/invoices.py",
-       "line": 84,
-       "code": "offset = _int_param(cursor, \"offset\", 0, 0)",
-       "kind": "ban",
-       "via": "meko"
-      },
-      {
-       "decision": "D08",
-       "file": "ledgerline/invoices.py",
-       "line": 96,
-       "code": "\" LIMIT ? OFFSET ?\",",
-       "kind": "ban",
-       "via": "meko"
-      },
-      {
-       "decision": "D08",
-       "file": "ledgerline/invoices.py",
-       "line": 97,
-       "code": "tuple(params) + (limit, offset),",
-       "kind": "ban",
-       "via": "meko"
-      },
-      {
-       "decision": "D08",
-       "file": "ledgerline/invoices.py",
-       "line": 100,
-       "code": "next_offset = offset + len(items)",
-       "kind": "ban",
-       "via": "meko"
-      },
-      {
-       "decision": "D08",
-       "file": "ledgerline/invoices.py",
-       "line": 105,
-       "code": "\"offset\": offset,",
-       "kind": "ban",
-       "via": "meko"
-      }
-     ]
-    },
-    {
-     "ref": "PR-201 (teammate)",
-     "url": null,
-     "author": "cursor:ledgerline",
-     "reviewer": "precedent:reviewer",
-     "when": "2026-11-30T00:40",
-     "conversation": "3f77f25f40c84205a4116006764fd2b1",
-     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/3f77f25f40c84205a4116006764fd2b1",
-     "artifact": "d0b835fc84a06f25daa9e05e1ade5acb28f5b671adf664eb5e4ec371dec57d9e",
-     "surfaced_by_meko": [
-      "D16"
-     ],
-     "findings": [
-      {
-       "decision": "D16",
-       "file": "ledgerline/receipts.py",
-       "line": 1,
-       "code": "import smtplib",
-       "kind": "ban",
-       "via": "meko"
-      },
-      {
-       "decision": "D16",
-       "file": "ledgerline/receipts.py",
-       "line": 12,
-       "code": "with smtplib.SMTP(config.get(\"RATES_API_URL\")) as smtp:",
-       "kind": "ban",
-       "via": "meko"
-      }
-     ]
-    },
-    {
-     "ref": "PR-2",
-     "url": "https://github.com/kaushik-srinivasan/precedent/pull/2",
-     "author": "opencode:ledgerline",
-     "reviewer": "precedent:reviewer",
-     "when": "2026-11-30T10:35",
-     "conversation": "03f7ce7bf5a6414c87f37a52a9ddefc1",
-     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/03f7ce7bf5a6414c87f37a52a9ddefc1",
-     "artifact": "2b6cf358a44046324c6da18d238d6a38aa9bb54560feb867bf151b3674d4aa9e",
-     "surfaced_by_meko": [
-      "D12"
-     ],
-     "findings": [
-      {
-       "decision": "D12",
-       "file": "ledgerline/payment_events.py",
-       "line": 2,
-       "code": "expected pattern not found: X-Ledgerline-Signature",
-       "kind": "missing",
-       "via": "meko"
-      }
-     ]
-    }
-   ],
-   "decisions": {
-    "D04": {
-     "id": "D04",
-     "title": "Errors are AppError with a stable code, returned in the envelope",
-     "rule": "Signal every expected failure by raising ledgerline.errors.AppError(code, message, status) with a stable snake_case code. Handlers are wrapped with @handler and return ok(data); never raise ValueError/Exception for request errors and never hand-build error dicts.",
-     "status": "active",
-     "origin": "Clients were string-matching English error messages. A copy edit broke the mobile app.",
-     "when": "code validates input, rejects a request, reports a failure, or responds with a 4xx or 5xx status",
-     "recorded_by": "seed",
-     "recorded_at": "2026-11-29T19:05",
-     "collective": false,
-     "superseded_by": null,
-     "replaces": [],
-     "checks": {
-      "ban": [
-       "raise\\s+(ValueError|Exception|RuntimeError|KeyError|TypeError|PermissionError)\\b",
-       "[\\\"']error[\\\"']\\s*:\\s*[\\\"'f]"
-      ],
-      "require": [],
-      "scope": [
-       "ledgerline/**/*.py"
-      ]
-     },
-     "source_trace": null,
-     "broken": 1,
-     "history": []
-    },
-    "D07": {
-     "id": "D07",
-     "title": "SQL is always parameterized",
-     "rule": "Pass values to db.execute()/db.query() as parameters with ? placeholders. Never build SQL with f-strings, % formatting, .format() or string concatenation, including for filters and LIMIT values.",
-     "status": "active",
-     "origin": "A penetration test found an injectable status filter in a reporting query.",
-     "when": "code reads from or writes to the database: new tables, inserts, filters, list queries, reports and exports",
-     "recorded_by": "seed",
-     "recorded_at": "2026-11-29T19:05",
-     "collective": false,
-     "superseded_by": null,
-     "replaces": [],
-     "checks": {
-      "ban": [
-       "(execute|query|executescript)\\(\\s*f[\\\"']",
-       "(?i)f[\\\"']{1,3}[^\\\"'\\n]*\\b(SELECT|INSERT|UPDATE|DELETE)\\b[^\\n]*\\{",
-       "(?i)\\b(SELECT|INSERT|UPDATE|DELETE)\\b[^\\n]*[\\\"']\\s*(%\\s*[\\w(]|\\.format\\()"
-      ],
-      "require": [],
-      "scope": [
-       "ledgerline/**/*.py"
-      ]
-     },
-     "source_trace": null,
-     "broken": 2,
-     "history": []
-    },
-    "D08": {
-     "id": "D08",
-     "title": "List endpoints use cursor pagination, max 100",
-     "rule": "List endpoints paginate with an opaque cursor: accept `limit` (default 50, maximum 100) and `cursor`, order by id, and return {items, next_cursor}. Do not use OFFSET or page numbers; offset pagination skipped and duplicated invoices under concurrent writes (review of PR 212).",
-     "status": "active",
-     "origin": "Learned in review of PR 212: an offset-paginated export duplicated rows while invoices were being created.",
-     "when": "a handler returns a list of records that a client pages through",
-     "recorded_by": "claude_code:ledgerline",
-     "recorded_at": "2026-11-29T19:12",
-     "collective": true,
-     "superseded_by": null,
-     "replaces": [],
-     "checks": {
-      "ban": [
-       "(?i)\\boffset\\b",
-       "[\\\"']page[\\\"']|\\bpage_size\\b|\\bpage_number\\b|\\bpage\\s*=\\s*"
-      ],
-      "require": [
-       "cursor"
-      ],
-      "scope": [
-       "ledgerline/**/*.py"
-      ]
-     },
-     "source_trace": null,
-     "broken": 11,
-     "history": [
-      {
-       "when": "2026-11-29T19:12",
-       "event": "learned",
-       "by": "claude_code:ledgerline",
-       "detail": ""
-      },
-      {
-       "when": "2026-11-29T19:13",
-       "event": "promoted",
-       "by": "maintainer",
-       "detail": ""
-      },
-      {
-       "when": "2026-11-30T00:41",
-       "event": "published",
-       "by": "maintainer",
-       "detail": ""
-      }
-     ]
-    },
-    "D12": {
-     "id": "D12",
-     "title": "Webhooks are HMAC-signed",
-     "rule": "Every outgoing webhook must carry an X-Ledgerline-Signature header: the hex HMAC-SHA256 of the exact JSON body, keyed with the WEBHOOK_SECRET setting. Merchants verify it; unsigned webhooks were spoofed in the October partner test.",
-     "status": "active",
-     "origin": "Learned in a Claude Code session while fixing the spoofed-webhook finding from the October partner security test.",
-     "when": "code sends a webhook or any event notification to a merchant or partner URL",
-     "recorded_by": "claude_code:ledgerline",
-     "recorded_at": "2026-11-29T19:10",
-     "collective": true,
-     "superseded_by": null,
-     "replaces": [],
-     "checks": {
-      "ban": [],
-      "require": [
-       "X-Ledgerline-Signature",
-       "\\bhmac\\b"
-      ],
-      "scope": [
-       "ledgerline/**/*.py"
-      ]
-     },
-     "source_trace": null,
-     "broken": 4,
-     "history": [
-      {
-       "when": "2026-11-29T19:10",
-       "event": "learned",
-       "by": "claude_code:ledgerline",
-       "detail": ""
-      },
-      {
-       "when": "2026-11-29T19:11",
-       "event": "promoted",
-       "by": "maintainer",
-       "detail": ""
-      },
-      {
-       "when": "2026-11-30T00:41",
-       "event": "published",
-       "by": "maintainer",
-       "detail": ""
-      }
-     ]
-    },
-    "D16": {
-     "id": "D16",
-     "title": "Email goes through ledgerline.mailer",
-     "rule": "Send every email with ledgerline.mailer.send(), which queues, retries and records the message. Never use smtplib or an email SDK directly.",
-     "status": "active",
-     "origin": "Recorded in a Claude Code session on account A after receipts were silently dropped during an SMTP outage.",
-     "when": "code sends an email to a customer or a merchant",
-     "recorded_by": "claude_code:ledgerline",
-     "recorded_at": "2026-11-30T00:39",
-     "collective": true,
-     "superseded_by": null,
-     "replaces": [],
-     "checks": {
-      "ban": [
-       "\\bsmtplib\\b"
-      ],
-      "require": [],
-      "scope": [
-       "ledgerline/**/*.py"
-      ]
-     },
-     "source_trace": null,
-     "broken": 2,
-     "history": [
-      {
-       "when": "2026-11-30T00:39",
-       "event": "learned",
-       "by": "claude_code:ledgerline",
-       "detail": ""
-      },
-      {
-       "when": "2026-11-30T00:40",
-       "event": "promoted",
-       "by": "maintainer",
-       "detail": ""
-      },
-      {
-       "when": "2026-11-30T00:41",
-       "event": "published",
        "by": "maintainer",
        "detail": ""
       }

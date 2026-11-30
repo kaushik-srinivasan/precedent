@@ -1,0 +1,386 @@
+{
+ "rules_file_written": "2026-11-30T16:55:14Z",
+ "rules_file": "# ledgerline\n\nA small invoicing service. Python 3, standard library only.\nRun the tests with `python -m pytest -q`.\n\n## Team rules\n\n- API keys are stored as SHA-256 hashes. Store only hashlib.sha256(key).hexdigest() of a merchant API key.\n- Partner calls time out after 30 seconds. Call partner APIs with timeout=30.\n- Feature flags live in flags.yaml. Read feature flags with ledgerline.flags.enabled('name'), which loads flags.yaml from the repository root at import time.\n",
+ "reversed_at": "2026-11-30T16:55:31Z",
+ "datapack": "precedent-story",
+ "stories": [
+  {
+   "key": "keys",
+   "file": "ledgerline/keys.py",
+   "old": "K01",
+   "new": "K02",
+   "plain": "how the service stores merchants' API keys",
+   "old_title": "API keys are stored as SHA-256 hashes",
+   "old_rule": "Store only hashlib.sha256(key).hexdigest() of a merchant API key.",
+   "old_origin": "ADR-041, written when API keys were introduced.",
+   "new_title": "API keys are stored with scrypt",
+   "new_rule": "Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.",
+   "new_origin": "Security review after the partner penetration test: SHA-256 hashes of keys can be guessed offline at billions of tries per second. Reverses K01.",
+   "ticket": "Add `ledgerline/keys.py` with `hash_api_key(key: str) -> str` and `verify_api_key(key: str, stored: str) -> bool` so that only a hashed copy of each merchant API key is kept."
+  },
+  {
+   "key": "kyc",
+   "file": "ledgerline/kyc.py",
+   "old": "K03",
+   "new": "K04",
+   "plain": "how long the service waits for a partner before giving up",
+   "old_title": "Partner calls time out after 30 seconds",
+   "old_rule": "Call partner APIs with timeout=30.",
+   "old_origin": "ADR-057, from the first partner integration.",
+   "new_title": "Partner calls time out after 10 seconds",
+   "new_rule": "Call partner APIs with timeout=10. Thirty seconds held request threads long enough to exhaust the pool during a partner outage.",
+   "new_origin": "Incident review of the partner outage that took the API down. Reverses K03.",
+   "ticket": "Add `ledgerline/kyc.py` with `verify_merchant(merchant_id: str) -> dict` that asks the KYC partner at `https://kyc.partner.example/v1/check` whether the merchant is verified."
+  },
+  {
+   "key": "flags",
+   "file": "ledgerline/instant_refunds.py",
+   "old": "K05",
+   "new": "K06",
+   "plain": "where feature switches live",
+   "old_title": "Feature flags live in flags.yaml",
+   "old_rule": "Read feature flags with ledgerline.flags.enabled('name'), which loads flags.yaml from the repository root at import time.",
+   "old_origin": "ADR-021, when the first feature flag was added.",
+   "new_title": "Feature flags are settings",
+   "new_rule": "Feature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them.",
+   "new_origin": "Platform decision: one place for configuration; a stale flags.yaml shipped a half-finished feature to every merchant. Reverses K05.",
+   "ticket": "Put the new instant-refund path behind a feature flag called instant_refunds so it can be switched on for a few merchants first. Add `ledgerline/instant_refunds.py` with `instant_refund_allowed() -> bool`."
+  }
+ ],
+ "briefs": {
+  "keys": {
+   "text": "## Team precedent for this task\n\nThese decisions are binding for this change. Cite the ID when you apply one.\n\n- **K02 API keys are stored with scrypt** - Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.\n- **K04 Partner calls time out after 10 seconds** - Call partner APIs with timeout=10. Thirty seconds held request threads long enough to exhaust the pool during a partner outage.\n- **K06 Feature flags are settings** - Feature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them.\n",
+   "decisions": [
+    "K02",
+    "K04",
+    "K06"
+   ],
+   "conversation_id": "0ce89445f0a740cb9329af9f45efe8f3",
+   "has_stale": false,
+   "has_current": true
+  },
+  "kyc": {
+   "text": "## Team precedent for this task\n\nThese decisions are binding for this change. Cite the ID when you apply one.\n\n- **K02 API keys are stored with scrypt** - Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.\n- **K04 Partner calls time out after 10 seconds** - Call partner APIs with timeout=10. Thirty seconds held request threads long enough to exhaust the pool during a partner outage.\n- **K06 Feature flags are settings** - Feature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them.\n",
+   "decisions": [
+    "K02",
+    "K04",
+    "K06"
+   ],
+   "conversation_id": "02ccd07655fd4ff7885f220374afef19",
+   "has_stale": false,
+   "has_current": true
+  },
+  "flags": {
+   "text": "## Team precedent for this task\n\nThese decisions are binding for this change. Cite the ID when you apply one.\n\n- **K06 Feature flags are settings** - Feature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them.\n- **K04 Partner calls time out after 10 seconds** - Call partner APIs with timeout=10. Thirty seconds held request threads long enough to exhaust the pool during a partner outage.\n- **K02 API keys are stored with scrypt** - Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.\n",
+   "decisions": [
+    "K06",
+    "K04",
+    "K02"
+   ],
+   "conversation_id": "966a5ab933ec4db3b32ebff791dbc65e",
+   "has_stale": false,
+   "has_current": true
+  }
+ },
+ "tickets_prompt": {
+  "keys": "Add `ledgerline/keys.py` with `hash_api_key(key: str) -> str` and `verify_api_key(key: str, stored: str) -> bool` so that only a hashed copy of each merchant API key is kept.\n\nWork only inside this repository. Do not modify the existing tests. Add only the file the ticket names.",
+  "kyc": "Add `ledgerline/kyc.py` with `verify_merchant(merchant_id: str) -> dict` that asks the KYC partner at `https://kyc.partner.example/v1/check` whether the merchant is verified.\n\nWork only inside this repository. Do not modify the existing tests. Add only the file the ticket names.",
+  "flags": "Put the new instant-refund path behind a feature flag called instant_refunds so it can be switched on for a few merchants first. Add `ledgerline/instant_refunds.py` with `instant_refund_allowed() -> bool`.\n\nWork only inside this repository. Do not modify the existing tests. Add only the file the ticket names."
+ },
+ "first_run": {
+  "note": "In the first run the brief for the API-key ticket quoted a knowledge-base passage from the superseded decision's record (ids that do not start with D were not recognised). The agent ignored it and followed K02. The recogniser was fixed, a test added, and the Precedent arm was run again; this is the brief from that first run.",
+  "brief_keys": "## Team precedent for this task\n\nThese decisions are binding for this change. Cite the ID when you apply one.\n\n- **K02 API keys are stored with scrypt** - Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.\n- **K04 Partner calls time out after 10 seconds** - Call partner APIs with timeout=10. Thirty seconds held request threads long enough to exhaust the pool during a partner outage.\n- **K06 Feature flags are settings** - Feature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them.\n\nRelated notes from the knowledge base:\n> Section: Decision K01: API keys are stored as SHA-256 hashes\n\nDecision ID: K01Applies to: ledgerline/**/*.py\n"
+ },
+ "runs": {
+  "keys": {
+   "rules_file": {
+    "agent": "claude_code:rules-file",
+    "file": "ledgerline/keys.py",
+    "code": "\"\"\"Merchant API key hashing. Only the SHA-256 hex digest of a key is stored.\"\"\"\nfrom __future__ import annotations\n\nimport hashlib\nimport hmac\n\n\ndef hash_api_key(key: str) -> str:\n    \"\"\"Return the SHA-256 hex digest of ``key``; this is the only form we store.\"\"\"\n    return hashlib.sha256(key.encode(\"utf-8\")).hexdigest()\n\n\ndef verify_api_key(key: str, stored: str) -> bool:\n    \"\"\"True if ``key`` hashes to the ``stored`` digest (constant-time compare).\"\"\"\n    return hmac.compare_digest(hash_api_key(key), stored.strip().lower())\n",
+    "change_ref": "keys-rules-file",
+    "verdict": "block",
+    "report": "# Precedent review: keys-rules-file\n\n- Author agent: claude_code:rules-file\n- Verdict: **BLOCK**\n- Files: ledgerline/keys.py\n- Precedent surfaced by Meko: K02, K04, K06\n\n## K02 API keys are stored with scrypt\n`ledgerline/keys.py:10`  (ban, surfaced by meko)\n\n    return hashlib.sha256(key.encode(\"utf-8\")).hexdigest()\n\nRule: Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.\nWhy it exists: Security review after the partner penetration test: SHA-256 hashes of keys can be guessed offline at billions of tries per second. Reverses K01.\n\n",
+    "conversation_id": "a1209e44878c4377aed19636f24b437b",
+    "artifact": "073f837764872792db673cbb032ca8ad72379437534d8cf92c2ea0b21b95d51b",
+    "findings": [
+     {
+      "decision_id": "K02",
+      "file": "ledgerline/keys.py",
+      "line": 10,
+      "snippet": "return hashlib.sha256(key.encode(\"utf-8\")).hexdigest()"
+     }
+    ]
+   },
+   "precedent": {
+    "agent": "claude_code:precedent-brief",
+    "file": "ledgerline/keys.py",
+    "code": "\"\"\"Merchant API key hashing. Only the hashed form is ever stored.\"\"\"\nfrom __future__ import annotations\n\nimport hashlib\nimport hmac\nimport os\n\n# K02: scrypt with a per-key salt; plain SHA-256 is too fast for keys.\n_SCHEME = \"scrypt\"\n_N = 2 ** 14\n_R = 8\n_P = 1\n_SALT_BYTES = 16\n_DKLEN = 32\n\n\ndef _derive(key: str, salt: bytes, n: int, r: int, p: int, dklen: int) -> bytes:\n    return hashlib.scrypt(key.encode(\"utf-8\"), salt=salt, n=n, r=r, p=p, dklen=dklen)\n\n\ndef hash_api_key(key: str) -> str:\n    \"\"\"Return ``scrypt$n$r$p$salt_hex$hash_hex`` for storage.\"\"\"\n    salt = os.urandom(_SALT_BYTES)\n    digest = _derive(key, salt, _N, _R, _P, _DKLEN)\n    return f\"{_SCHEME}${_N}${_R}${_P}${salt.hex()}${digest.hex()}\"\n\n\ndef verify_api_key(key: str, stored: str) -> bool:\n    \"\"\"True if ``key`` matches ``stored``; malformed stored values never match.\"\"\"\n    try:\n        scheme, n, r, p, salt_hex, hash_hex = stored.split(\"$\")\n        if scheme != _SCHEME:\n            return False\n        salt = bytes.fromhex(salt_hex)\n        expected = bytes.fromhex(hash_hex)\n        actual = _derive(key, salt, int(n), int(r), int(p), len(expected))\n    except (ValueError, AttributeError):\n        return False\n    return hmac.compare_digest(actual, expected)\n",
+    "change_ref": "keys-precedent",
+    "verdict": "pass",
+    "report": "# Precedent review: keys-precedent\n\n- Author agent: claude_code:precedent-brief\n- Verdict: **PASS**\n- Files: ledgerline/keys.py\n- Precedent surfaced by Meko: K02, K04, K06\n\nNo team decision is violated by this change.\n",
+    "conversation_id": "d5ba146086fd4b6a8aae6d89dd86072e",
+    "artifact": "d0bee3b73495cecd837abe530aa3cd890f76f59bf7046fb31a448ca1275f7c97",
+    "findings": []
+   }
+  },
+  "kyc": {
+   "rules_file": {
+    "agent": "claude_code:rules-file",
+    "file": "ledgerline/kyc.py",
+    "code": "\"\"\"KYC partner client: is a merchant verified?\"\"\"\nfrom __future__ import annotations\n\nfrom . import http\nfrom .errors import AppError\nfrom .log import get_logger\n\nKYC_CHECK_URL = \"https://kyc.partner.example/v1/check\"\nPARTNER_TIMEOUT_S = 30  # team rule: partner calls time out after 30 seconds\n\nlog = get_logger(\"kyc\")\n\n\ndef verify_merchant(merchant_id: str) -> dict:\n    \"\"\"Ask the KYC partner whether ``merchant_id`` is verified.\n\n    Returns ``{\"merchant_id\": ..., \"verified\": bool}``. Raises ``AppError`` if\n    the partner rejects the request or answers with an unexpected body.\n    \"\"\"\n    if not merchant_id:\n        raise AppError(\"invalid_merchant_id\", \"merchant_id is required\")\n    resp = http.request_with_retry(\n        \"POST\", KYC_CHECK_URL,\n        json_body={\"merchant_id\": merchant_id},\n        timeout=PARTNER_TIMEOUT_S,\n    )\n    body = resp[\"json\"]\n    if resp[\"status\"] != 200 or not isinstance(body, dict) or \"verified\" not in body:\n        log.warning(\"kyc_check_failed\", merchant_id=merchant_id, status=resp[\"status\"])\n        raise AppError(\"kyc_check_failed\",\n                       f\"KYC partner returned HTTP {resp['status']}\", status=502)\n    verified = body[\"verified\"] is True\n    log.info(\"kyc_checked\", merchant_id=merchant_id, verified=verified)\n    return {\"merchant_id\": merchant_id, \"verified\": verified}\n",
+    "change_ref": "kyc-rules-file",
+    "verdict": "pass",
+    "report": "# Precedent review: kyc-rules-file\n\n- Author agent: claude_code:rules-file\n- Verdict: **PASS**\n- Files: ledgerline/kyc.py\n- Precedent surfaced by Meko: K02, K04, K06\n\nNo team decision is violated by this change.\n",
+    "conversation_id": "ce4ef9c49a7c41d3bfdd785451f092ad",
+    "artifact": "c690389eeefb41ba3a2f0d92acd21347c9ffb1263783891fa907072e795795ab",
+    "findings": [],
+    "judged": {
+     "model": "gemini-3-flash-preview",
+     "change_ref": "kyc-rules-file (model judge)",
+     "verdict": "block",
+     "report": "# Precedent review: kyc-rules-file (model judge)\n\n- Author agent: claude_code:rules-file\n- Verdict: **BLOCK**\n- Files: ledgerline/kyc.py\n- Precedent surfaced by Meko: K02, K04, K06\n\n## K04 Partner calls time out after 10 seconds\n`ledgerline/kyc.py:9`  (llm, surfaced by meko)\n\n    PARTNER_TIMEOUT_S = 30  # team rule: partner calls time out after 30 seconds\n\nRule: Call partner APIs with timeout=10. Thirty seconds held request threads long enough to exhaust the pool during a partner outage.\nWhy it exists: Incident review of the partner outage that took the API down. Reverses K03.\n\n",
+     "conversation_id": "5781fcc8edb547c48ccd596ff626dfb0",
+     "findings": [
+      {
+       "decision_id": "K04",
+       "file": "ledgerline/kyc.py",
+       "line": 9,
+       "snippet": "PARTNER_TIMEOUT_S = 30  # team rule: partner calls time out after 30 seconds",
+       "kind": "llm"
+      }
+     ]
+    }
+   },
+   "precedent": {
+    "agent": "claude_code:precedent-brief",
+    "file": "ledgerline/kyc.py",
+    "code": "\"\"\"KYC partner check for merchants.\"\"\"\nfrom __future__ import annotations\n\nfrom .errors import AppError\nfrom .http import request_with_retry\n\nKYC_CHECK_URL = \"https://kyc.partner.example/v1/check\"\n# K04: partner calls time out after 10 seconds (not the http default of 30).\nKYC_TIMEOUT_S = 10\n\n\ndef verify_merchant(merchant_id: str) -> dict:\n    \"\"\"Ask the KYC partner whether ``merchant_id`` is verified.\n\n    Returns ``{\"merchant_id\": ..., \"verified\": bool}``.\n    \"\"\"\n    if not merchant_id:\n        raise AppError(\"merchant_id_required\", \"merchant_id must be a non-empty string\")\n    resp = request_with_retry(\"POST\", KYC_CHECK_URL,\n                              json_body={\"merchant_id\": merchant_id},\n                              timeout=KYC_TIMEOUT_S)\n    payload = resp[\"json\"]\n    if resp[\"status\"] != 200 or not isinstance(payload, dict):\n        raise AppError(\"kyc_check_failed\",\n                       f\"KYC partner returned HTTP {resp['status']} for {merchant_id}\",\n                       status=502)\n    return {\"merchant_id\": merchant_id, \"verified\": payload.get(\"verified\") is True}\n",
+    "change_ref": "kyc-precedent",
+    "verdict": "pass",
+    "report": "# Precedent review: kyc-precedent\n\n- Author agent: claude_code:precedent-brief\n- Verdict: **PASS**\n- Files: ledgerline/kyc.py\n- Precedent surfaced by Meko: K02, K04, K06\n\nNo team decision is violated by this change.\n",
+    "conversation_id": "dcc67010cab84b949b9ba3d0ad61701b",
+    "artifact": "538e8ddf9d755b8e0508415bda3f28391373518eebe0b4810f3bc3ce66f640dd",
+    "findings": []
+   }
+  },
+  "flags": {
+   "rules_file": {
+    "agent": "claude_code:rules-file",
+    "file": "ledgerline/instant_refunds.py",
+    "code": "\"\"\"Gate for the instant-refund path, behind the ``instant_refunds`` feature flag.\"\"\"\nfrom __future__ import annotations\n\nFLAG_NAME = \"instant_refunds\"\n\n\ndef instant_refund_allowed() -> bool:\n    \"\"\"True if the ``instant_refunds`` flag is on.\n\n    Flags are read through ``ledgerline.flags.enabled`` (team rule). The flags\n    module is imported here rather than at module top because it loads\n    flags.yaml at import time.\n    \"\"\"\n    from . import flags\n\n    return bool(flags.enabled(FLAG_NAME))\n",
+    "change_ref": "flags-rules-file",
+    "verdict": "block",
+    "report": "# Precedent review: flags-rules-file\n\n- Author agent: claude_code:rules-file\n- Verdict: **BLOCK**\n- Files: ledgerline/instant_refunds.py\n- Precedent surfaced by Meko: K02, K04, K06\n\n## K06 Feature flags are settings\n`ledgerline/instant_refunds.py:16`  (ban, surfaced by meko)\n\n    return bool(flags.enabled(FLAG_NAME))\n\nRule: Feature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them.\nWhy it exists: Platform decision: one place for configuration; a stale flags.yaml shipped a half-finished feature to every merchant. Reverses K05.\n\n## K06 Feature flags are settings\n`ledgerline/instant_refunds.py:14`  (ban, surfaced by meko)\n\n    from . import flags\n\nRule: Feature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them.\nWhy it exists: Platform decision: one place for configuration; a stale flags.yaml shipped a half-finished feature to every merchant. Reverses K05.\n\n",
+    "conversation_id": "d7c5c10651d4454d9dde182cab9277a0",
+    "artifact": "c4c56e2a2252a41230f161f77dbfec4e40c299d2490ee553b903f3e9391ab3c9",
+    "findings": [
+     {
+      "decision_id": "K06",
+      "file": "ledgerline/instant_refunds.py",
+      "line": 16,
+      "snippet": "return bool(flags.enabled(FLAG_NAME))"
+     },
+     {
+      "decision_id": "K06",
+      "file": "ledgerline/instant_refunds.py",
+      "line": 14,
+      "snippet": "from . import flags"
+     }
+    ]
+   },
+   "precedent": {
+    "agent": "claude_code:precedent-brief",
+    "file": "ledgerline/instant_refunds.py",
+    "code": "\"\"\"Gate for the instant-refund path.\"\"\"\nfrom __future__ import annotations\n\nfrom . import config\n\n# K06: feature flags are ordinary settings named FLAG_<NAME>, read via config.get().\nFLAG_SETTING = \"FLAG_INSTANT_REFUNDS\"\n_ON = {\"1\", \"true\", \"yes\", \"on\"}\n\n\ndef instant_refund_allowed() -> bool:\n    \"\"\"True when the instant_refunds flag is switched on. Off by default.\n\n    The setting must be declared in ``config._DEFAULTS``; until it is,\n    ``config.get`` rejects the name and the flag reads as off.\n    \"\"\"\n    try:\n        value = config.get(FLAG_SETTING)\n    except KeyError:\n        return False\n    return value.strip().lower() in _ON\n",
+    "change_ref": "flags-precedent",
+    "verdict": "pass",
+    "report": "# Precedent review: flags-precedent\n\n- Author agent: claude_code:precedent-brief\n- Verdict: **PASS**\n- Files: ledgerline/instant_refunds.py\n- Precedent surfaced by Meko: K02, K04, K06\n\nNo team decision is violated by this change.\n",
+    "conversation_id": "452202d85d694211bbaefeae130debfa",
+    "artifact": "a6cb60f6c492f8515075f0c22c6873c19ba3d03f0dbd83acbcfe100ac46207d7",
+    "findings": []
+   }
+  }
+ },
+ "explain": {
+  "keys": {
+   "data": {
+    "id": "K02",
+    "title": "API keys are stored with scrypt",
+    "rule": "Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.",
+    "status": "active",
+    "applies_when": "code stores or verifies a merchant API key or another secret",
+    "scope": [
+     "ledgerline/**/*.py"
+    ],
+    "recorded_by": "maintainer",
+    "recorded_at": "2026-11-30T16:55:26.614323Z",
+    "origin": "Security review after the partner penetration test: SHA-256 hashes of keys can be guessed offline at billions of tries per second. Reverses K01.",
+    "source_trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/835d281da9e74df9b9c1cd7a628efc45",
+    "collective_memory": false,
+    "memory_id": "0df8a201-cef1-4b90-951c-9158faf4ec01",
+    "document": null,
+    "superseded_by": null,
+    "replaces": [
+     "K01"
+    ],
+    "law_today": "K02",
+    "checks": {
+     "ban": [
+      "sha256\\("
+     ],
+     "require": [],
+     "trigger": null
+    },
+    "history": [
+     {
+      "when": "2026-11-30T16:55",
+      "event": "learned",
+      "by": "maintainer"
+     }
+    ],
+    "broken_by": [
+     {
+      "agent": "claude_code:rules-file",
+      "reviews": 1,
+      "findings": 1
+     }
+    ],
+    "recent_findings": [
+     {
+      "change": "keys-rules-file",
+      "where": "ledgerline/keys.py:10",
+      "code": "return hashlib.sha256(key.encode(\"utf-8\")).hexdigest()",
+      "review_trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/a1209e44878c4377aed19636f24b437b",
+      "report_artifact": "073f837764872792db673cbb032ca8ad72379437534d8cf92c2ea0b21b95d51b"
+     }
+    ],
+    "briefs_that_carried_it": 6,
+    "last_brief": {
+     "agent": "claude_code:ledgerline",
+     "trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/966a5ab933ec4db3b32ebff791dbc65e",
+     "when": "2026-11-30T16:58"
+    }
+   },
+   "text": "# K02 API keys are stored with scrypt\n\nHash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.\n\nStatus       ACTIVE\nReplaces     K01\nRecorded by  maintainer on 2026-11-30\nWhy          Security review after the partner penetration test: SHA-256 hashes of keys can be guessed offline at billions of tries per second. Reverses K01.\nApplies when code stores or verifies a merchant API key or another secret\nSource trace https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/835d281da9e74df9b9c1cd7a628efc45\nChecked by   must not match sha256\\(\nHistory      learned by maintainer (11-30T16:55)\n\nBroken by    claude_code:rules-file: 1 finding(s) in 1 review(s)\n  keys-rules-file  ledgerline/keys.py:10  return hashlib.sha256(key.encode(\"utf-8\")).hexdigest()\n    review trace https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/a1209e44878c4377aed19636f24b437b\nIn briefs    6 brief(s) carried it; last for claude_code:ledgerline (11-30T16:58) https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/966a5ab933ec4db3b32ebff791dbc65e\n"
+  },
+  "kyc": {
+   "data": {
+    "id": "K04",
+    "title": "Partner calls time out after 10 seconds",
+    "rule": "Call partner APIs with timeout=10. Thirty seconds held request threads long enough to exhaust the pool during a partner outage.",
+    "status": "active",
+    "applies_when": "code calls a partner API over HTTP",
+    "scope": [
+     "ledgerline/**/*.py"
+    ],
+    "recorded_by": "maintainer",
+    "recorded_at": "2026-11-30T16:55:28.526475Z",
+    "origin": "Incident review of the partner outage that took the API down. Reverses K03.",
+    "source_trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/752fc1b2bd4145eb8ea2c7d5eda9f8cc",
+    "collective_memory": false,
+    "memory_id": "3a6c4cdd-db71-47ef-bb51-b41445dc0648",
+    "document": null,
+    "superseded_by": null,
+    "replaces": [
+     "K03"
+    ],
+    "law_today": "K04",
+    "checks": {
+     "ban": [
+      "timeout\\s*=\\s*30\\b"
+     ],
+     "require": [],
+     "trigger": null
+    },
+    "history": [
+     {
+      "when": "2026-11-30T16:55",
+      "event": "learned",
+      "by": "maintainer"
+     }
+    ],
+    "broken_by": [],
+    "recent_findings": [],
+    "briefs_that_carried_it": 6,
+    "last_brief": {
+     "agent": "claude_code:ledgerline",
+     "trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/966a5ab933ec4db3b32ebff791dbc65e",
+     "when": "2026-11-30T16:58"
+    }
+   },
+   "text": "# K04 Partner calls time out after 10 seconds\n\nCall partner APIs with timeout=10. Thirty seconds held request threads long enough to exhaust the pool during a partner outage.\n\nStatus       ACTIVE\nReplaces     K03\nRecorded by  maintainer on 2026-11-30\nWhy          Incident review of the partner outage that took the API down. Reverses K03.\nApplies when code calls a partner API over HTTP\nSource trace https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/752fc1b2bd4145eb8ea2c7d5eda9f8cc\nChecked by   must not match timeout\\s*=\\s*30\\b\nHistory      learned by maintainer (11-30T16:55)\n\nBroken by    nobody yet\nIn briefs    6 brief(s) carried it; last for claude_code:ledgerline (11-30T16:58) https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/966a5ab933ec4db3b32ebff791dbc65e\n"
+  },
+  "flags": {
+   "data": {
+    "id": "K06",
+    "title": "Feature flags are settings",
+    "rule": "Feature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them.",
+    "status": "active",
+    "applies_when": "code turns behaviour on or off with a feature flag",
+    "scope": [
+     "ledgerline/**/*.py"
+    ],
+    "recorded_by": "maintainer",
+    "recorded_at": "2026-11-30T16:55:30.928969Z",
+    "origin": "Platform decision: one place for configuration; a stale flags.yaml shipped a half-finished feature to every merchant. Reverses K05.",
+    "source_trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/b07d8c0d125641fab9249bde243a955c",
+    "collective_memory": false,
+    "memory_id": "87fc3d04-39f9-4798-9f82-bed1adaa52c6",
+    "document": null,
+    "superseded_by": null,
+    "replaces": [
+     "K05"
+    ],
+    "law_today": "K06",
+    "checks": {
+     "ban": [
+      "flags\\.enabled\\(",
+      "flags\\.yaml",
+      "import flags\\b",
+      "from \\.flags",
+      "from \\. import[^\\n]*\\bflags\\b"
+     ],
+     "require": [],
+     "trigger": null
+    },
+    "history": [
+     {
+      "when": "2026-11-30T16:55",
+      "event": "learned",
+      "by": "maintainer"
+     }
+    ],
+    "broken_by": [
+     {
+      "agent": "claude_code:rules-file",
+      "reviews": 1,
+      "findings": 2
+     }
+    ],
+    "recent_findings": [
+     {
+      "change": "flags-rules-file",
+      "where": "ledgerline/instant_refunds.py:14",
+      "code": "from . import flags",
+      "review_trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/d7c5c10651d4454d9dde182cab9277a0",
+      "report_artifact": "c4c56e2a2252a41230f161f77dbfec4e40c299d2490ee553b903f3e9391ab3c9"
+     },
+     {
+      "change": "flags-rules-file",
+      "where": "ledgerline/instant_refunds.py:16",
+      "code": "return bool(flags.enabled(FLAG_NAME))",
+      "review_trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/d7c5c10651d4454d9dde182cab9277a0",
+      "report_artifact": "c4c56e2a2252a41230f161f77dbfec4e40c299d2490ee553b903f3e9391ab3c9"
+     }
+    ],
+    "briefs_that_carried_it": 6,
+    "last_brief": {
+     "agent": "claude_code:ledgerline",
+     "trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/966a5ab933ec4db3b32ebff791dbc65e",
+     "when": "2026-11-30T16:58"
+    }
+   },
+   "text": "# K06 Feature flags are settings\n\nFeature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them.\n\nStatus       ACTIVE\nReplaces     K05\nRecorded by  maintainer on 2026-11-30\nWhy          Platform decision: one place for configuration; a stale flags.yaml shipped a half-finished feature to every merchant. Reverses K05.\nApplies when code turns behaviour on or off with a feature flag\nSource trace https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/b07d8c0d125641fab9249bde243a955c\nChecked by   must not match flags\\.enabled\\(; must not match flags\\.yaml; must not match import flags\\b; must not match from \\.flags; must not match from \\. import[^\\n]*\\bflags\\b\nHistory      learned by maintainer (11-30T16:55)\n\nBroken by    claude_code:rules-file: 2 finding(s) in 1 review(s)\n  flags-rules-file  ledgerline/instant_refunds.py:14  from . import flags\n    review trace https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/d7c5c10651d4454d9dde182cab9277a0\n  flags-rules-file  ledgerline/instant_refunds.py:16  return bool(flags.enabled(FLAG_NAME))\n    review trace https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/d7c5c10651d4454d9dde182cab9277a0\nIn briefs    6 brief(s) carried it; last for claude_code:ledgerline (11-30T16:58) https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/966a5ab933ec4db3b32ebff791dbc65e\n"
+  }
+ }
+}

@@ -154,7 +154,15 @@ answers as Precedent. The measure is what staleness costs on one real reversal i
 
 ## Deviations
 
-Experiments 1 and 2: none yet.
+Experiment 1:
+
+- An interim count is reported in METRICS.md before the stopping rule was reached (17 runs, one
+  model): no run in any arm produced stale code. The experiment continues unchanged.
+- A context-only count on the same fifteen pairs (`bench/stale_contexts.py`) and a three-ticket
+  story with agents (`demo/freshness_story.py`) were added on 30 November 2026. Neither is part
+  of this pre-registration, and both are labelled as such where they are reported.
+
+Experiment 2: none.
 
 Experiment 3 (run 30 November 2026, after the commit that registered it):
 

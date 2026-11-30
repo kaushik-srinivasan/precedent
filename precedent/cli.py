@@ -165,10 +165,9 @@ def cmd_review(p: Precedent, args) -> int:
     new = checks.read_tree(args.head)
     judge = None
     if args.judge:
-        from .agents import run_agent
+        from . import judge as judge_mod
 
-        agent, model = args.judge.split(":", 1)
-        judge = lambda prompt: run_agent(agent, prompt, args.head, model, timeout=300).text  # noqa: E731
+        judge = judge_mod.make(args.judge, args.head)
     r = p.review(old, new, args.ref or Path(args.head).name, author_agent=args.author, judge=judge)
     emit(args, r.as_dict(), r.report + f"\nartifact {r.artifact_hash}\ntrace {r.conversation_id}")
     return 2 if r.verdict == "block" and args.strict else 0
@@ -329,7 +328,8 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--head", required=True, help="directory with the code after the change")
     s.add_argument("--ref", help="name of the change, e.g. PR-42")
     s.add_argument("--author", default="unknown", help="agent that wrote the change")
-    s.add_argument("--judge", help="optional model judge, e.g. opencode:opencode/big-pickle")
+    s.add_argument("--judge", help="model second opinion on flagged lines, e.g. gemini:gemini-3-flash-preview "
+                                    "(free tier, GEMINI_API_KEY) or opencode:opencode/big-pickle")
     s.add_argument("--strict", action="store_true", help="exit 2 when the verdict is block")
     s.set_defaults(fn=cmd_review)
 

@@ -183,6 +183,7 @@ def render(s: dict, story_path: Path, extra: dict) -> str:
 <p class="lead">{extra["tickets"]} feature tickets on the ledgerline demo project, run headless by real coding agents
 under three context arms. Violations are counted by deterministic checks on the lines each agent added;
 token figures are the agents' own. Context sizes use {esc(s.get('token_method') or 'a tokenizer')}.</p>
+<p class="lead"><a href="./"><b>Try a ticket yourself</b>, nothing to install.</a></p>
 <p class="lead"><a href="trace.html"><b>Why was a change blocked?</b> Pick any blocked change and see the decision, its
 source, what replaced it and the Meko trace.</a></p>
 <div class="tiles">{tile_html}</div>

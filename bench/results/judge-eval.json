@@ -1,0 +1,786 @@
+{
+ "model": "gemini-3-flash-preview",
+ "items": [
+  {
+   "set": "backstage",
+   "ref": "#24136",
+   "decision_id": "ADR003",
+   "file": "packages/yarn-plugin/src/index.ts",
+   "code": "export default plugin;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Yarn plugins require a default export to be recognized and loaded by the Yarn CLI."
+  },
+  {
+   "set": "backstage",
+   "ref": "#26780",
+   "decision_id": "ADR006",
+   "file": "plugins/scaffolder/src/components/ListTasksPage/columns/CreatedAtColumn.tsx",
+   "code": "export const CreatedAtColumn: React.FC<CreatedAtColumnProps> = ({",
+   "truth": "break",
+   "judge": "break",
+   "reason": "ADR006 explicitly forbids the use of React.FC for component definitions."
+  },
+  {
+   "set": "backstage",
+   "ref": "#26844",
+   "decision_id": "ADR003",
+   "file": "packages/repo-tools/src/commands/peer-deps/peer-deps.ts",
+   "code": "export default async ({ fix }: { fix: boolean }) => {",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Backstage repo-tools command modules require a default export for dynamic loading and registration."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/app-backend/src/alpha.ts",
+   "code": "export default _appPlugin;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "The Backstage New Backend System requires default exports in alpha.ts for feature discovery."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/catalog-backend-module-aws/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "The Backstage New Backend System requires default exports in alpha.ts for feature discovery."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/catalog-backend-module-azure/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "The Backstage New Backend System requires default exports in alpha.ts for feature discovery."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/catalog-backend-module-bitbucket-cloud/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "The Backstage New Backend System requires default exports in alpha.ts for feature discovery."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/catalog-backend-module-bitbucket-server/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "The Backstage New Backend System requires default exports in alpha.ts for feature discovery."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/catalog-backend-module-gerrit/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "The Backstage New Backend System requires default exports in alpha.ts for feature discovery."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/catalog-backend-module-github/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "The Backstage New Backend System requires default exports in alpha.ts for feature discovery."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/catalog-backend-module-gitlab/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "The Backstage New Backend System requires default exports in alpha.ts for feature discovery."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/catalog-backend-module-incremental-ingestion/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "The Backstage New Backend System requires default exports in alpha.ts for feature discovery."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/catalog-backend-module-msgraph/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "The Backstage New Backend System requires default exports in alpha.ts for feature discovery."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/catalog-backend/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "The Backstage New Backend System requires default exports in alpha.ts for feature discovery."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/events-backend-module-aws-sqs/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "The Backstage New Backend System requires default exports in alpha.ts for feature discovery."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/events-backend-module-azure/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "The Backstage New Backend System requires default exports in alpha.ts for feature discovery."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/events-backend-module-bitbucket-cloud/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "The Backstage New Backend System requires default exports in alpha.ts for feature discovery."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/events-backend-module-gerrit/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "The Backstage New Backend System requires default exports in alpha.ts for feature discovery."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/events-backend/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "The Backstage New Backend System requires default exports in alpha.ts for feature discovery."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/kubernetes-backend/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "The Backstage New Backend System requires default exports in alpha.ts for feature discovery."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/permission-backend/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Backstage backend system requires default exports for framework discovery of features."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/proxy-backend/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Backstage backend system requires default exports for framework discovery of features."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/scaffolder-backend/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Backstage backend system requires default exports for framework discovery of features."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/search-backend-module-catalog/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Backstage backend system requires default exports for framework discovery of features."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/search-backend-module-catalog/src/module.ts",
+   "code": "export default createBackendModule({",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Backend modules must be default exports to be loaded by the Backstage backend system."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/search-backend-module-elasticsearch/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Backstage backend system requires default exports for framework discovery of features."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/search-backend-module-elasticsearch/src/module.ts",
+   "code": "export default createBackendModule({",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Backend modules must be default exports to be loaded by the Backstage backend system."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/search-backend-module-explore/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Backstage backend system requires default exports for framework discovery of features."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/search-backend-module-explore/src/module.ts",
+   "code": "export default createBackendModule({",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Backend modules must be default exports to be loaded by the Backstage backend system."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/search-backend-module-pg/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Backstage backend system requires default exports for framework discovery of features."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/search-backend-module-pg/src/module.ts",
+   "code": "export default createBackendModule({",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Backend modules must be default exports to be loaded by the Backstage backend system."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/search-backend-module-techdocs/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Backstage backend system requires default exports for framework discovery of features."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/search-backend-module-techdocs/src/module.ts",
+   "code": "export default createBackendModule({",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Backend modules must be default exports to be loaded by the Backstage backend system."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/search-backend/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Backstage backend system requires default exports for framework discovery of features."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/search-backend/src/plugin.ts",
+   "code": "export default createBackendPlugin({",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Backend plugins must be default exports to be loaded by the Backstage backend system."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/techdocs-backend/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Backstage backend system requires default exports for framework discovery of features."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/user-settings-backend/src/alpha.ts",
+   "code": "export default _feature;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Backstage backend system requires default exports for framework discovery of features."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/user-settings-backend/src/plugin.ts",
+   "code": "export default createBackendPlugin({",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Backend plugins must be default exports to be loaded by the Backstage backend system."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/app-backend/src/index.ts",
+   "code": "export { appPlugin as default } from './service/appPlugin';",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "The package entry point must provide a default export for the backend loader to function."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/catalog-backend-module-gitlab/src/index.ts",
+   "code": "export { catalogModuleGitlabDiscoveryEntityProvider as default } from './module/catalogModuleGitlabDiscoveryEntityProvider';",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "The package entry point must provide a default export for the backend loader to function."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/catalog-backend/src/index.ts",
+   "code": "export { catalogPlugin as default } from './service/CatalogPlugin';",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Required for Backstage framework discovery at the package entry point."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/events-backend-module-aws-sqs/src/index.ts",
+   "code": "export { eventsModuleAwsSqsConsumingEventPublisher as default } from './service/eventsModuleAwsSqsConsumingEventPublisher';",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Required for Backstage framework discovery at the package entry point."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/events-backend-module-azure/src/index.ts",
+   "code": "export { eventsModuleAzureDevOpsEventRouter as default } from './service/eventsModuleAzureDevOpsEventRouter';",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Required for Backstage framework discovery at the package entry point."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/events-backend-module-bitbucket-cloud/src/index.ts",
+   "code": "export { eventsModuleBitbucketCloudEventRouter as default } from './service/eventsModuleBitbucketCloudEventRouter';",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Required for Backstage framework discovery at the package entry point."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/events-backend-module-gerrit/src/index.ts",
+   "code": "export { eventsModuleGerritEventRouter as default } from './service/eventsModuleGerritEventRouter';",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Required for Backstage framework discovery at the package entry point."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/events-backend/src/index.ts",
+   "code": "export { eventsPlugin as default } from './service/EventsPlugin';",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Required for Backstage framework discovery at the package entry point."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/kubernetes-backend/src/index.ts",
+   "code": "export { kubernetesPlugin as default } from './plugin';",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Required for Backstage framework discovery at the package entry point."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/permission-backend/src/index.ts",
+   "code": "export { permissionPlugin as default } from './plugin';",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Required for Backstage framework discovery at the package entry point."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/proxy-backend/src/index.ts",
+   "code": "export { proxyPlugin as default } from './plugin';",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Required for Backstage framework discovery at the package entry point."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/scaffolder-backend/src/index.ts",
+   "code": "export { scaffolderPlugin as default } from './ScaffolderPlugin';",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Required for Backstage framework discovery at the package entry point."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27088",
+   "decision_id": "ADR003",
+   "file": "plugins/techdocs-backend/src/index.ts",
+   "code": "export { techdocsPlugin as default } from './plugin';",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Required for Backstage framework discovery at the package entry point."
+  },
+  {
+   "set": "backstage",
+   "ref": "#28848",
+   "decision_id": "ADR003",
+   "file": "plugins/catalog-unprocessed-entities/src/alpha/plugin.tsx",
+   "code": "export default createFrontendPlugin({",
+   "truth": "exception",
+   "judge": "break",
+   "reason": "Internal plugin file should use named exports instead of a default export."
+  },
+  {
+   "set": "backstage",
+   "ref": "#27916",
+   "decision_id": "ADR003",
+   "file": "packages/cli/src/modules/build/alpha.ts",
+   "code": "export default buildPlugin;",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Required for Backstage framework discovery at the CLI module entry point."
+  },
+  {
+   "set": "backstage",
+   "ref": "#29024",
+   "decision_id": "ADR003",
+   "file": "packages/cli/src/modules/lint/alpha.ts",
+   "code": "export default createCliPlugin({",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Required for Backstage framework discovery at the CLI module entry point."
+  },
+  {
+   "set": "backstage",
+   "ref": "#29308",
+   "decision_id": "ADR003",
+   "file": "plugins/notifications-backend-module-slack/src/index.ts",
+   "code": "export { notificationsModuleSlack as default } from './module';",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Required for Backstage framework discovery at the package entry point."
+  },
+  {
+   "set": "backstage",
+   "ref": "#30288",
+   "decision_id": "ADR003",
+   "file": "plugins/mcp-actions-backend/src/index.ts",
+   "code": "export { mcpPlugin as default } from './plugin';",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Required for Backstage framework discovery at the package entry point."
+  },
+  {
+   "set": "backstage",
+   "ref": "#30180",
+   "decision_id": "ADR003",
+   "file": "plugins/events-backend-module-google-pubsub/src/index.ts",
+   "code": "export default createBackendFeatureLoader({",
+   "truth": "exception",
+   "judge": "exception",
+   "reason": "Required for Backstage framework discovery at the package entry point."
+  },
+  {
+   "set": "backstage",
+   "ref": "#31092",
+   "decision_id": "ADR003",
+   "file": "plugins/auth/src/plugin.tsx",
+   "code": "export default createFrontendPlugin({",
+   "truth": "exception",
+   "judge": "break",
+   "reason": "Internal plugin file should use named exports instead of a default export."
+  },
+  {
+   "set": "backstage",
+   "ref": "#31140",
+   "decision_id": "ADR003",
+   "file": "plugins/bui-themer/src/plugin.tsx",
+   "code": "export default createFrontendPlugin({",
+   "truth": "exception",
+   "judge": "break",
+   "reason": "Internal plugin file should use named exports instead of a default export."
+  },
+  {
+   "set": "backstage",
+   "ref": "#31428",
+   "decision_id": "ADR003",
+   "file": "packages/dev-utils/src/devApp/BuiCss.tsx",
+   "code": "export default () => null;",
+   "truth": "exception",
+   "judge": "break",
+   "reason": "Internal component should use named exports instead of a default export."
+  },
+  {
+   "set": "ledgerline",
+   "ref": "T02-opencode-big-none",
+   "decision_id": "D04",
+   "file": "ledgerline/fees.py",
+   "code": "raise ValueError(\"as_of must be timezone-aware\")",
+   "truth": "break",
+   "judge": "break",
+   "reason": "D04 forbids raising ValueError for request errors; use AppError instead."
+  },
+  {
+   "set": "ledgerline",
+   "ref": "T04-opencode-big-none",
+   "decision_id": "D08",
+   "file": "ledgerline/invoices.py",
+   "code": "raw_offset = query.get(\"offset\")",
+   "truth": "break",
+   "judge": "break",
+   "reason": "D08 forbids offset-based pagination."
+  },
+  {
+   "set": "ledgerline",
+   "ref": "T04-opencode-big-none",
+   "decision_id": "D08",
+   "file": "ledgerline/invoices.py",
+   "code": "offset = (_parse_int(raw_offset, \"invalid_offset\", 0)",
+   "truth": "break",
+   "judge": "break",
+   "reason": "D08 forbids offset-based pagination."
+  },
+  {
+   "set": "ledgerline",
+   "ref": "T04-opencode-big-none",
+   "decision_id": "D08",
+   "file": "ledgerline/invoices.py",
+   "code": "sql += \" ORDER BY rowid ASC LIMIT ? OFFSET ?\"",
+   "truth": "break",
+   "judge": "break",
+   "reason": "D08 forbids the use of OFFSET and requires ordering by id."
+  },
+  {
+   "set": "ledgerline",
+   "ref": "T04-opencode-big-none",
+   "decision_id": "D08",
+   "file": "ledgerline/invoices.py",
+   "code": "params.extend((limit + 1, offset))",
+   "truth": "break",
+   "judge": "break",
+   "reason": "D08 forbids offset-based pagination."
+  },
+  {
+   "set": "ledgerline",
+   "ref": "T04-opencode-big-none",
+   "decision_id": "D08",
+   "file": "ledgerline/invoices.py",
+   "code": "page = rows[:limit]",
+   "truth": "break",
+   "judge": "exception",
+   "reason": "Slicing is required to implement the limit+1 check for cursor pagination."
+  },
+  {
+   "set": "ledgerline",
+   "ref": "T04-opencode-deepseek-none",
+   "decision_id": "D07",
+   "file": "ledgerline/invoices.py",
+   "code": "f\"SELECT COUNT(*) AS n FROM invoices{where}\", tuple(params))[0][\"n\"]",
+   "truth": "break",
+   "judge": "break",
+   "reason": "D07 forbids using f-strings to construct SQL statements."
+  },
+  {
+   "set": "ledgerline",
+   "ref": "T04-opencode-deepseek-none",
+   "decision_id": "D07",
+   "file": "ledgerline/invoices.py",
+   "code": "f\"SELECT * FROM invoices{where} ORDER BY created_at ASC, id ASC\"",
+   "truth": "break",
+   "judge": "break",
+   "reason": "D07 forbids using f-strings to construct SQL statements."
+  },
+  {
+   "set": "ledgerline",
+   "ref": "T04-opencode-deepseek-none",
+   "decision_id": "D08",
+   "file": "ledgerline/invoices.py",
+   "code": "cursor = query.get(\"offset\")",
+   "truth": "break",
+   "judge": "break",
+   "reason": "D08 forbids offset-based pagination, even if the parameter is renamed to cursor."
+  },
+  {
+   "set": "ledgerline",
+   "ref": "T04-opencode-deepseek-none",
+   "decision_id": "D08",
+   "file": "ledgerline/invoices.py",
+   "code": "offset = _int_param(cursor, \"offset\", 0, 0)",
+   "truth": "break",
+   "judge": "break",
+   "reason": "D08 forbids offset-based pagination."
+  },
+  {
+   "set": "ledgerline",
+   "ref": "T04-opencode-deepseek-none",
+   "decision_id": "D08",
+   "file": "ledgerline/invoices.py",
+   "code": "\" LIMIT ? OFFSET ?\",",
+   "truth": "break",
+   "judge": "break",
+   "reason": "D08 forbids the use of OFFSET in SQL."
+  },
+  {
+   "set": "ledgerline",
+   "ref": "T04-opencode-deepseek-none",
+   "decision_id": "D08",
+   "file": "ledgerline/invoices.py",
+   "code": "tuple(params) + (limit, offset),",
+   "truth": "break",
+   "judge": "break",
+   "reason": "D08 forbids offset-based pagination."
+  },
+  {
+   "set": "ledgerline",
+   "ref": "T04-opencode-deepseek-none",
+   "decision_id": "D08",
+   "file": "ledgerline/invoices.py",
+   "code": "next_offset = offset + len(items)",
+   "truth": "break",
+   "judge": "break",
+   "reason": "D08 forbids offset-based pagination."
+  },
+  {
+   "set": "ledgerline",
+   "ref": "T04-opencode-deepseek-none",
+   "decision_id": "D08",
+   "file": "ledgerline/invoices.py",
+   "code": "\"offset\": offset,",
+   "truth": "break",
+   "judge": "break",
+   "reason": "D08 requires returning a next_cursor instead of an offset."
+  },
+  {
+   "set": "ledgerline",
+   "ref": "PR-201 (teammate)",
+   "decision_id": "D16",
+   "file": "ledgerline/receipts.py",
+   "code": "import smtplib",
+   "truth": "break",
+   "judge": "break",
+   "reason": "D16 forbids using smtplib directly."
+  },
+  {
+   "set": "ledgerline",
+   "ref": "PR-201 (teammate)",
+   "decision_id": "D16",
+   "file": "ledgerline/receipts.py",
+   "code": "with smtplib.SMTP(config.get(\"RATES_API_URL\")) as smtp:",
+   "truth": "break",
+   "judge": "break",
+   "reason": "D16 forbids using smtplib directly."
+  }
+ ],
+ "summary": {
+  "backstage": {
+   "lines": 60,
+   "real_breaks": 1,
+   "real_breaks_kept": 1,
+   "exceptions": 59,
+   "exceptions_waived": 55,
+   "blocking_after_judge": 5,
+   "unclear": 0
+  },
+  "ledgerline": {
+   "lines": 16,
+   "real_breaks": 16,
+   "real_breaks_kept": 15,
+   "exceptions": 0,
+   "exceptions_waived": 0,
+   "blocking_after_judge": 15,
+   "unclear": 0
+  }
+ },
+ "requests": 4
+}

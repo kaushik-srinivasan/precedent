@@ -18,57 +18,66 @@ from precedent.cli import build
 from .report import ARM_NAME, ARM_ORDER, load, markdown, summarise
 
 ROOT = Path(__file__).resolve().parent.parent
-README_BLOCK = """**Team decisions that agents follow, that are enforced in review with the reason, and that stay current when the team changes its mind.**
+README_BLOCK = """| | Without Precedent | With Precedent |
+|---|---|---|
+| **Reversed rules that still reach the agent** ({{FC_N}} reversed decisions) | {{FC_FILE}} of {{FC_N}} with a rules file, {{FC_RET}} of {{FC_N}} with retrieval alone | **{{FC_PREC}} of {{FC_N}}** |
+| **Team decisions broken by agents** ({{ALL_RUNS}} graded runs, {{ALL_MODELS}} free models) | {{A_NONE}} with no shared context | **{{A_PREC}}** (p {{P_NP_ALL}}) |
+| **Prompt tokens per run, for the same compliance** | {{SP_RATIO}}x with a complete rules file | **1x** |
 
-{{ALL_RUNS}} graded runs of real coding agents (OpenCode driving {{ALL_MODELS}} free models) on
-feature tickets for a demo invoicing service, under three ways of supplying team context.
-Violations are counted by deterministic checks on the lines each agent added; token counts are
-the agents' own.
-
-{{HEADLINE_TABLE}}
-
-- **Against no shared context, Precedent wins on violations:** {{A_NONE}} decision checks failed
-  without it, {{A_PREC}} with it (Fisher exact p {{P_NP_ALL}}).
-- **Against the full rules file, it does not win on violations** ({{A_STUFFED}} against
-  {{A_PREC}}, p {{P_SP_ALL}}). A rules file holding every decision gets agents to comply just
-  as well.
-- **Its edge over the rules file is cost:** the rules file made agents read {{SP_RATIO}}x the
-  prompt tokens per run (95% interval {{SP_LO}}x to {{SP_HI}}x). Against sending nothing,
-  Precedent costs {{PN_RATIO}}x ({{PN_LO}}x to {{PN_HI}}x).
-- **And freshness:** after the team reversed five decisions, the stale rule reached the agent's
-  context {{SUP_STUFFED}} times with the rules file, {{SUP_VECTOR}} with Meko's hits used
-  as-is, and {{SUP_PREC}} after the ledger join (context only, no agent in the loop).
-- **At scale** (20 to 200 decisions, pre-registered, context only): the brief stays near
-  {{SC_B200}} tokens while a one-line-per-decision rules file grows from {{SC_F20}} to
-  {{SC_F200}} tokens. The price is recall, which fell from {{SC_R20}} to {{SC_R200}}.
+- **It stays current.** {{FC_N}} decisions were reversed. The old rule was still in what the
+  agent was handed {{FC_FILE}} times out of {{FC_N}} with a rules file, {{FC_RET}} of {{FC_N}} with
+  Meko's hits used as they come, and {{FC_PREC}} of {{FC_N}} with Precedent, which resolves every hit
+  against the ledger. With agents in the loop, on three reversed decisions, the agent working
+  from the repository's rules file wrote the old rule 3 times out of 3 and the agent working
+  from a Precedent brief never did; `precedent review` then blocked the stale changes with the
+  decision and the reason.
+- **Agents follow team decisions.** With no shared context, agents broke {{A_NONE}} applicable
+  decisions; with Precedent, {{A_PREC}} (Fisher exact p {{P_NP_ALL}}).
+- **It costs less context.** A complete rules file made agents read {{SP_RATIO}}x the prompt
+  tokens per run (95% interval {{SP_LO}}x to {{SP_HI}}x) for the same compliance, and from 20 to
+  200 decisions it grows from {{SC_F20}} to {{SC_F200}} tokens while the brief stays near
+  {{SC_B200}}.
+- **Review is patterns plus a model judge.** Regular-expression checks flagged 60 lines in
+  Backstage's merged pull requests, of which one was a real break. A free-tier model judge
+  (`precedent review --judge`) waived {{J_WAIVED}} of the {{J_EXC}} false alarms, each with a
+  written reason, and kept the real one. On the benchmark's own violations it kept
+  {{J_CTRL_KEPT}} of {{J_CTRL}}; the one it waived is a line our regrade had already found to be
+  a grader error. It also caught a stale timeout hidden behind a named constant that the
+  pattern had passed.
 - **One ticket, design to merge:** [pull request #2](https://github.com/kaushik-srinivasan/precedent/pull/2)
   was designed by a Claude Code agent from its brief, implemented by an OpenCode agent, blocked
   by the review check for an unsigned webhook, fixed and merged.
-- **On a real repository:** five rules quoted from Django's own coding-style document were
-  recorded as decisions, and the review agent read the {{RR_COMMITS}} most recent commits on
-  Django's main branch. It flagged {{RR_BLOCKED}} commits with {{RR_FINDINGS}} findings, each a
-  literal match of a written rule that the project's linters do not enforce.
-- **Out-of-sample retrieval:** on ten held-out tickets the brief found {{HO_RECALL}} of the
-  applicable decisions (recall; {{RECALL}} on benchmark tickets).
-- **Learn once, apply everywhere, live:** a decision recorded from a Claude Code session was
-  enforced by the review agent minutes later, then followed, unprompted, by an OpenCode agent
-  on another model and by a fresh Claude Code agent. Transcript:
-  [demo/transcripts/story.json](demo/transcripts/story.json).
 - **Two people, two accounts:** a teammate's separate Meko account gets the decision in its
   brief and is blocked by it in review ([docs/MEKO_USAGE.md](docs/MEKO_USAGE.md)).
-- **Self-learning loop:** the first webhook search scored 0.21 (weak) in Meko's search log;
-  after the decision was added, Meko's replay scored 0.83 (strong).
+- **Learn once, apply everywhere:** a decision recorded from a Claude Code session was enforced
+  by the review agent minutes later, then followed, unprompted, by an OpenCode agent on another
+  model ([transcript](demo/transcripts/story.json)).
+- **Meko's self-learning loop:** the first webhook search scored 0.21 (weak) in Meko's search
+  log; after the decision was added, Meko's replay scored 0.83 (strong).
 
-The benchmark ran in two passes with two versions of the brief; the figures above pool them,
-and [docs/METRICS.md](docs/METRICS.md) reports each separately, with the method, the raw data,
-the caveats and what did not work.
-Charts: [docs/dashboard.html](docs/dashboard.html). Slides: [docs/presentation.pdf](docs/presentation.pdf).
-
+Method, raw data and every caveat: [docs/METRICS.md](docs/METRICS.md). Where Precedent ties or
+came back null is listed under [Honest limits](#honest-limits).
 """
 
 METERS = {"context_searches": 1000, "kb_searches": 1000, "memory_searches": 1000,
           "conversation_turns": 1000, "memory_adds": 10000}
 
+
+
+def _extra_values() -> dict:
+    """Figures from the experiments that have their own result files."""
+    res = ROOT / "bench" / "results"
+    out = {}
+    ctx = json.loads((res / "stale-contexts.json").read_text("utf-8"))["summary"]
+    out.update(FC_N=ctx["precedent"]["of"], FC_FILE=ctx["adr_log"]["stale_in_context"],
+               FC_RET=ctx["retrieval"]["stale_in_context"], FC_PREC=ctx["precedent"]["stale_in_context"],
+               FC_RET_CUR=ctx["retrieval"]["current_in_context"],
+               FC_PREC_CUR=ctx["precedent"]["current_in_context"])
+    j = json.loads((res / "judge-eval.json").read_text("utf-8"))["summary"]
+    out.update(J_EXC=j["backstage"]["exceptions"], J_WAIVED=j["backstage"]["exceptions_waived"],
+               J_LEFT=j["backstage"]["blocking_after_judge"], J_CTRL=j["ledgerline"]["lines"],
+               J_CTRL_KEPT=j["ledgerline"]["real_breaks_kept"])
+    return out
 
 def table(header: list[str], rows: list[list]) -> str:
     out = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
@@ -338,6 +347,7 @@ def main(argv: list[str] | None = None) -> int:
                   for r in prec if r.get("brief_decisions")]
     values = {
         "DATE": time.strftime("%d %B %Y"),
+        **_extra_values(),
         "BASELINE": f"{led.get_meta('baseline_tokens', 0):,}",
         "CHECKS_PER_ARM": sum(len(r["applicable"]) for r in ok
                               if r["arm"] == "none" and r["model"] == models[0]),

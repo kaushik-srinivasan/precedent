@@ -16,9 +16,10 @@ from .ledger import Ledger, new_id
 from .meko import MekoError, find_key
 from .tokens import count_tokens
 
-DECISION_RX = re.compile(r"\bDecision (D\d{2,3})\b")
+# Decision ids are not always "D12": a bootstrapped ledger uses the project's own (ADR014, K02).
+DECISION_RX = re.compile(r"\bDecision ([A-Z]{1,5}\d{2,4})\b")
 ADR_RX = re.compile(r"\bADR-(\d{2,3})\b")
-DECISION_ID_RX = re.compile(r"Decision ID:\s*(D\d{2,3})")
+DECISION_ID_RX = re.compile(r"Decision ID:\s*([A-Z]{1,5}\d{2,4}?)(?=[A-Z]|\b)")
 
 
 def memory_text(d: dict, status: str = "active") -> str:
@@ -56,11 +57,12 @@ class Review:
     artifact_hash: str
     conversation_id: str
     surfaced: list[str]
+    waived: list[dict] = field(default_factory=list)
 
     def as_dict(self) -> dict:
         return {"id": self.id, "verdict": self.verdict, "findings": self.findings,
                 "artifact_hash": self.artifact_hash, "conversation_id": self.conversation_id,
-                "surfaced": self.surfaced}
+                "surfaced": self.surfaced, "waived": self.waived}
 
 
 class Precedent:
@@ -355,9 +357,25 @@ class Precedent:
         for d in self.ledger.decisions():
             hits = checks.check_decision(d, added)
             findings.extend(hits)
-        if judge:
-            findings.extend(self._llm_judge(judge, diff, surfaced, findings))
         decisions = {d["id"]: d for d in self.ledger.decisions()}
+        waived: list[dict] = []
+        if judge:
+            # a model's second opinion on each flagged line: an exception the decision allows
+            # is waived with its reason; a real break or an unclear answer still blocks
+            from . import judge as judge_mod
+
+            flagged = [f for f in findings if f.kind == "ban"]
+            ops = judge_mod.opinions(judge, [
+                {"decision_id": f.decision_id, "title": decisions[f.decision_id]["title"],
+                 "rule": decisions[f.decision_id]["rule"], "file": f.file, "code": f.snippet}
+                for f in flagged])
+            for f, op in zip(flagged, ops):
+                f.opinion = op
+                if op["verdict"] == "exception":
+                    waived.append({**f.as_dict(), "reason": op["reason"],
+                                   "title": decisions[f.decision_id]["title"]})
+            findings = [f for f in findings if getattr(f, "opinion", {}).get("verdict") != "exception"]
+            findings.extend(self._llm_judge(judge, diff, surfaced, findings + flagged, decisions))
         rid = new_id()
         rows = []
         for f in findings:
@@ -373,6 +391,12 @@ class Precedent:
                 "snippet": f.snippet, "surfaced_by": row["surfaced_by"]})
         verdict = "block" if rows else "pass"
         report = self._render_report(change_ref, author_agent, verdict, rows, surfaced, files)
+        if waived:
+            report += "\n## Waived by the model judge\n\n" + "\n".join(
+                f"- {w['decision_id']} `{w['file']}`: `{w['snippet'][:90]}`. {w['reason']}"
+                for w in waived) + "\n"
+            self.ledger.event("waived", rid, self.agent_id,
+                              f"{len(waived)} flagged lines judged to be allowed exceptions")
         digest = self.meko.put_artifact(f"review-{change_ref}.md".replace("/", "-"),
                                         report.encode("utf-8"), "text/markdown", cid)
         violated = sorted({r["decision_id"] for r in rows})
@@ -395,19 +419,25 @@ class Precedent:
             "author_agent": author_agent, "verdict": verdict, "n_findings": len(rows),
             "artifact_hash": digest, "conversation_id": cid,
             "context_tokens": count_tokens(report)})
-        return Review(rid, verdict, rows, report, digest, cid, sorted(surfaced))
+        return Review(rid, verdict, rows, report, digest, cid, sorted(surfaced), waived)
 
     @staticmethod
     def _llm_judge(judge: Callable[[str], str], diff: str, surfaced: dict[str, str],
-                   known: list[checks.Finding]) -> list[checks.Finding]:
-        """Ask a model about surfaced decisions the regex checks did not flag."""
+                   known: list[checks.Finding], decisions: dict | None = None) -> list[checks.Finding]:
+        """Ask a model about surfaced decisions the regex checks did not flag (a pattern
+        cannot see a banned value hidden behind a constant, for example)."""
         already = {f.decision_id for f in known}
         todo = [d for d in surfaced if d not in already]
         if not todo or not diff.strip():
             return []
-        prompt = ("You are a strict code reviewer. Decisions to check: " + ", ".join(todo) +
-                  ". Reply with ONLY a JSON list of objects {\"decision_id\", \"file\", "
-                  "\"line\", \"quote\"} for decisions this diff violates, or [].\n\n" + diff[:6000])
+        known_d = decisions or {}
+        rules = "\n".join(f"{d}: {known_d.get(d, {}).get('title', '')}. "
+                          f"{known_d.get(d, {}).get('rule', '')}" for d in todo)
+        prompt = ("You are a careful code reviewer. Team decisions to check:\n" + rules +
+                  "\n\nReply with ONLY a JSON list of objects {\"decision_id\", \"file\", "
+                  "\"line\", \"quote\"}, one for each decision that this change clearly breaks "
+                  "(quote the line that breaks it), or [] if it breaks none. A decision that does "
+                  "not apply to this change is not broken.\n\n" + diff[:6000])
         try:
             raw = judge(prompt)
             data = json.loads(raw[raw.index("["):raw.rindex("]") + 1])

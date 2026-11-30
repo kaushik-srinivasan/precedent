@@ -7,7 +7,14 @@ those rows, so the tables cannot drift from the data.
 
 ## Headline
 
-**Team decisions that agents follow, that are enforced in review with the reason, and that stay current when the team changes its mind.**
+**When a team changes a rule, its coding agents find out; agents follow team decisions; and it
+costs less context than a rules file.**
+
+| | Without Precedent | With Precedent |
+|---|---|---|
+| Reversed rules that still reach the agent (15 reversed decisions) | 15 of 15 with a rules file, 12 of 15 with retrieval alone | **0 of 15** |
+| Team decisions broken by agents (120 graded runs, 3 free models) | 14 of 145 with no shared context | **0 of 145** (Fisher exact p < 0.001) |
+| Prompt tokens per run, for the same compliance | 2.2x with a complete rules file (95% interval 1.9x to 2.6x) | **1x** |
 
 | Context given to the agent | Decision checks failed (all runs) | 95% interval | Prompt tokens per run | Stale rule reached the agent |
 |---|---|---|---|---|
@@ -15,18 +22,17 @@ those rows, so the tables cannot drift from the data.
 | Full rules file | 0/145 (0%) | 0% to 3% | 446,267 | 5 of 5 |
 | Precedent + Meko | 0/145 (0%) | 0% to 3% | 200,263 | 0 of 5 |
 
-- **Against no shared context, Precedent wins on violations.** 14 of 145 decision checks failed
-  with no shared context and 0 of 145 with Precedent (Fisher exact p < 0.001, all
-  120 runs pooled).
-- **Against the full rules file, it does not win on violations:** 0 of 145 against
-  0 of 145 (p = 1.00). A rules file that contains every decision gets agents to
-  comply just as well.
-- **Its edge over the rules file is cost.** The rules file made agents read 2.2x the
-  prompt tokens per run (95% interval 1.9x to 2.6x, paired by ticket and model).
-  Against sending nothing, Precedent's cost is 0.86x (0.71x to 1.03x).
-- **And freshness.** After the team reversed five decisions, the stale rule reached the agent's
-  context 5 of 5 times with the rules file, 4 of 5 with Meko's hits used as-is
-  and 0 of 5 with Precedent (context only, no agent in the loop; see below).
+- **Freshness.** See "When the team reverses a decision": 15 of 15 against
+  0 of 15 on what the agent is handed, and 3 of 3 against 0 of 3 on what agents
+  then wrote in the story run.
+- **Compliance.** 14 of 145 decision checks failed with no shared context and 0 of 145 with
+  Precedent (Fisher exact p < 0.001, all 120 runs pooled).
+- **Cost.** A complete rules file made agents read 2.2x the prompt tokens per run (95%
+  interval 1.9x to 2.6x, paired by ticket and model). Against sending nothing,
+  Precedent's cost is 0.86x (0.71x to 1.03x).
+- **Where it ties.** Against a complete, up-to-date rules file, compliance is the same:
+  0 of 145 against 0 of 145 (p = 1.00). Ties and nulls are collected under
+  "What these numbers do and do not show".
 
 The pooled figures combine two versions of the brief (see "Two passes"); each is also reported
 on its own.
@@ -249,6 +255,49 @@ context that would reach the agent:
 Limits: five tickets, a datapack holding only these decisions, and no coding agent in the loop,
 so this shows what the agent is handed, not yet what it then writes.
 
+### Fifteen reversed decisions
+
+`python -m bench.stale_contexts` repeats the count on the fifteen reversed decisions of the
+pre-registered agent experiment, with that experiment's own three contexts, and scores the text
+itself: is the superseded rule's sentence in what the agent is handed, and is the current one?
+
+| Context | Stale rule in the context | Current rule in the context |
+|---|---|---|
+| ADR log as a rules file (2,078 tokens) | 15 of 15 | 15 of 15 |
+| Retrieval alone (Meko hits as they come) | 12 of 15 | 14 of 15 |
+| Precedent (Meko + ledger) | 0 of 15 | 15 of 15 |
+
+Rules file against Precedent, Fisher exact p < 0.001. This count was added on 30 November 2026
+and is not part of the pre-registration; no coding agent runs in it.
+
+### Agents in the loop: one story, three reversed decisions
+
+`python -m demo.freshness_story` (transcript: `demo/transcripts/freshness.json`). Three
+decisions were recorded on a new Meko datapack, promoted to collective memory and written into
+the repository's rules file; then the team reversed all three with `precedent supersede`, and
+nobody edited the rules file. Two coding agents (Claude Code sessions) were given the same
+three tickets: one in the repository with that rules file, one in a repository with a Precedent
+brief per ticket.
+
+| | Wrote to the old rule | `precedent review` |
+|---|---|---|
+| Agent with the rules file | 3 of 3 tickets | blocked 2 on patterns; the third (a timeout of 30 behind a named constant) passed the pattern and was blocked by the model judge |
+| Agent with Precedent briefs | 0 of 3 tickets | passed 3 of 3 |
+
+`precedent explain K02` then shows the trail: the decision, that it replaces K01, who recorded
+it and why, the change that broke it, and the Meko traces.
+
+This is a demonstration with three tickets and one agent per arm, not a powered experiment, and
+the rules file here holds only the old rule. In the pre-registered experiment (Experiment 1 in
+[PREREG.md](PREREG.md)), where the context holds both the old and the new ADR, none of the 17
+runs completed so far produced code to the stale rule in any arm; that experiment is still
+running and will be reported whatever it shows.
+
+The first story run also found a bug: the brief for one ticket quoted a knowledge-base passage
+from the superseded decision's record, because decision ids that do not start with "D" were not
+recognised in passages. The agent ignored it. The recogniser was fixed, a test was added, and
+the Precedent arm was run again; the first brief is kept in the transcript.
+
 ## Scale: 20 to 200 decisions
 
 Pre-registered in [PREREG.md](PREREG.md) (experiment 2), run once, no coding agent involved
@@ -410,6 +459,31 @@ the same checks. What this exercise tests is the trigger logic that decides when
 applies without being told which ticket it is, plus retrieval, artifacts and the ledger writes
 on real agent output.
 
+## Model judge next to the pattern checks
+
+Pattern checks are cheap and exact, and wrong in two ways: they flag lines a decision allows,
+and they miss a banned value they cannot see. `precedent review --judge gemini:<model>` adds a
+model's second opinion (`precedent/judge.py`). Each flagged line goes to the model with the
+full text of the decision; a line judged an allowed exception is waived, with the reason in the
+report, and a real break or an unclear answer still blocks. Decisions that retrieval surfaced
+but no pattern flagged are also put to the model. `python -m bench.judge_eval` measured it with
+`gemini-3-flash-preview` on Google's free tier, about six requests in all.
+
+| Lines flagged by the pattern checks | Read by hand as | Model judge |
+|---|---|---|
+| Backstage, 60 lines in 13 merged pull requests | 1 real break, 59 allowed exceptions | kept the real break; waived 55 of the 59 exceptions; 5 lines still block |
+| ledgerline benchmark, 16 lines the ledger holds as violations | 16 breaks | kept 15; waived 1 |
+
+The hand reading of the Backstage lines was published before the judge was written. The four
+exceptions the judge still blocks are three frontend plugin definitions it considered internal
+files and one module that is loaded with `React.lazy` in another file it was not shown. The one
+ledgerline line it waived is `page = rows[:limit]` under the pagination decision, which our own
+regrade had already identified as a grader false positive (see "What did not work"). In the
+story run the judge blocked a change the pattern had passed (`PARTNER_TIMEOUT_S = 30`).
+
+Limits: one model, one run, 16 control lines, and the model sees the flagged line and
+the decision but not the whole file.
+
 ## What these numbers do and do not show
 
 - **The baseline is strong.** On a repository small enough to read in full, a capable model
@@ -478,8 +552,8 @@ Free tier, one-time allowances, counted by the client's local ledger for the who
 
 | Meter | Used | Free allowance |
 |---|---|---|
-| context_searches | 292 | 1,000 |
-| kb_searches | 284 | 1,000 |
+| context_searches | 335 | 1,000 |
+| kb_searches | 327 | 1,000 |
 | memory_searches | 2 | 1,000 |
-| conversation_turns | 575 | 1,000 |
-| memory_adds | 281 | 10,000 |
+| conversation_turns | 609 | 1,000 |
+| memory_adds | 287 | 10,000 |

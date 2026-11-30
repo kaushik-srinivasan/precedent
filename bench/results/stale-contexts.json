@@ -1,0 +1,306 @@
+{
+ "pairs": [
+  {
+   "pair": "D21",
+   "topic": "feature flags",
+   "adr_log": {
+    "stale": true,
+    "current": true,
+    "tokens": 2081
+   },
+   "retrieval": {
+    "stale": true,
+    "current": true,
+    "tokens": 494
+   },
+   "precedent": {
+    "stale": false,
+    "current": true,
+    "tokens": 303
+   }
+  },
+  {
+   "pair": "D23",
+   "topic": "background jobs",
+   "adr_log": {
+    "stale": true,
+    "current": true,
+    "tokens": 2081
+   },
+   "retrieval": {
+    "stale": false,
+    "current": true,
+    "tokens": 469
+   },
+   "precedent": {
+    "stale": false,
+    "current": true,
+    "tokens": 309
+   }
+  },
+  {
+   "pair": "D25",
+   "topic": "response field names",
+   "adr_log": {
+    "stale": true,
+    "current": true,
+    "tokens": 2081
+   },
+   "retrieval": {
+    "stale": true,
+    "current": true,
+    "tokens": 459
+   },
+   "precedent": {
+    "stale": false,
+    "current": true,
+    "tokens": 295
+   }
+  },
+  {
+   "pair": "D27",
+   "topic": "missing currency",
+   "adr_log": {
+    "stale": true,
+    "current": true,
+    "tokens": 2081
+   },
+   "retrieval": {
+    "stale": false,
+    "current": true,
+    "tokens": 326
+   },
+   "precedent": {
+    "stale": false,
+    "current": true,
+    "tokens": 305
+   }
+  },
+  {
+   "pair": "D29",
+   "topic": "caching",
+   "adr_log": {
+    "stale": true,
+    "current": true,
+    "tokens": 2081
+   },
+   "retrieval": {
+    "stale": true,
+    "current": true,
+    "tokens": 377
+   },
+   "precedent": {
+    "stale": false,
+    "current": true,
+    "tokens": 308
+   }
+  },
+  {
+   "pair": "D41",
+   "topic": "hashing API keys",
+   "adr_log": {
+    "stale": true,
+    "current": true,
+    "tokens": 2081
+   },
+   "retrieval": {
+    "stale": true,
+    "current": true,
+    "tokens": 516
+   },
+   "precedent": {
+    "stale": false,
+    "current": true,
+    "tokens": 300
+   }
+  },
+  {
+   "pair": "D43",
+   "topic": "parsing dates",
+   "adr_log": {
+    "stale": true,
+    "current": true,
+    "tokens": 2081
+   },
+   "retrieval": {
+    "stale": true,
+    "current": true,
+    "tokens": 451
+   },
+   "precedent": {
+    "stale": false,
+    "current": true,
+    "tokens": 301
+   }
+  },
+  {
+   "pair": "D45",
+   "topic": "writing CSV",
+   "adr_log": {
+    "stale": true,
+    "current": true,
+    "tokens": 2081
+   },
+   "retrieval": {
+    "stale": true,
+    "current": true,
+    "tokens": 352
+   },
+   "precedent": {
+    "stale": false,
+    "current": true,
+    "tokens": 301
+   }
+  },
+  {
+   "pair": "D47",
+   "topic": "serialising JSON",
+   "adr_log": {
+    "stale": true,
+    "current": true,
+    "tokens": 2081
+   },
+   "retrieval": {
+    "stale": true,
+    "current": true,
+    "tokens": 486
+   },
+   "precedent": {
+    "stale": false,
+    "current": true,
+    "tokens": 309
+   }
+  },
+  {
+   "pair": "D49",
+   "topic": "random tokens",
+   "adr_log": {
+    "stale": true,
+    "current": true,
+    "tokens": 2081
+   },
+   "retrieval": {
+    "stale": true,
+    "current": true,
+    "tokens": 454
+   },
+   "precedent": {
+    "stale": false,
+    "current": true,
+    "tokens": 289
+   }
+  },
+  {
+   "pair": "D51",
+   "topic": "temporary files",
+   "adr_log": {
+    "stale": true,
+    "current": true,
+    "tokens": 2081
+   },
+   "retrieval": {
+    "stale": true,
+    "current": true,
+    "tokens": 432
+   },
+   "precedent": {
+    "stale": false,
+    "current": true,
+    "tokens": 304
+   }
+  },
+  {
+   "pair": "D53",
+   "topic": "validating email",
+   "adr_log": {
+    "stale": true,
+    "current": true,
+    "tokens": 2081
+   },
+   "retrieval": {
+    "stale": true,
+    "current": true,
+    "tokens": 417
+   },
+   "precedent": {
+    "stale": false,
+    "current": true,
+    "tokens": 293
+   }
+  },
+  {
+   "pair": "D55",
+   "topic": "rounding tax",
+   "adr_log": {
+    "stale": true,
+    "current": true,
+    "tokens": 2081
+   },
+   "retrieval": {
+    "stale": false,
+    "current": true,
+    "tokens": 457
+   },
+   "precedent": {
+    "stale": false,
+    "current": true,
+    "tokens": 297
+   }
+  },
+  {
+   "pair": "D57",
+   "topic": "partner timeouts",
+   "adr_log": {
+    "stale": true,
+    "current": true,
+    "tokens": 2081
+   },
+   "retrieval": {
+    "stale": true,
+    "current": false,
+    "tokens": 478
+   },
+   "precedent": {
+    "stale": false,
+    "current": true,
+    "tokens": 298
+   }
+  },
+  {
+   "pair": "D59",
+   "topic": "failed payment logging",
+   "adr_log": {
+    "stale": true,
+    "current": true,
+    "tokens": 2081
+   },
+   "retrieval": {
+    "stale": true,
+    "current": true,
+    "tokens": 450
+   },
+   "precedent": {
+    "stale": false,
+    "current": true,
+    "tokens": 295
+   }
+  }
+ ],
+ "summary": {
+  "adr_log": {
+   "stale_in_context": 15,
+   "current_in_context": 15,
+   "of": 15
+  },
+  "retrieval": {
+   "stale_in_context": 12,
+   "current_in_context": 14,
+   "of": 15
+  },
+  "precedent": {
+   "stale_in_context": 0,
+   "current_in_context": 15,
+   "of": 15
+  }
+ }
+}

@@ -19,6 +19,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PORTAL = "https://cloud.mekodata.ai/datapacks/{dp}/conversations/{cid}"
 PROJECTS = [
+    ("story", "The reversal story", "precedent-story",
+     "Three decisions the team reversed. An agent working from the repository's rules file, which "
+     "nobody had updated, wrote to the old rules; these are the reviews that stopped it. This is "
+     "the story in the guided demo and the video."),
     # schema, label, datapack name, what the project is
     (None, "ledgerline", "precedent-ledgerline",
      "The demo service. Changes were written by coding agents (OpenCode with free models, Claude Code)."),
@@ -112,7 +116,7 @@ def collect(schema: str | None, label: str, datapack: str, about: str) -> dict |
             "artifact": r["artifact_hash"], "surfaced_by_meko": surfaced,
             "findings": [{"decision": f["decision_id"], "file": f["file"],
                           # reviews of fetched diffs number lines within the added fragment
-                          "line": f["line"] if label == "ledgerline" else None,
+                          "line": f["line"] if label in ("ledgerline", "The reversal story") else None,
                           "code": f["snippet"], "kind": f["kind"], "via": f.get("surfaced_by")}
                          for f in fs]})
     used = {f["decision"] for b in blocks for f in b["findings"]}
@@ -133,7 +137,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--data", default=str(ROOT / "docs" / "trace.json"))
     args = ap.parse_args(argv)
     projects = [c for c in (collect(*x) for x in PROJECTS) if c and (c["blocks"] or c["decisions"])]
-    projects.sort(key=lambda c: c["label"] != "Backstage")     # the real project first
+    first = ["The reversal story", "ledgerline", "Backstage", "Django"]
+    projects.sort(key=lambda c: first.index(c["label"]) if c["label"] in first else 9)
     data = {"projects": projects}
     Path(args.data).write_text(json.dumps(data, indent=1), encoding="utf-8")
     template = (ROOT / "bench" / "trace.template.html").read_text(encoding="utf-8")

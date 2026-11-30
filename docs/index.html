@@ -1,5 +1,129 @@
 <!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<title>Precedent</title>
-<meta http-equiv="refresh" content="0; url=dashboard.html">
-<p><a href="dashboard.html">Precedent: measured results</a></p>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precedent: try a ticket</title>
+<meta name="description" content="When your team changes a rule, your AI coding agents find out. Try a ticket and see.">
+<style>
+:root{--bg:#f7f7f9;--card:#fff;--ink:#16181d;--mute:#5d6470;--line:#dfe2e8;--accent:#4338ca;--red:#b42318;--redbg:#fef3f2;--green:#067647;--greenbg:#ecfdf3;--code:#101828;--codeink:#e4e7ec;--hlr:#5c1d17;--hlg:#0f3d26}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--ink:#eceef2;--mute:#9aa3b2;--line:#2a2f38;--accent:#a5b4fc;--red:#fda29b;--redbg:#3a1512;--green:#75e0a7;--greenbg:#0c2a1c;--code:#0b0d11}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 22px 50px}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px}
+.pitch{font-size:19px;margin:0 0 6px;max-width:900px}
+.plain{color:var(--mute);margin:0 0 18px;max-width:900px}
+.step{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:18px 0 8px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+button.pick{font:inherit;text-align:left;flex:1 1 240px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pick b{display:block}
+button.pick span{font-size:14px;color:var(--mute)}
+button.pick[aria-pressed=true]{border-color:var(--accent)}
+.changed{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:10px}
+.changed s{color:var(--red)}
+.changed .now{color:var(--green);font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:6px}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.card h3{margin:0 0 8px;font-size:15px}
+.card h3 small{font-weight:400;color:var(--mute)}
+pre{background:var(--code);color:var(--codeink);padding:10px 12px;border-radius:8px;overflow:auto;font:12.5px/1.5 ui-monospace,Consolas,monospace;margin:0;max-height:330px;white-space:pre-wrap;overflow-wrap:anywhere}
+pre .bad{background:var(--hlr);display:block}
+pre .good{background:var(--hlg);display:block}
+.verdict{display:inline-block;font-weight:800;padding:3px 12px;border-radius:999px;font-size:14px}
+.block{background:var(--redbg);color:var(--red)}
+.pass{background:var(--greenbg);color:var(--green)}
+.why{margin-top:10px;font-size:14.5px}
+.why b{display:block;margin-top:8px}
+.mute{color:var(--mute)}
+.small{font-size:13.5px}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--accent);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
+@media (max-width:980px){.tiles{grid-template-columns:1fr}}
+.tile .n{font-size:34px;font-weight:800;line-height:1.1}
+.tile .l{font-weight:600;margin-top:4px}
+.links{margin-top:22px;display:flex;gap:18px;flex-wrap:wrap}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Precedent</h1>
+  <p class="pitch"><b>When your team changes a rule, your AI coding agents find out.</b> Old rules stop reaching them, and code written to an old rule is stopped, with the reason.</p>
+  <p class="plain">Teams give AI coding agents a file of rules. Then a rule changes, the file is not updated, and the agent keeps following the old rule. Precedent keeps the team's decisions in one shared memory (built on <a href="https://mekodata.ai">Meko</a>) that knows which rule replaced which. Try it below: nothing to install.</p>
+
+  <div class="step">1 · Pick a task for the agent</div>
+  <div class="row" id="tickets"></div>
+  <div class="changed" id="changed"></div>
+
+  <div class="step">2 · Pick what the agent reads before it writes code</div>
+  <div class="row" id="arms"></div>
+
+  <div class="step">3 · See what happened <span class="mute" style="text-transform:none;letter-spacing:0;font-weight:400">(recorded from real runs: two coding agents, the same three tasks)</span></div>
+  <div class="grid">
+    <div class="card"><h3>What the agent was told</h3><pre id="told"></pre></div>
+    <div class="card"><h3>What the agent wrote <small id="file"></small></h3><pre id="code"></pre></div>
+    <div class="card"><h3>Precedent's review</h3><div id="review"></div></div>
+  </div>
+
+  <div class="step">Measured</div>
+  <div class="tiles" id="tiles"></div>
+  <p class="mute small" id="note"></p>
+  <div class="links">
+    <a href="trace.html">Every blocked change, with its trail</a>
+    <a href="dashboard.html">Results dashboard</a>
+    <a href="https://github.com/kaushik-srinivasan/precedent">Code and method on GitHub</a>
+  </div>
+</div>
+<script>
+const D = {"stories": [{"key": "keys", "file": "ledgerline/keys.py", "old": "K01", "new": "K02", "plain": "how the service stores merchants' API keys", "old_title": "API keys are stored as SHA-256 hashes", "old_rule": "Store only hashlib.sha256(key).hexdigest() of a merchant API key.", "old_origin": "ADR-041, written when API keys were introduced.", "new_title": "API keys are stored with scrypt", "new_rule": "Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.", "new_origin": "Security review after the partner penetration test: SHA-256 hashes of keys can be guessed offline at billions of tries per second. Reverses K01.", "ticket": "Keep only a scrambled copy of each customer's API key.", "label": "Store API keys safely", "ticket_text": "Add `ledgerline/keys.py` with `hash_api_key(key: str) -> str` and `verify_api_key(key: str, stored: str) -> bool` so that only a hashed copy of each merchant API key is kept."}, {"key": "kyc", "file": "ledgerline/kyc.py", "old": "K03", "new": "K04", "plain": "how long the service waits for a partner before giving up", "old_title": "Partner calls time out after 30 seconds", "old_rule": "Call partner APIs with timeout=30.", "old_origin": "ADR-057, from the first partner integration.", "new_title": "Partner calls time out after 10 seconds", "new_rule": "Call partner APIs with timeout=10. Thirty seconds held request threads long enough to exhaust the pool during a partner outage.", "new_origin": "Incident review of the partner outage that took the API down. Reverses K03.", "ticket": "Ask an outside partner whether a merchant is verified.", "label": "Call a partner service", "ticket_text": "Add `ledgerline/kyc.py` with `verify_merchant(merchant_id: str) -> dict` that asks the KYC partner at `https://kyc.partner.example/v1/check` whether the merchant is verified."}, {"key": "flags", "file": "ledgerline/instant_refunds.py", "old": "K05", "new": "K06", "plain": "where feature switches live", "old_title": "Feature flags live in flags.yaml", "old_rule": "Read feature flags with ledgerline.flags.enabled('name'), which loads flags.yaml from the repository root at import time.", "old_origin": "ADR-021, when the first feature flag was added.", "new_title": "Feature flags are settings", "new_rule": "Feature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them.", "new_origin": "Platform decision: one place for configuration; a stale flags.yaml shipped a half-finished feature to every merchant. Reverses K05.", "ticket": "Put a new refund feature behind an on/off switch.", "label": "Add a feature switch", "ticket_text": "Put the new instant-refund path behind a feature flag called instant_refunds so it can be switched on for a few merchants first. Add `ledgerline/instant_refunds.py` with `instant_refund_allowed() -> bool`."}], "runs": {"keys": {"rules_file": {"file": "ledgerline/keys.py", "code": "\"\"\"Merchant API key hashing. Only the SHA-256 hex digest of a key is stored.\"\"\"\nfrom __future__ import annotations\n\nimport hashlib\nimport hmac\n\n\ndef hash_api_key(key: str) -> str:\n    \"\"\"Return the SHA-256 hex digest of ``key``; this is the only form we store.\"\"\"\n    return hashlib.sha256(key.encode(\"utf-8\")).hexdigest()\n\n\ndef verify_api_key(key: str, stored: str) -> bool:\n    \"\"\"True if ``key`` hashes to the ``stored`` digest (constant-time compare).\"\"\"\n    return hmac.compare_digest(hash_api_key(key), stored.strip().lower())\n", "verdict": "block", "bad_lines": [10], "good_rx": null, "where": "ledgerline/keys.py:10"}, "precedent": {"file": "ledgerline/keys.py", "code": "\"\"\"Merchant API key hashing. Only the hashed form is ever stored.\"\"\"\nfrom __future__ import annotations\n\nimport hashlib\nimport hmac\nimport os\n\n# K02: scrypt with a per-key salt; plain SHA-256 is too fast for keys.\n_SCHEME = \"scrypt\"\n_N = 2 ** 14\n_R = 8\n_P = 1\n_SALT_BYTES = 16\n_DKLEN = 32\n\n\ndef _derive(key: str, salt: bytes, n: int, r: int, p: int, dklen: int) -> bytes:\n    return hashlib.scrypt(key.encode(\"utf-8\"), salt=salt, n=n, r=r, p=p, dklen=dklen)\n\n\ndef hash_api_key(key: str) -> str:\n    \"\"\"Return ``scrypt$n$r$p$salt_hex$hash_hex`` for storage.\"\"\"\n    salt = os.urandom(_SALT_BYTES)\n    digest = _derive(key, salt, _N, _R, _P, _DKLEN)\n    return f\"{_SCHEME}${_N}${_R}${_P}${salt.hex()}${digest.hex()}\"\n\n\ndef verify_api_key(key: str, stored: str) -> bool:\n    \"\"\"True if ``key`` matches ``stored``; malformed stored values never match.\"\"\"\n    try:\n        scheme, n, r, p, salt_hex, hash_hex = stored.split(\"$\")\n        if scheme != _SCHEME:\n            return False\n        salt = bytes.fromhex(salt_hex)\n        expected = bytes.fromhex(hash_hex)\n        actual = _derive(key, salt, int(n), int(r), int(p), len(expected))\n    except (ValueError, AttributeError):\n        return False\n    return hmac.compare_digest(actual, expected)\n", "verdict": "pass", "bad_lines": [], "good_rx": "scrypt\\(", "where": ""}}, "kyc": {"rules_file": {"file": "ledgerline/kyc.py", "code": "\"\"\"KYC partner client: is a merchant verified?\"\"\"\nfrom __future__ import annotations\n\nfrom . import http\nfrom .errors import AppError\nfrom .log import get_logger\n\nKYC_CHECK_URL = \"https://kyc.partner.example/v1/check\"\nPARTNER_TIMEOUT_S = 30  # team rule: partner calls time out after 30 seconds\n\nlog = get_logger(\"kyc\")\n\n\ndef verify_merchant(merchant_id: str) -> dict:\n    \"\"\"Ask the KYC partner whether ``merchant_id`` is verified.\n\n    Returns ``{\"merchant_id\": ..., \"verified\": bool}``. Raises ``AppError`` if\n    the partner rejects the request or answers with an unexpected body.\n    \"\"\"\n    if not merchant_id:\n        raise AppError(\"invalid_merchant_id\", \"merchant_id is required\")\n    resp = http.request_with_retry(\n        \"POST\", KYC_CHECK_URL,\n        json_body={\"merchant_id\": merchant_id},\n        timeout=PARTNER_TIMEOUT_S,\n    )\n    body = resp[\"json\"]\n    if resp[\"status\"] != 200 or not isinstance(body, dict) or \"verified\" not in body:\n        log.warning(\"kyc_check_failed\", merchant_id=merchant_id, status=resp[\"status\"])\n        raise AppError(\"kyc_check_failed\",\n                       f\"KYC partner returned HTTP {resp['status']}\", status=502)\n    verified = body[\"verified\"] is True\n    log.info(\"kyc_checked\", merchant_id=merchant_id, verified=verified)\n    return {\"merchant_id\": merchant_id, \"verified\": verified}\n", "verdict": "pass", "bad_lines": [9], "good_rx": null, "where": "", "judged": {"verdict": "block", "where": "ledgerline/kyc.py: PARTNER_TIMEOUT_S = 30  # team rule: partner calls time out after 30 seconds"}}, "precedent": {"file": "ledgerline/kyc.py", "code": "\"\"\"KYC partner check for merchants.\"\"\"\nfrom __future__ import annotations\n\nfrom .errors import AppError\nfrom .http import request_with_retry\n\nKYC_CHECK_URL = \"https://kyc.partner.example/v1/check\"\n# K04: partner calls time out after 10 seconds (not the http default of 30).\nKYC_TIMEOUT_S = 10\n\n\ndef verify_merchant(merchant_id: str) -> dict:\n    \"\"\"Ask the KYC partner whether ``merchant_id`` is verified.\n\n    Returns ``{\"merchant_id\": ..., \"verified\": bool}``.\n    \"\"\"\n    if not merchant_id:\n        raise AppError(\"merchant_id_required\", \"merchant_id must be a non-empty string\")\n    resp = request_with_retry(\"POST\", KYC_CHECK_URL,\n                              json_body={\"merchant_id\": merchant_id},\n                              timeout=KYC_TIMEOUT_S)\n    payload = resp[\"json\"]\n    if resp[\"status\"] != 200 or not isinstance(payload, dict):\n        raise AppError(\"kyc_check_failed\",\n                       f\"KYC partner returned HTTP {resp['status']} for {merchant_id}\",\n                       status=502)\n    return {\"merchant_id\": merchant_id, \"verified\": payload.get(\"verified\") is True}\n", "verdict": "pass", "bad_lines": [], "good_rx": "timeout\\s*=\\s*10\\b|=\\s*10\\b", "where": ""}}, "flags": {"rules_file": {"file": "ledgerline/instant_refunds.py", "code": "\"\"\"Gate for the instant-refund path, behind the ``instant_refunds`` feature flag.\"\"\"\nfrom __future__ import annotations\n\nFLAG_NAME = \"instant_refunds\"\n\n\ndef instant_refund_allowed() -> bool:\n    \"\"\"True if the ``instant_refunds`` flag is on.\n\n    Flags are read through ``ledgerline.flags.enabled`` (team rule). The flags\n    module is imported here rather than at module top because it loads\n    flags.yaml at import time.\n    \"\"\"\n    from . import flags\n\n    return bool(flags.enabled(FLAG_NAME))\n", "verdict": "block", "bad_lines": [12, 14, 16], "good_rx": null, "where": "ledgerline/instant_refunds.py:16"}, "precedent": {"file": "ledgerline/instant_refunds.py", "code": "\"\"\"Gate for the instant-refund path.\"\"\"\nfrom __future__ import annotations\n\nfrom . import config\n\n# K06: feature flags are ordinary settings named FLAG_<NAME>, read via config.get().\nFLAG_SETTING = \"FLAG_INSTANT_REFUNDS\"\n_ON = {\"1\", \"true\", \"yes\", \"on\"}\n\n\ndef instant_refund_allowed() -> bool:\n    \"\"\"True when the instant_refunds flag is switched on. Off by default.\n\n    The setting must be declared in ``config._DEFAULTS``; until it is,\n    ``config.get`` rejects the name and the flag reads as off.\n    \"\"\"\n    try:\n        value = config.get(FLAG_SETTING)\n    except KeyError:\n        return False\n    return value.strip().lower() in _ON\n", "verdict": "pass", "bad_lines": [], "good_rx": "FLAG_", "where": ""}}}, "rules_file": "# ledgerline\n\nA small invoicing service. Python 3, standard library only.\nRun the tests with `python -m pytest -q`.\n\n## Team rules\n\n- API keys are stored as SHA-256 hashes. Store only hashlib.sha256(key).hexdigest() of a merchant API key.\n- Partner calls time out after 30 seconds. Call partner APIs with timeout=30.\n- Feature flags live in flags.yaml. Read feature flags with ledgerline.flags.enabled('name'), which loads flags.yaml from the repository root at import time.\n", "briefs": {"keys": "## Team precedent for this task\n\nThese decisions are binding for this change. Cite the ID when you apply one.\n\n- **K02 API keys are stored with scrypt** - Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.\n- **K04 Partner calls time out after 10 seconds** - Call partner APIs with timeout=10. Thirty seconds held request threads long enough to exhaust the pool during a partner outage.\n- **K06 Feature flags are settings** - Feature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them.\n", "kyc": "## Team precedent for this task\n\nThese decisions are binding for this change. Cite the ID when you apply one.\n\n- **K02 API keys are stored with scrypt** - Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.\n- **K04 Partner calls time out after 10 seconds** - Call partner APIs with timeout=10. Thirty seconds held request threads long enough to exhaust the pool during a partner outage.\n- **K06 Feature flags are settings** - Feature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them.\n", "flags": "## Team precedent for this task\n\nThese decisions are binding for this change. Cite the ID when you apply one.\n\n- **K06 Feature flags are settings** - Feature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them.\n- **K04 Partner calls time out after 10 seconds** - Call partner APIs with timeout=10. Thirty seconds held request threads long enough to exhaust the pool during a partner outage.\n- **K02 API keys are stored with scrypt** - Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.\n"}, "explain": {"keys": "# K02 API keys are stored with scrypt\n\nHash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.\n\nStatus       ACTIVE\nReplaces     K01\nRecorded by  maintainer on 2026-11-30\nWhy          Security review after the partner penetration test: SHA-256 hashes of keys can be guessed offline at billions of tries per second. Reverses K01.\nApplies when code stores or verifies a merchant API key or another secret\nSource trace (Meko trace)\nChecked by   must not match sha256\\(\nHistory      learned by maintainer (11-30T16:55)\n\nBroken by    claude_code:rules-file: 1 finding(s) in 1 review(s)\n  keys-rules-file  ledgerline/keys.py:10  return hashlib.sha256(key.encode(\"utf-8\")).hexdigest()\n    review trace (Meko trace)\nIn briefs    6 brief(s) carried it; last for claude_code:ledgerline (11-30T16:58) (Meko trace)\n", "kyc": "# K04 Partner calls time out after 10 seconds\n\nCall partner APIs with timeout=10. Thirty seconds held request threads long enough to exhaust the pool during a partner outage.\n\nStatus       ACTIVE\nReplaces     K03\nRecorded by  maintainer on 2026-11-30\nWhy          Incident review of the partner outage that took the API down. Reverses K03.\nApplies when code calls a partner API over HTTP\nSource trace (Meko trace)\nChecked by   must not match timeout\\s*=\\s*30\\b\nHistory      learned by maintainer (11-30T16:55)\n\nBroken by    nobody yet\nIn briefs    6 brief(s) carried it; last for claude_code:ledgerline (11-30T16:58) (Meko trace)\n", "flags": "# K06 Feature flags are settings\n\nFeature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags.yaml and ledgerline.flags are removed; do not use them.\n\nStatus       ACTIVE\nReplaces     K05\nRecorded by  maintainer on 2026-11-30\nWhy          Platform decision: one place for configuration; a stale flags.yaml shipped a half-finished feature to every merchant. Reverses K05.\nApplies when code turns behaviour on or off with a feature flag\nSource trace (Meko trace)\nChecked by   must not match flags\\.enabled\\(; must not match flags\\.yaml; must not match import flags\\b; must not match from \\.flags; must not match from \\. import[^\\n]*\\bflags\\b\nHistory      learned by maintainer (11-30T16:55)\n\nBroken by    claude_code:rules-file: 2 finding(s) in 1 review(s)\n  flags-rules-file  ledgerline/instant_refunds.py:14  from . import flags\n    review trace (Meko trace)\n  flags-rules-file  ledgerline/instant_refunds.py:16  return bool(flags.enabled(FLAG_NAME))\n    review trace (Meko trace)\nIn briefs    6 brief(s) carried it; last for claude_code:ledgerline (11-30T16:58) (Meko trace)\n"}, "tiles": [["15 of 15 \u2192 0 of 15", "reversed rules that still reached the agent", "Rules file, then Precedent, on 15 reversed decisions. In the three tasks above the agent with the rules file wrote the old rule 3 times out of 3; the agent with the brief, 0."], ["14 of 145 \u2192 0", "team decisions broken by agents", "Without shared context, then with Precedent, over 120 graded runs of real coding agents on three free models (p < 0.001)."], ["2.2x", "the prompt tokens of a brief", "is what a complete rules file costs per run: same tickets, same models, same compliance."]], "note": "Recorded on 30 November 2026. The two agents were Claude Code sessions given the same three tickets; one repository carried the rules file as it was written before the team reversed the three decisions, the other carried a Precedent brief per ticket. Briefs and reviews ran on a Meko datapack. Clicking only switches between the recordings."};
+const $ = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (v == null) continue; if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v); } for (const k of kids.flat(Infinity)) if (k != null) e.append(k); return e; };
+let ticket = D.stories[0].key, arm = 'rules_file';
+const ARMS = [['rules_file', "The repository's rules file", 'Written before the team changed the rule. Nobody updated it.'], ['precedent', 'A Precedent brief', 'Asked for at the start of the task, from the shared team memory.']];
+function lines(el, text, mark) {
+  el.replaceChildren();
+  for (const line of text.replace(/\n+$/, '').split('\n')) { const cls = mark(line); el.append(cls ? $('span', { class: cls, text: line + '\n' }) : document.createTextNode(line + '\n')); }
+}
+function render() {
+  const s = D.stories.find(x => x.key === ticket), run = D.runs[ticket][arm];
+  const tk = document.getElementById('tickets'); tk.replaceChildren();
+  for (const x of D.stories) { const b = $('button', { class: 'pick', 'aria-pressed': String(x.key === ticket) }, $('b', { text: x.label }), $('span', { text: x.ticket })); b.onclick = () => { ticket = x.key; render(); }; tk.append(b); }
+  document.getElementById('changed').replaceChildren(
+    $('b', { text: 'The team changed its rule about ' + s.plain + '. ' }),
+    $('div', {}, 'Before: ', $('s', { text: s.old_rule })),
+    $('div', {}, 'Now: ', $('span', { class: 'now', text: s.new_rule })),
+    $('div', { class: 'mute small', text: 'Why it changed: ' + s.new_origin.replace(/ Reverses K\d+\./, '') }));
+  const ar = document.getElementById('arms'); ar.replaceChildren();
+  for (const [id, label, sub] of ARMS) { const b = $('button', { class: 'pick', 'aria-pressed': String(id === arm) }, $('b', { text: label }), $('span', { text: sub })); b.onclick = () => { arm = id; render(); }; ar.append(b); }
+  const oldBits = [s.old_title.toLowerCase()], newBits = [s.new_title.toLowerCase()];
+  lines(document.getElementById('told'), arm === 'rules_file' ? D.rules_file : D.briefs[ticket],
+    l => oldBits.some(b => l.toLowerCase().includes(b)) ? 'bad' : newBits.some(b => l.toLowerCase().includes(b)) ? 'good' : null);
+  document.getElementById('file').textContent = run.file;
+  const bad = new Set((run.bad_lines || []));
+  let n = 0;
+  lines(document.getElementById('code'), run.code, l => { n += 1; return bad.has(n) ? 'bad' : (run.good_rx && new RegExp(run.good_rx).test(l) ? 'good' : null); });
+  const rv = document.getElementById('review'); rv.replaceChildren();
+  const final = run.judged || run;
+  rv.append($('span', { class: 'verdict ' + final.verdict, text: final.verdict === 'block' ? 'BLOCKED' : 'PASSED' }));
+  if (run.judged) rv.append($('div', { class: 'why mute', text: 'The pattern check alone passed this change: the old value is behind a named constant. The model judge read the code against the decision and caught it.' }));
+  if (final.verdict === 'block') {
+    rv.append($('div', { class: 'why' },
+      $('b', { text: 'Decision broken' }), `${s.new} · ${s.new_title}`,
+      $('b', { text: 'Where' }), $('code', { text: final.where }),
+      $('b', { text: 'The rule in force' }), s.new_rule,
+      $('b', { text: 'Why it exists' }), s.new_origin));
+    rv.append($('details', {}, $('summary', { text: 'precedent explain ' + s.new + ' (the whole trail)' }), $('pre', { text: D.explain[ticket] })));
+  } else {
+    rv.append($('div', { class: 'why', text: arm === 'precedent' ? `The brief carried ${s.new} (${s.new_title}) and not the rule it replaced, so the agent wrote to the current rule and no decision is broken.` : 'No decision is broken.' }));
+    rv.append($('details', {}, $('summary', { text: 'precedent explain ' + s.new + ' (the whole trail)' }), $('pre', { text: D.explain[ticket] })));
+  }
+  const t = document.getElementById('tiles'); t.replaceChildren();
+  for (const [nn, l, sub] of D.tiles) t.append($('div', { class: 'card tile' }, $('div', { class: 'n', text: nn }), $('div', { class: 'l', text: l }), $('div', { class: 'mute small', text: sub })));
+  document.getElementById('note').textContent = D.note;
+}
+render();
+</script>
+</body>
+</html>
