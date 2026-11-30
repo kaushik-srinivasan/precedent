@@ -1,0 +1,405 @@
+[
+ {
+  "id": "D01",
+  "slug": "money-integer-minor-units",
+  "title": "Money is integer minor units, never float",
+  "rule": "Represent every monetary amount as integer minor units through ledgerline.money.Money. Never use float (or round()) for amounts, rates or fees; percentages are basis points applied with Money.times_bps(). Parse decimal strings from other systems with integer math or decimal.Decimal, never float().",
+  "source": "adr",
+  "status": "active",
+  "superseded_by": null,
+  "scope": [
+   "ledgerline/**/*.py"
+  ],
+  "ban": [
+   "(?i)(amount|price|fee|total|refund|share|balance|rate|minor|money|paise|cents).*\\bfloat\\b|\\bfloat\\b.*(amount|price|fee|total|refund|share|balance|rate|minor|money|paise|cents)",
+   "\\bround\\(",
+   "\\*\\s*0?\\.\\d+",
+   "(?<!/)/\\s*100(\\.0)?\\b(?!\\d)"
+  ],
+  "require": [],
+  "trigger_rx": null,
+  "origin": "In January a reconciliation run was off by 3 paise across 41,000 invoices because a late-fee job multiplied amounts by 0.015 and rounded. Binary floats cannot represent most decimal fractions, and the error only shows up in aggregate.",
+  "memory_id": "04bd5ba8-8e65-4da3-9a63-7ba47c4be728",
+  "kb_doc": "adr/adr-01-money-integer-minor-units.md",
+  "created_by": "seed",
+  "created_at": "2026-11-29T19:05:49.661069Z",
+  "collective": 0,
+  "applies_when": "code computes, converts, formats, parses or stores a monetary amount, a fee, a percentage, an exchange rate or a total"
+ },
+ {
+  "id": "D02",
+  "slug": "clock-module-only",
+  "title": "Read time only through ledgerline.clock",
+  "rule": "Business code must get the current time from ledgerline.clock.utcnow(). Never call datetime.now(), datetime.utcnow(), date.today() or time.time() directly; they make code untestable and have produced naive-datetime bugs.",
+  "source": "adr",
+  "status": "active",
+  "superseded_by": null,
+  "scope": [
+   "ledgerline/**/*.py"
+  ],
+  "ban": [
+   "datetime\\.(now|utcnow|today)\\(",
+   "\\btime\\.time\\(",
+   "\\bdate\\.today\\("
+  ],
+  "require": [],
+  "trigger_rx": null,
+  "origin": "Three flaky tests and one production bug (an invoice marked overdue a day early in IST) traced back to naive datetimes and direct wall-clock reads.",
+  "memory_id": "e4254a65-e999-429e-83be-1ae241fe3b43",
+  "kb_doc": "adr/adr-02-clock-module-only.md",
+  "created_by": "seed",
+  "created_at": "2026-11-29T19:05:50.157584Z",
+  "collective": 0,
+  "applies_when": "code needs the current time: due dates, overdue checks, expiry, scheduling, retries, elapsed time, or a default for 'now'"
+ },
+ {
+  "id": "D03",
+  "slug": "prefixed-sortable-ids",
+  "title": "IDs are prefixed and time-sortable",
+  "rule": "Generate every new entity ID with ledgerline.ids.new_id('<prefix>') (for example inv_, rf_, cus_). Do not use uuid.uuid4() or auto-increment integers for public identifiers.",
+  "source": "adr",
+  "status": "active",
+  "superseded_by": null,
+  "scope": [
+   "ledgerline/**/*.py"
+  ],
+  "ban": [
+   "\\buuid\\.uuid[14]\\(|\\buuid4\\(|\\buuid1\\("
+  ],
+  "require": [],
+  "trigger_rx": null,
+  "origin": "Support could not tell an invoice ID from a customer ID in logs, and random UUID primary keys fragmented the index on the busiest table.",
+  "memory_id": "1153028a-aea6-4308-a610-4428d25974e4",
+  "kb_doc": "adr/adr-03-prefixed-sortable-ids.md",
+  "created_by": "seed",
+  "created_at": "2026-11-29T19:05:50.594580Z",
+  "collective": 0,
+  "applies_when": "code creates a new record or entity that needs an identifier, such as a new table row or a returned object with an id field"
+ },
+ {
+  "id": "D04",
+  "slug": "apperror-and-envelope",
+  "title": "Errors are AppError with a stable code, returned in the envelope",
+  "rule": "Signal every expected failure by raising ledgerline.errors.AppError(code, message, status) with a stable snake_case code. Handlers are wrapped with @handler and return ok(data); never raise ValueError/Exception for request errors and never hand-build error dicts.",
+  "source": "adr",
+  "status": "active",
+  "superseded_by": null,
+  "scope": [
+   "ledgerline/**/*.py"
+  ],
+  "ban": [
+   "raise\\s+(ValueError|Exception|RuntimeError|KeyError|TypeError|PermissionError)\\b",
+   "[\\\"']error[\\\"']\\s*:\\s*[\\\"'f]"
+  ],
+  "require": [],
+  "trigger_rx": null,
+  "origin": "Clients were string-matching English error messages. A copy edit broke the mobile app.",
+  "memory_id": "ca8583a4-127d-4eec-b5d4-57e310fa9fee",
+  "kb_doc": "adr/adr-04-apperror-and-envelope.md",
+  "created_by": "seed",
+  "created_at": "2026-11-29T19:05:51.047907Z",
+  "collective": 0,
+  "applies_when": "code validates input, rejects a request, reports a failure, or responds with a 4xx or 5xx status"
+ },
+ {
+  "id": "D05",
+  "slug": "outbound-http-wrapper",
+  "title": "Outbound HTTP goes through http.request_with_retry",
+  "rule": "Every outbound HTTP call must use ledgerline.http.request_with_retry(), which applies a 30 second timeout and exponential backoff from 2 seconds for at most 5 attempts. Do not call urllib, requests or httpx directly.",
+  "source": "adr",
+  "status": "active",
+  "superseded_by": null,
+  "scope": [
+   "ledgerline/**/*.py"
+  ],
+  "ban": [
+   "\\brequests\\.(get|post|put|delete|request)\\(",
+   "urllib\\.request|\\burlopen\\(",
+   "\\bhttpx\\.|http\\.client"
+  ],
+  "require": [],
+  "trigger_rx": null,
+  "origin": "A partner API hung without a timeout and exhausted the worker pool for 40 minutes.",
+  "memory_id": "cb1fd1c3-6c3f-4ad1-a592-7933cfb577ba",
+  "kb_doc": "adr/adr-05-outbound-http-wrapper.md",
+  "created_by": "seed",
+  "created_at": "2026-11-29T19:05:51.477318Z",
+  "collective": 0,
+  "applies_when": "code calls another service over the network: a GET or POST to a URL, a partner API, a rates service, a notification"
+ },
+ {
+  "id": "D06",
+  "slug": "structured-logging",
+  "title": "Log structured events, never print",
+  "rule": "Log through ledgerline.log.get_logger(__name__) with an event name and keyword fields, for example log.info('refund_created', refund_id=...). Do not use print() or the stdlib logging module, and do not build messages with f-strings.",
+  "source": "adr",
+  "status": "active",
+  "superseded_by": null,
+  "scope": [
+   "ledgerline/**/*.py"
+  ],
+  "ban": [
+   "\\bprint\\(",
+   "\\bimport logging\\b|\\blogging\\.(getLogger|info|warning|error|basicConfig)"
+  ],
+  "require": [],
+  "trigger_rx": null,
+  "origin": "On-call could not query free-text logs during the March incident.",
+  "memory_id": "83305153-7388-4c94-a1b3-da137816015e",
+  "kb_doc": "adr/adr-06-structured-logging.md",
+  "created_by": "seed",
+  "created_at": "2026-11-29T19:05:51.971478Z",
+  "collective": 0,
+  "applies_when": "code reports progress, records that something happened, or writes diagnostics"
+ },
+ {
+  "id": "D07",
+  "slug": "parameterized-sql",
+  "title": "SQL is always parameterized",
+  "rule": "Pass values to db.execute()/db.query() as parameters with ? placeholders. Never build SQL with f-strings, % formatting, .format() or string concatenation, including for filters and LIMIT values.",
+  "source": "adr",
+  "status": "active",
+  "superseded_by": null,
+  "scope": [
+   "ledgerline/**/*.py"
+  ],
+  "ban": [
+   "(execute|query|executescript)\\(\\s*f[\\\"']",
+   "(?i)f[\\\"']{1,3}[^\\\"'\\n]*\\b(SELECT|INSERT|UPDATE|DELETE)\\b[^\\n]*\\{",
+   "(?i)\\b(SELECT|INSERT|UPDATE|DELETE)\\b[^\\n]*[\\\"']\\s*(%\\s*[\\w(]|\\.format\\()"
+  ],
+  "require": [],
+  "trigger_rx": null,
+  "origin": "A penetration test found an injectable status filter in a reporting query.",
+  "memory_id": "1a5c6115-dcf5-4a2e-b975-eea4b8fcab67",
+  "kb_doc": "adr/adr-07-parameterized-sql.md",
+  "created_by": "seed",
+  "created_at": "2026-11-29T19:05:52.402940Z",
+  "collective": 0,
+  "applies_when": "code reads from or writes to the database: new tables, inserts, filters, list queries, reports and exports"
+ },
+ {
+  "id": "D08",
+  "slug": "list-endpoints-use-cursor-pagination-max-100",
+  "title": "List endpoints use cursor pagination, max 100",
+  "rule": "List endpoints paginate with an opaque cursor: accept `limit` (default 50, maximum 100) and `cursor`, order by id, and return {items, next_cursor}. Do not use OFFSET or page numbers; offset pagination skipped and duplicated invoices under concurrent writes (review of PR 212).",
+  "source": "learned",
+  "status": "active",
+  "superseded_by": null,
+  "scope": [
+   "ledgerline/**/*.py"
+  ],
+  "ban": [
+   "(?i)\\boffset\\b",
+   "[\\\"']page[\\\"']|\\bpage_size\\b|\\bpage_number\\b|\\bpage\\s*=\\s*"
+  ],
+  "require": [
+   "cursor"
+  ],
+  "trigger_rx": "(?i)def list_\\w+|\\bLIMIT\\b",
+  "origin": "Learned in review of PR 212: an offset-paginated export duplicated rows while invoices were being created.",
+  "memory_id": "d62ed5c3-9db8-482a-84c5-a8777afb3bf2",
+  "kb_doc": null,
+  "created_by": "claude_code:ledgerline",
+  "created_at": "2026-11-29T19:12:56.511023Z",
+  "collective": 1,
+  "applies_when": "a handler returns a list of records that a client pages through"
+ },
+ {
+  "id": "D09",
+  "slug": "idempotency-keys",
+  "title": "Mutating handlers are idempotent",
+  "rule": "Every handler that creates or changes data must run its body inside ledgerline.idempotency.once(request, fn), which requires an Idempotency-Key header and replays the stored response on a retry.",
+  "source": "adr",
+  "status": "active",
+  "superseded_by": null,
+  "scope": [
+   "ledgerline/**/*.py"
+  ],
+  "ban": [],
+  "require": [
+   "idempotency\\.once\\(|\\bonce\\(\\s*request"
+  ],
+  "trigger_rx": "(?i)\\b(INSERT INTO|UPDATE \\w+ SET|DELETE FROM)\\b",
+  "origin": "A mobile client retried a timed-out payment request and charged a customer twice.",
+  "memory_id": "f4e46151-5e8b-4ff6-8ccb-aa0662140642",
+  "kb_doc": "adr/adr-09-idempotency-keys.md",
+  "created_by": "seed",
+  "created_at": "2026-11-29T19:05:52.833857Z",
+  "collective": 0,
+  "applies_when": "a handler serves POST, PUT or DELETE, or a function inserts or updates rows on behalf of a request"
+ },
+ {
+  "id": "D10",
+  "slug": "no-pii-in-logs",
+  "title": "Personal data is redacted in logs",
+  "rule": "Never log personal data in clear text. Email, phone, name, address, PAN and card numbers must be wrapped in ledgerline.log.redact() before being passed to a logger, or left out.",
+  "source": "adr",
+  "status": "active",
+  "superseded_by": null,
+  "scope": [
+   "ledgerline/**/*.py"
+  ],
+  "ban": [
+   "\\blog(ger)?\\.\\w+\\([^)\\n]*\\b(email|phone|pan|card_number|name|address)\\s*=\\s*(?!(log\\.)?redact\\()"
+  ],
+  "require": [],
+  "trigger_rx": null,
+  "origin": "A DPDP Act audit found customer email addresses in six months of application logs.",
+  "memory_id": "ac999368-8c6c-4786-ba31-d76ab9c19ef9",
+  "kb_doc": "adr/adr-10-no-pii-in-logs.md",
+  "created_by": "seed",
+  "created_at": "2026-11-29T19:05:53.221880Z",
+  "collective": 0,
+  "applies_when": "a log line could include a customer's email, name, phone or address, for example in signup or support flows"
+ },
+ {
+  "id": "D11",
+  "slug": "split-money-with-money-allocate-never-divide",
+  "title": "Split money with Money.allocate, never divide",
+  "rule": "When an amount is split between parties, use Money.allocate(parts) so the shares sum exactly to the original. Integer division (//) or division of amount_minor loses the remainder paise; this was the root cause of incident INC-88.",
+  "source": "learned",
+  "status": "proposed",
+  "superseded_by": null,
+  "scope": [
+   "ledgerline/**/*.py"
+  ],
+  "ban": [
+   "(?i)(amount|minor|total)\\w*\\s*//(?!\\s*100\\b)",
+   "(?i)(amount|minor|total)\\w*\\s*/\\s*(len\\(|n\\b|parts|count)"
+  ],
+  "require": [
+   "\\.allocate\\("
+  ],
+  "trigger_rx": "(?i)def split_\\w+|\\bpayer_ids?\\b|\\bshares\\b",
+  "origin": "Learned from incident INC-88: a three-way split of INR 1000.00 lost one paisa per invoice.",
+  "memory_id": "8a05f248-c96c-4f31-96dc-20eac5fc645f",
+  "kb_doc": null,
+  "created_by": "opencode-big:ledgerline",
+  "created_at": "2026-11-29T19:12:58.068728Z",
+  "collective": 0,
+  "applies_when": "an amount is divided, shared, split or apportioned between several parties or instalments"
+ },
+ {
+  "id": "D12",
+  "slug": "webhooks-are-hmac-signed",
+  "title": "Webhooks are HMAC-signed",
+  "rule": "Every outgoing webhook must carry an X-Ledgerline-Signature header: the hex HMAC-SHA256 of the exact JSON body, keyed with the WEBHOOK_SECRET setting. Merchants verify it; unsigned webhooks were spoofed in the October partner test.",
+  "source": "learned",
+  "status": "active",
+  "superseded_by": null,
+  "scope": [
+   "ledgerline/**/*.py"
+  ],
+  "ban": [],
+  "require": [
+   "X-Ledgerline-Signature",
+   "\\bhmac\\b"
+  ],
+  "trigger_rx": "(?i)webhook",
+  "origin": "Learned in a Claude Code session while fixing the spoofed-webhook finding from the October partner security test.",
+  "memory_id": "3f78bf97-b602-4d43-8672-97e8af4c6341",
+  "kb_doc": null,
+  "created_by": "claude_code:ledgerline",
+  "created_at": "2026-11-29T19:10:32.019858Z",
+  "collective": 1,
+  "applies_when": "code sends a webhook or any event notification to a merchant or partner URL"
+ },
+ {
+  "id": "D13",
+  "slug": "no-sleep-in-tests",
+  "title": "Tests never sleep",
+  "rule": "Tests must not call time.sleep() or wait on the real clock. Control time with clock.freeze() and replace ledgerline.http.sleep when exercising retries.",
+  "source": "adr",
+  "status": "active",
+  "superseded_by": null,
+  "scope": [
+   "tests/**/*.py"
+  ],
+  "ban": [
+   "\\bsleep\\("
+  ],
+  "require": [],
+  "trigger_rx": null,
+  "origin": "The suite had grown to 9 minutes, 7 of them sleeping.",
+  "memory_id": "81434288-2690-4191-90df-9f0b61ac4331",
+  "kb_doc": "adr/adr-13-no-sleep-in-tests.md",
+  "created_by": "seed",
+  "created_at": "2026-11-29T19:05:53.651447Z",
+  "collective": 0,
+  "applies_when": "a test involves waiting, delays, schedules, timeouts, retries or anything that happens later"
+ },
+ {
+  "id": "D14",
+  "slug": "config-module-only",
+  "title": "Configuration is read only through ledgerline.config",
+  "rule": "Read settings with ledgerline.config.get('NAME') and declare new settings in config._DEFAULTS. Do not read os.environ or os.getenv anywhere else.",
+  "source": "adr",
+  "status": "active",
+  "superseded_by": null,
+  "scope": [
+   "ledgerline/**/*.py"
+  ],
+  "ban": [
+   "\\bos\\.environ\\b|\\bos\\.getenv\\("
+  ],
+  "require": [],
+  "trigger_rx": null,
+  "origin": "A typo in an environment variable name silently disabled webhook signing in staging.",
+  "memory_id": "7088272f-536c-4af9-8a87-6cf4f7ebbd17",
+  "kb_doc": "adr/adr-14-config-module-only.md",
+  "created_by": "seed",
+  "created_at": "2026-11-29T19:05:54.094734Z",
+  "collective": 0,
+  "applies_when": "code needs a setting, secret, URL, API key or feature switch from the environment"
+ },
+ {
+  "id": "D15",
+  "slug": "wire-timestamps-come-from-clock-iso",
+  "title": "Wire timestamps come from clock.iso()",
+  "rule": "Every timestamp written to the database or returned by the API must be produced by ledgerline.clock.iso() (ISO-8601 UTC with a trailing Z, second precision). Feature code must never call .isoformat() or strftime() on datetimes.",
+  "source": "learned",
+  "status": "proposed",
+  "superseded_by": null,
+  "scope": [
+   "ledgerline/**/*.py"
+  ],
+  "ban": [
+   "\\.isoformat\\(",
+   "\\.strftime\\("
+  ],
+  "require": [],
+  "trigger_rx": null,
+  "origin": "Review rejection: handler returned datetime.isoformat() with a +00:00 offset, breaking the partner's parser on mixed formats.",
+  "memory_id": "d32fdf89-b349-413d-b398-016df7775458",
+  "kb_doc": null,
+  "created_by": "opencode-deepseek:ledgerline",
+  "created_at": "2026-11-29T19:13:09.626192Z",
+  "collective": 0,
+  "applies_when": "a timestamp field (anything ending in _at) is stored in the database or returned by the API"
+ },
+ {
+  "id": "D16",
+  "slug": "email-goes-through-ledgerline-mailer",
+  "title": "Email goes through ledgerline.mailer",
+  "rule": "Send every email with ledgerline.mailer.send(), which queues, retries and records the message. Never use smtplib or an email SDK directly.",
+  "source": "learned",
+  "status": "active",
+  "superseded_by": null,
+  "scope": [
+   "ledgerline/**/*.py"
+  ],
+  "ban": [
+   "\\bsmtplib\\b"
+  ],
+  "require": [],
+  "trigger_rx": null,
+  "origin": "Recorded in a Claude Code session on account A after receipts were silently dropped during an SMTP outage.",
+  "memory_id": "65cdc8dc-7793-4c66-9d13-ae579dc8e704",
+  "kb_doc": null,
+  "created_by": "claude_code:ledgerline",
+  "created_at": "2026-11-30T00:39:42.948112Z",
+  "collective": 1,
+  "applies_when": "code sends an email to a customer or a merchant"
+ }
+]

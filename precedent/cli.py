@@ -229,6 +229,19 @@ def cmd_tidy(p: Precedent, args) -> int:
     return 0
 
 
+def cmd_ledger(p: Precedent, args) -> int:
+    path = Path(args.file)
+    if args.action == "export":
+        rows = p.ledger.export_decisions()
+        path.write_text(json.dumps(rows, indent=1, default=str) + "\n", encoding="utf-8",
+                        newline="\n")
+        print(f"exported {len(rows)} decisions from {p.ledger.backend} to {path}")
+    else:
+        n = p.ledger.import_decisions(json.loads(path.read_text(encoding="utf-8")))
+        print(f"imported {n} decisions into {p.ledger.backend}")
+    return 0
+
+
 def cmd_stats(p: Precedent, args) -> int:
     s = p.stats()
     lines = [f"ledger: {s['ledger_backend']}",
@@ -319,6 +332,11 @@ def parser() -> argparse.ArgumentParser:
     s = sub.add_parser("tidy")
     s.add_argument("--dry-run", action="store_true")
     s.set_defaults(fn=cmd_tidy)
+
+    s = sub.add_parser("ledger", help="snapshot the decisions for CI, or load a snapshot")
+    s.add_argument("action", choices=["export", "import"])
+    s.add_argument("file")
+    s.set_defaults(fn=cmd_ledger)
 
     sub.add_parser("stats").set_defaults(fn=cmd_stats)
 

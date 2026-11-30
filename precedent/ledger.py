@@ -208,6 +208,17 @@ class Ledger:
         else:
             self.execute("UPDATE decisions SET status = ? WHERE id = ?", (status, decision_id))
 
+    def export_decisions(self) -> list[dict]:
+        """Every decision row, for a snapshot that CI can load without database access."""
+        return self.execute("SELECT * FROM decisions ORDER BY id")
+
+    def import_decisions(self, rows: list[dict]) -> int:
+        """Replace the decisions table with a snapshot (used with the SQLite ledger in CI)."""
+        self.execute("DELETE FROM decisions")
+        for r in rows:
+            self.insert("decisions", r)
+        return len(rows)
+
     def lexical(self, text: str, limit: int = 3) -> list[dict]:
         """Decisions whose wording matches ``text``, best first.
 

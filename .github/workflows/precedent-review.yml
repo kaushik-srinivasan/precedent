@@ -1,11 +1,18 @@
 # Review every pull request against the team's Meko datapack.
 #
-# Repository secrets: MEKO_API_KEY, MEKO_DATAPACK_ID, and for the Postgres ledger
-# AMP_HOST, AMP_PORT, AMP_USER, AMP_PASSWORD (omit the AMP_* secrets to fall back to SQLite,
-# which only makes sense for a trial). The AMP endpoint must allow the runner's address.
+# Repository secrets:
+#   MEKO_API_KEY, MEKO_DATAPACK_ID   a member's key for the team datapack (a Contributor is enough)
+#   AMP_HOST, AMP_PORT, AMP_USER, AMP_PASSWORD   optional: the ledger in the datapack's Postgres
 #
-# The job fails when a change breaks a team decision. The report is stored in Meko as an
-# artifact and posted to the job summary; findings land in the ledger with the PR author.
+# A Meko AMP endpoint only accepts listed addresses, and hosted runners have none you can
+# list. So when the AMP_* secrets are absent the job loads `precedent-ledger.json`, a snapshot
+# of the decisions written by `precedent ledger export precedent-ledger.json`, into a local
+# SQLite ledger. Retrieval, the decision trace and the stored report still go to Meko.
+#
+# In this repository the governed code is the demo project under demo/ledgerline, so the
+# review compares that directory. In your own repository, compare the repository root.
+#
+# The job fails when a change breaks a team decision.
 name: precedent-review
 
 on:
@@ -14,6 +21,9 @@ on:
 
 permissions:
   contents: read
+
+env:
+  PROJECT_DIR: demo/ledgerline
 
 jobs:
   review:
@@ -42,12 +52,14 @@ jobs:
           AMP_USER: ${{ secrets.AMP_USER }}
           AMP_PASSWORD: ${{ secrets.AMP_PASSWORD }}
           PRECEDENT_AGENT_ID: "ci:${{ github.event.repository.name }}"
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           set -o pipefail
+          if [ -z "$AMP_HOST" ]; then precedent ledger import precedent-ledger.json; fi
           precedent review \
-            --base "$RUNNER_TEMP/base" --head "$GITHUB_WORKSPACE" \
-            --ref "PR-${{ github.event.pull_request.number }}" \
-            --author "${{ github.event.pull_request.user.login }}" \
+            --base "$RUNNER_TEMP/base/$PROJECT_DIR" --head "$GITHUB_WORKSPACE/$PROJECT_DIR" \
+            --ref "PR-$PR_NUMBER" --author "$PR_AUTHOR" \
             --strict | tee "$RUNNER_TEMP/precedent-review.md"
 
       - name: Publish the report

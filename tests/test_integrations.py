@@ -94,3 +94,11 @@ def test_cli_offline_end_to_end(tmp_path, monkeypatch, capsys):
     assert cli.main(["--offline", "stats"]) == 0
     assert cli.main(["--offline", "doctor"]) == 0
     assert "sqlite" in capsys.readouterr().out
+
+
+def test_ledger_snapshot_roundtrip(p, tmp_path):
+    rows = p.ledger.export_decisions()
+    other = Ledger(":memory:")
+    assert other.import_decisions(json.loads(json.dumps(rows, default=str))) == len(rows) == 11
+    d = other.decision("D05")
+    assert d["ban"] and d["scope"] == ["ledgerline/**/*.py"] and d["status"] == "active"
