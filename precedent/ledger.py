@@ -77,6 +77,8 @@ class Ledger:
                 cur.execute(f"SET search_path TO {schema}")
                 cur.close()
         else:
+            if dsn != ":memory:":
+                os.makedirs(os.path.dirname(os.path.abspath(dsn)), exist_ok=True)
             self._conn = sqlite3.connect(dsn)
             self._conn.isolation_level = None
         for stmt in SCHEMA:
