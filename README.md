@@ -13,6 +13,7 @@ agent from it, and reviews every change against it.
 - **A real pull request, blocked for following a reversed rule, then fixed and merged:**
   [pull request #3](https://github.com/kaushik-srinivasan/precedent/pull/3)
 - **Run it live on your own Meko datapack, about a minute:** `python -m demo.live`
+  ([a live run on GitHub Actions](https://github.com/kaushik-srinivasan/precedent/actions/runs/46483511652))
 - **Any decision explained in plain words:** https://kaushik-srinivasan.github.io/precedent/explain.html
 - **Every blocked change with its whole trail:** https://kaushik-srinivasan.github.io/precedent/trace.html
 - **Results dashboard:** https://kaushik-srinivasan.github.io/precedent/dashboard.html
