@@ -31,6 +31,7 @@ class AgentResult:
     ok: bool = True
     error: str = ""
     tool_calls: list[str] = field(default_factory=list)
+    session_id: str = ""           # the agent's own id for the session, to continue it later
 
     @property
     def prompt_tokens(self) -> int:
@@ -52,14 +53,22 @@ def find_opencode() -> str | None:
 
 
 def run_opencode(prompt: str, cwd: str | Path, model: str, timeout: int = 900,
-                 env: dict | None = None) -> AgentResult:
-    """Run one OpenCode session to completion and parse its JSON event stream."""
+                 env: dict | None = None, session: str | None = None) -> AgentResult:
+    """Run one OpenCode session to completion and parse its JSON event stream.
+
+    Every event of ``opencode run --format json`` carries the ``sessionID``; it is returned
+    as ``session_id``. Pass it back as ``session`` to send a later message to the SAME
+    session (``opencode run --session ID``), which keeps the earlier turns in context.
+    """
     res = AgentResult(agent="opencode", model=model)
     exe = find_opencode()
     if not exe:
         res.ok, res.error = False, "opencode not found (set OPENCODE_BIN)"
         return res
-    cmd = [exe, "run", "--model", model, "--format", "json", "--auto", "--dir", str(cwd), prompt]
+    cmd = [exe, "run", "--model", model, "--format", "json", "--auto", "--dir", str(cwd)]
+    if session:
+        cmd += ["--session", session]
+    cmd.append(prompt)
     t0 = time.perf_counter()
     try:
         proc = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, encoding="utf-8",
@@ -90,6 +99,8 @@ def parse_opencode_events(stream: str, res: AgentResult) -> AgentResult:
             continue
         part = ev.get("part") or {}
         kind = ev.get("type")
+        if not res.session_id:
+            res.session_id = str(ev.get("sessionID") or part.get("sessionID") or "")
         if kind == "text":
             texts.append(part.get("text", ""))
         elif kind == "tool_use":
@@ -157,7 +168,11 @@ RUNNERS = {"opencode": run_opencode, "claude-code": run_claude_code}
 
 
 def run_agent(agent: str, prompt: str, cwd: str | Path, model: str, timeout: int = 900,
-              env: dict | None = None) -> AgentResult:
+              env: dict | None = None, session: str | None = None) -> AgentResult:
     if agent not in RUNNERS:
         raise ValueError(f"unknown agent {agent!r}; choose from {sorted(RUNNERS)}")
+    if session:
+        if agent != "opencode":
+            raise ValueError("continuing a session is only wired up for opencode")
+        return run_opencode(prompt, cwd, model, timeout=timeout, env=env, session=session)
     return RUNNERS[agent](prompt, cwd, model, timeout=timeout, env=env)

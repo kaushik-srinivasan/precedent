@@ -130,6 +130,12 @@
        "event": "superseded",
        "by": "maintainer",
        "detail": "superseded by K02"
+      },
+      {
+       "when": "2026-11-30T20:48",
+       "event": "recalled",
+       "by": "precedent",
+       "detail": ""
       }
      ]
     },

@@ -187,6 +187,7 @@ token figures are the agents' own. Context sizes use {esc(s.get('token_method') 
 <p class="lead"><a href="./"><b>Try a ticket yourself</b>, nothing to install.</a></p>
 <p class="lead"><a href="trace.html"><b>Why was a change blocked?</b> Pick any blocked change and see the decision, its
 source, what replaced it and the Meko trace.</a></p>
+<p class="lead"><a href="recall.html">What happened when a rule changed (the receipt)</a></p>
 <div class="tiles">{tile_html}</div>
 <h2>Benchmark</h2><div class="grid">{charts}</div>
 <h2>Which decisions get broken</h2>
