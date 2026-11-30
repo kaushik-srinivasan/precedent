@@ -1,6 +1,6 @@
-# Pre-registration: reversed decisions and scale
+# Pre-registration: reversed decisions, scale and a real project's history
 
-Written and pushed on 30 November 2026, before any run of either experiment below. The
+Written and pushed on 30 November 2026, before any run of Experiments 1 and 2. Experiment 3 was added in a later commit the same day, before any of its data was collected. The
 tickets, contexts, checks and analysis are fixed here and in `bench/stale.py` and
 `bench/scale.py` as committed with this file. Anything done differently afterwards is listed
 under "Deviations" at the end, with the reason.
@@ -94,6 +94,63 @@ reported at each size next to the rules-file figures.
 
 Violations by agents are not measured at scale: 4 sizes x 3 arms x 20 tickets is beyond what
 the free model tiers allow before the deadline. That is a limit of this experiment.
+
+## Experiment 3: a real project's own history (registered 30 November 2026)
+
+Registered before any pull request was listed or any diff downloaded. At the time of writing
+only the project's ADR folder and the commit dates of its ADR files have been read.
+
+**Question.** On a real project with a real reversed decision, how often would Precedent's
+review have flagged a merged pull request that broke a decision in force on the day it was
+merged, and what would a rules file that was not updated after the reversal have done with
+the same pull requests?
+
+**Material.** [backstage/backstage](https://github.com/backstage/backstage) keeps fifteen
+ADRs in `docs/architecture-decisions`. ADR013 (December 2021: backend packages should use
+`node-fetch`) was superseded by ADR014 (first committed 29 November 2024: Node.js code should
+use the native `fetch`). Seven of the fifteen ADRs can be checked on a diff with a regular
+expression: ADR003 (no default exports), ADR006 (no `React.FC`), ADR007 (mock HTTP with msw,
+not by replacing `fetch`), ADR010 (Luxon, not another date library), ADR012 (`toLocaleString`
+presets, not `toFormat`, in UI code), ADR013 and ADR014. The other eight (catalog formats,
+package layout, naming of options) are not checked. The patterns, scopes and exclusions are in
+`bench/history.py` as committed with this section and will not be edited after the first
+pull request is listed; a wrong pattern is reported as a wrong pattern.
+
+**Sample.** Pull requests merged into `master` from 1 June 2024 to 30 November 2025 (six
+months before the reversal, twelve after), excluding bot authors and "Version Packages"
+release pull requests, and keeping those whose number is divisible by 4. Diffs larger than
+1 MB are skipped and counted. Only added lines of `.ts` and `.tsx` files are examined.
+
+**Replay.** Pull requests are processed in merge order. Before the merge time of the pull
+request that added ADR014, the ledger holds ADR013 as active; from that time ADR013 is
+superseded and ADR014 is active. The comparison arm is a rules file frozen the day before the
+reversal (the same checks, with ADR013 and without ADR014) and never updated.
+
+**Outcomes.**
+
+1. Primary: among pull requests merged after the reversal, the number that add a `node-fetch`
+   import, which breaks ADR014. Precedent flags these; the frozen rules file cannot, because
+   its rule prescribes `node-fetch`. This difference is by construction, so the open question
+   is only how often it happens. Zero is a possible answer (the project may enforce the new
+   rule with a linter) and will be reported as zero.
+2. Secondary: pull requests flagged per decision, before and after the reversal; and how
+   many pull requests added a `node-fetch` import before the reversal, when that was the rule.
+3. Precision: every flagged finding (or, above 80 findings, a random 80 chosen with seed 0)
+   is read and classified as a real break of the decision, an exception the ADR allows, or a
+   wrong pattern. The flagged pull requests were all merged by the project's maintainers, so a
+   low share of real breaks is likely and counts against the usefulness of regular-expression
+   checks on a real project.
+4. Retrieval: for up to 40 post-reversal pull requests that add an HTTP call, a Precedent
+   brief is requested on Meko with the pull request's title as the task, after the reversal has
+   been recorded with `precedent supersede`. Reported: how many briefs contain ADR014, and how
+   many contain the stale ADR013 (expected: none).
+5. Up to 60 flagged pull requests are also reviewed with `precedent review` on a Meko datapack
+   (`precedent-backstage`), in merge order with the supersession recorded at the right point,
+   so that each has a stored trace and report.
+
+**What this cannot show.** No coding agent takes part, the pull requests were written by
+people, and a team that regenerates its rules file on every ADR change would get the same
+answers as Precedent. The measure is what staleness costs on one real reversal in one project.
 
 ## Deviations
 

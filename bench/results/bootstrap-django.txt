@@ -1,0 +1,71 @@
+23 candidate decisions in ./django: 0 from ADRs, 21 from contributor documents, 2 from review comments
+  [guide  proposed  ] All files should be formatted using the black auto-formatter
+      All files should be formatted using the black auto-formatter.
+      from docs/coding-style.txt, line 38
+  [guide  proposed  ] We recommend using a text editor with EditorConfig_ support
+      We recommend using a text editor with `EditorConfig`_ support to avoid indentation and whitespace issues.
+      from docs/coding-style.txt, line 41
+  [guide  proposed  ] Note that our .flake8 file excludes some errors that
+      Note that our `.flake8` file excludes some errors that we don't consider as gross violations.
+      from docs/coding-style.txt, line 48
+  [guide  proposed  ] Documentation, comments, and docstrings should be wrapped at 79
+      Documentation, comments, and docstrings should be wrapped at 79 characters.
+      from docs/coding-style.txt, line 53
+  [guide  proposed  ] f-strings should not be used for any string that
+      f-strings should not be used for any string that may require translation, including error and logging messages
+      from docs/coding-style.txt, line 82
+  [guide  proposed  ] Don't waste time doing unrelated refactoring of existing code
+      Don't waste time doing unrelated refactoring of existing code to adjust the formatting method.
+      from docs/coding-style.txt, line 86
+  [guide  proposed  ] Avoid use of "we" in comments, e.g
+      Avoid use of "we" in comments, e.g.
+      from docs/coding-style.txt, line 89
+  [guide  proposed  ] "Loop over" rather than "We loop over"
+      "Loop over" rather than "We loop over".
+      from docs/coding-style.txt, line 89
+  [guide  proposed  ] In tests, use django.test.SimpleTestCase.assertRaisesMessage and
+      In tests, use django.test.SimpleTestCase.assertRaisesMessage and django.test.SimpleTestCase.assertWarnsMessage
+      from docs/coding-style.txt, line 99
+  [guide  proposed  ] Use assertIs(…, True/False) for testing boolean values, rather t
+      Use assertIs(…, True/False) for testing boolean values, rather than unittest.TestCase.assertTrue and unittest.
+      from docs/coding-style.txt, line 107
+  [guide  proposed  ] Don't include preambles such as "Tests that" or "Ensures
+      Don't include preambles such as "Tests that" or "Ensures that".
+      from docs/coding-style.txt, line 112
+  [guide  proposed  ] This runs isort recursively from your current directory, modifyi
+      This runs `isort` recursively from your current directory, modifying any files that don't conform to the guide
+      from docs/coding-style.txt, line 143
+  [guide  proposed  ] Avoid multi-dot relative imports
+      Avoid multi-dot relative imports.
+      from docs/coding-style.txt, line 149
+  [guide  proposed  ] {% extends %} should be the first non-comment line
+      `{% extends %}` should be the first non-comment line.
+      from docs/coding-style.txt, line 220
+  [guide  proposed  ] Within a template using {% extends %}, avoid indenting
+      Within a template using `{% extends %}`, avoid indenting top-level `{% block %}` tags.
+      from docs/coding-style.txt, line 342
+  [guide  proposed  ] In Django views, the first parameter in a view
+      In Django views, the first parameter in a view function should be called `request`.
+      from docs/coding-style.txt, line 365
+  [guide  proposed  ] Field names should be all lowercase, using underscores instead
+      Field names should be all lowercase, using underscores instead of camelCase.
+      from docs/coding-style.txt, line 379
+  [guide  proposed  ] The class Meta should appear after the fields are
+      The `class Meta` should appear *after* the fields are defined, with a single blank line separating the fields 
+      from docs/coding-style.txt, line 394
+  [guide  proposed  ] Modules should not in general use settings stored in
+      Modules should not in general use settings stored in `django.conf.settings` at the top level (i.e. evaluated w
+      from docs/coding-style.txt, line 448
+  [guide  proposed  ] Instead of the above code, a level of laziness
+      Instead of the above code, a level of laziness or indirection must be used, such as `django.utils.functional.L
+      from docs/coding-style.txt, line 477
+  [guide  proposed  ] Please don't put your name in the code you
+      Please don't put your name in the code you contribute.
+      from docs/coding-style.txt, line 498
+  [review proposed  ] Only strings over 4000 characters become LOBs, plus the
+      Only strings over 4000 characters become LOBs, plus the GIS adapter, which always sets CLOB.
+      from Review comment on django/db/backends/oracle/base.py: https://github.com/django/django/pull/22321#discussion_r4669372468
+  [review proposed  ] bytes never become a BLOB, so NCLOB and BLOB
+      `bytes` never become a BLOB, so NCLOB and BLOB need a param that sets `input_size` itself.
+      from Review comment on django/db/backends/oracle/base.py: https://github.com/django/django/pull/22321#discussion_r4669372468
+nothing written; add --apply to record these as decisions (guide and review rules are recorded as proposals for a maintainer to promote)

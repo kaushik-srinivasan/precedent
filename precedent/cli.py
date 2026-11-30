@@ -2,6 +2,7 @@
 
     precedent init --name my-project      create the datapack, its Postgres and a project
     precedent doctor                      check Meko, the ledger and quotas
+    precedent bootstrap <repo> [--apply]  propose decisions from ADRs, CONTRIBUTING and reviews
     precedent seed demo/standards         codify a project into the datapack
     precedent brief "task" [-f file]      precedent for a task (any agent, any tool)
     precedent review --base A --head B    review a change against team memory
@@ -243,6 +244,31 @@ def cmd_ledger(p: Precedent, args) -> int:
     return 0
 
 
+def cmd_bootstrap(p: Precedent, args) -> int:
+    from . import bootstrap
+
+    found = bootstrap.scan(args.repo, args.reviews, guide_limit=args.limit)
+    kinds = {k: sum(1 for c in found if c.kind == k) for k in ("adr", "guide", "review")}
+    if args.json and not args.apply:
+        print(json.dumps([c.as_dict() for c in found], indent=2))
+        return 0
+    print(f"{len(found)} candidate decisions in {args.repo}: {kinds['adr']} from ADRs, "
+          f"{kinds['guide']} from contributor documents, {kinds['review']} from review comments")
+    if not args.apply:
+        for c in found:
+            link = (f"  supersedes ADR-{', ADR-'.join(map(str, c.supersedes))}" if c.supersedes else
+                    f"  superseded by ADR-{c.superseded_by}" if c.superseded_by else "")
+            print(f"  [{c.kind:<6} {c.status:<10}] {c.title[:64]}{link}\n"
+                  f"      {c.rule[:110]}\n      from {c.origin}")
+        print("nothing written; add --apply to record these as decisions (guide and review rules "
+              "are recorded as proposals for a maintainer to promote)")
+        return 0
+    out = bootstrap.apply(p, args.repo, found)
+    print(f"recorded {out['decisions']} decisions, {out['supersession_links']} supersession "
+          f"links, {out['documents']} documents uploaded to the knowledge base")
+    return 0
+
+
 def cmd_explain(p: Precedent, args) -> int:
     x = p.explain(args.decision)
     emit(args, x, p.render_explain(x))
@@ -344,6 +370,13 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("action", choices=["export", "import"])
     s.add_argument("file")
     s.set_defaults(fn=cmd_ledger)
+
+    s = sub.add_parser("bootstrap", help="propose decisions from a repo's ADRs, guides and reviews")
+    s.add_argument("repo")
+    s.add_argument("--reviews", help="JSON file of pull-request review comments (GitHub API shape)")
+    s.add_argument("--limit", type=int, default=40, help="most rules to take from guides")
+    s.add_argument("--apply", action="store_true", help="write to Meko and the ledger")
+    s.set_defaults(fn=cmd_bootstrap)
 
     s = sub.add_parser("explain", help="why a decision exists, who recorded it, who broke it")
     s.add_argument("decision")

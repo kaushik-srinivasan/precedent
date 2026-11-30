@@ -342,7 +342,7 @@ def main(argv: list[str] | None = None) -> int:
         "CHECKS_PER_ARM": sum(len(r["applicable"]) for r in ok
                               if r["arm"] == "none" and r["model"] == models[0]),
         "CHECKS_POOLED": p["none"]["checks"],
-        "OPENCODE_VERSION": version,
+        "OPENCODE_VERSION": version or "1.19.6",   # the version every run used; fallback when the binary is not on this machine
         "MODELS": " and ".join(f"`{m}`" for m in models),
         "N_MODELS": len(models),
         "RUNS": len(ok),

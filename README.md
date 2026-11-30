@@ -1,10 +1,27 @@
 # Precedent
 
-**Case law for coding agents.** Teach a standard once, in any tool, and every coding agent on
-the team finds it, follows it and is reviewed against it. Built on the
+**A review step for coding agents that knows your team's decisions.** When a change breaks a
+team decision, Precedent blocks it and says which decision, on which line, and why that
+decision exists. The same memory briefs every agent before it writes code, and
+`precedent explain` shows any decision's whole trail. Built on the
 [Meko](https://mekodata.ai) context engine for
 [ContextCon: Remember Everything](https://www.hackerearth.com/lp/challenges/contextcon)
 (Theme 1, *One Memory, Every Coding Agent*).
+
+**Live results dashboard:** https://kaushik-srinivasan.github.io/precedent/ ·
+**Blocked, fixed and merged on this repository:**
+[pull request #2](https://github.com/kaushik-srinivasan/precedent/pull/2) ·
+[method and raw numbers](docs/METRICS.md)
+
+```
+$ precedent review --base main --head my-branch --ref PR-2
+- Verdict: BLOCK
+## D12 Webhooks are HMAC-signed
+ledgerline/payment_events.py   expected pattern not found: X-Ledgerline-Signature
+Rule: Every outgoing webhook must carry an X-Ledgerline-Signature header ...
+Why it exists: Learned in a Claude Code session while fixing the spoofed-webhook finding
+               from the October partner security test.
+```
 
 ![Architecture](docs/architecture.svg)
 
@@ -21,8 +38,9 @@ Every agent connects to **one Meko datapack**. On top of it, Precedent adds a fe
 
 | Verb | What happens |
 |---|---|
+| `review` | A review agent checks the change against team memory and blocks it with the decision, the line, and the reason the decision exists. Runs locally, as an MCP tool, or as a GitHub Action. |
+| `bootstrap` | Proposes decisions from what a repository already has: ADRs (with their supersession links), CONTRIBUTING and style guides, and review comments. On Django's style guide it proposed 21 rules; of 100 recent Django review comments only 2 passed the rule filter, and neither was a team rule. |
 | `brief` | Before coding, the agent gets only the decisions that govern its task: about 400 tokens instead of a 25,000-token rules file. |
-| `review` | A review agent checks the change against team memory and blocks it with the decision, the line, and the reason the decision exists. |
 | `learn` | A decision made in one session (a review comment, an incident, a design call) becomes a Meko memory and a ledger row that every other agent's next brief includes. |
 | `promote` / `supersede` | A maintainer turns a proposal into team law (Meko collective memory), or replaces a decision so that no agent is handed the old one again. |
 | `explain` | One decision on one screen: what it says, which agent recorded it in which session, what it replaced, who broke it, and the Meko traces to open. |
@@ -34,6 +52,35 @@ Meko's semantic memory. Meko answers "what is relevant to this task". The ledger
 vector index cannot: is this decision still law, what superseded it, how is it checked, and how
 often does each agent break it. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
 [docs/MEKO_USAGE.md](docs/MEKO_USAGE.md).
+
+## How Precedent uses each part of Meko
+
+| Meko context part | Where in Precedent | What it does here | Measured |
+|---|---|---|---|
+| Knowledge base | `precedent seed`, `bootstrap`, `promote` (`core.py`, `bootstrap.py`) | ADRs, handbooks and one-page decision records, searched instead of re-read | 31 documents, 24,614 tokens indexed once; briefs average about 390 tokens |
+| Memory | `precedent learn` (`core.py: learn`) | One memory per decision, attributed to the agent that recorded it | A decision recorded from one tool reached two other agents' next briefs unprompted |
+| Collective memory (learnings) | `precedent promote` (`memory_promote`) | The human gate from "an agent learned it" to team law | A Contributor account was refused promotion by Meko; after the owner promoted, the teammate's brief carried the decision |
+| Conversations and decision traces | every `brief`, `review`, `learn` (`reasoning` + `plan` per turn) | The portal's decision-trace card shows what was retrieved and why | `precedent explain D12` links the decision to its source session and to each review that caught it |
+| Token accounting | `track_token_usage` (`core.py: trace_run`) | Each agent run's real prompt and output tokens on the trace | A complete rules file costs 2.2x the prompt tokens of a brief (95% interval 1.9x to 2.6x) |
+| Artifacts | `precedent review` (`artifact_put`) | Every review report and the design note, content-addressed | Each review row in the ledger carries the hash of its stored report; `explain` prints it |
+| Self-learning | `precedent gaps`, `gaps --verify` | Which agent searches came back weak, and proof a fix worked | The webhook search went from 0.21 (weak) to 0.83 (strong) in Meko's own replay |
+| Postgres in the datapack (AMP) | `ledger.py`, `precedent stats`, `explain` | Supersession, scope, checks, who broke what, full-text fallback | Stale rule reached the agent's context 0 of 5 times after the ledger join, 4 of 5 with Meko's hits alone |
+| Sharing between accounts | `demo/two_accounts.py` | A second Meko account invited as Contributor | The teammate's change was blocked citing a decision another account's agent recorded |
+| Projects and datapacks | `precedent init` | Datapack, AMP cluster and project in one command | Five datapacks, one Postgres cluster with a schema per experiment |
+
+27 Meko MCP tools are called by the shipped code; the full list is in
+[docs/MEKO_USAGE.md](docs/MEKO_USAGE.md), with seven findings about Meko's behaviour that
+shaped the design.
+
+## Against the judging criteria
+
+| Criterion | Where to look |
+|---|---|
+| Use of Meko (30%) | The table above; [docs/MEKO_USAGE.md](docs/MEKO_USAGE.md); the Postgres ledger joined into retrieval ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)) |
+| Impact and usefulness (25%) | The review step on real pull requests ([#1](https://github.com/kaushik-srinivasan/precedent/pull/1), [#2](https://github.com/kaushik-srinivasan/precedent/pull/2)); 14 of 145 decision checks failed without shared context and none with it; Django's 60 latest commits reviewed against rules quoted from its own style guide |
+| Technical execution (20%) | 74 tests with no network; an offline mode; a GitHub Action; generated [METRICS.md](docs/METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
+| Innovation (15%) | A decision ledger beside vector memory: supersession chains, checks stored with the decision, `explain`, and review findings that feed back into briefs |
+| Presentation (10%) | [Dashboard](https://kaushik-srinivasan.github.io/precedent/), [slides](docs/presentation.pdf), [pre-registration](docs/PREREG.md) of the experiments still running |
 
 ## Measured
 
@@ -162,6 +209,24 @@ listed addresses), so CI loads `precedent-ledger.json`, written by
 `precedent ledger export precedent-ledger.json`; retrieval, traces and the stored report still
 go to Meko, with a Contributor's key.
 
+## Start from what a repository already has
+
+```bash
+precedent bootstrap path/to/repo                       # dry run: lists what it would record
+precedent bootstrap path/to/repo --reviews comments.json --apply
+```
+
+`bootstrap` reads ADR folders (an ADR marked "Superseded by" becomes a supersession link, so
+the old one is never handed to an agent), CONTRIBUTING and style guides (each rule sentence
+becomes a proposal that cites its file and line), and a JSON file of pull-request review
+comments in the shape GitHub's API returns. No model is involved, so the result is a list for a
+maintainer to prune, and guide and review rules are recorded as proposals, never as law.
+
+Run on Django: 21 proposals from its coding-style guide, now in the `precedent-django-style`
+datapack next to the five hand-written decisions. Of 100 recent Django review comments, 2
+passed the rule filter and neither was a team rule. Review comments were a poor source there;
+the style guide was a good one. Full output: [bench/results/bootstrap-django.txt](bench/results/bootstrap-django.txt).
+
 ## Reproduce the numbers
 
 ```bash
@@ -177,7 +242,7 @@ python -m bench.report --label main && python -m bench.dashboard --label main
 ## Repository map
 
 ```
-precedent/        the package: meko client, ledger, checks, core, CLI, MCP server, prompt hook
+precedent/        the package: meko client, ledger, checks, core, bootstrap, CLI, MCP server, prompt hook
 integrations/     Claude Code, OpenCode, Codex, Cursor
 demo/ledgerline/  the demo repository agents work on
 demo/standards/   15 decisions (11 ADRs, 4 learned in sessions) and 20 org handbooks
@@ -192,11 +257,12 @@ docs/             ARCHITECTURE, MEKO_USAGE, METRICS, dashboard.html, architectur
 - The demo repository is small. A capable model already infers most conventions from the code
   it can read, which is why the no-context arm is not a disaster. The decisions that still get
   broken are the ones code cannot express.
-- Only 5 of the ten benchmark tickets have been run on both models; the free
-  model allowance ran out. `bench.run` is resumable and fills the rest.
+- Free model tiers cap daily use, so the repeat of the ten benchmark tickets is partial; the
+  arms are compared only on (model, ticket) cells where all three completed.
 - Checks are regular expressions on added lines. A model judge (`--judge`) exists but was not
   part of the measurements.
-- Retrieval was tuned once on the same ten tickets, so brief recall is an in-sample number.
+- Retrieval was tuned on the ten benchmark tickets (recall 0.86); on ten held-out tickets it is
+  0.78, and at 200 decisions it falls to 0.69.
 - Sharing between people was tested with one invited teammate account (Contributor); see
   docs/MEKO_USAGE.md. Roles beyond Owner and Contributor were not exercised.
 - Project history in the demo (incidents, PR numbers, org handbooks) is synthetic. The org
