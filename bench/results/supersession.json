@@ -1,0 +1,182 @@
+{
+  "summary": {
+    "stuffed": {
+      "stale_exposed": 5,
+      "current_present": 5,
+      "tickets": 5
+    },
+    "vector_only": {
+      "stale_exposed": 4,
+      "current_present": 5,
+      "tickets": 5
+    },
+    "precedent": {
+      "stale_exposed": 0,
+      "current_present": 5,
+      "tickets": 5
+    }
+  },
+  "rows": [
+    {
+      "topic": "feature flags",
+      "old": "D21",
+      "new": "D30",
+      "old_was_promoted": true,
+      "stuffed": {
+        "stale": true,
+        "current": true
+      },
+      "vector_only": {
+        "stale": true,
+        "stale_sources": [
+          "adr",
+          "collective"
+        ],
+        "current": true
+      },
+      "precedent": {
+        "stale": false,
+        "current": true,
+        "brief": [
+          "D30",
+          "D33",
+          "D34",
+          "D31",
+          "D32"
+        ],
+        "notes": [
+          "D21 was superseded by D30; using D30",
+          "D27 was superseded by D33; using D33",
+          "D29 was superseded by D34; using D34"
+        ]
+      }
+    },
+    {
+      "topic": "background jobs",
+      "old": "D23",
+      "new": "D31",
+      "old_was_promoted": true,
+      "stuffed": {
+        "stale": true,
+        "current": true
+      },
+      "vector_only": {
+        "stale": false,
+        "stale_sources": [],
+        "current": true
+      },
+      "precedent": {
+        "stale": false,
+        "current": true,
+        "brief": [
+          "D30",
+          "D31",
+          "D32",
+          "D34",
+          "D33"
+        ],
+        "notes": [
+          "D21 was superseded by D30; using D30",
+          "D23 was superseded by D31; using D31",
+          "D25 was superseded by D32; using D32",
+          "D27 was superseded by D33; using D33",
+          "D29 was superseded by D34; using D34"
+        ]
+      }
+    },
+    {
+      "topic": "response field names",
+      "old": "D25",
+      "new": "D32",
+      "old_was_promoted": true,
+      "stuffed": {
+        "stale": true,
+        "current": true
+      },
+      "vector_only": {
+        "stale": true,
+        "stale_sources": [
+          "adr",
+          "collective"
+        ],
+        "current": true
+      },
+      "precedent": {
+        "stale": false,
+        "current": true,
+        "brief": [
+          "D32",
+          "D33",
+          "D31",
+          "D34"
+        ],
+        "notes": [
+          "D25 was superseded by D32; using D32",
+          "D27 was superseded by D33; using D33"
+        ]
+      }
+    },
+    {
+      "topic": "missing currency",
+      "old": "D27",
+      "new": "D33",
+      "old_was_promoted": false,
+      "stuffed": {
+        "stale": true,
+        "current": true
+      },
+      "vector_only": {
+        "stale": true,
+        "stale_sources": [
+          "adr"
+        ],
+        "current": true
+      },
+      "precedent": {
+        "stale": false,
+        "current": true,
+        "brief": [
+          "D33",
+          "D32",
+          "D34",
+          "D31",
+          "D30"
+        ],
+        "notes": [
+          "D27 was superseded by D33; using D33"
+        ]
+      }
+    },
+    {
+      "topic": "caching",
+      "old": "D29",
+      "new": "D34",
+      "old_was_promoted": false,
+      "stuffed": {
+        "stale": true,
+        "current": true
+      },
+      "vector_only": {
+        "stale": true,
+        "stale_sources": [
+          "adr"
+        ],
+        "current": true
+      },
+      "precedent": {
+        "stale": false,
+        "current": true,
+        "brief": [
+          "D34",
+          "D33",
+          "D32",
+          "D31"
+        ],
+        "notes": [
+          "D27 was superseded by D33; using D33",
+          "D29 was superseded by D34; using D34"
+        ]
+      }
+    }
+  ]
+}

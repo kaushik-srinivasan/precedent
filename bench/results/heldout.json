@@ -1,0 +1,229 @@
+{
+  "tickets": 10,
+  "recall": 0.78,
+  "precision": 0.334,
+  "full_recall_tickets": 4,
+  "brief_tokens": 382,
+  "rows": [
+    {
+      "id": "H01",
+      "applicable": [
+        "D03",
+        "D04",
+        "D07",
+        "D09",
+        "D15"
+      ],
+      "brief": [
+        "D09",
+        "D05",
+        "D03",
+        "D04",
+        "D15",
+        "D01"
+      ],
+      "recall": 0.8,
+      "precision": 0.667,
+      "missed": [
+        "D07"
+      ],
+      "match_quality": "high",
+      "tokens": 399
+    },
+    {
+      "id": "H02",
+      "applicable": [
+        "D01"
+      ],
+      "brief": [
+        "D01",
+        "D11",
+        "D15",
+        "D07",
+        "D02",
+        "D06"
+      ],
+      "recall": 1.0,
+      "precision": 0.167,
+      "missed": [],
+      "match_quality": "high",
+      "tokens": 402
+    },
+    {
+      "id": "H03",
+      "applicable": [
+        "D02",
+        "D05",
+        "D06",
+        "D07"
+      ],
+      "brief": [
+        "D08",
+        "D05",
+        "D09",
+        "D02",
+        "D10",
+        "D06"
+      ],
+      "recall": 0.75,
+      "precision": 0.5,
+      "missed": [
+        "D07"
+      ],
+      "match_quality": "high",
+      "tokens": 392
+    },
+    {
+      "id": "H04",
+      "applicable": [
+        "D07",
+        "D08"
+      ],
+      "brief": [
+        "D10",
+        "D09",
+        "D05",
+        "D03",
+        "D06",
+        "D07"
+      ],
+      "recall": 0.5,
+      "precision": 0.167,
+      "missed": [
+        "D08"
+      ],
+      "match_quality": "low",
+      "tokens": 364
+    },
+    {
+      "id": "H05",
+      "applicable": [
+        "D01",
+        "D03",
+        "D11"
+      ],
+      "brief": [
+        "D14",
+        "D11",
+        "D07",
+        "D01",
+        "D06",
+        "D03"
+      ],
+      "recall": 1.0,
+      "precision": 0.5,
+      "missed": [],
+      "match_quality": "high",
+      "tokens": 376
+    },
+    {
+      "id": "H06",
+      "applicable": [
+        "D05",
+        "D12",
+        "D15"
+      ],
+      "brief": [
+        "D06",
+        "D14",
+        "D05",
+        "D04",
+        "D03",
+        "D09"
+      ],
+      "recall": 0.333,
+      "precision": 0.167,
+      "missed": [
+        "D12",
+        "D15"
+      ],
+      "match_quality": "high",
+      "tokens": 372
+    },
+    {
+      "id": "H07",
+      "applicable": [
+        "D14"
+      ],
+      "brief": [
+        "D14",
+        "D06",
+        "D15",
+        "D10",
+        "D04",
+        "D03"
+      ],
+      "recall": 1.0,
+      "precision": 0.167,
+      "missed": [],
+      "match_quality": "high",
+      "tokens": 377
+    },
+    {
+      "id": "H08",
+      "applicable": [
+        "D13"
+      ],
+      "brief": [
+        "D05",
+        "D13",
+        "D04",
+        "D09",
+        "D15",
+        "D06"
+      ],
+      "recall": 1.0,
+      "precision": 0.167,
+      "missed": [],
+      "match_quality": "high",
+      "tokens": 380
+    },
+    {
+      "id": "H09",
+      "applicable": [
+        "D04",
+        "D07",
+        "D09",
+        "D10"
+      ],
+      "brief": [
+        "D09",
+        "D10",
+        "D04",
+        "D05",
+        "D03",
+        "D06"
+      ],
+      "recall": 0.75,
+      "precision": 0.5,
+      "missed": [
+        "D07"
+      ],
+      "match_quality": "high",
+      "tokens": 381
+    },
+    {
+      "id": "H10",
+      "applicable": [
+        "D02",
+        "D06",
+        "D07"
+      ],
+      "brief": [
+        "D08",
+        "D14",
+        "D07",
+        "D02",
+        "D04",
+        "D03"
+      ],
+      "recall": 0.667,
+      "precision": 0.333,
+      "missed": [
+        "D06"
+      ],
+      "match_quality": "high",
+      "tokens": 376
+    }
+  ]
+}

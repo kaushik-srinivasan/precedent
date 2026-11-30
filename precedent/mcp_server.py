@@ -1,0 +1,136 @@
+"""Precedent as an MCP server (stdio), for any coding agent.
+
+Exposes four tools on top of the Meko datapack: ``precedent_brief``,
+``precedent_review``, ``precedent_learn`` and ``precedent_stats``. The agent
+identity is taken from ``PRECEDENT_AGENT_ID`` so every trace in Meko shows
+which tool acted.
+
+    claude mcp add precedent -- precedent-mcp
+    # opencode.json: {"mcp": {"precedent": {"type": "local", "command": ["precedent-mcp"]}}}
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from typing import Any
+
+from . import __version__, checks
+
+TOOLS = [
+    {"name": "precedent_brief",
+     "description": "Call BEFORE writing or changing code. Returns the team decisions (with IDs) "
+                    "that govern the task, retrieved from the team's shared Meko memory and "
+                    "checked against the decision ledger so nothing superseded is returned.",
+     "inputSchema": {"type": "object", "required": ["task"], "properties": {
+         "task": {"type": "string", "description": "What you are about to build or change."},
+         "files": {"type": "array", "items": {"type": "string"},
+                   "description": "Paths you expect to touch."}}}},
+    {"name": "precedent_review",
+     "description": "Review a change against team precedent. Give the directory holding the code "
+                    "before the change and the directory holding it after. Returns findings with "
+                    "the decision each one violates and why that decision exists.",
+     "inputSchema": {"type": "object", "required": ["base", "head"], "properties": {
+         "base": {"type": "string"}, "head": {"type": "string"},
+         "ref": {"type": "string", "description": "Name of the change, e.g. PR-42."},
+         "author": {"type": "string", "description": "Agent that wrote the change."}}}},
+    {"name": "precedent_learn",
+     "description": "Record a decision the team just made (from a review comment, an incident or "
+                    "a design discussion) so that every other coding agent follows it. It is "
+                    "stored as proposed until a maintainer promotes it.",
+     "inputSchema": {"type": "object", "required": ["title", "rule"], "properties": {
+         "title": {"type": "string"}, "rule": {"type": "string"},
+         "origin": {"type": "string", "description": "Why: the PR, incident or session."},
+         "when": {"type": "string", "description": "Situations it applies to, starting with "
+                                                   "'code ...', e.g. 'code sends a webhook'."},
+         "scope": {"type": "array", "items": {"type": "string"}},
+         "ban": {"type": "array", "items": {"type": "string"},
+                 "description": "Regexes that must not appear in added code."},
+         "require": {"type": "array", "items": {"type": "string"}},
+         "trigger": {"type": "string"}}}},
+    {"name": "precedent_stats",
+     "description": "Team memory metrics from the Postgres ledger: tokens saved, repeat mistakes "
+                    "per decision, review pass rate per agent.",
+     "inputSchema": {"type": "object", "properties": {}}},
+]
+
+
+def handle_tool(p, name: str, a: dict) -> str:
+    if name == "precedent_brief":
+        b = p.brief(a["task"], files=a.get("files"))
+        return (b.text + f"\n(precedent: {b.tokens} tokens instead of {b.baseline_tokens}; "
+                         f"match {b.match_quality}; trace {b.conversation_id})")
+    if name == "precedent_review":
+        r = p.review(checks.read_tree(a["base"]), checks.read_tree(a["head"]),
+                     a.get("ref") or os.path.basename(a["head"].rstrip("/\\")),
+                     author_agent=a.get("author") or p.agent_id)
+        return r.report + f"\nartifact {r.artifact_hash}"
+    if name == "precedent_learn":
+        d = p.learn(a["title"], a["rule"], scope=a.get("scope"), ban=a.get("ban"),
+                    require=a.get("require"), trigger=a.get("trigger"), origin=a.get("origin", ""),
+                    when=a.get("when", ""))
+        return f"Recorded {d['id']} (proposed): {d['title']}. Every agent's next brief includes it."
+    if name == "precedent_stats":
+        return json.dumps(p.stats(), indent=2, default=str)
+    raise ValueError(f"unknown tool {name}")
+
+
+def serve(p, stdin=sys.stdin, stdout=sys.stdout) -> None:
+    """Speak newline-delimited JSON-RPC 2.0 (the MCP stdio transport)."""
+    def send(msg: dict) -> None:
+        stdout.write(json.dumps(msg) + "\n")
+        stdout.flush()
+
+    for line in stdin:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            req = json.loads(line)
+        except ValueError:
+            continue
+        mid, method = req.get("id"), req.get("method")
+        if mid is None:
+            continue  # a notification
+        result: Any
+        try:
+            if method == "initialize":
+                result = {"protocolVersion": (req.get("params") or {}).get("protocolVersion",
+                                                                          "2025-03-26"),
+                          "capabilities": {"tools": {}},
+                          "serverInfo": {"name": "precedent", "version": __version__}}
+            elif method == "tools/list":
+                result = {"tools": TOOLS}
+            elif method == "tools/call":
+                params = req.get("params") or {}
+                try:
+                    text = handle_tool(p, params.get("name", ""), params.get("arguments") or {})
+                    result = {"content": [{"type": "text", "text": text}]}
+                except Exception as e:  # tool errors go back to the model, not the transport
+                    result = {"content": [{"type": "text", "text": f"precedent error: {e}"}],
+                              "isError": True}
+            elif method == "ping":
+                result = {}
+            else:
+                send({"jsonrpc": "2.0", "id": mid,
+                      "error": {"code": -32601, "message": f"method not found: {method}"}})
+                continue
+            send({"jsonrpc": "2.0", "id": mid, "result": result})
+        except Exception as e:  # pragma: no cover - defensive
+            send({"jsonrpc": "2.0", "id": mid, "error": {"code": -32603, "message": str(e)}})
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Precedent MCP server (stdio)")
+    ap.add_argument("--offline", action="store_true")
+    ap.add_argument("--agent")
+    args = ap.parse_args(argv)
+    from .cli import build
+
+    serve(build(args))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

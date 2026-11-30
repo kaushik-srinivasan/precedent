@@ -1,0 +1,24 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "meko": {
+      "type": "remote",
+      "url": "https://mcp.mekodata.ai/mcp",
+      "enabled": true,
+      "headers": {
+        "Authorization": "Bearer {env:MEKO_API_KEY}",
+        "User-Agent": "meko-mcp-installer/1.0"
+      }
+    },
+    "precedent": {
+      "type": "local",
+      "command": [
+        "precedent-mcp"
+      ],
+      "enabled": true,
+      "environment": {
+        "PRECEDENT_AGENT_ID": "opencode:ledgerline"
+      }
+    }
+  }
+}

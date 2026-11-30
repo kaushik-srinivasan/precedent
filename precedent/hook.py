@@ -1,0 +1,69 @@
+"""Prompt hook: put team precedent in front of the agent automatically.
+
+Claude Code runs ``UserPromptSubmit`` hooks before the model sees a prompt
+and adds whatever the hook prints to the context. This hook asks Precedent
+for a brief and prints it, so the agent follows team decisions without being
+told to look them up. It never blocks a prompt: on any failure it prints
+nothing and exits 0.
+
+settings.json:
+    {"hooks": {"UserPromptSubmit": [{"hooks": [
+        {"type": "command", "command": "precedent-hook"}]}]}}
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+
+CODE_WORDS = re.compile(
+    r"(?i)\b(add|implement|create|build|write|fix|refactor|change|update|endpoint|handler|"
+    r"function|module|test|migrat|api|review|bug|feature)\w*")
+
+
+def wants_brief(prompt: str) -> bool:
+    """Only coding-shaped prompts are worth a context search."""
+    prompt = prompt.strip()
+    if len(prompt) < 25 or prompt.startswith("/"):
+        return False
+    return bool(CODE_WORDS.search(prompt))
+
+
+def run(payload: dict, precedent) -> str:
+    prompt = str(payload.get("prompt") or "")
+    if not wants_brief(prompt):
+        return ""
+    brief = precedent.brief(prompt, title=f"hook: {prompt[:60]}")
+    if not brief.decision_ids:
+        return ""
+    return (brief.text + f"\n(Precedent brief from the team's Meko datapack: "
+                         f"{brief.tokens} tokens, match {brief.match_quality}.)\n")
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--offline", action="store_true")
+    ap.add_argument("--agent", default=os.environ.get("PRECEDENT_AGENT_ID"))
+    args = ap.parse_args(argv)
+    try:
+        payload = json.loads(sys.stdin.read() or "{}")
+        if not args.agent:
+            repo = os.path.basename(str(payload.get("cwd") or os.getcwd()).rstrip("/\\"))
+            args.agent = f"claude_code:{repo}"
+        from .cli import build, save_offline
+
+        p = build(args)
+        out = run(payload, p)
+        save_offline(p)
+        if out:
+            sys.stdout.write(out)
+    except Exception as e:  # a hook must never get in the user's way
+        sys.stderr.write(f"precedent-hook: {e}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

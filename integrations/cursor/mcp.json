@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "meko": {
+      "url": "https://mcp.mekodata.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:MEKO_API_KEY}",
+        "User-Agent": "meko-mcp-installer/1.0"
+      }
+    },
+    "precedent": {
+      "command": "precedent-mcp",
+      "env": {
+        "PRECEDENT_AGENT_ID": "cursor:ledgerline"
+      }
+    }
+  }
+}

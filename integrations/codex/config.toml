@@ -1,0 +1,6 @@
+# ~/.codex/config.toml
+[mcp_servers.precedent]
+command = "precedent-mcp"
+env = { PRECEDENT_AGENT_ID = "codex:ledgerline" }
+
+# Meko itself: npx @yugabytedb/meko-mcp@latest --client codex --url "https://mcp.mekodata.ai/mcp"

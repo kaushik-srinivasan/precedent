@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "precedent"
+version = "0.1.0"
+description = "Case law for coding agents: shared, enforceable team memory on the Meko context engine"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+dependencies = []
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.1"]
+tokens = ["tiktoken>=0.7"]
+dev = ["pytest>=8", "psycopg[binary]>=3.1", "tiktoken>=0.7"]
+
+[project.scripts]
+precedent = "precedent.cli:main"
+precedent-mcp = "precedent.mcp_server:main"
+precedent-hook = "precedent.hook:main"
+
+[tool.setuptools]
+packages = ["precedent"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"

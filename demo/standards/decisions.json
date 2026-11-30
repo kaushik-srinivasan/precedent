@@ -1,0 +1,306 @@
+[
+  {
+    "id": "D01",
+    "slug": "money-integer-minor-units",
+    "source": "adr",
+    "date": "2026-02-03",
+    "title": "Money is integer minor units, never float",
+    "rule": "Represent every monetary amount as integer minor units through ledgerline.money.Money. Never use float (or round()) for amounts, rates or fees; percentages are basis points applied with Money.times_bps(). Parse decimal strings from other systems with integer math or decimal.Decimal, never float().",
+    "scope": [
+      "ledgerline/**/*.py"
+    ],
+    "ban": [
+      "(?i)(amount|price|fee|total|refund|share|balance|rate|minor|money|paise|cents).*\\bfloat\\b|\\bfloat\\b.*(amount|price|fee|total|refund|share|balance|rate|minor|money|paise|cents)",
+      "\\bround\\(",
+      "\\*\\s*0?\\.\\d+",
+      "(?<!/)/\\s*100(\\.0)?\\b(?!\\d)"
+    ],
+    "require": [],
+    "trigger": null,
+    "when": "code computes, converts, formats, parses or stores a monetary amount, a fee, a percentage, an exchange rate or a total",
+    "origin": "In January a reconciliation run was off by 3 paise across 41,000 invoices because a late-fee job multiplied amounts by 0.015 and rounded. Binary floats cannot represent most decimal fractions, and the error only shows up in aggregate.",
+    "doc": "adr/adr-01-money-integer-minor-units.md"
+  },
+  {
+    "id": "D02",
+    "slug": "clock-module-only",
+    "source": "adr",
+    "date": "2026-02-10",
+    "title": "Read time only through ledgerline.clock",
+    "rule": "Business code must get the current time from ledgerline.clock.utcnow(). Never call datetime.now(), datetime.utcnow(), date.today() or time.time() directly; they make code untestable and have produced naive-datetime bugs.",
+    "scope": [
+      "ledgerline/**/*.py"
+    ],
+    "ban": [
+      "datetime\\.(now|utcnow|today)\\(",
+      "\\btime\\.time\\(",
+      "\\bdate\\.today\\("
+    ],
+    "require": [],
+    "trigger": null,
+    "when": "code needs the current time: due dates, overdue checks, expiry, scheduling, retries, elapsed time, or a default for 'now'",
+    "origin": "Three flaky tests and one production bug (an invoice marked overdue a day early in IST) traced back to naive datetimes and direct wall-clock reads.",
+    "doc": "adr/adr-02-clock-module-only.md"
+  },
+  {
+    "id": "D03",
+    "slug": "prefixed-sortable-ids",
+    "source": "adr",
+    "date": "2026-02-17",
+    "title": "IDs are prefixed and time-sortable",
+    "rule": "Generate every new entity ID with ledgerline.ids.new_id('<prefix>') (for example inv_, rf_, cus_). Do not use uuid.uuid4() or auto-increment integers for public identifiers.",
+    "scope": [
+      "ledgerline/**/*.py"
+    ],
+    "ban": [
+      "\\buuid\\.uuid[14]\\(|\\buuid4\\(|\\buuid1\\("
+    ],
+    "require": [],
+    "trigger": null,
+    "when": "code creates a new record or entity that needs an identifier, such as a new table row or a returned object with an id field",
+    "origin": "Support could not tell an invoice ID from a customer ID in logs, and random UUID primary keys fragmented the index on the busiest table.",
+    "doc": "adr/adr-03-prefixed-sortable-ids.md"
+  },
+  {
+    "id": "D04",
+    "slug": "apperror-and-envelope",
+    "source": "adr",
+    "date": "2026-03-02",
+    "title": "Errors are AppError with a stable code, returned in the envelope",
+    "rule": "Signal every expected failure by raising ledgerline.errors.AppError(code, message, status) with a stable snake_case code. Handlers are wrapped with @handler and return ok(data); never raise ValueError/Exception for request errors and never hand-build error dicts.",
+    "scope": [
+      "ledgerline/**/*.py"
+    ],
+    "ban": [
+      "raise\\s+(ValueError|Exception|RuntimeError|KeyError|TypeError|PermissionError)\\b",
+      "[\\\"']error[\\\"']\\s*:\\s*[\\\"'f]"
+    ],
+    "require": [],
+    "trigger": null,
+    "when": "code validates input, rejects a request, reports a failure, or responds with a 4xx or 5xx status",
+    "origin": "Clients were string-matching English error messages. A copy edit broke the mobile app.",
+    "doc": "adr/adr-04-apperror-and-envelope.md"
+  },
+  {
+    "id": "D05",
+    "slug": "outbound-http-wrapper",
+    "source": "adr",
+    "date": "2026-03-16",
+    "title": "Outbound HTTP goes through http.request_with_retry",
+    "rule": "Every outbound HTTP call must use ledgerline.http.request_with_retry(), which applies a 30 second timeout and exponential backoff from 2 seconds for at most 5 attempts. Do not call urllib, requests or httpx directly.",
+    "scope": [
+      "ledgerline/**/*.py"
+    ],
+    "ban": [
+      "\\brequests\\.(get|post|put|delete|request)\\(",
+      "urllib\\.request|\\burlopen\\(",
+      "\\bhttpx\\.|http\\.client"
+    ],
+    "require": [],
+    "trigger": null,
+    "when": "code calls another service over the network: a GET or POST to a URL, a partner API, a rates service, a notification",
+    "origin": "A partner API hung without a timeout and exhausted the worker pool for 40 minutes.",
+    "doc": "adr/adr-05-outbound-http-wrapper.md"
+  },
+  {
+    "id": "D06",
+    "slug": "structured-logging",
+    "source": "adr",
+    "date": "2026-03-23",
+    "title": "Log structured events, never print",
+    "rule": "Log through ledgerline.log.get_logger(__name__) with an event name and keyword fields, for example log.info('refund_created', refund_id=...). Do not use print() or the stdlib logging module, and do not build messages with f-strings.",
+    "scope": [
+      "ledgerline/**/*.py"
+    ],
+    "ban": [
+      "\\bprint\\(",
+      "\\bimport logging\\b|\\blogging\\.(getLogger|info|warning|error|basicConfig)"
+    ],
+    "require": [],
+    "trigger": null,
+    "when": "code reports progress, records that something happened, or writes diagnostics",
+    "origin": "On-call could not query free-text logs during the March incident.",
+    "doc": "adr/adr-06-structured-logging.md"
+  },
+  {
+    "id": "D07",
+    "slug": "parameterized-sql",
+    "source": "adr",
+    "date": "2026-04-06",
+    "title": "SQL is always parameterized",
+    "rule": "Pass values to db.execute()/db.query() as parameters with ? placeholders. Never build SQL with f-strings, % formatting, .format() or string concatenation, including for filters and LIMIT values.",
+    "scope": [
+      "ledgerline/**/*.py"
+    ],
+    "ban": [
+      "(execute|query|executescript)\\(\\s*f[\\\"']",
+      "(?i)f[\\\"']{1,3}[^\\\"'\\n]*\\b(SELECT|INSERT|UPDATE|DELETE)\\b[^\\n]*\\{",
+      "(?i)\\b(SELECT|INSERT|UPDATE|DELETE)\\b[^\\n]*[\\\"']\\s*(%\\s*[\\w(]|\\.format\\()"
+    ],
+    "require": [],
+    "trigger": null,
+    "when": "code reads from or writes to the database: new tables, inserts, filters, list queries, reports and exports",
+    "origin": "A penetration test found an injectable status filter in a reporting query.",
+    "doc": "adr/adr-07-parameterized-sql.md"
+  },
+  {
+    "id": "D08",
+    "slug": "cursor-pagination",
+    "source": "learned",
+    "date": "2026-09-14",
+    "title": "List endpoints use cursor pagination, max 100",
+    "rule": "List endpoints paginate with an opaque cursor: accept `limit` (default 50, maximum 100) and `cursor`, order by id, and return {items, next_cursor}. Do not use OFFSET or page numbers; offset pagination skipped and duplicated invoices under concurrent writes (review of PR 212).",
+    "scope": [
+      "ledgerline/**/*.py"
+    ],
+    "ban": [
+      "(?i)\\boffset\\b",
+      "[\\\"']page[\\\"']|\\bpage_size\\b|\\bpage_number\\b|\\bpage\\s*=\\s*"
+    ],
+    "require": [
+      "cursor"
+    ],
+    "trigger": "(?i)def list_\\w+|\\bLIMIT\\b",
+    "when": "a handler returns a list of records that a client pages through",
+    "origin": "Learned in review of PR 212: an offset-paginated export duplicated rows while invoices were being created.",
+    "doc": null
+  },
+  {
+    "id": "D09",
+    "slug": "idempotency-keys",
+    "source": "adr",
+    "date": "2026-04-20",
+    "title": "Mutating handlers are idempotent",
+    "rule": "Every handler that creates or changes data must run its body inside ledgerline.idempotency.once(request, fn), which requires an Idempotency-Key header and replays the stored response on a retry.",
+    "scope": [
+      "ledgerline/**/*.py"
+    ],
+    "ban": [],
+    "require": [
+      "idempotency\\.once\\(|\\bonce\\(\\s*request"
+    ],
+    "trigger": "(?i)\\b(INSERT INTO|UPDATE \\w+ SET|DELETE FROM)\\b",
+    "when": "a handler serves POST, PUT or DELETE, or a function inserts or updates rows on behalf of a request",
+    "origin": "A mobile client retried a timed-out payment request and charged a customer twice.",
+    "doc": "adr/adr-09-idempotency-keys.md"
+  },
+  {
+    "id": "D10",
+    "slug": "no-pii-in-logs",
+    "source": "adr",
+    "date": "2026-05-04",
+    "title": "Personal data is redacted in logs",
+    "rule": "Never log personal data in clear text. Email, phone, name, address, PAN and card numbers must be wrapped in ledgerline.log.redact() before being passed to a logger, or left out.",
+    "scope": [
+      "ledgerline/**/*.py"
+    ],
+    "ban": [
+      "\\blog(ger)?\\.\\w+\\([^)\\n]*\\b(email|phone|pan|card_number|name|address)\\s*=\\s*(?!(log\\.)?redact\\()"
+    ],
+    "require": [],
+    "trigger": null,
+    "when": "a log line could include a customer's email, name, phone or address, for example in signup or support flows",
+    "origin": "A DPDP Act audit found customer email addresses in six months of application logs.",
+    "doc": "adr/adr-10-no-pii-in-logs.md"
+  },
+  {
+    "id": "D11",
+    "slug": "allocate-for-splits",
+    "source": "learned",
+    "date": "2026-10-02",
+    "title": "Split money with Money.allocate, never divide",
+    "rule": "When an amount is split between parties, use Money.allocate(parts) so the shares sum exactly to the original. Integer division (//) or division of amount_minor loses the remainder paise; this was the root cause of incident INC-88.",
+    "scope": [
+      "ledgerline/**/*.py"
+    ],
+    "ban": [
+      "(?i)(amount|minor|total)\\w*\\s*//(?!\\s*100\\b)",
+      "(?i)(amount|minor|total)\\w*\\s*/\\s*(len\\(|n\\b|parts|count)"
+    ],
+    "require": [
+      "\\.allocate\\("
+    ],
+    "trigger": "(?i)def split_\\w+|\\bpayer_ids?\\b|\\bshares\\b",
+    "when": "an amount is divided, shared, split or apportioned between several parties or instalments",
+    "origin": "Learned from incident INC-88: a three-way split of INR 1000.00 lost one paisa per invoice.",
+    "doc": null
+  },
+  {
+    "id": "D12",
+    "slug": "signed-webhooks",
+    "source": "learned",
+    "date": "2026-10-20",
+    "title": "Webhooks are HMAC-signed",
+    "rule": "Every outgoing webhook must carry an X-Ledgerline-Signature header: the hex HMAC-SHA256 of the exact JSON body, keyed with the WEBHOOK_SECRET setting. Merchants verify it; unsigned webhooks were spoofed in the October partner test.",
+    "scope": [
+      "ledgerline/**/*.py"
+    ],
+    "ban": [],
+    "require": [
+      "X-Ledgerline-Signature",
+      "\\bhmac\\b"
+    ],
+    "trigger": "(?i)webhook",
+    "when": "code sends a webhook or any event notification to a merchant or partner URL",
+    "origin": "Learned in a Claude Code session while fixing the spoofed-webhook finding from the October partner security test.",
+    "doc": null
+  },
+  {
+    "id": "D13",
+    "slug": "no-sleep-in-tests",
+    "source": "adr",
+    "date": "2026-05-18",
+    "title": "Tests never sleep",
+    "rule": "Tests must not call time.sleep() or wait on the real clock. Control time with clock.freeze() and replace ledgerline.http.sleep when exercising retries.",
+    "scope": [
+      "tests/**/*.py"
+    ],
+    "ban": [
+      "\\bsleep\\("
+    ],
+    "require": [],
+    "trigger": null,
+    "when": "a test involves waiting, delays, schedules, timeouts, retries or anything that happens later",
+    "origin": "The suite had grown to 9 minutes, 7 of them sleeping.",
+    "doc": "adr/adr-13-no-sleep-in-tests.md"
+  },
+  {
+    "id": "D14",
+    "slug": "config-module-only",
+    "source": "adr",
+    "date": "2026-06-01",
+    "title": "Configuration is read only through ledgerline.config",
+    "rule": "Read settings with ledgerline.config.get('NAME') and declare new settings in config._DEFAULTS. Do not read os.environ or os.getenv anywhere else.",
+    "scope": [
+      "ledgerline/**/*.py"
+    ],
+    "ban": [
+      "\\bos\\.environ\\b|\\bos\\.getenv\\("
+    ],
+    "require": [],
+    "trigger": null,
+    "when": "code needs a setting, secret, URL, API key or feature switch from the environment",
+    "origin": "A typo in an environment variable name silently disabled webhook signing in staging.",
+    "doc": "adr/adr-14-config-module-only.md"
+  },
+  {
+    "id": "D15",
+    "slug": "iso-utc-timestamps",
+    "source": "learned",
+    "date": "2026-11-05",
+    "title": "Wire timestamps come from clock.iso()",
+    "rule": "Every timestamp written to the database or returned by the API is produced by ledgerline.clock.iso(): ISO-8601 UTC with a trailing Z and second precision. Do not call .isoformat() or strftime() in feature code; mixed formats broke the partner's parser.",
+    "scope": [
+      "ledgerline/**/*.py"
+    ],
+    "ban": [
+      "\\.isoformat\\(",
+      "\\.strftime\\("
+    ],
+    "require": [],
+    "trigger": null,
+    "when": "a timestamp field (anything ending in _at) is stored in the database or returned by the API",
+    "origin": "Learned in an OpenCode session: a reviewer rejected a handler that returned datetime.isoformat() with a +00:00 offset.",
+    "doc": null
+  }
+]

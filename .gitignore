@@ -1,0 +1,10 @@
+.venv/
+.env
+.meko.env
+.precedent/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+bench/runs/
+node_modules/

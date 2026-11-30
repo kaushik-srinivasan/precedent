@@ -1,0 +1,244 @@
+{
+  "tickets": 10,
+  "recall": 0.863,
+  "precision": 0.284,
+  "full_recall_tickets": 5,
+  "brief_tokens": 507,
+  "rows": [
+    {
+      "id": "H01",
+      "applicable": [
+        "D03",
+        "D04",
+        "D07",
+        "D09",
+        "D15"
+      ],
+      "brief": [
+        "D09",
+        "D05",
+        "D03",
+        "D04",
+        "D15",
+        "D01",
+        "D08",
+        "D12"
+      ],
+      "recall": 0.8,
+      "precision": 0.5,
+      "missed": [
+        "D07"
+      ],
+      "match_quality": "mid",
+      "tokens": 539
+    },
+    {
+      "id": "H02",
+      "applicable": [
+        "D01"
+      ],
+      "brief": [
+        "D01",
+        "D11",
+        "D15",
+        "D07",
+        "D02",
+        "D06",
+        "D08",
+        "D12"
+      ],
+      "recall": 1.0,
+      "precision": 0.125,
+      "missed": [],
+      "match_quality": "mid",
+      "tokens": 542
+    },
+    {
+      "id": "H03",
+      "applicable": [
+        "D02",
+        "D05",
+        "D06",
+        "D07"
+      ],
+      "brief": [
+        "D08",
+        "D05",
+        "D09",
+        "D02",
+        "D10",
+        "D06",
+        "D12"
+      ],
+      "recall": 0.75,
+      "precision": 0.429,
+      "missed": [
+        "D07"
+      ],
+      "match_quality": "high",
+      "tokens": 456
+    },
+    {
+      "id": "H04",
+      "applicable": [
+        "D07",
+        "D08"
+      ],
+      "brief": [
+        "D10",
+        "D09",
+        "D05",
+        "D03",
+        "D06",
+        "D07",
+        "D08",
+        "D12"
+      ],
+      "recall": 1.0,
+      "precision": 0.25,
+      "missed": [],
+      "match_quality": "low",
+      "tokens": 504
+    },
+    {
+      "id": "H05",
+      "applicable": [
+        "D01",
+        "D03",
+        "D11"
+      ],
+      "brief": [
+        "D14",
+        "D11",
+        "D07",
+        "D01",
+        "D06",
+        "D03",
+        "D08",
+        "D12"
+      ],
+      "recall": 1.0,
+      "precision": 0.375,
+      "missed": [],
+      "match_quality": "mid",
+      "tokens": 516
+    },
+    {
+      "id": "H06",
+      "applicable": [
+        "D05",
+        "D12",
+        "D15"
+      ],
+      "brief": [
+        "D06",
+        "D14",
+        "D05",
+        "D04",
+        "D03",
+        "D09",
+        "D08",
+        "D12"
+      ],
+      "recall": 0.667,
+      "precision": 0.25,
+      "missed": [
+        "D15"
+      ],
+      "match_quality": "high",
+      "tokens": 512
+    },
+    {
+      "id": "H07",
+      "applicable": [
+        "D14"
+      ],
+      "brief": [
+        "D14",
+        "D06",
+        "D15",
+        "D10",
+        "D04",
+        "D03",
+        "D08",
+        "D12"
+      ],
+      "recall": 1.0,
+      "precision": 0.125,
+      "missed": [],
+      "match_quality": "mid",
+      "tokens": 517
+    },
+    {
+      "id": "H08",
+      "applicable": [
+        "D13"
+      ],
+      "brief": [
+        "D05",
+        "D13",
+        "D04",
+        "D09",
+        "D15",
+        "D06",
+        "D08",
+        "D12"
+      ],
+      "recall": 1.0,
+      "precision": 0.125,
+      "missed": [],
+      "match_quality": "mid",
+      "tokens": 520
+    },
+    {
+      "id": "H09",
+      "applicable": [
+        "D04",
+        "D07",
+        "D09",
+        "D10"
+      ],
+      "brief": [
+        "D09",
+        "D10",
+        "D04",
+        "D05",
+        "D03",
+        "D06",
+        "D08",
+        "D12"
+      ],
+      "recall": 0.75,
+      "precision": 0.375,
+      "missed": [
+        "D07"
+      ],
+      "match_quality": "low",
+      "tokens": 521
+    },
+    {
+      "id": "H10",
+      "applicable": [
+        "D02",
+        "D06",
+        "D07"
+      ],
+      "brief": [
+        "D08",
+        "D14",
+        "D07",
+        "D02",
+        "D04",
+        "D03",
+        "D12"
+      ],
+      "recall": 0.667,
+      "precision": 0.286,
+      "missed": [
+        "D06"
+      ],
+      "match_quality": "low",
+      "tokens": 440
+    }
+  ]
+}

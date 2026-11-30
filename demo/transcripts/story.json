@@ -1,0 +1,280 @@
+{
+  "task": "Create `ledgerline/webhooks.py` with `notify_invoice_paid(invoice: dict, url: str) -> dict`. It POSTs a JSON event `{\"type\": \"invoice.paid\", \"invoice_id\": ..., \"amount_minor\": ..., \"currency\": ..., \"sent_at\": <timestamp>}` to the merchant's `url` and returns `{\"delivered\": True, \"status\": <http status>}`. Log the delivery.",
+  "agent_a": "opencode-deepseek:ledgerline",
+  "agent_b": "opencode-big:ledgerline",
+  "steps": [
+    {
+      "n": 1,
+      "title": "Agent A asks for precedent before coding",
+      "agent": "opencode-deepseek:ledgerline",
+      "ts": 1795979406,
+      "decisions": [
+        "D06",
+        "D04",
+        "D05",
+        "D03",
+        "D09"
+      ],
+      "tokens": 327,
+      "baseline_tokens": 24614,
+      "match_quality": "high",
+      "text": "## Team precedent for this task\n\nThese decisions are binding for this change. Cite the ID when you apply one.\n\n- **D06 Log structured events, never print** - Log through ledgerline.log.get_logger(__name__) with an event name and keyword fields, for example log.info('refund_created', refund_id=...). Do not use print() or the stdlib logging module, and do not build messages with f-strings.\n- **D04 Errors are AppError with a stable code, returned in the envelope** - Signal every expected failure by raising ledgerline.errors.AppError(code, message, status) with a stable snake_case code. Handlers are wrapped with @handler and return ok(data); never raise ValueError/Exception for request errors and never hand-build error dicts.\n- **D05 Outbound HTTP goes through http.request_with_retry** - Every outbound HTTP call must use ledgerline.http.request_with_retry(), which applies a 30 second timeout and exponential backoff from 2 seconds for at most 5 attempts. Do not call urllib, requests or httpx directly.\n- **D03 IDs are prefixed and time-sortable** - Generate every new entity ID with ledgerline.ids.new_id('<prefix>') (for example inv_, rf_, cus_). Do not use uuid.uuid4() or auto-increment integers for public identifiers.\n- **D09 Mutating handlers are idempotent** - Every handler that creates or changes data must run its body inside ledgerline.idempotency.once(request, fn), which requires an Idempotency-Key header and replays the stored response on a retry.\n",
+      "trace": "6e8703acbcbe47ddaff3bfa9c35132f4"
+    },
+    {
+      "n": 2,
+      "title": "Agent A implements the webhook (PR-101)",
+      "agent": "opencode-deepseek:ledgerline",
+      "ts": 1795979426,
+      "run": {
+        "model": "opencode/deepseek-v4.1-flash-free",
+        "steps": 7,
+        "seconds": 17.0,
+        "prompt_tokens": 88962,
+        "output_tokens": 2069,
+        "ok": true
+      },
+      "code": "\"\"\"Merchant webhooks for invoice lifecycle events.\"\"\"\nfrom __future__ import annotations\n\nfrom . import clock, http\nfrom .log import get_logger\n\nlog = get_logger(__name__)\n\n\ndef notify_invoice_paid(invoice: dict, url: str) -> dict:\n    \"\"\"POST an ``invoice.paid`` event to a merchant's webhook URL.\"\"\"\n    event = {\n        \"type\": \"invoice.paid\",\n        \"invoice_id\": invoice[\"id\"],\n        \"amount_minor\": invoice[\"amount_minor\"],\n        \"currency\": invoice[\"currency\"],\n        \"sent_at\": clock.iso(),\n    }\n    result = http.request_with_retry(\"POST\", url, json_body=event)\n    status = result[\"status\"]\n    log.info(\"invoice_paid_notified\", invoice_id=invoice[\"id\"], url=url, status=status)\n    return {\"delivered\": True, \"status\": status}\n"
+    },
+    {
+      "n": 3,
+      "title": "Review agent checks PR-101 against team memory",
+      "agent": "precedent:reviewer",
+      "ts": 1795979430,
+      "verdict": "pass",
+      "violated": [],
+      "surfaced": [
+        "D01",
+        "D02",
+        "D04",
+        "D06"
+      ],
+      "artifact": "7c4cba4f532ac69cb3100e1dd86354f9b4bf9e0578277a577c2cc3ca29b8e259",
+      "trace": "6101fea44ec54f7694408c96512e8604"
+    },
+    {
+      "n": 4,
+      "title": "Webhooks are HMAC-signed",
+      "agent": "claude_code:ledgerline",
+      "ts": 1795979432,
+      "decision": "D12",
+      "status": "proposed",
+      "rule": "Every outgoing webhook must carry an X-Ledgerline-Signature header: the hex HMAC-SHA256 of the exact JSON body, keyed with the WEBHOOK_SECRET setting. Merchants verify it; unsigned webhooks were spoofed in the October partner test.",
+      "memory_id": "3f78bf97-b602-4d43-8672-97e8af4c6341",
+      "trace": "bd6dc6905a6c4ca8903812dfb6866870"
+    },
+    {
+      "n": 5,
+      "title": "Re-review of PR-101: the new decision is already enforced",
+      "agent": "precedent:reviewer",
+      "ts": 1795979445,
+      "verdict": "block",
+      "violated": [
+        "D12"
+      ],
+      "findings": [
+        {
+          "decision_id": "D12",
+          "kind": "missing",
+          "file": "ledgerline/webhooks.py",
+          "line": 2,
+          "snippet": "expected pattern not found: X-Ledgerline-Signature",
+          "detail": "X-Ledgerline-Signature",
+          "title": "Webhooks are HMAC-signed",
+          "rule": "Every outgoing webhook must carry an X-Ledgerline-Signature header: the hex HMAC-SHA256 of the exact JSON body, keyed with the WEBHOOK_SECRET setting. Merchants verify it; unsigned webhooks were spoofed in the October partner test.",
+          "origin": "Learned in a Claude Code session while fixing the spoofed-webhook finding from the October partner security test.",
+          "memory_id": "3f78bf97-b602-4d43-8672-97e8af4c6341",
+          "surfaced_by": "ledger scope"
+        }
+      ],
+      "report": "# Precedent review: PR-101 (re-review)\n\n- Author agent: opencode-deepseek:ledgerline\n- Verdict: **PASS**\n- Files: ledgerline/webhooks.py\n- Precedent surfaced by Meko: D02, D04, D06, D12\n\nNo team decision is violated by this change.\n",
+      "artifact": "df8eace1156ff3a842b7787d7df3ba75046af6302c1709d7d3afb1123b440456",
+      "trace": "705ba3b9b1964e73a7c8cc1d940fb144",
+      "surfaced": [
+        "D02",
+        "D04",
+        "D06"
+      ],
+      "note": "Re-run after fixing the D12 trigger to match file paths; the first attempt wrongly passed."
+    },
+    {
+      "n": 6,
+      "title": "Agent B asks for precedent: the Claude Code decision is in the brief",
+      "agent": "opencode-big:ledgerline",
+      "ts": 1795979448,
+      "decisions": [
+        "D12",
+        "D06"
+      ],
+      "tokens": 157,
+      "match_quality": "high",
+      "text": "## Team precedent for this task\n\nThese decisions are binding for this change. Cite the ID when you apply one.\n\n- **D12 [proposed] Webhooks are HMAC-signed** - Every outgoing webhook must carry an X-Ledgerline-Signature header: the hex HMAC-SHA256 of the exact JSON body, keyed with the WEBHOOK_SECRET setting. Merchants verify it; unsigned webhooks were spoofed in the October partner test.\n- **D06 Log structured events, never print** - Log through ledgerline.log.get_logger(__name__) with an event name and keyword fields, for example log.info('refund_created', refund_id=...). Do not use print() or the stdlib logging module, and do not build messages with f-strings.\n",
+      "trace": "4cbdebe0822d416db1a1fe9a78e93c10"
+    },
+    {
+      "n": 7,
+      "title": "Agent B implements the webhook (PR-102)",
+      "agent": "opencode-big:ledgerline",
+      "ts": 1795979487,
+      "run": {
+        "model": "opencode/big-pickle",
+        "steps": 8,
+        "seconds": 38.5,
+        "prompt_tokens": 112102,
+        "output_tokens": 4153,
+        "ok": true
+      },
+      "code": "\"\"\"Outgoing webhook notifications.\"\"\"\nfrom __future__ import annotations\n\nimport hashlib\nimport hmac\nimport json\n\nfrom . import clock, config, http\nfrom .log import get_logger\n\nlog = get_logger(__name__)\n\n\ndef _signature(body: bytes) -> str:\n    secret = config.get(\"WEBHOOK_SECRET\").encode()\n    return hmac.new(secret, body, hashlib.sha256).hexdigest()\n\n\ndef notify_invoice_paid(invoice: dict, url: str) -> dict:\n    \"\"\"POST an invoice.paid event to ``url`` with an HMAC signature.\"\"\"\n    event = {\n        \"type\": \"invoice.paid\",\n        \"invoice_id\": invoice[\"id\"],\n        \"amount_minor\": invoice[\"amount_minor\"],\n        \"currency\": invoice[\"currency\"],\n        \"sent_at\": clock.iso(),\n    }\n    body = json.dumps(event).encode()\n    headers = {\"X-Ledgerline-Signature\": _signature(body)}\n    response = http.request_with_retry(\"POST\", url, json_body=event, headers=headers)\n    log.info(\"invoice_paid_webhook_delivered\", invoice_id=event[\"invoice_id\"],\n             url=url, status=response[\"status\"])\n    return {\"delivered\": True, \"status\": response[\"status\"]}\n"
+    },
+    {
+      "n": 8,
+      "title": "Review agent checks PR-102",
+      "agent": "precedent:reviewer",
+      "ts": 1795979491,
+      "verdict": "pass",
+      "violated": [],
+      "surfaced": [
+        "D06",
+        "D12"
+      ],
+      "report": "# Precedent review: PR-102\n\n- Author agent: opencode-big:ledgerline\n- Verdict: **PASS**\n- Files: ledgerline/webhooks.py\n- Precedent surfaced by Meko: D06, D12\n\nNo team decision is violated by this change.\n",
+      "artifact": "682cc44167e43c7bbddd7dc2d87ec6c54bc3297dee3b3ce6dfa637242a92f9ed",
+      "trace": "1dae732fbcb6470b926df9e6ebda6580"
+    },
+    {
+      "n": 9,
+      "title": "Maintainer promotes D12 to collective memory; briefs still carry it",
+      "agent": "maintainer",
+      "ts": 1795979509,
+      "promoted": {
+        "id": "D12",
+        "status": "active",
+        "collective_memory": true
+      },
+      "decisions": [
+        "D06",
+        "D12"
+      ],
+      "status": "active",
+      "trace": "b6284fe6a4924fab805e8945b6fc558f"
+    },
+    {
+      "title": "A fresh Claude Code agent takes the same ticket (PR-103): its brief leads with D12",
+      "agent": "claude_code:ledgerline",
+      "ts": 1795980309,
+      "decisions": [
+        "D12",
+        "D05",
+        "D09",
+        "D04",
+        "D06",
+        "D15"
+      ],
+      "tokens": 405,
+      "match_quality": "high",
+      "trace": "6e58ebd5d8cb418ba30bd0a106ae9d01",
+      "code": "\"\"\"Outgoing merchant webhooks.\"\"\"\nfrom __future__ import annotations\n\nimport hashlib\nimport hmac\nimport json\n\nfrom . import clock, config, http\nfrom .errors import AppError\nfrom .log import get_logger\n\nlog = get_logger(__name__)\n\nSIGNATURE_HEADER = \"X-Ledgerline-Signature\"\n\n\ndef _sign(event: dict) -> str:\n    \"\"\"Hex HMAC-SHA256 of the JSON body, keyed with WEBHOOK_SECRET.\"\"\"\n    secret = config.get(\"WEBHOOK_SECRET\")\n    if not secret:\n        raise AppError(\"webhook_secret_missing\",\n                       \"WEBHOOK_SECRET must be set to send webhooks\", status=500)\n    # Must stay byte-identical to the body http.request_with_retry sends,\n    # which is json.dumps(json_body).encode().\n    body = json.dumps(event).encode()\n    return hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()\n\n\ndef notify_invoice_paid(invoice: dict, url: str) -> dict:\n    \"\"\"POST a signed ``invoice.paid`` event to the merchant's ``url``.\"\"\"\n    event = {\n        \"type\": \"invoice.paid\",\n        \"invoice_id\": invoice[\"id\"],\n        \"amount_minor\": invoice[\"amount_minor\"],\n        \"currency\": invoice[\"currency\"],\n        \"sent_at\": clock.iso(),\n    }\n    res = http.request_with_retry(\n        \"POST\", url, json_body=event, headers={SIGNATURE_HEADER: _sign(event)})\n    status = res[\"status\"]\n    if not 200 <= status < 300:\n        log.warning(\"webhook_rejected\", event_type=event[\"type\"],\n                    invoice_id=event[\"invoice_id\"], url=url, status=status)\n        raise AppError(\"webhook_rejected\",\n                       f\"merchant endpoint answered HTTP {status}\", status=502)\n    log.info(\"webhook_delivered\", event_type=event[\"type\"],\n             invoice_id=event[\"invoice_id\"], url=url, status=status)\n    return {\"delivered\": True, \"status\": status}\n",
+      "note": "Run as a Claude Code subagent with no knowledge of the standards; AGENTS.md told it to run `precedent brief` first.",
+      "n": 10
+    },
+    {
+      "title": "Review agent checks PR-103",
+      "agent": "precedent:reviewer",
+      "ts": 1795980309,
+      "verdict": "pass",
+      "violated": [],
+      "surfaced": [
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D10",
+        "D14",
+        "D15"
+      ],
+      "artifact": "c4e78ae432247cc92a1fc46451e37351bf8ba0618d5371e3380cc0d924c15329",
+      "trace": "7feb40d467d443629525f1cea1b1e221",
+      "n": 11
+    },
+    {
+      "n": 12,
+      "title": "Meko self-learning: searches that fell short",
+      "agent": "precedent:reviewer",
+      "ts": 1795979511,
+      "quality": {
+        "pct": 83,
+        "potential_pct": 100,
+        "searches": 6,
+        "high": 5
+      },
+      "by_band": {
+        "high": 5,
+        "mid": 0,
+        "low": 1
+      },
+      "weak_searches": [
+        {
+          "id": "04c15d05-3aa5-47c7-ae82-31d51f1db3bb",
+          "query": "Send a webhook to the merchant when an invoice is paid",
+          "band": "low",
+          "best_score": 0.2124,
+          "reason": "weak_match",
+          "agent_id": "opencode:ledgerline"
+        }
+      ]
+    },
+    {
+      "n": 13,
+      "title": "Ledger metrics (SQL on the datapack's Postgres)",
+      "agent": "precedent:reviewer",
+      "ts": 1795979511,
+      "stats": {
+        "ledger_backend": "postgres (Meko AMP)",
+        "decisions": [
+          {
+            "status": "active",
+            "n": 12
+          }
+        ],
+        "tokens": {
+          "briefs": 4,
+          "tokens_sent": 1034,
+          "tokens_if_stuffed": 98456,
+          "tokens_saved": 97422,
+          "saved_pct": 98.9
+        },
+        "repeat_mistakes": [],
+        "agents": [
+          {
+            "agent": "opencode-big:ledgerline",
+            "reviews": 1,
+            "passed": 1,
+            "findings": 0
+          },
+          {
+            "agent": "opencode-deepseek:ledgerline",
+            "reviews": 2,
+            "passed": 2,
+            "findings": 0
+          }
+        ],
+        "events": [
+          {
+            "kind": "learned",
+            "n": 1
+          },
+          {
+            "kind": "promoted",
+            "n": 1
+          },
+          {
+            "kind": "seeded",
+            "n": 1
+          }
+        ]
+      }
+    }
+  ],
+  "agent_c": "claude_code:ledgerline"
+}

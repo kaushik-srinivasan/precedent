@@ -1,0 +1,55 @@
+# Review every pull request against the team's Meko datapack.
+#
+# Repository secrets: MEKO_API_KEY, MEKO_DATAPACK_ID, and for the Postgres ledger
+# AMP_HOST, AMP_PORT, AMP_USER, AMP_PASSWORD (omit the AMP_* secrets to fall back to SQLite,
+# which only makes sense for a trial). The AMP endpoint must allow the runner's address.
+#
+# The job fails when a change breaks a team decision. The report is stored in Meko as an
+# artifact and posted to the job summary; findings land in the ledger with the PR author.
+name: precedent-review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Precedent
+        run: pip install ".[postgres]"
+
+      - name: Check out the base of the pull request next to the head
+        run: git worktree add --detach "$RUNNER_TEMP/base" "origin/${{ github.base_ref }}"
+
+      - name: Review against team precedent
+        env:
+          MEKO_API_KEY: ${{ secrets.MEKO_API_KEY }}
+          MEKO_DATAPACK_ID: ${{ secrets.MEKO_DATAPACK_ID }}
+          AMP_HOST: ${{ secrets.AMP_HOST }}
+          AMP_PORT: ${{ secrets.AMP_PORT }}
+          AMP_USER: ${{ secrets.AMP_USER }}
+          AMP_PASSWORD: ${{ secrets.AMP_PASSWORD }}
+          PRECEDENT_AGENT_ID: "ci:${{ github.event.repository.name }}"
+        run: |
+          set -o pipefail
+          precedent review \
+            --base "$RUNNER_TEMP/base" --head "$GITHUB_WORKSPACE" \
+            --ref "PR-${{ github.event.pull_request.number }}" \
+            --author "${{ github.event.pull_request.user.login }}" \
+            --strict | tee "$RUNNER_TEMP/precedent-review.md"
+
+      - name: Publish the report
+        if: always()
+        run: cat "$RUNNER_TEMP/precedent-review.md" >> "$GITHUB_STEP_SUMMARY"

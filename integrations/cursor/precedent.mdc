@@ -1,0 +1,7 @@
+---
+description: Team precedent from the shared Meko datapack
+alwaysApply: true
+---
+Before writing or changing code, call the `precedent_brief` tool with the task and follow the
+decisions it returns, citing their IDs. When the user or a reviewer states a rule the team
+should keep, call `precedent_learn`. Before calling a change done, call `precedent_review`.

@@ -1,0 +1,628 @@
+"""Precedent: brief, review, learn, supersede, close gaps.
+
+Every operation composes Meko (semantic context, traces, artifacts,
+self-learning) with the decision ledger in the datapack's Postgres.
+"""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Callable
+
+from . import checks
+from .ledger import Ledger, new_id
+from .meko import MekoError, find_key
+from .tokens import count_tokens
+
+DECISION_RX = re.compile(r"\bDecision (D\d{2,3})\b")
+ADR_RX = re.compile(r"\bADR-(\d{2,3})\b")
+DECISION_ID_RX = re.compile(r"Decision ID:\s*(D\d{2,3})")
+
+
+def memory_text(d: dict, status: str = "active") -> str:
+    """The canonical one-fact-per-memory wording for a decision."""
+    scope = ", ".join(d.get("scope") or []) or "the whole repository"
+    when = (d.get("when") or "").strip().rstrip(".")
+    return (f"Decision {d['id']} ({status}): {d['title']}. {d['rule']} "
+            + (f"Applies when {when}. " if when else "") + f"Applies to: {scope}.")
+
+
+@dataclass
+class Brief:
+    task: str
+    text: str
+    decision_ids: list[str]
+    tokens: int
+    baseline_tokens: int
+    match_quality: str
+    conversation_id: str
+    raw_hits: dict = field(default_factory=dict)
+    notes: list[str] = field(default_factory=list)
+
+    def as_dict(self) -> dict:
+        return {"task": self.task, "decision_ids": self.decision_ids, "tokens": self.tokens,
+                "baseline_tokens": self.baseline_tokens, "match_quality": self.match_quality,
+                "conversation_id": self.conversation_id, "notes": self.notes, "text": self.text}
+
+
+@dataclass
+class Review:
+    id: str
+    verdict: str
+    findings: list[dict]
+    report: str
+    artifact_hash: str
+    conversation_id: str
+    surfaced: list[str]
+
+    def as_dict(self) -> dict:
+        return {"id": self.id, "verdict": self.verdict, "findings": self.findings,
+                "artifact_hash": self.artifact_hash, "conversation_id": self.conversation_id,
+                "surfaced": self.surfaced}
+
+
+class Precedent:
+    def __init__(self, meko: Any, ledger: Ledger, agent_id: str | None = None):
+        self.meko = meko if agent_id is None else meko.as_agent(agent_id)
+        self.ledger = ledger
+        self.agent_id = self.meko.agent_id
+        self.auto_tidy = True
+
+    def as_agent(self, agent_id: str) -> "Precedent":
+        return Precedent(self.meko, self.ledger, agent_id)
+
+    # ----------------------------------------------------------------- seed
+    def seed(self, standards_dir: str | Path, include_learned: bool = False,
+             log: Callable[[str], None] = print) -> dict:
+        """Codify a project: documents to the knowledge base, one memory per
+        decision, one ledger row per decision."""
+        standards_dir = Path(standards_dir)
+        decisions = json.loads((standards_dir / "decisions.json").read_text(encoding="utf-8"))
+        cid = self.meko.new_conversation("Precedent seed: codify team standards",
+                                         {"kind": "seed"})
+        self.meko.conversation_id = cid
+        docs = sorted(p for p in standards_dir.rglob("*.md"))
+        keys = []
+        for p in docs:
+            info = self.meko.upload_knowledge(p, cid)
+            keys.append(info.get("key"))
+            log(f"  knowledge  {p.relative_to(standards_dir).as_posix()}"
+                f"{'  (already uploaded)' if info.get('already_uploaded') else ''}")
+        seeded = 0
+        for d in decisions:
+            if d["source"] == "learned" and not include_learned:
+                continue
+            mem_id = self._add_memory(d, "active")
+            self.ledger.upsert_decision(d, status="active", memory_id=mem_id, created_by="seed")
+            seeded += 1
+            log(f"  decision   {d['id']}  {d['title']}")
+        self.refresh_baseline(standards_dir)
+        self.meko.call("conversation_add_message", conversation_id=cid, agent_id=self.agent_id,
+                       input=f"Codify the team standards in {standards_dir.name}",
+                       output=f"Uploaded {len(docs)} documents to the knowledge base and recorded "
+                              f"{seeded} decisions as memories and ledger rows.",
+                       reasoning="Documents go to the knowledge base so agents can search inside "
+                                 "them; each decision is also one short memory so it can be "
+                                 "recalled as a fact and tied to its ledger row.",
+                       plan=["Upload standards documents", "Store one memory per decision",
+                             "Insert decisions into the Postgres ledger"])
+        self.ledger.event("seeded", standards_dir.name, self.agent_id,
+                          f"{len(docs)} docs, {seeded} decisions")
+        return {"documents": len(docs), "decisions": seeded, "document_keys": keys,
+                "conversation_id": cid}
+
+    def refresh_baseline(self, standards_dir: str | Path) -> int:
+        """Record how many tokens the whole corpus costs when stuffed in a prompt."""
+        text = self.rules_file(standards_dir)
+        n = count_tokens(text)
+        self.ledger.set_meta("baseline_tokens", n)
+        return n
+
+    def rules_file(self, standards_dir: str | Path | None = None) -> str:
+        """The 'stuff everything' baseline: every document plus every decision."""
+        parts = ["# Team standards (complete)\n"]
+        if standards_dir:
+            for p in sorted(Path(standards_dir).rglob("*.md")):
+                parts.append(p.read_text(encoding="utf-8"))
+        learned = [d for d in self.ledger.decisions() if d["source"] == "learned"]
+        if learned:
+            parts.append("# Decisions learned in sessions\n")
+            parts.extend(f"- {memory_text(d, d['status'])}" for d in learned)
+        return "\n\n".join(parts)
+
+    def _add_memory(self, d: dict, status: str) -> str | None:
+        res = self.meko.call("memory_add", text=memory_text(d, status), agent_id=self.agent_id,
+                             metadata=json.dumps({"decision_id": d["id"], "kind": "decision",
+                                                  "source": d.get("source", "learned")}))
+        return find_key(res, "id")
+
+    # ---------------------------------------------------------------- brief
+    def brief(self, task: str, files: list[str] | None = None, limit: int = 6,
+              title: str | None = None) -> Brief:
+        """Return the handful of decisions that govern ``task``.
+
+        Meko finds what is relevant; the ledger then drops anything
+        superseded, follows supersession chains to current law, and adds the
+        decisions that reviews keep catching.
+        """
+        cid = self.meko.new_conversation(title or f"brief: {task[:70]}",
+                                         {"kind": "brief", "agent": self.agent_id})
+        query = task if not files else f"{task}\nFiles: {', '.join(files)}"
+        res, buckets = self._retrieve(query, cid, task)
+        quality = str(res.get("match_quality", "unknown"))
+        ranked, excerpts = self._rank_hits(buckets)
+        notes: list[str] = []
+        chosen: list[dict] = []
+        mems = buckets.get("memory") or []
+        echoes = sum(1 for m in mems if not ((m.get("metadata") or {}).get("decision_id")
+                                             or DECISION_RX.search(m.get("memory") or "")))
+        crowded = len(mems) >= 10 and echoes * 2 > len(mems)
+        for did, why in ranked:
+            if len(chosen) >= limit:
+                break
+            cur = self.ledger.resolve(did)
+            if cur is None:
+                notes.append(f"{did}: retrieved from Meko but not in the ledger; ignored")
+                continue
+            if cur["id"] != did:
+                notes.append(f"{did} was superseded by {cur['id']}; using {cur['id']}")
+            if cur["status"] == "superseded":
+                notes.append(f"{did} is superseded with no successor; dropped")
+                continue
+            if cur["id"] not in [c["id"] for c in chosen]:
+                cur["_why"] = why
+                chosen.append(cur)
+        # Repeat offenders get a second chance: a decision reviews keep catching is added
+        # when Meko ranked it just below the cut. It is never injected into unrelated tasks.
+        near_miss = {d for d, _w in ranked[:limit + 4]}
+        for hot in self.ledger.hot_decisions(limit=2):
+            if hot["id"] in near_miss and hot["id"] not in [c["id"] for c in chosen]:
+                cur = self.ledger.decision(hot["id"])
+                if cur and (not files or any(checks.in_scope(f, cur["scope"]) for f in files)):
+                    cur["_why"] = (f"added by the ledger: caught {hot['violations']} times in "
+                                   f"review across {hot['agents']} agent(s)")
+                    chosen.append(cur)
+                    notes.append(f"{cur['id']} added from the ledger (repeat offender)")
+        if len(chosen) < min(3, limit):
+            # Meko returned little (typical for a teammate whose account cannot search the
+            # author's private memories): fill from the ledger's own full-text search.
+            for row in self.ledger.lexical(task, limit=3):
+                cur = self.ledger.resolve(row["id"])
+                if cur and cur["status"] != "superseded" and cur["id"] not in [
+                        c["id"] for c in chosen] and len(chosen) < limit:
+                    cur["_why"] = f"ledger full-text match, rank {float(row['rank']):.2f}"
+                    chosen.append(cur)
+                    notes.append(f"{cur['id']} added by ledger full-text search")
+        text = self._render_brief(task, chosen, excerpts, quality)
+        tokens = count_tokens(text)
+        baseline = int(self.ledger.get_meta("baseline_tokens", 0) or 0)
+        ids = [c["id"] for c in chosen]
+        reasoning = ("Meko context_search returned match quality '%s'. Kept %s. %s" % (
+            quality, ", ".join(f"{c['id']} ({c['_why']})" for c in chosen) or "no decisions",
+            " ".join(notes)))[:1500]
+        self.meko.call("conversation_add_message", conversation_id=cid, agent_id=self.agent_id,
+                       input=task[:4000], output=text[:8000], reasoning=reasoning,
+                       plan=["Search Meko memory, knowledge and past conversations",
+                             "Resolve each hit against the Postgres decision ledger",
+                             "Return only decisions that are law today"],
+                       metadata=json.dumps({"decision_ids": ids, "context_tokens": tokens,
+                                            "baseline_tokens": baseline}))
+        self.ledger.insert("briefs", {"id": new_id(), "task": task[:500], "agent": self.agent_id,
+                                      "conversation_id": cid, "decision_ids": ids,
+                                      "match_quality": quality, "context_tokens": tokens,
+                                      "baseline_tokens": baseline})
+        if crowded and self.auto_tidy:
+            # more than half the memory candidates were extracted echoes: clean up so the
+            # next brief ranks decisions, not past tickets
+            done = self.tidy()
+            notes.append(f"memory was crowded ({echoes}/{len(mems)} echoes); tidied "
+                         f"{done['removed']}")
+        return Brief(task, text, ids, tokens, baseline, quality, cid, raw_hits=res, notes=notes)
+
+    CANDIDATES = 25   # Meko's own skills fetch about 25 candidates and keep the best few
+    KB_STRONG = 0.3   # rerank score at which a knowledge passage counts as evidence
+
+    def _retrieve(self, query: str, cid: str, prompt: str) -> tuple[dict, dict]:
+        """One combined context search plus one knowledge-base search.
+
+        ``context_search`` covers memory, documents and past conversations.
+        The direct knowledge-base search is needed for two reasons measured on
+        Meko Cloud: it ranks ADR passages without the combined search's
+        distance cutoff, and it is the only call that returns a memory after
+        it has been promoted to collective memory.
+        """
+        res = self.meko.call("context_search", conversation_id=cid, query=query[:1500],
+                             agent_id=self.agent_id, limit=self.CANDIDATES, prompt=prompt[:500])
+        res = res if isinstance(res, dict) else {}
+        buckets = dict(res.get("results") or {})
+        try:
+            kb = self.meko.call("knowledgebase_search", conversation_id=cid, query=query[:1500],
+                                agent_id=self.agent_id, limit=10)
+            buckets["knowledge_direct"] = (kb.get("results") or []) if isinstance(kb, dict) else []
+        except MekoError:
+            buckets["knowledge_direct"] = []
+        return res, buckets
+
+    def _rank_hits(self, buckets: dict) -> tuple[list[tuple[str, str]], list[str]]:
+        """Turn Meko's hits into one ranking of decision ids.
+
+        Decision memories are ranked by Meko's fused memory score; a strong
+        knowledge-base passage for the same decision lifts it, and a passage
+        that came from a promoted memory counts as a direct hit. Memories Meko
+        extracted on its own from saved turns carry no decision id and are
+        skipped here.
+        """
+        mem_rank: list[tuple[str, float]] = []
+        for m in buckets.get("memory") or []:
+            text = m.get("memory") or m.get("data") or ""
+            did = (m.get("metadata") or {}).get("decision_id")
+            if not did:
+                hit = DECISION_RX.search(text)
+                did = hit.group(1) if hit else None
+            if did and did not in [d for d, _s in mem_rank]:
+                mem_rank.append((did, float(m.get("score") or 0)))
+        kb_rank: list[tuple[str, float]] = []
+        collective: dict[str, float] = {}
+        excerpts: list[str] = []
+        seen_chunks: set = set()
+        for k in (buckets.get("knowledge_direct") or []) + (buckets.get("knowledge_base") or []):
+            if k.get("id") in seen_chunks:
+                continue
+            seen_chunks.add(k.get("id"))
+            chunk = k.get("chunk_text") or ""
+            score = float(k.get("rerank_score") or 0)
+            mem_id = (k.get("metadata_filters") or {}).get("memory_id")
+            if mem_id:
+                d = self.ledger.by_memory_id(mem_id)
+                if d:
+                    collective[d["id"]] = max(score, collective.get(d["id"], 0.0))
+                continue
+            hit = DECISION_ID_RX.search(chunk) or DECISION_RX.search(chunk)
+            did = hit.group(1) if hit else None
+            if not did:
+                adr = ADR_RX.search(chunk)
+                did = f"D{adr.group(1)}" if adr else None
+            if did:
+                if did not in [d for d, _s in kb_rank]:
+                    kb_rank.append((did, score))
+            elif score >= 0.5:
+                excerpts.append(chunk.strip()[:500])
+        # A decision's score is its memory score. A strong knowledge-base passage for the
+        # same decision lifts it; a weak one is ignored (weak passages were noise in tuning).
+        fused: dict[str, float] = {}
+        why: dict[str, list[str]] = {}
+        for i, (did, score) in enumerate(mem_rank):
+            fused[did] = score
+            why.setdefault(did, []).append(f"memory #{i + 1}, score {score:.2f}")
+        for did, score in kb_rank:
+            if score >= self.KB_STRONG:
+                fused[did] = max(fused.get(did, 0.0), score) + 0.05
+                why.setdefault(did, []).append(f"knowledge base, rerank {score:.2f}")
+        for did, score in collective.items():
+            fused[did] = fused.get(did, 0.0) + 1.0
+            why.setdefault(did, []).append(f"collective memory, rerank {score:.2f}")
+        conv = buckets.get("conversation") or {}
+        for h in (conv.get("hits") or [])[:2]:
+            for did in set(DECISION_RX.findall(json.dumps(h))):
+                fused[did] = fused.get(did, 0.0) + 0.02
+                why.setdefault(did, []).append("past conversation")
+        ranked = sorted(fused.items(), key=lambda kv: (-kv[1], kv[0]))
+        return [(did, "; ".join(why[did])) for did, _s in ranked], excerpts[:2]
+
+    @staticmethod
+    def _render_brief(task: str, chosen: list[dict], excerpts: list[str], quality: str) -> str:
+        if not chosen and not excerpts:
+            return ("## Team precedent for this task\n\nNo recorded team decision matches this "
+                    "task. Follow the conventions visible in the code; if you make a new "
+                    "architectural choice, record it with `precedent learn`.\n")
+        lines = ["## Team precedent for this task",
+                 "",
+                 "These decisions are binding for this change. Cite the ID when you apply one.",
+                 ""]
+        for c in chosen:
+            tag = "" if c["status"] == "active" else f" [{c['status']}]"
+            lines.append(f"- **{c['id']}{tag} {c['title']}** - {c['rule']}")
+        if excerpts:
+            lines += ["", "Related notes from the knowledge base:"]
+            lines += [f"> {e}" for e in excerpts]
+        return "\n".join(lines) + "\n"
+
+    # --------------------------------------------------------------- review
+    def review(self, old: dict[str, str], new: dict[str, str], change_ref: str,
+               author_agent: str = "unknown", judge: Callable[[str], str] | None = None) -> Review:
+        """Review a change against team precedent and write the trail to Meko."""
+        added = checks.added_lines(old, new)
+        diff = checks.unified_diff(old, new)
+        cid = self.meko.new_conversation(f"review: {change_ref}",
+                                         {"kind": "review", "author": author_agent})
+        files = sorted({p for p, _n, _t in added})
+        surfaced: dict[str, str] = {}
+        for path in files[:4]:
+            code = "\n".join(t.strip() for p, _n, t in added if p == path)[:900]
+            _res, hits = self._retrieve(
+                f"Team decisions that apply to this change in {path}:\n{code}", cid,
+                f"review {change_ref} {path}")
+            ranked, _ex = self._rank_hits(hits)
+            ranked = ranked[:8]
+            for did, why in ranked:
+                cur = self.ledger.resolve(did)
+                if cur and cur["status"] != "superseded":
+                    surfaced.setdefault(cur["id"], why)
+        findings: list[checks.Finding] = []
+        for d in self.ledger.decisions():
+            hits = checks.check_decision(d, added)
+            findings.extend(hits)
+        if judge:
+            findings.extend(self._llm_judge(judge, diff, surfaced, findings))
+        decisions = {d["id"]: d for d in self.ledger.decisions()}
+        rid = new_id()
+        rows = []
+        for f in findings:
+            d = decisions.get(f.decision_id, {})
+            row = f.as_dict()
+            row.update(title=d.get("title", ""), rule=d.get("rule", ""), origin=d.get("origin", ""),
+                       memory_id=d.get("memory_id"),
+                       surfaced_by="meko" if f.decision_id in surfaced else "ledger scope")
+            rows.append(row)
+            self.ledger.insert("findings", {
+                "id": new_id(), "review_id": rid, "decision_id": f.decision_id,
+                "author_agent": author_agent, "kind": f.kind, "file": f.file, "line": f.line,
+                "snippet": f.snippet, "surfaced_by": row["surfaced_by"]})
+        verdict = "block" if rows else "pass"
+        report = self._render_report(change_ref, author_agent, verdict, rows, surfaced, files)
+        digest = self.meko.put_artifact(f"review-{change_ref}.md".replace("/", "-"),
+                                        report.encode("utf-8"), "text/markdown", cid)
+        violated = sorted({r["decision_id"] for r in rows})
+        self.meko.call(
+            "conversation_add_message", conversation_id=cid, agent_id=self.agent_id,
+            input=f"Review change {change_ref} by {author_agent} "
+                  f"({len(files)} files, {len(added)} added lines)",
+            output=report[:8000],
+            reasoning=(f"Meko surfaced {', '.join(sorted(surfaced)) or 'no decisions'} for the "
+                       f"changed files. Checked every active ledger decision in scope. "
+                       f"Verdict {verdict}: " + (", ".join(violated) if violated else
+                                                 "no decision is violated") + ".")[:1500],
+            plan=["Retrieve applicable precedent from Meko per changed file",
+                  "Run each decision's check on the added lines",
+                  "Store the report as an artifact and the findings in the ledger"],
+            metadata=json.dumps({"review_id": rid, "verdict": verdict, "violated": violated,
+                                 "artifact_hash": digest}))
+        self.ledger.insert("reviews", {
+            "id": rid, "change_ref": change_ref, "agent": self.agent_id,
+            "author_agent": author_agent, "verdict": verdict, "n_findings": len(rows),
+            "artifact_hash": digest, "conversation_id": cid,
+            "context_tokens": count_tokens(report)})
+        return Review(rid, verdict, rows, report, digest, cid, sorted(surfaced))
+
+    @staticmethod
+    def _llm_judge(judge: Callable[[str], str], diff: str, surfaced: dict[str, str],
+                   known: list[checks.Finding]) -> list[checks.Finding]:
+        """Ask a model about surfaced decisions the regex checks did not flag."""
+        already = {f.decision_id for f in known}
+        todo = [d for d in surfaced if d not in already]
+        if not todo or not diff.strip():
+            return []
+        prompt = ("You are a strict code reviewer. Decisions to check: " + ", ".join(todo) +
+                  ". Reply with ONLY a JSON list of objects {\"decision_id\", \"file\", "
+                  "\"line\", \"quote\"} for decisions this diff violates, or [].\n\n" + diff[:6000])
+        try:
+            raw = judge(prompt)
+            data = json.loads(raw[raw.index("["):raw.rindex("]") + 1])
+        except (ValueError, TypeError):
+            return []
+        out = []
+        for item in data if isinstance(data, list) else []:
+            if isinstance(item, dict) and item.get("decision_id") in todo:
+                out.append(checks.Finding(item["decision_id"], "llm", str(item.get("file", "")),
+                                          int(item.get("line") or 0),
+                                          str(item.get("quote", ""))[:160], "model judgement"))
+        return out
+
+    @staticmethod
+    def _render_report(change_ref: str, author: str, verdict: str, rows: list[dict],
+                       surfaced: dict[str, str], files: list[str]) -> str:
+        lines = [f"# Precedent review: {change_ref}", "",
+                 f"- Author agent: {author}",
+                 f"- Verdict: **{verdict.upper()}**",
+                 f"- Files: {', '.join(files) or 'none'}",
+                 f"- Precedent surfaced by Meko: {', '.join(sorted(surfaced)) or 'none'}", ""]
+        if not rows:
+            lines.append("No team decision is violated by this change.")
+        for r in rows:
+            lines += [f"## {r['decision_id']} {r['title']}",
+                      f"`{r['file']}:{r['line']}`  ({r['kind']}, surfaced by {r['surfaced_by']})",
+                      "", f"    {r['snippet']}", "",
+                      f"Rule: {r['rule']}", f"Why it exists: {r['origin']}", ""]
+        return "\n".join(lines) + "\n"
+
+    # ---------------------------------------------------------------- learn
+    def learn(self, title: str, rule: str, scope: list[str] | None = None,
+              ban: list[str] | None = None, require: list[str] | None = None,
+              trigger: str | None = None, origin: str = "", decision_id: str | None = None,
+              status: str = "proposed", when: str = "") -> dict:
+        """Record a decision made in an agent session so every agent inherits it."""
+        d = {"id": decision_id or self.ledger.next_decision_id(), "title": title.rstrip("."),
+             "rule": rule, "scope": scope or [], "ban": ban or [], "require": require or [],
+             "trigger": trigger, "origin": origin, "source": "learned", "when": when,
+             "slug": re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")}
+        cid = self.meko.new_conversation(f"decision {d['id']}: {title[:60]}",
+                                         {"kind": "decision", "agent": self.agent_id})
+        self.meko.conversation_id = cid
+        mem_id = self._add_memory(d, status)
+        self.meko.call("conversation_add_message", conversation_id=cid, agent_id=self.agent_id,
+                       input=f"Record a team decision: {title}", output=memory_text(d, status),
+                       reasoning=(origin or "Recorded during an agent session.")[:1500],
+                       plan=["Store the decision as a Meko memory",
+                             "Insert it into the Postgres ledger as " + status],
+                       metadata=json.dumps({"decision_id": d["id"]}))
+        self.ledger.upsert_decision(d, status=status, memory_id=mem_id, created_by=self.agent_id)
+        self.ledger.event("learned", d["id"], self.agent_id, origin[:300])
+        d.update(status=status, memory_id=mem_id, conversation_id=cid)
+        return d
+
+    def promote(self, decision_id: str) -> dict:
+        """Maintainer step: make a proposed decision law and share it with the team.
+
+        The memory is promoted to Meko collective memory (one-way). Promotion
+        is done by the datapack owner or a maintainer.
+        """
+        d = self.ledger.decision(decision_id)
+        if not d:
+            raise MekoError(f"unknown decision {decision_id}")
+        promoted = False
+        detail = ""
+        if d.get("memory_id"):
+            try:
+                self.meko.call("memory_update", memory_id=d["memory_id"],
+                               text=memory_text(d, "active"), agent_id=d.get("created_by"))
+                res = self.meko.call("memory_promote", memory_ids=[d["memory_id"]],
+                                     agent_id=d.get("created_by"))
+                promoted = bool(find_key(res, "inserted_ids") or find_key(res, "updated_ids"))
+                detail = json.dumps(res)[:200]
+            except MekoError as e:
+                detail = str(e)[:200]
+        self.ledger.set_status(decision_id, "active")
+        if promoted:
+            self.ledger.mark_collective(decision_id)
+        published = self.publish(decision_id)
+        self.ledger.event("promoted", decision_id, self.agent_id, detail)
+        return {"id": decision_id, "status": "active", "collective_memory": promoted,
+                "published": published}
+
+    def publish(self, decision_id: str) -> bool:
+        """Put a decision in the shared knowledge base as a one-page record.
+
+        A teammate's agent runs under another Meko account. It cannot search
+        the author's private memory, and a promoted memory is only matched by
+        keyword. A short document is embedded like any other knowledge file,
+        so every member's agent finds the decision by meaning. The record
+        carries the decision id; the ledger still decides whether it is law.
+        """
+        d = self.ledger.decision(decision_id)
+        if not d:
+            raise MekoError(f"unknown decision {decision_id}")
+        when = (d.get("when") or "").strip().rstrip(".")
+        text = (f"# Decision {d['id']}: {d['title']}\n\n- Decision ID: {d['id']}\n"
+                f"- Applies to: {', '.join(d['scope']) or 'the whole repository'}\n\n"
+                f"## Decision\n\nDecision {d['id']}: {d['rule']}\n\n"
+                + (f"## Applies when\n\n{when[0].upper() + when[1:]}.\n\n" if when else "")
+                + (f"## Why\n\n{d['origin']}\n" if d.get("origin") else ""))
+        import tempfile
+
+        folder = Path(tempfile.mkdtemp(prefix="precedent-"))
+        path = folder / f"decision-{d['id'].lower()}-{d.get('slug') or 'record'}.md"
+        path.write_text(text, encoding="utf-8", newline="\n")
+        try:
+            cid = self.meko.new_conversation(f"publish {d['id']} to shared knowledge",
+                                             {"kind": "publish"})
+            self.meko.upload_knowledge(path, cid)
+            self.ledger.event("published", decision_id, self.agent_id, path.name)
+            return True
+        except MekoError:
+            return False
+        finally:
+            path.unlink(missing_ok=True)
+            folder.rmdir()
+
+    def supersede(self, old_id: str, title: str, rule: str, **kw: Any) -> dict:
+        """Replace a decision. The old memory is rewritten so no agent can
+        mistake it for current law, and the ledger records the chain."""
+        old = self.ledger.decision(old_id)
+        if not old:
+            raise MekoError(f"unknown decision {old_id}")
+        kw.setdefault("scope", old["scope"])
+        new = self.learn(title, rule, status="active",
+                         origin=kw.pop("origin", f"Supersedes {old_id}."), **kw)
+        self.ledger.supersede(old_id, new["id"], self.agent_id)
+        if old.get("memory_id"):
+            try:
+                self.meko.call("memory_update", memory_id=old["memory_id"],
+                               agent_id=old.get("created_by"),
+                               text=f"Decision {old_id} (SUPERSEDED by {new['id']}): "
+                                    f"{old['title']}. No longer in force; follow {new['id']}.")
+            except MekoError:
+                pass  # a promoted memory cannot be edited; the ledger still wins
+        return new
+
+    # ----------------------------------------------------------------- tidy
+    def tidy(self, dry_run: bool = False) -> dict:
+        """Keep the datapack's memory to decisions.
+
+        Meko extracts memories from every saved turn. For a decision store
+        those are echoes of tickets ("User requests implementing ..."), and
+        they outrank the decisions themselves on the next similar task. The
+        turns stay searchable as conversations; only the echo memories go.
+        A memory is kept when the ledger points at it or its text is a
+        decision.
+        """
+        keep_ids = {r["memory_id"] for r in self.ledger.execute(
+            "SELECT memory_id FROM decisions WHERE memory_id IS NOT NULL")}
+        page, seen, removed, kept = 1, 0, 0, 0
+        victims: list[tuple[str, str | None]] = []
+        while True:
+            res = self.meko.call("memory_get_all", page=page, page_size=100)
+            mems = res.get("memories", []) if isinstance(res, dict) else []
+            for m in mems:
+                seen += 1
+                text = m.get("data") or m.get("memory") or ""
+                if m.get("id") in keep_ids or DECISION_RX.search(text):
+                    kept += 1
+                else:
+                    victims.append((m["id"], m.get("agent_id")))
+            if not mems or page >= int(res.get("total_pages") or 1):
+                break
+            page += 1
+        if not dry_run:
+            for mem_id, agent in victims:
+                try:
+                    self.meko.call("memory_delete_by_id", memory_id=mem_id, agent_id=agent)
+                    removed += 1
+                except MekoError:
+                    pass
+            if removed:
+                self.ledger.event("tidied", "memory", self.agent_id,
+                                  f"removed {removed} extracted echoes, kept {kept} decisions")
+        return {"seen": seen, "kept": kept, "echoes": len(victims), "removed": removed}
+
+    # ----------------------------------------------------------------- gaps
+    def gaps(self, last: str = "14d") -> dict:
+        """Meko self-learning: which agent searches came back short, and why."""
+        status = self.meko.call("selflearning_status", last=last)
+        log = self.meko.call("selflearning_query_log", band="all", last=last)
+        rows = log.get("rows", []) if isinstance(log, dict) else []
+        return {"quality": status.get("quality", {}), "breakdown": status.get("breakdown", {}),
+                "open_fixes": status.get("open_fixes", []),
+                "todos": [t for t in status.get("todos", []) if t.get("state") == "todo"],
+                "searches": rows}
+
+    def verify_gap(self, log_id: str) -> dict:
+        """Replay one weak search after context was added (before vs after)."""
+        return self.meko.call("selflearning_verify", log_id=log_id)
+
+    # ---------------------------------------------------------------- trace
+    def trace_run(self, conversation_id: str, prompt: str, result: dict, label: str = "") -> None:
+        """Attach a coding agent's turn and its real token usage to the trace."""
+        msg = self.meko.call(
+            "conversation_add_message", conversation_id=conversation_id, agent_id=self.agent_id,
+            input=prompt[:4000], output=(result.get("text") or "(no text output)")[:6000],
+            reasoning=(f"{label} Agent {result.get('agent')} / {result.get('model')} finished in "
+                       f"{result.get('steps')} steps and {result.get('seconds')}s.")[:1000],
+            metadata=json.dumps({k: result.get(k) for k in (
+                "agent", "model", "steps", "seconds", "prompt_tokens", "output_tokens")}))
+        self.meko.call("track_token_usage", conversation_id=conversation_id, name="LLM Response",
+                       input_tokens=int(result.get("prompt_tokens") or 0),
+                       output_tokens=int(result.get("output_tokens") or 0),
+                       model=str(result.get("model") or ""),
+                       message_id=find_key(msg, "message_id"))
+
+    def stats(self) -> dict:
+        return {"ledger_backend": self.ledger.backend,
+                "decisions": self.ledger.execute(
+                    "SELECT status, COUNT(*) AS n FROM decisions GROUP BY status ORDER BY status"),
+                "tokens": self.ledger.token_summary(),
+                "repeat_mistakes": [r for r in self.ledger.repeat_mistakes() if r["findings"]],
+                "agents": self.ledger.agent_scorecard(),
+                "events": self.ledger.execute(
+                    "SELECT kind, COUNT(*) AS n FROM events GROUP BY kind ORDER BY kind")}

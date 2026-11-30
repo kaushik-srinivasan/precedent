@@ -1,0 +1,321 @@
+{
+  "cells": [
+    {
+      "model": "opencode/big-pickle",
+      "arm": "none",
+      "runs": 5,
+      "checks": 18,
+      "violations": 2,
+      "violation_rate": 0.1111,
+      "runs_with_violation": 2,
+      "functional_pass": 5,
+      "suite_pass": 5,
+      "context_tokens": 0,
+      "prompt_tokens": 127263,
+      "uncached_input_tokens": 22508,
+      "output_tokens": 6142,
+      "steps": 9,
+      "seconds": 69.6
+    },
+    {
+      "model": "opencode/big-pickle",
+      "arm": "stuffed",
+      "runs": 5,
+      "checks": 18,
+      "violations": 1,
+      "violation_rate": 0.0556,
+      "runs_with_violation": 1,
+      "functional_pass": 5,
+      "suite_pass": 5,
+      "context_tokens": 25300,
+      "prompt_tokens": 340119,
+      "uncached_input_tokens": 39114,
+      "output_tokens": 6062,
+      "steps": 8.6,
+      "seconds": 61.2
+    },
+    {
+      "model": "opencode/big-pickle",
+      "arm": "precedent",
+      "runs": 5,
+      "checks": 18,
+      "violations": 0,
+      "violation_rate": 0.0,
+      "runs_with_violation": 0,
+      "functional_pass": 5,
+      "suite_pass": 5,
+      "context_tokens": 390,
+      "prompt_tokens": 177145,
+      "uncached_input_tokens": 25286,
+      "output_tokens": 6522,
+      "steps": 10.8,
+      "seconds": 63.9,
+      "brief_recall": 0.86,
+      "brief_precision": 0.467,
+      "match_quality": {
+        "high": 5
+      }
+    },
+    {
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "arm": "none",
+      "runs": 5,
+      "checks": 18,
+      "violations": 3,
+      "violation_rate": 0.1667,
+      "runs_with_violation": 2,
+      "functional_pass": 5,
+      "suite_pass": 5,
+      "context_tokens": 0,
+      "prompt_tokens": 91114,
+      "uncached_input_tokens": 11677,
+      "output_tokens": 3038,
+      "steps": 7.2,
+      "seconds": 24.5
+    },
+    {
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "arm": "stuffed",
+      "runs": 5,
+      "checks": 18,
+      "violations": 1,
+      "violation_rate": 0.0556,
+      "runs_with_violation": 1,
+      "functional_pass": 5,
+      "suite_pass": 5,
+      "context_tokens": 25300,
+      "prompt_tokens": 359490,
+      "uncached_input_tokens": 37954,
+      "output_tokens": 4165,
+      "steps": 9,
+      "seconds": 32.8
+    },
+    {
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "arm": "precedent",
+      "runs": 5,
+      "checks": 18,
+      "violations": 0,
+      "violation_rate": 0.0,
+      "runs_with_violation": 0,
+      "functional_pass": 5,
+      "suite_pass": 5,
+      "context_tokens": 390,
+      "prompt_tokens": 105071,
+      "uncached_input_tokens": 12195,
+      "output_tokens": 2813,
+      "steps": 7.8,
+      "seconds": 22.9,
+      "brief_recall": 0.86,
+      "brief_precision": 0.467,
+      "match_quality": {
+        "high": 3,
+        "mid": 2
+      }
+    }
+  ],
+  "per_decision": {
+    "D01": {
+      "none": [
+        0,
+        4
+      ],
+      "stuffed": [
+        0,
+        4
+      ],
+      "precedent": [
+        0,
+        4
+      ]
+    },
+    "D02": {
+      "none": [
+        0,
+        4
+      ],
+      "stuffed": [
+        0,
+        4
+      ],
+      "precedent": [
+        0,
+        4
+      ]
+    },
+    "D03": {
+      "none": [
+        0,
+        2
+      ],
+      "stuffed": [
+        0,
+        2
+      ],
+      "precedent": [
+        0,
+        2
+      ]
+    },
+    "D04": {
+      "none": [
+        0,
+        2
+      ],
+      "stuffed": [
+        0,
+        2
+      ],
+      "precedent": [
+        0,
+        2
+      ]
+    },
+    "D05": {
+      "none": [
+        0,
+        2
+      ],
+      "stuffed": [
+        0,
+        2
+      ],
+      "precedent": [
+        0,
+        2
+      ]
+    },
+    "D06": {
+      "none": [
+        0,
+        4
+      ],
+      "stuffed": [
+        0,
+        4
+      ],
+      "precedent": [
+        0,
+        4
+      ]
+    },
+    "D07": {
+      "none": [
+        1,
+        6
+      ],
+      "stuffed": [
+        0,
+        6
+      ],
+      "precedent": [
+        0,
+        6
+      ]
+    },
+    "D08": {
+      "none": [
+        2,
+        2
+      ],
+      "stuffed": [
+        2,
+        2
+      ],
+      "precedent": [
+        0,
+        2
+      ]
+    },
+    "D09": {
+      "none": [
+        0,
+        2
+      ],
+      "stuffed": [
+        0,
+        2
+      ],
+      "precedent": [
+        0,
+        2
+      ]
+    },
+    "D12": {
+      "none": [
+        2,
+        2
+      ],
+      "stuffed": [
+        0,
+        2
+      ],
+      "precedent": [
+        0,
+        2
+      ]
+    },
+    "D14": {
+      "none": [
+        0,
+        2
+      ],
+      "stuffed": [
+        0,
+        2
+      ],
+      "precedent": [
+        0,
+        2
+      ]
+    },
+    "D15": {
+      "none": [
+        0,
+        4
+      ],
+      "stuffed": [
+        0,
+        4
+      ],
+      "precedent": [
+        0,
+        4
+      ]
+    }
+  },
+  "agent_failures": 0,
+  "token_method": "tiktoken cl100k_base",
+  "pooled": {
+    "none": {
+      "runs": 10,
+      "checks": 36,
+      "violations": 5,
+      "violation_rate": 0.1389,
+      "functional_pass_rate": 1.0,
+      "context_tokens": 0,
+      "prompt_tokens": 109189,
+      "seconds": 47.0
+    },
+    "stuffed": {
+      "runs": 10,
+      "checks": 36,
+      "violations": 2,
+      "violation_rate": 0.0556,
+      "functional_pass_rate": 1.0,
+      "context_tokens": 25300,
+      "prompt_tokens": 349805,
+      "seconds": 47.0
+    },
+    "precedent": {
+      "runs": 10,
+      "checks": 36,
+      "violations": 0,
+      "violation_rate": 0.0,
+      "functional_pass_rate": 1.0,
+      "context_tokens": 390,
+      "prompt_tokens": 141108,
+      "seconds": 45.7
+    }
+  }
+}
