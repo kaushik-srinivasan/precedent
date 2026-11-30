@@ -135,13 +135,19 @@ The report is stored in Meko as an artifact, the reasoning as a conversation tur
 decision trace, and each finding as a row in the ledger.
 
 [.github/workflows/precedent-review.yml](.github/workflows/precedent-review.yml) runs the same
-review on every pull request and fails the job when a decision is broken.
+review on every pull request and fails the job when a decision is broken. It is live on this
+repository: [pull request #1](https://github.com/kaushik-srinivasan/precedent/pull/1) was
+blocked for using `smtplib` against decision D16, then passed once the change went through
+`ledgerline.mailer`. The runner cannot reach the datapack's Postgres (the endpoint only accepts
+listed addresses), so CI loads `precedent-ledger.json`, written by
+`precedent ledger export precedent-ledger.json`; retrieval, traces and the stored report still
+go to Meko, with a Contributor's key.
 
 ## Reproduce the numbers
 
 ```bash
 pip install -e ".[dev]"
-python -m pytest                                              # 48 tests, no network
+python -m pytest                                              # 49 tests, no network
 export OPENCODE_BIN=/path/to/opencode                         # free models, no key needed
 python -m demo.story --model-a opencode/<model> --model-b opencode/<model>
 python -m demo.teach D08:claude_code:ledgerline D11:opencode:ledgerline D15:opencode:ledgerline
@@ -158,7 +164,7 @@ demo/ledgerline/  the demo repository agents work on
 demo/standards/   15 decisions (11 ADRs, 4 learned in sessions) and 20 org handbooks
 demo/story.py     the live cross-agent run; demo/transcripts/story.json is what happened
 bench/            10 tickets, 3 context arms, grader, report, dashboard, raw results
-tests/            48 tests against the in-process fake and SQLite
+tests/            49 tests against the in-process fake and SQLite
 docs/             ARCHITECTURE, MEKO_USAGE, METRICS, dashboard.html, architecture.svg
 ```
 
