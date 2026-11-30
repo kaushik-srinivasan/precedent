@@ -1,0 +1,1668 @@
+{
+ "summary": {
+  "repo": "backstage/backstage",
+  "window": [
+   "2024-06-01T00:00:00Z",
+   "2025-11-30T23:59:59Z"
+  ],
+  "sample": "merged pull requests with number % 4 == 0, bots excluded",
+  "reversal": {
+   "sha": "3ecfb121859d8445f745232e8501340416fffe5e",
+   "commit_date": "2024-11-29T12:52:35Z",
+   "pull": 27925,
+   "at": "2024-11-29T21:09:32Z"
+  },
+  "pull_requests": {
+   "before": 286,
+   "after": 408,
+   "skipped_large": 1,
+   "no_typescript": 206,
+   "added_lines": 77650
+  },
+  "flagged_before": 4,
+  "flagged_after": 9,
+  "per_decision_before": {
+   "ADR003": 3,
+   "ADR006": 1,
+   "ADR007": 0,
+   "ADR010": 0,
+   "ADR012": 0,
+   "ADR013": 0,
+   "ADR014": 0
+  },
+  "per_decision_after": {
+   "ADR003": 9,
+   "ADR006": 0,
+   "ADR007": 0,
+   "ADR010": 0,
+   "ADR012": 0,
+   "ADR013": 0,
+   "ADR014": 0
+  },
+  "after_reversal": {
+   "broke_ADR014_node_fetch": 0,
+   "frozen_file_flags_those": 0,
+   "frozen_file_flagged": 9,
+   "precedent_flagged": 9
+  },
+  "before_reversal_added_node_fetch": 2
+ },
+ "pull_requests": [
+  {
+   "number": 24136,
+   "title": "Add `yarn-plugin-backstage`",
+   "merged_at": "2024-06-05T07:58:46Z",
+   "author": "mtlewis",
+   "url": "https://github.com/backstage/backstage/pull/24136",
+   "after_reversal": false,
+   "http": false,
+   "node_fetch": false,
+   "precedent": [
+    {
+     "decision_id": "ADR003",
+     "file": "packages/yarn-plugin/src/index.ts",
+     "line": 38,
+     "snippet": "export default plugin;"
+    }
+   ],
+   "frozen_rules_file": [
+    {
+     "decision_id": "ADR003",
+     "file": "packages/yarn-plugin/src/index.ts",
+     "line": 38,
+     "snippet": "export default plugin;"
+    }
+   ]
+  },
+  {
+   "number": 26780,
+   "title": "change task lists created at column to use timestamp",
+   "merged_at": "2024-09-23T06:55:26Z",
+   "author": "stephenglass",
+   "url": "https://github.com/backstage/backstage/pull/26780",
+   "after_reversal": false,
+   "http": false,
+   "node_fetch": false,
+   "precedent": [
+    {
+     "decision_id": "ADR006",
+     "file": "plugins/scaffolder/src/components/ListTasksPage/columns/CreatedAtColumn.tsx",
+     "line": 25,
+     "snippet": "export const CreatedAtColumn: React.FC<CreatedAtColumnProps> = ({"
+    }
+   ],
+   "frozen_rules_file": [
+    {
+     "decision_id": "ADR006",
+     "file": "plugins/scaffolder/src/components/ListTasksPage/columns/CreatedAtColumn.tsx",
+     "line": 25,
+     "snippet": "export const CreatedAtColumn: React.FC<CreatedAtColumnProps> = ({"
+    }
+   ]
+  },
+  {
+   "number": 26844,
+   "title": "move react types to a dev dependency and peer dependency",
+   "merged_at": "2024-10-01T09:02:49Z",
+   "author": "aramissennyeydd",
+   "url": "https://github.com/backstage/backstage/pull/26844",
+   "after_reversal": false,
+   "http": false,
+   "node_fetch": false,
+   "precedent": [
+    {
+     "decision_id": "ADR003",
+     "file": "packages/repo-tools/src/commands/peer-deps/peer-deps.ts",
+     "line": 93,
+     "snippet": "export default async ({ fix }: { fix: boolean }) => {"
+    }
+   ],
+   "frozen_rules_file": [
+    {
+     "decision_id": "ADR003",
+     "file": "packages/repo-tools/src/commands/peer-deps/peer-deps.ts",
+     "line": 93,
+     "snippet": "export default async ({ fix }: { fix: boolean }) => {"
+    }
+   ]
+  },
+  {
+   "number": 27088,
+   "title": "promote all backend feature exports to main entry point",
+   "merged_at": "2024-10-14T09:33:01Z",
+   "author": "Rugvip",
+   "url": "https://github.com/backstage/backstage/pull/27088",
+   "after_reversal": false,
+   "http": false,
+   "node_fetch": false,
+   "precedent": [
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/app-backend/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _appPlugin;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-aws/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-azure/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-bitbucket-cloud/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-bitbucket-server/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-gerrit/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-github/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-gitlab/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-incremental-ingestion/src/alpha.ts",
+     "line": 25,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-msgraph/src/alpha.ts",
+     "line": 25,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-aws-sqs/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-azure/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-bitbucket-cloud/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-gerrit/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/kubernetes-backend/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/permission-backend/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/proxy-backend/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/scaffolder-backend/src/alpha.ts",
+     "line": 20,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-catalog/src/alpha.ts",
+     "line": 25,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-catalog/src/module.ts",
+     "line": 63,
+     "snippet": "export default createBackendModule({"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-elasticsearch/src/alpha.ts",
+     "line": 25,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-elasticsearch/src/module.ts",
+     "line": 47,
+     "snippet": "export default createBackendModule({"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-explore/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-explore/src/module.ts",
+     "line": 36,
+     "snippet": "export default createBackendModule({"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-pg/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-pg/src/module.ts",
+     "line": 27,
+     "snippet": "export default createBackendModule({"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-techdocs/src/alpha.ts",
+     "line": 25,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-techdocs/src/module.ts",
+     "line": 58,
+     "snippet": "export default createBackendModule({"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend/src/plugin.ts",
+     "line": 77,
+     "snippet": "export default createBackendPlugin({"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/techdocs-backend/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/user-settings-backend/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/user-settings-backend/src/plugin.ts",
+     "line": 30,
+     "snippet": "export default createBackendPlugin({"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/app-backend/src/index.ts",
+     "line": 23,
+     "snippet": "export { appPlugin as default } from './service/appPlugin';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-gitlab/src/index.ts",
+     "line": 23,
+     "snippet": "export { catalogModuleGitlabDiscoveryEntityProvider as default } from './module/catalogModuleGitlabDiscoveryEntityProvider';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend/src/index.ts",
+     "line": 23,
+     "snippet": "export { catalogPlugin as default } from './service/CatalogPlugin';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-aws-sqs/src/index.ts",
+     "line": 26,
+     "snippet": "export { eventsModuleAwsSqsConsumingEventPublisher as default } from './service/eventsModuleAwsSqsConsumingEventPublisher';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-azure/src/index.ts",
+     "line": 24,
+     "snippet": "export { eventsModuleAzureDevOpsEventRouter as default } from './service/eventsModuleAzureDevOpsEventRouter';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-bitbucket-cloud/src/index.ts",
+     "line": 24,
+     "snippet": "export { eventsModuleBitbucketCloudEventRouter as default } from './service/eventsModuleBitbucketCloudEventRouter';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-gerrit/src/index.ts",
+     "line": 24,
+     "snippet": "export { eventsModuleGerritEventRouter as default } from './service/eventsModuleGerritEventRouter';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend/src/index.ts",
+     "line": 23,
+     "snippet": "export { eventsPlugin as default } from './service/EventsPlugin';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/kubernetes-backend/src/index.ts",
+     "line": 23,
+     "snippet": "export { kubernetesPlugin as default } from './plugin';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/permission-backend/src/index.ts",
+     "line": 21,
+     "snippet": "export { permissionPlugin as default } from './plugin';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/proxy-backend/src/index.ts",
+     "line": 23,
+     "snippet": "export { proxyPlugin as default } from './plugin';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/scaffolder-backend/src/index.ts",
+     "line": 23,
+     "snippet": "export { scaffolderPlugin as default } from './ScaffolderPlugin';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/techdocs-backend/src/index.ts",
+     "line": 29,
+     "snippet": "export { techdocsPlugin as default } from './plugin';"
+    }
+   ],
+   "frozen_rules_file": [
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/app-backend/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _appPlugin;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-aws/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-azure/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-bitbucket-cloud/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-bitbucket-server/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-gerrit/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-github/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-gitlab/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-incremental-ingestion/src/alpha.ts",
+     "line": 25,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-msgraph/src/alpha.ts",
+     "line": 25,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-aws-sqs/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-azure/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-bitbucket-cloud/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-gerrit/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/kubernetes-backend/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/permission-backend/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/proxy-backend/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/scaffolder-backend/src/alpha.ts",
+     "line": 20,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-catalog/src/alpha.ts",
+     "line": 25,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-catalog/src/module.ts",
+     "line": 63,
+     "snippet": "export default createBackendModule({"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-elasticsearch/src/alpha.ts",
+     "line": 25,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-elasticsearch/src/module.ts",
+     "line": 47,
+     "snippet": "export default createBackendModule({"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-explore/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-explore/src/module.ts",
+     "line": 36,
+     "snippet": "export default createBackendModule({"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-pg/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-pg/src/module.ts",
+     "line": 27,
+     "snippet": "export default createBackendModule({"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-techdocs/src/alpha.ts",
+     "line": 25,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-techdocs/src/module.ts",
+     "line": 58,
+     "snippet": "export default createBackendModule({"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend/src/plugin.ts",
+     "line": 77,
+     "snippet": "export default createBackendPlugin({"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/techdocs-backend/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/user-settings-backend/src/alpha.ts",
+     "line": 21,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/user-settings-backend/src/plugin.ts",
+     "line": 30,
+     "snippet": "export default createBackendPlugin({"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/app-backend/src/index.ts",
+     "line": 23,
+     "snippet": "export { appPlugin as default } from './service/appPlugin';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-gitlab/src/index.ts",
+     "line": 23,
+     "snippet": "export { catalogModuleGitlabDiscoveryEntityProvider as default } from './module/catalogModuleGitlabDiscoveryEntityProvider';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend/src/index.ts",
+     "line": 23,
+     "snippet": "export { catalogPlugin as default } from './service/CatalogPlugin';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-aws-sqs/src/index.ts",
+     "line": 26,
+     "snippet": "export { eventsModuleAwsSqsConsumingEventPublisher as default } from './service/eventsModuleAwsSqsConsumingEventPublisher';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-azure/src/index.ts",
+     "line": 24,
+     "snippet": "export { eventsModuleAzureDevOpsEventRouter as default } from './service/eventsModuleAzureDevOpsEventRouter';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-bitbucket-cloud/src/index.ts",
+     "line": 24,
+     "snippet": "export { eventsModuleBitbucketCloudEventRouter as default } from './service/eventsModuleBitbucketCloudEventRouter';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-gerrit/src/index.ts",
+     "line": 24,
+     "snippet": "export { eventsModuleGerritEventRouter as default } from './service/eventsModuleGerritEventRouter';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend/src/index.ts",
+     "line": 23,
+     "snippet": "export { eventsPlugin as default } from './service/EventsPlugin';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/kubernetes-backend/src/index.ts",
+     "line": 23,
+     "snippet": "export { kubernetesPlugin as default } from './plugin';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/permission-backend/src/index.ts",
+     "line": 21,
+     "snippet": "export { permissionPlugin as default } from './plugin';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/proxy-backend/src/index.ts",
+     "line": 23,
+     "snippet": "export { proxyPlugin as default } from './plugin';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/scaffolder-backend/src/index.ts",
+     "line": 23,
+     "snippet": "export { scaffolderPlugin as default } from './ScaffolderPlugin';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/techdocs-backend/src/index.ts",
+     "line": 29,
+     "snippet": "export { techdocsPlugin as default } from './plugin';"
+    }
+   ]
+  },
+  {
+   "number": 28848,
+   "title": "catalog-unprocessed-entities - Added alpha support for the New Frontend System",
+   "merged_at": "2025-02-13T18:47:09Z",
+   "author": "awanlin",
+   "url": "https://github.com/backstage/backstage/pull/28848",
+   "after_reversal": true,
+   "http": false,
+   "node_fetch": false,
+   "precedent": [
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-unprocessed-entities/src/alpha/plugin.tsx",
+     "line": 76,
+     "snippet": "export default createFrontendPlugin({"
+    }
+   ],
+   "frozen_rules_file": [
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-unprocessed-entities/src/alpha/plugin.tsx",
+     "line": 76,
+     "snippet": "export default createFrontendPlugin({"
+    }
+   ]
+  },
+  {
+   "number": 27916,
+   "title": "feat(modular-cli): move build commands",
+   "merged_at": "2025-02-28T09:40:05Z",
+   "author": "aramissennyeydd",
+   "url": "https://github.com/backstage/backstage/pull/27916",
+   "after_reversal": true,
+   "http": false,
+   "node_fetch": false,
+   "precedent": [
+    {
+     "decision_id": "ADR003",
+     "file": "packages/cli/src/modules/build/alpha.ts",
+     "line": 115,
+     "snippet": "export default buildPlugin;"
+    }
+   ],
+   "frozen_rules_file": [
+    {
+     "decision_id": "ADR003",
+     "file": "packages/cli/src/modules/build/alpha.ts",
+     "line": 115,
+     "snippet": "export default buildPlugin;"
+    }
+   ]
+  },
+  {
+   "number": 29024,
+   "title": "module: make lint into a separate module",
+   "merged_at": "2025-03-12T03:00:40Z",
+   "author": "aramissennyeydd",
+   "url": "https://github.com/backstage/backstage/pull/29024",
+   "after_reversal": true,
+   "http": false,
+   "node_fetch": false,
+   "precedent": [
+    {
+     "decision_id": "ADR003",
+     "file": "packages/cli/src/modules/lint/alpha.ts",
+     "line": 20,
+     "snippet": "export default createCliPlugin({"
+    }
+   ],
+   "frozen_rules_file": [
+    {
+     "decision_id": "ADR003",
+     "file": "packages/cli/src/modules/lint/alpha.ts",
+     "line": 20,
+     "snippet": "export default createCliPlugin({"
+    }
+   ]
+  },
+  {
+   "number": 29308,
+   "title": "Add Slack Notification Processor",
+   "merged_at": "2025-04-01T10:48:31Z",
+   "author": "kunickiaj",
+   "url": "https://github.com/backstage/backstage/pull/29308",
+   "after_reversal": true,
+   "http": false,
+   "node_fetch": false,
+   "precedent": [
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/notifications-backend-module-slack/src/index.ts",
+     "line": 24,
+     "snippet": "export { notificationsModuleSlack as default } from './module';"
+    }
+   ],
+   "frozen_rules_file": [
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/notifications-backend-module-slack/src/index.ts",
+     "line": 24,
+     "snippet": "export { notificationsModuleSlack as default } from './module';"
+    }
+   ]
+  },
+  {
+   "number": 30288,
+   "title": "Add initial implementation of MCP Server",
+   "merged_at": "2025-06-17T11:08:43Z",
+   "author": "benjdlambert",
+   "url": "https://github.com/backstage/backstage/pull/30288",
+   "after_reversal": true,
+   "http": false,
+   "node_fetch": false,
+   "precedent": [
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/mcp-actions-backend/src/index.ts",
+     "line": 16,
+     "snippet": "export { mcpPlugin as default } from './plugin';"
+    }
+   ],
+   "frozen_rules_file": [
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/mcp-actions-backend/src/index.ts",
+     "line": 16,
+     "snippet": "export { mcpPlugin as default } from './plugin';"
+    }
+   ]
+  },
+  {
+   "number": 30180,
+   "title": "Add an `EventConsumingGooglePubSubPublisher`, for pushing Backstage events to pubsub",
+   "merged_at": "2025-06-17T12:40:41Z",
+   "author": "freben",
+   "url": "https://github.com/backstage/backstage/pull/30180",
+   "after_reversal": true,
+   "http": false,
+   "node_fetch": false,
+   "precedent": [
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-google-pubsub/src/index.ts",
+     "line": 27,
+     "snippet": "export default createBackendFeatureLoader({"
+    }
+   ],
+   "frozen_rules_file": [
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-google-pubsub/src/index.ts",
+     "line": 27,
+     "snippet": "export default createBackendFeatureLoader({"
+    }
+   ]
+  },
+  {
+   "number": 31092,
+   "title": "Added `auth` frontend plugin",
+   "merged_at": "2025-09-09T14:54:27Z",
+   "author": "benjdlambert",
+   "url": "https://github.com/backstage/backstage/pull/31092",
+   "after_reversal": true,
+   "http": true,
+   "node_fetch": false,
+   "precedent": [
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/auth/src/plugin.tsx",
+     "line": 30,
+     "snippet": "export default createFrontendPlugin({"
+    }
+   ],
+   "frozen_rules_file": [
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/auth/src/plugin.tsx",
+     "line": 30,
+     "snippet": "export default createFrontendPlugin({"
+    }
+   ]
+  },
+  {
+   "number": 31140,
+   "title": "plugins: add bui themer plugin to convert MUI themes to BUI",
+   "merged_at": "2025-09-26T16:34:42Z",
+   "author": "Rugvip",
+   "url": "https://github.com/backstage/backstage/pull/31140",
+   "after_reversal": true,
+   "http": false,
+   "node_fetch": false,
+   "precedent": [
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/bui-themer/src/plugin.tsx",
+     "line": 52,
+     "snippet": "export default createFrontendPlugin({"
+    }
+   ],
+   "frozen_rules_file": [
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/bui-themer/src/plugin.tsx",
+     "line": 52,
+     "snippet": "export default createFrontendPlugin({"
+    }
+   ]
+  },
+  {
+   "number": 31428,
+   "title": "dev-utils: add missing BUI CSS",
+   "merged_at": "2025-10-15T10:48:28Z",
+   "author": "Rugvip",
+   "url": "https://github.com/backstage/backstage/pull/31428",
+   "after_reversal": true,
+   "http": false,
+   "node_fetch": false,
+   "precedent": [
+    {
+     "decision_id": "ADR003",
+     "file": "packages/dev-utils/src/devApp/BuiCss.tsx",
+     "line": 23,
+     "snippet": "export default () => null;"
+    }
+   ],
+   "frozen_rules_file": [
+    {
+     "decision_id": "ADR003",
+     "file": "packages/dev-utils/src/devApp/BuiCss.tsx",
+     "line": 23,
+     "snippet": "export default () => null;"
+    }
+   ]
+  }
+ ],
+ "http_after": [
+  {
+   "number": 28060,
+   "title": "notifications: refactor backend routes to avoid using root route",
+   "merged_at": "2024-12-10T12:16:32Z",
+   "url": "https://github.com/backstage/backstage/pull/28060"
+  },
+  {
+   "number": 26800,
+   "title": "feat(gerrit-urlreader): support fetching content for a commit SHA hash",
+   "merged_at": "2025-01-14T07:50:11Z",
+   "url": "https://github.com/backstage/backstage/pull/26800"
+  },
+  {
+   "number": 29228,
+   "title": "Made \"sentry:project:create\" action idempotent",
+   "merged_at": "2025-03-20T07:30:35Z",
+   "url": "https://github.com/backstage/backstage/pull/29228"
+  },
+  {
+   "number": 28076,
+   "title": "Dynamic frontend features based on module federation and the new frontend system",
+   "merged_at": "2025-04-15T10:38:01Z",
+   "url": "https://github.com/backstage/backstage/pull/28076"
+  },
+  {
+   "number": 29584,
+   "title": "Revert of \"feat: Throttle calls to Bitbucket Server API #27850\"",
+   "merged_at": "2025-04-15T12:39:06Z",
+   "url": "https://github.com/backstage/backstage/pull/29584"
+  },
+  {
+   "number": 31092,
+   "title": "Added `auth` frontend plugin",
+   "merged_at": "2025-09-09T14:54:27Z",
+   "url": "https://github.com/backstage/backstage/pull/31092"
+  },
+  {
+   "number": 31812,
+   "title": "gateway-backend: add loop detection",
+   "merged_at": "2025-11-18T11:51:45Z",
+   "url": "https://github.com/backstage/backstage/pull/31812"
+  }
+ ],
+ "live": [
+  {
+   "number": 24136,
+   "verdict": "block",
+   "trace": "4f5220f930ac41d5a0df3d18f9d3cc4d",
+   "artifact": "34e227487239e92a66fbd341c49e8881d23452beb1a133a636717d3015ea30fc",
+   "surfaced": [
+    "ADR003",
+    "ADR006",
+    "ADR007",
+    "ADR010",
+    "ADR012",
+    "ADR013"
+   ],
+   "findings": [
+    {
+     "decision_id": "ADR003",
+     "file": "packages/yarn-plugin/src/index.ts",
+     "line": 38,
+     "snippet": "export default plugin;"
+    }
+   ]
+  },
+  {
+   "number": 26780,
+   "verdict": "block",
+   "trace": "68ec3955181e458094484f93c069bd51",
+   "artifact": "36ac3cb2263beab1ec3175fa35ec4a29f8beefd036582e9f8f53446f3d3bc85b",
+   "surfaced": [
+    "ADR003",
+    "ADR006",
+    "ADR007",
+    "ADR010",
+    "ADR012",
+    "ADR013"
+   ],
+   "findings": [
+    {
+     "decision_id": "ADR006",
+     "file": "plugins/scaffolder/src/components/ListTasksPage/columns/CreatedAtColumn.tsx",
+     "line": 7,
+     "snippet": "export const CreatedAtColumn: React.FC<CreatedAtColumnProps> = ({"
+    }
+   ]
+  },
+  {
+   "number": 26844,
+   "verdict": "block",
+   "trace": "2384b6a1f1494d57a17b342bba3e6ee4",
+   "artifact": "2fe12a548ca56f9e058328fd9b8e267adc2aff90ddad3a655c5ea691b6893b3d",
+   "surfaced": [
+    "ADR003",
+    "ADR006",
+    "ADR007",
+    "ADR010",
+    "ADR012",
+    "ADR013"
+   ],
+   "findings": [
+    {
+     "decision_id": "ADR003",
+     "file": "packages/repo-tools/src/commands/peer-deps/peer-deps.ts",
+     "line": 93,
+     "snippet": "export default async ({ fix }: { fix: boolean }) => {"
+    }
+   ]
+  },
+  {
+   "number": 27088,
+   "verdict": "block",
+   "trace": "b15213f564984454ae51c8e784aa063e",
+   "artifact": "1c8b7e667b3488556f7e75bae2d43bd1947202245952bbbb17be356709f6cbf4",
+   "surfaced": [
+    "ADR003",
+    "ADR006",
+    "ADR007",
+    "ADR010",
+    "ADR012",
+    "ADR013"
+   ],
+   "findings": [
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/app-backend/src/alpha.ts",
+     "line": 5,
+     "snippet": "export default _appPlugin;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-aws/src/alpha.ts",
+     "line": 5,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-azure/src/alpha.ts",
+     "line": 5,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-bitbucket-cloud/src/alpha.ts",
+     "line": 5,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-bitbucket-server/src/alpha.ts",
+     "line": 5,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-gerrit/src/alpha.ts",
+     "line": 5,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-github/src/alpha.ts",
+     "line": 5,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-gitlab/src/alpha.ts",
+     "line": 5,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-incremental-ingestion/src/alpha.ts",
+     "line": 9,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-msgraph/src/alpha.ts",
+     "line": 9,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend/src/alpha.ts",
+     "line": 5,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-aws-sqs/src/alpha.ts",
+     "line": 5,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-azure/src/alpha.ts",
+     "line": 5,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-bitbucket-cloud/src/alpha.ts",
+     "line": 5,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-gerrit/src/alpha.ts",
+     "line": 5,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend/src/alpha.ts",
+     "line": 5,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/kubernetes-backend/src/alpha.ts",
+     "line": 6,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/permission-backend/src/alpha.ts",
+     "line": 5,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/proxy-backend/src/alpha.ts",
+     "line": 4,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/scaffolder-backend/src/alpha.ts",
+     "line": 5,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-catalog/src/alpha.ts",
+     "line": 8,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-catalog/src/module.ts",
+     "line": 63,
+     "snippet": "export default createBackendModule({"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-elasticsearch/src/alpha.ts",
+     "line": 8,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-elasticsearch/src/module.ts",
+     "line": 47,
+     "snippet": "export default createBackendModule({"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-explore/src/alpha.ts",
+     "line": 5,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-explore/src/module.ts",
+     "line": 36,
+     "snippet": "export default createBackendModule({"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-pg/src/alpha.ts",
+     "line": 6,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-pg/src/module.ts",
+     "line": 27,
+     "snippet": "export default createBackendModule({"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-techdocs/src/alpha.ts",
+     "line": 7,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend-module-techdocs/src/module.ts",
+     "line": 58,
+     "snippet": "export default createBackendModule({"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend/src/alpha.ts",
+     "line": 5,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/search-backend/src/plugin.ts",
+     "line": 77,
+     "snippet": "export default createBackendPlugin({"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/techdocs-backend/src/alpha.ts",
+     "line": 5,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/user-settings-backend/src/alpha.ts",
+     "line": 5,
+     "snippet": "export default _feature;"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/user-settings-backend/src/plugin.ts",
+     "line": 30,
+     "snippet": "export default createBackendPlugin({"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/app-backend/src/index.ts",
+     "line": 1,
+     "snippet": "export { appPlugin as default } from './service/appPlugin';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend-module-gitlab/src/index.ts",
+     "line": 1,
+     "snippet": "export { catalogModuleGitlabDiscoveryEntityProvider as default } from './module/catalogModuleGitlabDiscoveryEntityProvider';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-backend/src/index.ts",
+     "line": 1,
+     "snippet": "export { catalogPlugin as default } from './service/CatalogPlugin';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-aws-sqs/src/index.ts",
+     "line": 1,
+     "snippet": "export { eventsModuleAwsSqsConsumingEventPublisher as default } from './service/eventsModuleAwsSqsConsumingEventPublisher';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-azure/src/index.ts",
+     "line": 1,
+     "snippet": "export { eventsModuleAzureDevOpsEventRouter as default } from './service/eventsModuleAzureDevOpsEventRouter';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-bitbucket-cloud/src/index.ts",
+     "line": 1,
+     "snippet": "export { eventsModuleBitbucketCloudEventRouter as default } from './service/eventsModuleBitbucketCloudEventRouter';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-gerrit/src/index.ts",
+     "line": 1,
+     "snippet": "export { eventsModuleGerritEventRouter as default } from './service/eventsModuleGerritEventRouter';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend/src/index.ts",
+     "line": 1,
+     "snippet": "export { eventsPlugin as default } from './service/EventsPlugin';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/kubernetes-backend/src/index.ts",
+     "line": 1,
+     "snippet": "export { kubernetesPlugin as default } from './plugin';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/permission-backend/src/index.ts",
+     "line": 1,
+     "snippet": "export { permissionPlugin as default } from './plugin';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/proxy-backend/src/index.ts",
+     "line": 1,
+     "snippet": "export { proxyPlugin as default } from './plugin';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/scaffolder-backend/src/index.ts",
+     "line": 1,
+     "snippet": "export { scaffolderPlugin as default } from './ScaffolderPlugin';"
+    },
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/techdocs-backend/src/index.ts",
+     "line": 1,
+     "snippet": "export { techdocsPlugin as default } from './plugin';"
+    }
+   ]
+  },
+  {
+   "number": 28848,
+   "verdict": "block",
+   "trace": "e6eac99927204ad89c83d26b37ab31cc",
+   "artifact": "a855c7dde4ff3bfe2d031cac9e4a2194b6f345f176a3d273d3a87e31d5320c48",
+   "surfaced": [
+    "ADR003",
+    "ADR006",
+    "ADR007",
+    "ADR010",
+    "ADR012",
+    "ADR014"
+   ],
+   "findings": [
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/catalog-unprocessed-entities/src/alpha/plugin.tsx",
+     "line": 76,
+     "snippet": "export default createFrontendPlugin({"
+    }
+   ]
+  },
+  {
+   "number": 27916,
+   "verdict": "block",
+   "trace": "eb5e422ff34f4ea6a4629f408f913ccd",
+   "artifact": "937253d07ceaa5ad5c134917f38d816251b3c3b0bf5b5f289304cc89d9337bbb",
+   "surfaced": [
+    "ADR003",
+    "ADR006",
+    "ADR007",
+    "ADR010",
+    "ADR012",
+    "ADR014"
+   ],
+   "findings": [
+    {
+     "decision_id": "ADR003",
+     "file": "packages/cli/src/modules/build/alpha.ts",
+     "line": 115,
+     "snippet": "export default buildPlugin;"
+    }
+   ]
+  },
+  {
+   "number": 29024,
+   "verdict": "block",
+   "trace": "00fdd45017ed436c8c3e626bfa946789",
+   "artifact": "625600631214bc99348f0c8b3ae620cedfa8adc362cb9ef9186309429fae3eb6",
+   "surfaced": [
+    "ADR003",
+    "ADR006",
+    "ADR007",
+    "ADR010",
+    "ADR012",
+    "ADR014"
+   ],
+   "findings": [
+    {
+     "decision_id": "ADR003",
+     "file": "packages/cli/src/modules/lint/alpha.ts",
+     "line": 20,
+     "snippet": "export default createCliPlugin({"
+    }
+   ]
+  },
+  {
+   "number": 29308,
+   "verdict": "block",
+   "trace": "e285455cc4d946dd889aa6c3f244204e",
+   "artifact": "2e6a47aec3124c97fd1dbc00eb66be48e725306e263e23fb4dcbfa12339c25c5",
+   "surfaced": [
+    "ADR003",
+    "ADR006",
+    "ADR007",
+    "ADR010",
+    "ADR012",
+    "ADR014"
+   ],
+   "findings": [
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/notifications-backend-module-slack/src/index.ts",
+     "line": 24,
+     "snippet": "export { notificationsModuleSlack as default } from './module';"
+    }
+   ]
+  },
+  {
+   "number": 30288,
+   "verdict": "block",
+   "trace": "f5943347126c47849c0ae4e86a167147",
+   "artifact": "ee284bbe656faf48e66b4f82490a852b93005fb13b61220dd68515f9f8eb5b98",
+   "surfaced": [
+    "ADR003",
+    "ADR006",
+    "ADR007",
+    "ADR010",
+    "ADR012",
+    "ADR014"
+   ],
+   "findings": [
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/mcp-actions-backend/src/index.ts",
+     "line": 16,
+     "snippet": "export { mcpPlugin as default } from './plugin';"
+    }
+   ]
+  },
+  {
+   "number": 30180,
+   "verdict": "block",
+   "trace": "9d7e4b2471b34a71a7490bb4607352c5",
+   "artifact": "93cf2d982977573640e88bd95ed69a3b7b365418c52c309e18263f2b808d102d",
+   "surfaced": [
+    "ADR003",
+    "ADR006",
+    "ADR007",
+    "ADR010",
+    "ADR012",
+    "ADR014"
+   ],
+   "findings": [
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/events-backend-module-google-pubsub/src/index.ts",
+     "line": 5,
+     "snippet": "export default createBackendFeatureLoader({"
+    }
+   ]
+  },
+  {
+   "number": 31092,
+   "verdict": "block",
+   "trace": "464644ff4ad243f8a9732b3d5df14930",
+   "artifact": "5b3717703d67ac8a4c34b6195b97d5eecb8bfa9eba501be5ac114ab125bdbfdf",
+   "surfaced": [
+    "ADR003",
+    "ADR006",
+    "ADR007",
+    "ADR010",
+    "ADR012",
+    "ADR014"
+   ],
+   "findings": [
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/auth/src/plugin.tsx",
+     "line": 30,
+     "snippet": "export default createFrontendPlugin({"
+    }
+   ]
+  },
+  {
+   "number": 31140,
+   "verdict": "block",
+   "trace": "a79d342122de4173a72ba70d3d98960d",
+   "artifact": "7edba9ec71332a52a48382f7c19be964980c0f26fe31f8afcfe4880297646315",
+   "surfaced": [
+    "ADR003",
+    "ADR006",
+    "ADR007",
+    "ADR010",
+    "ADR012",
+    "ADR014"
+   ],
+   "findings": [
+    {
+     "decision_id": "ADR003",
+     "file": "plugins/bui-themer/src/plugin.tsx",
+     "line": 52,
+     "snippet": "export default createFrontendPlugin({"
+    }
+   ]
+  },
+  {
+   "number": 31428,
+   "verdict": "block",
+   "trace": "f0a18533873b4f35ae9d78aa1544f79e",
+   "artifact": "5a56b463b36afe4db484b67cd1710dd2dc7ada803aaf744387dab82429f95245",
+   "surfaced": [
+    "ADR003",
+    "ADR006",
+    "ADR007",
+    "ADR010",
+    "ADR012",
+    "ADR014"
+   ],
+   "findings": [
+    {
+     "decision_id": "ADR003",
+     "file": "packages/dev-utils/src/devApp/BuiCss.tsx",
+     "line": 23,
+     "snippet": "export default () => null;"
+    }
+   ]
+  }
+ ],
+ "briefs": [
+  {
+   "number": 28060,
+   "title": "notifications: refactor backend routes to avoid using root route",
+   "decisions": [
+    "ADR014",
+    "ADR006",
+    "ADR003",
+    "ADR007",
+    "ADR010",
+    "ADR012"
+   ],
+   "stale_ADR013": false,
+   "current_ADR014": true
+  },
+  {
+   "number": 26800,
+   "title": "feat(gerrit-urlreader): support fetching content for a commit SHA hash",
+   "decisions": [
+    "ADR014",
+    "ADR007",
+    "ADR010",
+    "ADR006",
+    "ADR003",
+    "ADR012"
+   ],
+   "stale_ADR013": false,
+   "current_ADR014": true
+  },
+  {
+   "number": 29228,
+   "title": "Made \"sentry:project:create\" action idempotent",
+   "decisions": [
+    "ADR007",
+    "ADR014",
+    "ADR010",
+    "ADR012",
+    "ADR003",
+    "ADR006"
+   ],
+   "stale_ADR013": false,
+   "current_ADR014": true
+  },
+  {
+   "number": 28076,
+   "title": "Dynamic frontend features based on module federation and the new frontend system",
+   "decisions": [
+    "ADR006",
+    "ADR010",
+    "ADR003",
+    "ADR014",
+    "ADR012",
+    "ADR007"
+   ],
+   "stale_ADR013": false,
+   "current_ADR014": true
+  },
+  {
+   "number": 29584,
+   "title": "Revert of \"feat: Throttle calls to Bitbucket Server API #27850\"",
+   "decisions": [
+    "ADR014",
+    "ADR007",
+    "ADR006",
+    "ADR010",
+    "ADR003",
+    "ADR012"
+   ],
+   "stale_ADR013": false,
+   "current_ADR014": true
+  },
+  {
+   "number": 31092,
+   "title": "Added `auth` frontend plugin",
+   "decisions": [
+    "ADR014",
+    "ADR010",
+    "ADR006",
+    "ADR007",
+    "ADR012",
+    "ADR003"
+   ],
+   "stale_ADR013": false,
+   "current_ADR014": true
+  },
+  {
+   "number": 31812,
+   "title": "gateway-backend: add loop detection",
+   "decisions": [
+    "ADR014",
+    "ADR007",
+    "ADR010",
+    "ADR003",
+    "ADR006",
+    "ADR012"
+   ],
+   "stale_ADR013": false,
+   "current_ADR014": true
+  }
+ ]
+}

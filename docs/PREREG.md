@@ -154,4 +154,15 @@ answers as Precedent. The measure is what staleness costs on one real reversal i
 
 ## Deviations
 
-None yet.
+Experiments 1 and 2: none yet.
+
+Experiment 3 (run 30 November 2026, after the commit that registered it):
+
+- Outcome 4 planned up to 40 briefs; only 7 sampled post-reversal pull requests add an HTTP
+  call, so 7 briefs were requested.
+- Outcome 5: the live review numbers lines within the added fragment of each file, not within
+  the file; the counts match the replay (60 findings in 13 pull requests).
+- Added after seeing the result, and labelled as such: we looked at the pull request that
+  introduced ADR014 (27925). It changes only the two ADR files and the docs index, so the
+  reversal was not enforced by a lint rule in that change.
+

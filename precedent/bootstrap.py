@@ -100,7 +100,7 @@ def parse_adr(path: Path, repo: Path) -> Candidate | None:
     title = re.sub(r"^(ADR[-_ ]?)?\d{1,4}[:.\-\s]+", "", title, flags=re.I).strip() or title
     title = re.sub(r"^\[superseded\]\s*", "", title, flags=re.I)
     section = re.search(r"(?ims)^#{2,3}\s*Decision\b[^\n]*\n(.+?)(?=^#{1,3}\s|\Z)", text)
-    body = _clean(section.group(1)) if section else ""
+    body = _clean(re.sub(r"```.*?```", " ", section.group(1), flags=re.S)) if section else ""
     if not body:
         paras = [_clean(x) for x in re.split(r"\n\s*\n", text) if RULE.search(x)]
         body = paras[0] if paras else ""

@@ -1,17 +1,22 @@
 # Precedent
 
-**A review step for coding agents that knows your team's decisions.** When a change breaks a
-team decision, Precedent blocks it and says which decision, on which line, and why that
-decision exists. The same memory briefs every agent before it writes code, and
-`precedent explain` shows any decision's whole trail. Built on the
-[Meko](https://mekodata.ai) context engine for
+**Team decisions for coding agents that stay current.** When a team reverses a decision, a
+rules file keeps handing the agent the old rule: in our test the stale rule was still in the
+agent's context **5 times out of 5 with a rules file, 4 of 5 with retrieval alone, and 0 of 5
+with Precedent**, which resolves every hit from [Meko](https://mekodata.ai) against a decision
+ledger that knows what replaced what. And when a change breaks a decision that is in force,
+Precedent's review step blocks it and says which decision, on which line, and why it exists.
+
+- **Results dashboard:** https://kaushik-srinivasan.github.io/precedent/
+- **Why was a change blocked? Pick one and see the whole trail:**
+  https://kaushik-srinivasan.github.io/precedent/trace.html
+- **Blocked, fixed and merged on this repository:**
+  [pull request #2](https://github.com/kaushik-srinivasan/precedent/pull/2)
+- [Method and raw numbers](docs/METRICS.md) · [pre-registered experiments](docs/PREREG.md)
+
+Built on the Meko context engine for
 [ContextCon: Remember Everything](https://www.hackerearth.com/lp/challenges/contextcon)
 (Theme 1, *One Memory, Every Coding Agent*).
-
-**Live results dashboard:** https://kaushik-srinivasan.github.io/precedent/ ·
-**Blocked, fixed and merged on this repository:**
-[pull request #2](https://github.com/kaushik-srinivasan/precedent/pull/2) ·
-[method and raw numbers](docs/METRICS.md)
 
 ```
 $ precedent review --base main --head my-branch --ref PR-2
@@ -66,7 +71,7 @@ often does each agent break it. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 | Self-learning | `precedent gaps`, `gaps --verify` | Which agent searches came back weak, and proof a fix worked | The webhook search went from 0.21 (weak) to 0.83 (strong) in Meko's own replay |
 | Postgres in the datapack (AMP) | `ledger.py`, `precedent stats`, `explain` | Supersession, scope, checks, who broke what, full-text fallback | Stale rule reached the agent's context 0 of 5 times after the ledger join, 4 of 5 with Meko's hits alone |
 | Sharing between accounts | `demo/two_accounts.py` | A second Meko account invited as Contributor | The teammate's change was blocked citing a decision another account's agent recorded |
-| Projects and datapacks | `precedent init` | Datapack, AMP cluster and project in one command | Five datapacks, one Postgres cluster with a schema per experiment |
+| Projects and datapacks | `precedent init` | Datapack, AMP cluster and project in one command | Six datapacks, one Postgres cluster with a schema per experiment |
 
 27 Meko MCP tools are called by the shipped code; the full list is in
 [docs/MEKO_USAGE.md](docs/MEKO_USAGE.md), with seven findings about Meko's behaviour that
@@ -77,10 +82,10 @@ shaped the design.
 | Criterion | Where to look |
 |---|---|
 | Use of Meko (30%) | The table above; [docs/MEKO_USAGE.md](docs/MEKO_USAGE.md); the Postgres ledger joined into retrieval ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)) |
-| Impact and usefulness (25%) | The review step on real pull requests ([#1](https://github.com/kaushik-srinivasan/precedent/pull/1), [#2](https://github.com/kaushik-srinivasan/precedent/pull/2)); 14 of 145 decision checks failed without shared context and none with it; Django's 60 latest commits reviewed against rules quoted from its own style guide |
-| Technical execution (20%) | 74 tests with no network; an offline mode; a GitHub Action; generated [METRICS.md](docs/METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
+| Impact and usefulness (25%) | The review step on real pull requests ([#1](https://github.com/kaushik-srinivasan/precedent/pull/1), [#2](https://github.com/kaushik-srinivasan/precedent/pull/2)); 14 of 145 decision checks failed without shared context and none with it; Django's 60 latest commits reviewed against rules quoted from its own style guide; 694 Backstage pull requests replayed against its own ADRs |
+| Technical execution (20%) | 74 tests with no network; an offline mode; a GitHub Action; three pre-registered experiments, one of them a null reported as a null; generated [METRICS.md](docs/METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
 | Innovation (15%) | A decision ledger beside vector memory: supersession chains, checks stored with the decision, `explain`, and review findings that feed back into briefs |
-| Presentation (10%) | [Dashboard](https://kaushik-srinivasan.github.io/precedent/), [slides](docs/presentation.pdf), [pre-registration](docs/PREREG.md) of the experiments still running |
+| Presentation (10%) | [Dashboard](https://kaushik-srinivasan.github.io/precedent/), a [clickable trace page](https://kaushik-srinivasan.github.io/precedent/trace.html) for every blocked change, [slides](docs/presentation.pdf), [pre-registration](docs/PREREG.md) of the experiments still running |
 
 ## Measured
 
@@ -209,6 +214,19 @@ listed addresses), so CI loads `precedent-ledger.json`, written by
 `precedent ledger export precedent-ledger.json`; retrieval, traces and the stored report still
 go to Meko, with a Contributor's key.
 
+## A real project's history, pre-registered
+
+We replayed 694 merged pull requests from [Backstage](https://github.com/backstage/backstage)
+against its own ADRs, in merge order, with ADR013 (`node-fetch`) superseded by ADR014 (native
+`fetch`) at the moment it really was. The plan was public before any pull request was listed
+([PREREG.md](docs/PREREG.md), Experiment 3). The result is mostly a null and is reported as
+one: after the reversal nobody added `node-fetch`, so a stale rules file would have cost this
+project nothing, and of 60 flagged lines only 1 was a real break (the rest are default exports
+that Backstage's own loaders now require, which its ADR never recorded). What held: the replay
+applied the reversal correctly, and no brief carried the superseded ADR. Details in
+[METRICS.md](docs/METRICS.md#a-real-projects-own-history-backstage); every block is on the
+[trace page](https://kaushik-srinivasan.github.io/precedent/trace.html).
+
 ## Start from what a repository already has
 
 ```bash
@@ -247,9 +265,10 @@ integrations/     Claude Code, OpenCode, Codex, Cursor
 demo/ledgerline/  the demo repository agents work on
 demo/standards/   15 decisions (11 ADRs, 4 learned in sessions) and 20 org handbooks
 demo/story.py     the live cross-agent run; demo/transcripts/story.json is what happened
-bench/            10 tickets, 3 context arms, grader, report, dashboard, raw results
-tests/            49 tests against the in-process fake and SQLite
-docs/             ARCHITECTURE, MEKO_USAGE, METRICS, dashboard.html, architecture.svg
+bench/            10 tickets, 3 context arms, grader, report, dashboard, raw results;
+                  stale.py, scale.py, history.py (the pre-registered experiments), tracepage.py
+tests/            74 tests against the in-process fake and SQLite
+docs/             ARCHITECTURE, MEKO_USAGE, METRICS, PREREG, dashboard.html, trace.html
 ```
 
 ## Honest limits

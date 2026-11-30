@@ -319,6 +319,51 @@ read by hand: each one matches the written rule literally (for example
 are rules the project wrote down and merged code that does not follow them. No model was
 involved, and nothing was sent to the Django project.
 
+## A real project's own history: Backstage
+
+Pre-registered as Experiment 3 in [PREREG.md](PREREG.md) before any pull request was listed
+(`python -m bench.history`). [Backstage](https://github.com/backstage/backstage) keeps fifteen
+ADRs, and reversed one of them: ADR013 (2021, backend code should use `node-fetch`) was
+superseded by ADR014 (merged 29 November 2024, use the native `fetch`). The ADR folder was read
+with `precedent bootstrap`'s parser, seven ADRs got a regular-expression check written from
+their text, and a sample of the project's merged pull requests (every fourth by number, bots
+excluded, 1 June 2024 to 30 November 2025) was replayed in merge order against the decisions
+in force on the day each was merged. No model and no coding agent took part.
+
+| | Before the reversal | After the reversal |
+|---|---|---|
+| Pull requests replayed | 286 | 408 |
+| Flagged by Precedent | 4 | 9 |
+| Flagged by a rules file frozen the day before the reversal | 4 | 9 |
+| Added a `node-fetch` import | 2 (the rule at the time; not flagged) | **0** |
+
+- **The primary outcome is zero.** After the reversal, no sampled pull request added
+  `node-fetch`, so there was nothing for Precedent to catch that a stale rules file would have
+  missed. On this reversal, in merged work by people, staleness cost nothing we can measure.
+  The two arms flagged the same pull requests throughout.
+- **Precision was poor: 1 real break in 60 flagged lines.** Every flagged line was read. One
+  is a real break (a `React.FC` component merged against ADR006, pull request 26780). The other
+  59 are default exports that ADR003 forbids "except when absolutely necessary" and that
+  Backstage's own plugin, module and command loaders now require, plus one Yarn plugin and
+  one `React.lazy` module. The ADR folder never recorded that convention, so a check written
+  from the ADR's text is wrong about today's code. The classification is in
+  `bench/results/history-backstage-reading.json`.
+- **What held.** The replay handled the reversal correctly: `node-fetch` imports merged while
+  ADR013 was in force were not flagged, and after `precedent supersede` on the Meko datapack,
+  7 of 7 briefs for post-reversal pull requests that add an HTTP call carried ADR014 and none
+  carried ADR013. With only six active decisions every brief carries all six, so this shows
+  only that the superseded one is never served. All 13 flagged pull requests were also reviewed
+  on Meko, each with a stored trace and report; they are on the
+  [trace page](https://kaushik-srinivasan.github.io/precedent/trace.html).
+- 694 pull requests were replayed (one diff over 1 MB was skipped); 206 added no TypeScript;
+  77,650 added lines were checked. Five of the seven checked ADRs were never flagged.
+
+What this means: the supersession machinery works on a real ADR folder, and this real project
+did not need it for its one reversal. The stronger evidence for freshness remains the
+controlled test above, where the stale rule is still on disk and in memory. And decisions
+bootstrapped from ADR text need a maintainer to state the exceptions before a regular
+expression can enforce them.
+
 ## The live cross-agent run
 
 `python -m demo.story` (transcript: [`demo/transcripts/story.json`](../demo/transcripts/story.json)).
@@ -433,8 +478,8 @@ Free tier, one-time allowances, counted by the client's local ledger for the who
 
 | Meter | Used | Free allowance |
 |---|---|---|
-| context_searches | 272 | 1,000 |
-| kb_searches | 264 | 1,000 |
+| context_searches | 292 | 1,000 |
+| kb_searches | 284 | 1,000 |
 | memory_searches | 2 | 1,000 |
-| conversation_turns | 548 | 1,000 |
-| memory_adds | 274 | 10,000 |
+| conversation_turns | 575 | 1,000 |
+| memory_adds | 281 | 10,000 |

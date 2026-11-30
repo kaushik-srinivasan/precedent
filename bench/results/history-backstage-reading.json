@@ -1,0 +1,88 @@
+{
+ "read_on": "2026-11-30",
+ "findings": 60,
+ "pull_requests": 13,
+ "note": "Every flagged line was read. ADR003 allows default exports 'when absolutely necessary'; entry points that a loader reads from the default export are counted as that exception.",
+ "classes": {
+  "exception: the Yarn plugin API requires a default export": {
+   "count": 1,
+   "where": [
+    "#24136 packages/yarn-plugin/src/index.ts:38"
+   ]
+  },
+  "real break": {
+   "count": 1,
+   "where": [
+    "#26780 plugins/scaffolder/src/components/ListTasksPage/columns/CreatedAtColumn.tsx:25"
+   ]
+  },
+  "exception: plugin, module or command entry point that Backstage's own loaders read from the default export": {
+   "count": 57,
+   "where": [
+    "#26844 packages/repo-tools/src/commands/peer-deps/peer-deps.ts:93",
+    "#27088 plugins/app-backend/src/alpha.ts:21",
+    "#27088 plugins/catalog-backend-module-aws/src/alpha.ts:21",
+    "#27088 plugins/catalog-backend-module-azure/src/alpha.ts:21",
+    "#27088 plugins/catalog-backend-module-bitbucket-cloud/src/alpha.ts:21",
+    "#27088 plugins/catalog-backend-module-bitbucket-server/src/alpha.ts:21",
+    "#27088 plugins/catalog-backend-module-gerrit/src/alpha.ts:21",
+    "#27088 plugins/catalog-backend-module-github/src/alpha.ts:21",
+    "#27088 plugins/catalog-backend-module-gitlab/src/alpha.ts:21",
+    "#27088 plugins/catalog-backend-module-incremental-ingestion/src/alpha.ts:25",
+    "#27088 plugins/catalog-backend-module-msgraph/src/alpha.ts:25",
+    "#27088 plugins/catalog-backend/src/alpha.ts:21",
+    "#27088 plugins/events-backend-module-aws-sqs/src/alpha.ts:21",
+    "#27088 plugins/events-backend-module-azure/src/alpha.ts:21",
+    "#27088 plugins/events-backend-module-bitbucket-cloud/src/alpha.ts:21",
+    "#27088 plugins/events-backend-module-gerrit/src/alpha.ts:21",
+    "#27088 plugins/events-backend/src/alpha.ts:21",
+    "#27088 plugins/kubernetes-backend/src/alpha.ts:21",
+    "#27088 plugins/permission-backend/src/alpha.ts:21",
+    "#27088 plugins/proxy-backend/src/alpha.ts:21",
+    "#27088 plugins/scaffolder-backend/src/alpha.ts:20",
+    "#27088 plugins/search-backend-module-catalog/src/alpha.ts:25",
+    "#27088 plugins/search-backend-module-catalog/src/module.ts:63",
+    "#27088 plugins/search-backend-module-elasticsearch/src/alpha.ts:25",
+    "#27088 plugins/search-backend-module-elasticsearch/src/module.ts:47",
+    "#27088 plugins/search-backend-module-explore/src/alpha.ts:21",
+    "#27088 plugins/search-backend-module-explore/src/module.ts:36",
+    "#27088 plugins/search-backend-module-pg/src/alpha.ts:21",
+    "#27088 plugins/search-backend-module-pg/src/module.ts:27",
+    "#27088 plugins/search-backend-module-techdocs/src/alpha.ts:25",
+    "#27088 plugins/search-backend-module-techdocs/src/module.ts:58",
+    "#27088 plugins/search-backend/src/alpha.ts:21",
+    "#27088 plugins/search-backend/src/plugin.ts:77",
+    "#27088 plugins/techdocs-backend/src/alpha.ts:21",
+    "#27088 plugins/user-settings-backend/src/alpha.ts:21",
+    "#27088 plugins/user-settings-backend/src/plugin.ts:30",
+    "#27088 plugins/app-backend/src/index.ts:23",
+    "#27088 plugins/catalog-backend-module-gitlab/src/index.ts:23",
+    "#27088 plugins/catalog-backend/src/index.ts:23",
+    "#27088 plugins/events-backend-module-aws-sqs/src/index.ts:26",
+    "#27088 plugins/events-backend-module-azure/src/index.ts:24",
+    "#27088 plugins/events-backend-module-bitbucket-cloud/src/index.ts:24",
+    "#27088 plugins/events-backend-module-gerrit/src/index.ts:24",
+    "#27088 plugins/events-backend/src/index.ts:23",
+    "#27088 plugins/kubernetes-backend/src/index.ts:23",
+    "#27088 plugins/permission-backend/src/index.ts:21",
+    "#27088 plugins/proxy-backend/src/index.ts:23",
+    "#27088 plugins/scaffolder-backend/src/index.ts:23",
+    "#27088 plugins/techdocs-backend/src/index.ts:29",
+    "#28848 plugins/catalog-unprocessed-entities/src/alpha/plugin.tsx:76",
+    "#27916 packages/cli/src/modules/build/alpha.ts:115",
+    "#29024 packages/cli/src/modules/lint/alpha.ts:20",
+    "#29308 plugins/notifications-backend-module-slack/src/index.ts:24",
+    "#30288 plugins/mcp-actions-backend/src/index.ts:16",
+    "#30180 plugins/events-backend-module-google-pubsub/src/index.ts:27",
+    "#31092 plugins/auth/src/plugin.tsx:30",
+    "#31140 plugins/bui-themer/src/plugin.tsx:52"
+   ]
+  },
+  "exception named in the ADR (module loaded with React.lazy)": {
+   "count": 1,
+   "where": [
+    "#31428 packages/dev-utils/src/devApp/BuiCss.tsx:23"
+   ]
+  }
+ }
+}

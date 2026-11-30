@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precedent: why was this change blocked?</title>
+<style>
+:root{--bg:#f7f7f9;--card:#fff;--ink:#16181d;--mute:#5d6470;--line:#dfe2e8;--accent:#4338ca;--red:#b42318;--redbg:#fef3f2;--green:#067647;--greenbg:#ecfdf3;--amber:#93370d;--amberbg:#fffaeb;--code:#101828;--codeink:#e4e7ec}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--ink:#eceef2;--mute:#9aa3b2;--line:#2a2f38;--accent:#a5b4fc;--red:#fda29b;--redbg:#3a1512;--green:#75e0a7;--greenbg:#0c2a1c;--amber:#fec84b;--amberbg:#33240a;--code:#0b0d11;--codeink:#e4e7ec}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+header{padding:22px 28px 14px;border-bottom:1px solid var(--line);background:var(--card)}
+header h1{margin:0 0 4px;font-size:22px}
+header p{margin:0;color:var(--mute);max-width:980px}
+nav{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+nav button{font:inherit;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+nav button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--card)}
+main{display:grid;grid-template-columns:340px 1fr;min-height:calc(100vh - 130px)}
+@media (max-width:860px){main{grid-template-columns:1fr}}
+#list{border-right:1px solid var(--line);padding:10px;overflow:auto;max-height:calc(100vh - 130px)}
+@media (max-width:860px){#list{max-height:260px;border-right:0;border-bottom:1px solid var(--line)}}
+#list h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:14px 8px 6px}
+#list .about{font-size:12.5px;color:var(--mute);margin:0 8px 8px}
+.item{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:8px;padding:8px 10px;cursor:pointer}
+.item:hover{background:var(--card)}
+.item[aria-current=true]{background:var(--card);border-color:var(--accent)}
+.item b{display:block;overflow-wrap:anywhere}
+.item span{font-size:12.5px;color:var(--mute)}
+#detail{padding:22px 28px 60px;max-width:1000px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;vertical-align:middle}
+.block{background:var(--redbg);color:var(--red)}
+.active{background:var(--greenbg);color:var(--green)}
+.superseded,.proposed{background:var(--amberbg);color:var(--amber)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0}
+.card h3{margin:0 0 6px;font-size:17px}
+.rule{font-size:15.5px;margin:6px 0 2px}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+pre{background:var(--code);color:var(--codeink);padding:10px 12px;border-radius:8px;overflow:auto;font:13px/1.45 ui-monospace,Consolas,monospace;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+ol.tl{list-style:none;margin:14px 0 0;padding:0;border-left:2px solid var(--line)}
+ol.tl li{position:relative;padding:0 0 14px 18px}
+ol.tl li::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--accent)}
+ol.tl li.bad::before{border-color:var(--red);background:var(--red)}
+ol.tl .t{font-weight:600}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:14px;margin-top:8px}
+.kv div:nth-child(odd){color:var(--mute)}
+code{font:13px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.chain{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin:10px 0}
+.chain .d{flex:1 1 280px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.chain .arrow{align-self:center;color:var(--mute);font-size:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Why was this change blocked?</h1>
+  <p>Pick any blocked change. You get the decision it broke, where that decision came from, what it replaced or what replaced it, how often it has been broken, and the Meko decision trace of the review. Everything here is read from the decision ledger in the Meko datapack. <a href="./">Results dashboard</a> · <a href="https://github.com/kaushik-srinivasan/precedent">Repository</a></p>
+  <nav id="nav"></nav>
+</header>
+<main>
+  <div id="list"></div>
+  <div id="detail"></div>
+</main>
+<script>
+const DATA = /*DATA*/null;
+const $ = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (v == null) continue; if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v); }
+  for (const k of kids.flat(Infinity)) if (k != null) e.append(k);
+  return e;
+};
+const link = (href, text) => href ? $('a', { href, target: '_blank', rel: 'noopener', text }) : null;
+let view = 'blocks';
+const all = [];
+DATA.projects.forEach(p => p.blocks.forEach(b => all.push({ p, b, key: p.label + ':' + b.ref })));
+
+function nav() {
+  const n = document.getElementById('nav'); n.replaceChildren();
+  const blocks = all.length, chains = DATA.projects.reduce((s, p) => s + Object.values(p.decisions).filter(d => d.superseded_by).length, 0);
+  for (const [id, label] of [['blocks', `Blocked changes (${blocks})`], ['chains', `Reversed decisions (${chains})`]]) {
+    const b = $('button', { 'aria-pressed': String(view === id), text: label });
+    b.onclick = () => { view = id; location.hash = id === 'chains' ? 'chains' : ''; render(); };
+    n.append(b);
+  }
+}
+function list(currentKey) {
+  const l = document.getElementById('list'); l.replaceChildren();
+  for (const p of DATA.projects) {
+    if (!p.blocks.length) continue;
+    l.append($('h2', { text: `${p.label}: ${p.blocks.length} blocked, ${p.passes} passed` }), $('p', { class: 'about', text: p.about }));
+    for (const b of p.blocks.slice().reverse()) {
+      const key = p.label + ':' + b.ref;
+      const ids = [...new Set(b.findings.map(f => f.decision))];
+      const it = $('button', { class: 'item', 'aria-current': String(key === currentKey) },
+        $('b', { text: b.ref }), $('span', { text: `${ids.join(', ')} · ${b.author} · ${b.when.slice(0, 10)}` }));
+      it.onclick = () => { location.hash = encodeURIComponent(key); };
+      l.append(it);
+    }
+  }
+}
+function decisionCard(p, d, findings, block) {
+  const status = d.status === 'active' ? (d.collective ? 'active · team law (Meko collective memory)' : 'active') : d.status;
+  const card = $('div', { class: 'card' },
+    $('h3', {}, `${d.id} · ${d.title} `, $('span', { class: 'badge ' + d.status, text: status })),
+    $('div', { class: 'rule', text: d.rule }),
+    d.when ? $('div', { class: 'mute small', text: 'Applies when ' + d.when }) : null);
+  const tl = $('ol', { class: 'tl' });
+  tl.append($('li', {}, $('div', { class: 't', text: 'Where it came from' }),
+    $('div', { text: d.origin || 'No source recorded.' }),
+    $('div', { class: 'mute small' }, `Recorded by ${d.recorded_by || 'unknown'} on ${d.recorded_at.replace('T', ' ')} UTC. `, link(d.source_trace, 'Source session in Meko'))));
+  for (const id of d.replaces) {
+    const o = p.decisions[id];
+    tl.append($('li', {}, $('div', { class: 't', text: `It replaced ${id}` }), $('div', { class: 'mute', text: o ? `${o.title}: ${o.rule}` : '' })));
+  }
+  for (const h of d.history.filter(h => !['learned', 'seeded'].includes(h.event))) {
+    tl.append($('li', {}, $('div', { class: 't', text: h.event.charAt(0).toUpperCase() + h.event.slice(1) }),
+      $('div', { class: 'mute small', text: `${h.when.replace('T', ' ')} UTC by ${h.by || 'unknown'}${h.detail ? ' · ' + h.detail : ''}` })));
+  }
+  if (d.superseded_by) {
+    const n = p.decisions[d.superseded_by];
+    tl.append($('li', {}, $('div', { class: 't', text: `Superseded by ${d.superseded_by}` }), $('div', { class: 'mute', text: n ? `${n.title}: ${n.rule}` : '' })));
+  }
+  if (findings) {
+    tl.append($('li', { class: 'bad' }, $('div', { class: 't', text: `Broken by ${block.ref}` }),
+      findings.slice(0, 6).map(f => [$('div', { class: 'small' }, $('code', { text: f.line ? `${f.file}:${f.line}` : f.file }), f.via === 'meko' ? ' · decision surfaced by Meko retrieval' : ' · decision matched by ledger scope'), $('pre', { text: f.code })]),
+      findings.length > 6 ? $('div', { class: 'mute small', text: `and ${findings.length - 6} more lines` }) : null,
+      $('div', { class: 'mute small', text: `Across all reviews in this ledger, ${d.id} has been broken on ${d.broken} line${d.broken === 1 ? '' : 's'}.` })));
+  }
+  card.append(tl,
+    $('div', { class: 'mute small', text: 'How it is checked: ' + [...(d.checks.ban || []).map(x => 'must not match ' + x), ...(d.checks.require || []).map(x => 'must contain ' + x)].join(' ; ') + ((d.checks.scope || []).length ? ' · in ' + d.checks.scope.join(', ') : '') }));
+  return card;
+}
+function showBlock(entry) {
+  const { p, b } = entry, det = document.getElementById('detail'); det.replaceChildren();
+  det.append($('h2', {}, `${b.ref} `, $('span', { class: 'badge block', text: 'BLOCK' })),
+    $('div', { class: 'mute' }, `${p.label} · written by ${b.author} · reviewed ${b.when.replace('T', ' ')} UTC by ${b.reviewer} · `, link(b.url, 'open the change')));
+  const groups = {};
+  b.findings.forEach(f => (groups[f.decision] = groups[f.decision] || []).push(f));
+  for (const [id, fs] of Object.entries(groups)) if (p.decisions[id]) det.append(decisionCard(p, p.decisions[id], fs, b));
+  det.append($('div', { class: 'card' }, $('h3', { text: 'The review, as a Meko decision trace' }),
+    $('div', { class: 'kv' },
+      $('div', { text: 'Conversation' }), $('div', {}, $('code', { text: b.conversation || '' }), ' ', link(b.trace, 'open in the Meko portal (needs access to the datapack)')),
+      $('div', { text: 'Step 1 · retrieve' }), $('div', { text: `Meko context search per changed file in datapack ${p.datapack}. Decisions it surfaced that were then broken: ${b.surfaced_by_meko.join(', ') || 'none; the ledger scope matched them instead'}.` }),
+      $('div', { text: 'Step 2 · check' }), $('div', { text: `Each active ledger decision's check ran on the added lines: ${b.findings.length} finding${b.findings.length === 1 ? '' : 's'} on ${Object.keys(groups).join(', ')}.` }),
+      $('div', { text: 'Step 3 · record' }), $('div', {}, 'Verdict block. Report stored as a Meko artifact ', $('code', { text: (b.artifact || '').slice(0, 20) }), '; findings written to the ledger, where they raise these decisions in later briefs.'))));
+}
+function showChains() {
+  const det = document.getElementById('detail'); det.replaceChildren();
+  det.append($('h2', { text: 'Reversed decisions' }), $('p', { class: 'mute', text: 'When a team changes its mind, the old decision stays in the ledger as history and stops being handed to agents. Each pair below is one reversal.' }));
+  for (const p of DATA.projects) {
+    const olds = Object.values(p.decisions).filter(d => d.superseded_by);
+    if (!olds.length) continue;
+    det.append($('h3', { text: p.label }));
+    for (const o of olds) {
+      const n = p.decisions[o.superseded_by] || { id: o.superseded_by, title: '', rule: '', origin: '', recorded_at: '' };
+      det.append($('div', { class: 'chain' },
+        $('div', { class: 'd' }, $('b', { text: `${o.id} · ${o.title} ` }), $('span', { class: 'badge superseded', text: 'superseded' }), $('div', { class: 'small', text: o.rule }), $('div', { class: 'mute small', text: o.origin })),
+        $('div', { class: 'arrow', text: '→' }),
+        $('div', { class: 'd' }, $('b', { text: `${n.id} · ${n.title} ` }), $('span', { class: 'badge active', text: 'in force' }), $('div', { class: 'small', text: n.rule }), $('div', { class: 'mute small', text: `${n.origin} · recorded ${String(n.recorded_at).replace('T', ' ')} UTC · broken on ${n.broken || 0} lines since` }))));
+    }
+  }
+}
+function render() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h === 'chains') view = 'chains';
+  const entry = all.find(e => e.key === h) || all.find(e => e.b.ref === 'PR-2') || all[0];
+  if (all.find(e => e.key === h)) view = 'blocks';
+  nav(); list(view === 'blocks' && entry ? entry.key : null);
+  if (view === 'chains') showChains(); else if (entry) showBlock(entry);
+}
+addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>
