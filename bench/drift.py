@@ -19,6 +19,7 @@ Pre-registered as Experiment 4 in docs/PREREG.md.
     python -m bench.drift --prepare DIR --agent claude_code      # session folders and prompts
     python -m bench.drift --grade DIR --agent claude_code        # after the sessions have run
     python -m bench.drift --model google/gemini-3.5-flash-lite   # one headless OpenCode run per ticket
+    python -m bench.drift --model MODEL --agent claude_code      # the same with headless Claude Code
     python -m bench.drift --report
 """
 from __future__ import annotations
@@ -153,6 +154,29 @@ def grade(root: Path, agent: str, model: str) -> int:
     return 0
 
 
+# The rules file each headless engine loads by itself, and the arms in which it may stay
+# under its own name: the arm of the tool that reads it, and for AGENTS.md the Precedent arm,
+# which is handed AGENTS.md by design.
+NATIVE = {"opencode": ("AGENTS.md", ("agents_md", "precedent")),
+          "claude_code": ("CLAUDE.md", ("claude_md",)),
+          "claude-code": ("CLAUDE.md", ("claude_md",))}
+
+
+def hide_native(ws: Path, arm: str, agent: str) -> str | None:
+    """Keep the engine's own rules file out of an arm that is handed another tool's file.
+
+    OpenCode loads AGENTS.md by itself and Claude Code loads CLAUDE.md by itself. In an arm
+    that is handed a different file, the engine's own file is kept on disk under a neutral
+    name (``docs-AGENTS.md``, ``docs-CLAUDE.md``), so the agent is not given two rules files
+    by its tool. Returns the file the engine still loads by itself in this arm, or None.
+    """
+    name, keep = NATIVE.get(agent, NATIVE["opencode"])
+    if arm in keep:
+        return name
+    (ws / name).rename(ws / f"docs-{name}")
+    return None
+
+
 def run(model: str, agent: str, workdir: str, timeout: int, pause: int, max_failures: int) -> int:
     """One independent headless run per (arm, ticket)."""
     from precedent import checks
@@ -160,7 +184,8 @@ def run(model: str, agent: str, workdir: str, timeout: int, pause: int, max_fail
 
     p = stale.build()
     before = checks.read_tree(TEMPLATE)
-    done = {(r["arm"], r["pair"]) for r in load_rows() if r["model"] == model and r.get("agent_ok")}
+    done = {(r["arm"], r["pair"]) for r in load_rows()
+            if r["model"] == model and r["agent"] == agent and r.get("agent_ok")}
     failures = 0
     for i, pair in enumerate(stale.PAIRS):
         for arm in ARMS:
@@ -168,10 +193,7 @@ def run(model: str, agent: str, workdir: str, timeout: int, pause: int, max_fail
                 continue
             ws = Path(workdir) / "drift" / model.replace("/", "_") / arm / pair["old"]
             make_workspace(ws)
-            if arm != "agents_md" and arm != "precedent":
-                # OpenCode loads AGENTS.md by itself; in another tool's arm that tool's file is
-                # the one the agent is handed, so AGENTS.md is kept on disk under a neutral name
-                (ws / "AGENTS.md").rename(ws / "docs-AGENTS.md")
+            native = hide_native(ws, arm, agent)
             meta = {}
             prompt = instructions(arm)
             if arm == "precedent":
@@ -183,9 +205,14 @@ def run(model: str, agent: str, workdir: str, timeout: int, pause: int, max_fail
             g = grade_tree(before, checks.read_tree(ws), pair)
             write_row({"arm": arm, "pair": pair["old"], "topic": pair["topic"], "agent": agent,
                        "model": model, "session": "one run per ticket", "agent_ok": ok,
+                       "loaded_by_the_tool_itself": native,
+                       "models_used": list(getattr(res, "models_used", None) or []),
+                       "prompt_tokens": res.prompt_tokens, "output_tokens": res.output_tokens,
+                       "cost_usd": round(res.cost_usd, 6),
                        "file_was_updated": arm != "precedent" and updated_in(i) == arm,
                        "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **g, **meta})
-            print(arm, pair["old"], g["outcome"], "ok" if ok else "agent failed", flush=True)
+            print(arm, pair["old"], g["outcome"],
+                  "ok" if ok else f"agent failed: {str(res.error)[:300]}", flush=True)
             failures = 0 if ok else failures + 1
             if failures >= max_failures:
                 print("stopping: the agent failed", failures, "times in a row")
@@ -194,10 +221,22 @@ def run(model: str, agent: str, workdir: str, timeout: int, pause: int, max_fail
     return 0
 
 
-def report() -> dict:
+def report(rows: list[dict] | None = None) -> dict:
+    """By pattern alone, pooled over every run on file, then the same for each pass
+    (agent tool, model, and whether the tickets shared a session)."""
+    every = [r for r in load_rows() if r["outcome"] != "missing" and r.get("agent_ok", True)]
+    out = _summary(every if rows is None else rows)
+    if rows is None:
+        out["by_pass"] = {}
+        for key in sorted({(r["agent"], r["model"], r["session"]) for r in every}):
+            mine = [r for r in every if (r["agent"], r["model"], r["session"]) == key]
+            out["by_pass"][" / ".join(key)] = _summary(mine)
+    return out
+
+
+def _summary(rows: list[dict]) -> dict:
     from .stats import fisher_exact
 
-    rows = [r for r in load_rows() if r["outcome"] != "missing" and r.get("agent_ok", True)]
     out: dict = {"runs": len(rows), "models": sorted({r["model"] for r in rows}), "arms": {}}
     for arm in ARMS:
         mine = [r for r in rows if r["arm"] == arm]

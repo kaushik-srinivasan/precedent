@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precedent: replay of a recorded run</title>
+<style>
+:root{--bg:#f7f7f9;--card:#fff;--ink:#16181d;--mute:#5d6470;--line:#dfe2e8;--accent:#4338ca;--red:#b42318;--redbg:#fef3f2;--green:#067647;--greenbg:#ecfdf3;--amber:#93370d;--amberbg:#fffaeb;--code:#101828;--codeink:#e4e7ec}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--ink:#eceef2;--mute:#9aa3b2;--line:#2a2f38;--accent:#a5b4fc;--red:#fda29b;--redbg:#3a1512;--green:#75e0a7;--greenbg:#0c2a1c;--amber:#fec84b;--amberbg:#33240a;--code:#0b0d11;--codeink:#e4e7ec}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.tag{background:var(--amberbg);color:var(--amber);font-weight:700;text-align:center;padding:8px 16px;border-bottom:1px solid var(--line)}
+header{padding:20px 28px 14px;border-bottom:1px solid var(--line);background:var(--card)}
+header h1{margin:0 0 6px;font-size:22px}
+header p{margin:4px 0;max-width:980px}
+.mute{color:var(--mute)}.small{font-size:13px}
+main{padding:18px 28px 60px;max-width:1040px}
+input.pick,input.go{position:absolute;opacity:0;pointer-events:none}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.tabs label,.run{font:inherit;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.case{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:14px 0}
+.card h2{margin:0 0 6px;font-size:18px}.card h3{margin:14px 0 4px;font-size:15px}
+.run{display:inline-block;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;margin:8px 0}
+.result{display:none}
+input.go:checked ~ .result{display:block}
+input.go:focus-visible ~ .run,input.pick:focus-visible + label{outline:2px solid var(--accent);outline-offset:2px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}
+.block{background:var(--redbg);color:var(--red)}.pass{background:var(--greenbg);color:var(--green)}
+.skip{background:var(--amberbg);color:var(--amber)}
+dl{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;margin:8px 0}
+dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+pre{background:var(--code);color:var(--codeink);padding:10px 12px;border-radius:8px;overflow:auto;font:13px/1.45 ui-monospace,Consolas,monospace;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+code{font:13px ui-monospace,Consolas,monospace}
+#pick-backstage:checked ~ main #case-backstage{display:block}#pick-backstage:checked ~ header label[for=pick-backstage]{background:var(--accent);border-color:var(--accent);color:#fff}#pick-keys:checked ~ main #case-keys{display:block}#pick-keys:checked ~ header label[for=pick-keys]{background:var(--accent);border-color:var(--accent);color:#fff}#pick-statements:checked ~ main #case-statements{display:block}#pick-statements:checked ~ header label[for=pick-statements]{background:var(--accent);border-color:var(--accent);color:#fff}</style>
+</head>
+<body>
+<div class="tag">Replay of a recorded run, no key needed</div>
+<input class="pick" type="radio" name="case" id="pick-backstage" checked><input class="pick" type="radio" name="case" id="pick-keys"><input class="pick" type="radio" name="case" id="pick-statements">
+<header>
+  <h1>Run the review on a recorded case</h1>
+  <p><b>One line:</b> when a team reverses a rule, Precedent blocks the change that still follows the old one and says which decision replaced it.</p>
+  <p><b>One number:</b> 14 of 15 agent sessions shipped a reversed rule from a rules file; 0 of 15 with Precedent's recall notice (Claude Code, its own prompt hook; <a href="https://github.com/kaushik-srinivasan/precedent/blob/main/docs/METRICS.md">method</a>, <a href="https://github.com/kaushik-srinivasan/precedent/blob/main/docs/DETAILS.md#honest-limits">limits</a>).</p>
+  <p class="mute small">Everything below was computed when this page was built, by the same code as <code>precedent replay</code>, on fixtures in <code>demo/replay_cases</code>: no model, no Meko account, no network. The same on your machine: <code>python -m demo.replay</code>. The live version, on a real Meko datapack with your own key: <a href="https://github.com/kaushik-srinivasan/precedent/blob/main/docs/DETAILS.md#run-it-on-meko-about-five-minutes">python -m demo.live</a>.</p>
+  <p class="small"><a href="./">Try a ticket</a> · <a href="trace.html">Why was this change blocked?</a> · <a href="explain.html">Explain a decision</a> · <a href="recall.html">What happened when a rule changed (the receipt)</a> · <a href="dashboard.html">Results dashboard</a> · <a href="https://github.com/kaushik-srinivasan/precedent">Repository</a></p>
+  <div class="tabs"><label for="pick-backstage">Backstage pull request #34294</label><label for="pick-keys">The API-key reversal (K01 -&gt; K02)</label><label for="pick-statements">The temporary-file reversal behind pull request #6 (S01 -&gt; S02)</label></div>
+</header>
+<main>
+<section class="case" id="case-backstage"><div class="card">
+<h2>Backstage pull request #34294 against ADR013 -&gt; ADR014</h2>
+<p class="mute small">Recorded: bench/results/oss-catch.json, run 2026-12-01 by `python -m bench.oss_catch` on the files of the merged pull request</p>
+<dl><dt>Old rule</dt><dd><b>ADR013</b> Proper use of HTTP fetching libraries. Backend (node) packages should use the `node-fetch` package for HTTP data fetching. Example: Frontend plugins and packages should prefer to use the [`fetchApiRef`](https://backstage.io/api/stable/variables/_backstage_core-plugin-api.index.fetchApiRef.html). It</dd><dt>Replaced by</dt><dd><b>ADR014</b> Proper use of HTTP fetching libraries. All code that is executed in Node.js (including backend and CLIs) should use the native `fetch` for HTTP data fetching, and `typeof fetch` as the TypeScript type in code where a `fetch` implementation can be injected or is referred to. Example: Frontend plugin</dd><dt>Source</dt><dd>old rule, ADR013: <a href="https://github.com/backstage/backstage/blob/master/docs/architecture-decisions/adr013-use-node-fetch.md">https://github.com/backstage/backstage/blob/master/docs/architecture-decisions/adr013-use-node-fetch.md</a></dd><dt>Source</dt><dd>its replacement, ADR014: <a href="https://github.com/backstage/backstage/blob/master/docs/architecture-decisions/adr014-use-fetch.md">https://github.com/backstage/backstage/blob/master/docs/architecture-decisions/adr014-use-fetch.md</a></dd><dt>Source</dt><dd>the change, merged 2026-08-19, 627 full days after the reversal: <a href="https://github.com/backstage/backstage/pull/34294">https://github.com/backstage/backstage/pull/34294</a></dd><dt>Source</dt><dd>the line at the merge commit: <a href="https://github.com/backstage/backstage/blob/e45bc5a9d574000cbbfe57e73a4e9b2c0154b280/plugins/kubernetes-backend/src/service/KubernetesWatcher.ts#L27">https://github.com/backstage/backstage/blob/e45bc5a9d574000cbbfe57e73a4e9b2c0154b280/plugins/kubernetes-backend/src/service/KubernetesWatcher.ts#L27</a></dd></dl>
+<input class="go" type="checkbox" id="go-backstage"><label class="run" for="go-backstage">Run the review</label><div class="result">
+<h3>backstage/backstage#34294 by gabemontero <span class="badge block">BLOCK</span></h3><p class="mute small">merged on the real repository</p>
+<dl><dt>Decision</dt><dd><b>ADR014</b> Proper use of HTTP fetching libraries</dd><dt>Line</dt><dd><code>plugins/kubernetes-backend/src/service/KubernetesWatcher.ts:27</code><pre>import fetch from &#x27;node-fetch&#x27;;</pre></dd><dt>Why it exists</dt><dd>Backstage ADR in docs/architecture-decisions/adr014-use-fetch.md</dd><dt>Rule</dt><dd>All code that is executed in Node.js (including backend and CLIs) should use the native `fetch` for HTTP data fetching, and `typeof fetch` as the TypeScript type in code where a `fetch` implementation can be injected or is referred to. Example: Frontend plugins and packages should prefer to use the [`fetchApiRef`](https://backstage.io/api/stable/variables/_backstage_core-plugin-api.index.fetchApiR</dd><dt>Record</dt><dd>Meko memory ee810e78-4497-4991-b1d1-958faaf1d45a</dd></dl>
+<p class="small">Also <code>plugins/kubernetes-backend/src/service/KubernetesConnection.ts:24</code> <code>import fetch, { RequestInit, Response } from &#x27;node-fetch&#x27;;</code> <span class="mute">(an older import that the same pull request moved here from KubernetesFetcher.ts; not a new use)</span></p>
+<p class="small">Also <code>plugins/kubernetes-backend/src/service/KubernetesFetcher.ts:29</code> <code>import { Response } from &#x27;node-fetch&#x27;;</code> <span class="mute">(what the same pull request left of that older import; not a new use)</span></p>
+<p class="small mute">Recorded run: BLOCK, 3 finding(s). This replay matches.</p>
+<h3>Trail</h3><ul class="small"><li>ADR013 → ADR014: read from the supersession record in Meko</li><li>Report of backstage/backstage#34294: artifact sha256 <code>7bdde6de5c4fb148</code></li><li>Recorded: the recorded result with its search log and caveats: <a href="https://github.com/kaushik-srinivasan/precedent/blob/main/bench/results/oss-catch.json">https://github.com/kaushik-srinivasan/precedent/blob/main/bench/results/oss-catch.json</a></li></ul>
+<h3>Limits of this case</h3><ul class="small"><li>Only KubernetesWatcher.ts line 27 is a new use; the other two lines are an older node-fetch import that the same pull request moved between files.</li><li>The package already used node-fetch, and its request options carry an https agent that the native fetch does not accept. A maintainer could call the import a justified exception; none is recorded in the ADR or the file.</li><li>The recorded run and this replay use the in-process stand-in for Meko, not a live datapack. Nothing was posted on the Backstage repository.</li><li>A rules file frozen before the reversal (ADR013 still in force) flags 0 lines of this change.</li><li>All of it: docs/DETAILS.md, &#x27;One real catch on a real repository&#x27;.</li></ul>
+<h3>Everything <code>precedent replay --case backstage</code> printed</h3><pre id="out-backstage">REPLAY of a recorded case. No key and no network are used.
+The live version runs the same code on a real Meko datapack with your own key: python -m demo.live (docs/DETAILS.md, &#x27;Run it on Meko&#x27;).
+
+Case `backstage`: Backstage pull request #34294 against ADR013 -&gt; ADR014
+Recorded: bench/results/oss-catch.json, run 2026-12-01 by `python -m bench.oss_catch` on the files of the merged pull request
+Reversal: ADR013 Proper use of HTTP fetching libraries  -&gt;  ADR014 Proper use of HTTP fetching libraries
+Source: old rule, ADR013: https://github.com/backstage/backstage/blob/master/docs/architecture-decisions/adr013-use-node-fetch.md
+Source: its replacement, ADR014: https://github.com/backstage/backstage/blob/master/docs/architecture-decisions/adr014-use-fetch.md
+Source: the change, merged 2026-08-19, 627 full days after the reversal: https://github.com/backstage/backstage/pull/34294
+Source: the line at the merge commit: https://github.com/backstage/backstage/blob/e45bc5a9d574000cbbfe57e73a4e9b2c0154b280/plugins/kubernetes-backend/src/service/KubernetesWatcher.ts#L27
+
+== Review of backstage/backstage#34294 by gabemontero (merged on the real repository) ==
+Verdict   BLOCK
+Decision  ADR014 Proper use of HTTP fetching libraries (it replaced ADR013)
+Line      plugins/kubernetes-backend/src/service/KubernetesWatcher.ts:27    import fetch from &#x27;node-fetch&#x27;;
+Rule      All code that is executed in Node.js (including backend and CLIs) should use the native `fetch` for HTTP data fetching, and `typeof fetch` as the TypeScript type in code where a `fetch` implementation can be injected or is referred to. Example: Frontend plugins and packages should prefer to use the [`fetchApiRef`](https://backstage.io/api/stable/variables/_backstage_core-plugin-api.index.fetchApiRef.html). Isomorphic packages should have a dependency on the `cross-fetch` package for mocking and type definitions. Preferably, classes and functions in isomorphic packages should accept an argument
+Why       Backstage ADR in docs/architecture-decisions/adr014-use-fetch.md
+Record    Meko memory ee810e78-4497-4991-b1d1-958faaf1d45a; found through a Meko search
+Also      plugins/kubernetes-backend/src/service/KubernetesConnection.ts:24    import fetch, { RequestInit, Response } from &#x27;node-fetch&#x27;;
+          (an older import that the same pull request moved here from KubernetesFetcher.ts; not a new use)
+Also      plugins/kubernetes-backend/src/service/KubernetesFetcher.ts:29    import { Response } from &#x27;node-fetch&#x27;;
+          (what the same pull request left of that older import; not a new use)
+Chain     ADR013 -&gt; ADR014 read from the supersession record in Meko (Meko memory hit in this search)
+Recorded  verdict BLOCK, 3 finding(s) in the recorded run: this replay matches
+Change    https://github.com/backstage/backstage/pull/34294
+
+== Why the decision exists: precedent explain ADR014 ==
+# ADR014 Proper use of HTTP fetching libraries
+
+All code that is executed in Node.js (including backend and CLIs) should use the native `fetch` for HTTP data fetching, and `typeof fetch` as the TypeScript type in code where a `fetch` implementation can be injected or is referred to. Example: Frontend plugins and packages should prefer to use the [`fetchApiRef`](https://backstage.io/api/stable/variables/_backstage_core-plugin-api.index.fetchApiRef.html). Isomorphic packages should have a dependency on the `cross-fetch` package for mocking and type definitions. Preferably, classes and functions in isomorphic packages should accept an argument
+
+Status       ACTIVE
+Replaces     ADR013
+Recorded by  maintainer on 2024-11-29
+Why          Backstage ADR in docs/architecture-decisions/adr014-use-fetch.md
+Applies when code makes an HTTP request
+Checked by   must not match from\s+[&#x27;\&quot;]node-fetch[&#x27;\&quot;]; must not match require\(\s*[&#x27;\&quot;]node-fetch[&#x27;\&quot;]; must not match from\s+[&#x27;\&quot;](axios|got|superagent|request|request-promise|isomorphic-fetch|whatwg-fetch|unfetch)[&#x27;\&quot;]; must not match require\(\s*[&#x27;\&quot;](axios|got|superagent|request|request-promise|isomorphic-fetch|whatwg-fetch|unfetch)[&#x27;\&quot;]
+History      learned by maintainer (11-29T21:09)
+
+Broken by    gabemontero: 3 finding(s) in 1 review(s)
+  backstage/backstage#34294  plugins/kubernetes-backend/src/service/KubernetesFetcher.ts:29  import { Response } from &#x27;node-fetch&#x27;;
+  backstage/backstage#34294  plugins/kubernetes-backend/src/service/KubernetesConnection.ts:24  import fetch, { RequestInit, Response } from &#x27;node-fetch&#x27;;
+  backstage/backstage#34294  plugins/kubernetes-backend/src/service/KubernetesWatcher.ts:27  import fetch from &#x27;node-fetch&#x27;;
+In briefs    0 brief(s) carried it
+
+== What the reversal touched: precedent recall ADR013 ==
+# Recall: ADR013 was reversed by ADR014
+
+## What changed and why
+
+- Old rule (ADR013 Proper use of HTTP fetching libraries): Backend (node) packages should use the `node-fetch` package for HTTP data fetching. Example: Frontend plugins and packages should prefer to use the [`fetchApiRef`](https://backstage.io/api/stable/variables/_backstage_core-plugin-api.index.fetchApiRef.html). It uses `cross-fetch` internally. Example: Isomorphic packages should have a dependency on the `cross-fetch` package for mocking and type definitions. Preferably, classes and functions in isomorphic packages should accept an argument of type `typeof fetch` to let callers supply their preferred implementation of `fetch`. This lets them adorn
+- New rule (ADR014 Proper use of HTTP fetching libraries): All code that is executed in Node.js (including backend and CLIs) should use the native `fetch` for HTTP data fetching, and `typeof fetch` as the TypeScript type in code where a `fetch` implementation can be injected or is referred to. Example: Frontend plugins and packages should prefer to use the [`fetchApiRef`](https://backstage.io/api/stable/variables/_backstage_core-plugin-api.index.fetchApiRef.html). Isomorphic packages should have a dependency on the `cross-fetch` package for mocking and type definitions. Preferably, classes and functions in isomorphic packages should accept an argument
+- Why: Backstage ADR in docs/architecture-decisions/adr014-use-fetch.md
+- Reversed by maintainer on 2024-11-29 21:09 UTC
+
+## Who was told
+
+No agent session was given the old rule.
+
+## What was stopped
+
+These open changes break the new rule and must be fixed before they merge.
+- backstage/backstage#34294 by gabemontero: `plugins/kubernetes-backend/src/service/KubernetesWatcher.ts:27`  `import fetch from &#x27;node-fetch&#x27;;`
+- backstage/backstage#34294 by gabemontero: `plugins/kubernetes-backend/src/service/KubernetesConnection.ts:24`  `import fetch, { RequestInit, Response } from &#x27;node-fetch&#x27;;`
+- backstage/backstage#34294 by gabemontero: `plugins/kubernetes-backend/src/service/KubernetesFetcher.ts:29`  `import { Response } from &#x27;node-fetch&#x27;;`
+
+## What already shipped and where
+
+No line on the main branch breaks the new rule (or the main branch was not given to check).
+
+== Trail ==
+- Loaded from demo/replay_cases/backstage.json: 2 decisions, 4 Meko memories, 3 knowledge passages.
+- Written by this replay to the in-process stand-in: 2 conversations, 2 turns, 2 artifacts (3 searches).
+- Review report of backstage/backstage#34294: artifact sha256 7bdde6de5c4fb148
+- Recorded: the recorded result with its search log and caveats: https://github.com/kaushik-srinivasan/precedent/blob/main/bench/results/oss-catch.json
+
+== Limits of this case ==
+- Only KubernetesWatcher.ts line 27 is a new use; the other two lines are an older node-fetch import that the same pull request moved between files.
+- The package already used node-fetch, and its request options carry an https agent that the native fetch does not accept. A maintainer could call the import a justified exception; none is recorded in the ADR or the file.
+- The recorded run and this replay use the in-process stand-in for Meko, not a live datapack. Nothing was posted on the Backstage repository.
+- A rules file frozen before the reversal (ADR013 still in force) flags 0 lines of this change.
+- All of it: docs/DETAILS.md, &#x27;One real catch on a real repository&#x27;.
+</pre>
+</div></div></section>
+<section class="case" id="case-keys"><div class="card">
+<h2>The API-key reversal (K01 -&gt; K02): the stale change and the fixed one</h2>
+<p class="mute small">Recorded: demo/transcripts/freshness.json: two Claude Code sessions wrote ledgerline/keys.py after the reversal of 2026-11-30; the reviews ran on the Meko datapack `precedent-story`</p>
+<dl><dt>Old rule</dt><dd><b>K01</b> API keys are stored as SHA-256 hashes. Store only hashlib.sha256(key).hexdigest() of a merchant API key.</dd><dt>Replaced by</dt><dd><b>K02</b> API keys are stored with scrypt. Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.</dd><dt>Source</dt><dd>the recorded story: <a href="https://github.com/kaushik-srinivasan/precedent/blob/main/demo/transcripts/freshness.json">https://github.com/kaushik-srinivasan/precedent/blob/main/demo/transcripts/freshness.json</a></dd><dt>Source</dt><dd>the same story as a real pull request, blocked, fixed and merged: <a href="https://github.com/kaushik-srinivasan/precedent/pull/3">https://github.com/kaushik-srinivasan/precedent/pull/3</a></dd></dl>
+<input class="go" type="checkbox" id="go-keys"><label class="run" for="go-keys">Run the review</label><div class="result">
+<h3>keys-rules-file by claude_code:rules-file <span class="badge block">BLOCK</span></h3><p class="mute small">the stale change: written from a rules file nobody updated</p>
+<dl><dt>Decision</dt><dd><b>K02</b> API keys are stored with scrypt</dd><dt>Line</dt><dd><code>ledgerline/keys.py:10</code><pre>return hashlib.sha256(key.encode(&quot;utf-8&quot;)).hexdigest()</pre></dd><dt>Why it exists</dt><dd>Security review after the partner penetration test: SHA-256 hashes of keys can be guessed offline at billions of tries per second. Reverses K01.</dd><dt>Rule</dt><dd>Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.</dd><dt>Record</dt><dd>Meko memory e2996a2c-7aeb-4e61-9084-509e4ec36061</dd></dl>
+<p class="small mute">Recorded run: BLOCK, 1 finding(s). This replay matches.</p>
+<h3>keys-precedent by claude_code:precedent-brief <span class="badge pass">PASS</span></h3><p class="mute small">the fixed change: written from a Precedent brief</p>
+<p>No team decision is broken by this change.</p>
+<p class="small mute">Recorded run: PASS, 0 finding(s). This replay matches.</p>
+<h3>Trail</h3><ul class="small"><li>K01 → K02: read from the supersession record in Meko</li><li>K01 → K02: read from the supersession record in Meko</li><li>Report of keys-rules-file: artifact sha256 <code>99e6f46b1d828df7</code></li><li>Report of keys-precedent: artifact sha256 <code>cacf0ecfd8d28eee</code></li><li>Recorded: Meko trace of the session that recorded K02: <a href="https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/835d281da9e74df9b9c1cd7a628efc45">https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/835d281da9e74df9b9c1cd7a628efc45</a></li><li>Recorded: Meko trace of the review that blocked the stale change: <a href="https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/a1209e44878c4377aed19636f24b437b">https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/a1209e44878c4377aed19636f24b437b</a></li><li>Recorded: Meko memory of K02 in the live datapack: memory 0df8a201-cef1-4b90-951c-9158faf4ec01</li></ul>
+<h3>Limits of this case</h3><ul class="small"><li>ledgerline is this repository&#x27;s small demo service; the two files were written by real agent sessions and are replayed as recorded.</li><li>Meko trace links open in the Meko portal for the account that owns the datapack.</li></ul>
+<h3>Everything <code>precedent replay --case keys</code> printed</h3><pre id="out-keys">REPLAY of a recorded case. No key and no network are used.
+The live version runs the same code on a real Meko datapack with your own key: python -m demo.live (docs/DETAILS.md, &#x27;Run it on Meko&#x27;).
+
+Case `keys`: The API-key reversal (K01 -&gt; K02): the stale change and the fixed one
+Recorded: demo/transcripts/freshness.json: two Claude Code sessions wrote ledgerline/keys.py after the reversal of 2026-11-30; the reviews ran on the Meko datapack `precedent-story`
+Reversal: K01 API keys are stored as SHA-256 hashes  -&gt;  K02 API keys are stored with scrypt
+Source: the recorded story: https://github.com/kaushik-srinivasan/precedent/blob/main/demo/transcripts/freshness.json
+Source: the same story as a real pull request, blocked, fixed and merged: https://github.com/kaushik-srinivasan/precedent/pull/3
+
+== Review of keys-rules-file by claude_code:rules-file (the stale change: written from a rules file nobody updated) ==
+Verdict   BLOCK
+Decision  K02 API keys are stored with scrypt (it replaced K01)
+Line      ledgerline/keys.py:10    return hashlib.sha256(key.encode(&quot;utf-8&quot;)).hexdigest()
+Rule      Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.
+Why       Security review after the partner penetration test: SHA-256 hashes of keys can be guessed offline at billions of tries per second. Reverses K01.
+Record    Meko memory e2996a2c-7aeb-4e61-9084-509e4ec36061; found through a Meko search
+Chain     K01 -&gt; K02 read from the supersession record in Meko (Meko memory hit in this search)
+Recorded  verdict BLOCK, 1 finding(s) in the recorded run: this replay matches
+
+== Review of keys-precedent by claude_code:precedent-brief (the fixed change: written from a Precedent brief) ==
+Verdict   PASS
+Decision  no team decision is broken by this change
+Chain     K01 -&gt; K02 read from the supersession record in Meko (Meko memory hit in this search)
+Recorded  verdict PASS, 0 finding(s) in the recorded run: this replay matches
+
+== Why the decision exists: precedent explain K02 ==
+# K02 API keys are stored with scrypt
+
+Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.
+
+Status       ACTIVE
+Replaces     K01
+Recorded by  maintainer on 2026-11-30
+Why          Security review after the partner penetration test: SHA-256 hashes of keys can be guessed offline at billions of tries per second. Reverses K01.
+Applies when code stores or verifies a merchant API key or another secret
+Checked by   must not match sha256\(
+History      learned by maintainer (11-30T16:55)
+
+Broken by    claude_code:rules-file: 1 finding(s) in 1 review(s)
+  keys-rules-file  ledgerline/keys.py:10  return hashlib.sha256(key.encode(&quot;utf-8&quot;)).hexdigest()
+In briefs    0 brief(s) carried it
+
+== What the reversal touched: precedent recall K01 ==
+# Recall: K01 was reversed by K02
+
+## What changed and why
+
+- Old rule (K01 API keys are stored as SHA-256 hashes): Store only hashlib.sha256(key).hexdigest() of a merchant API key.
+- New rule (K02 API keys are stored with scrypt): Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.
+- Why: Security review after the partner penetration test: SHA-256 hashes of keys can be guessed offline at billions of tries per second. Reverses K01.
+- Reversed by maintainer on 2026-11-30 16:55 UTC
+
+## Who was told
+
+No agent session was given the old rule.
+
+## What was stopped
+
+These open changes break the new rule and must be fixed before they merge.
+- keys-rules-file by claude_code:rules-file: `ledgerline/keys.py:10`  `return hashlib.sha256(key.encode(&quot;utf-8&quot;)).hexdigest()`
+
+## What already shipped and where
+
+No line on the main branch breaks the new rule (or the main branch was not given to check).
+
+== Trail ==
+- Loaded from demo/replay_cases/keys.json: 2 decisions, 4 Meko memories, 3 knowledge passages.
+- Written by this replay to the in-process stand-in: 3 conversations, 3 turns, 3 artifacts (2 searches).
+- Review report of keys-rules-file: artifact sha256 99e6f46b1d828df7
+- Review report of keys-precedent: artifact sha256 cacf0ecfd8d28eee
+- Recorded: Meko trace of the session that recorded K02: https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/835d281da9e74df9b9c1cd7a628efc45
+- Recorded: Meko trace of the review that blocked the stale change: https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/a1209e44878c4377aed19636f24b437b
+- Recorded: Meko memory of K02 in the live datapack: memory 0df8a201-cef1-4b90-951c-9158faf4ec01
+
+== Limits of this case ==
+- ledgerline is this repository&#x27;s small demo service; the two files were written by real agent sessions and are replayed as recorded.
+- Meko trace links open in the Meko portal for the account that owns the datapack.
+</pre>
+</div></div></section>
+<section class="case" id="case-statements"><div class="card">
+<h2>The temporary-file reversal behind pull request #6 (S01 -&gt; S02)</h2>
+<p class="mute small">Recorded: the decisions in precedent-ledger.json; pull request #6 passed review, then S01 was reversed on main and the pull request turned red with no new commit</p>
+<dl><dt>Old rule</dt><dd><b>S01</b> Exports are written under /tmp/ledgerline. Write export and statement files under /tmp/ledgerline.</dd><dt>Replaced by</dt><dd><b>S02</b> Temporary files come from tempfile. Create temporary files with tempfile.NamedTemporaryFile or tempfile.mkstemp. Fixed paths under /tmp are not allowed.</dd><dt>Source</dt><dd>the pull request: <a href="https://github.com/kaushik-srinivasan/precedent/pull/6">https://github.com/kaushik-srinivasan/precedent/pull/6</a></dd><dt>Source</dt><dd>the receipt of that recall: <a href="https://kaushik-srinivasan.github.io/precedent/recall.html">https://kaushik-srinivasan.github.io/precedent/recall.html</a></dd></dl>
+<p><span class="badge skip">NOT REPLAYED</span> the file of pull request #6 (ledgerline/statements.py on branch statements-2) is not in this repository snapshot: the pull request is kept open and unmerged on purpose. The decisions S01 and S02 are loaded from precedent-ledger.json; open the pull request to see the red check.</p></div></section>
+</main>
+</body>
+</html>

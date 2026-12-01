@@ -70,6 +70,12 @@ def main() -> int:
                 "reviews ran on a Meko datapack. Clicking only switches between the recordings.",
     }
     template = (ROOT / "bench" / "demo.template.html").read_text(encoding="utf-8")
+    from bench import claims          # the lead's numbers come from the result files, like every other page's
+    n = claims.N
+    for key, value in (("E5_FILE", n["rf"]), ("E5_REC", n["rc"]), ("E5_N", n["rn"]),
+                       ("BASE", n["stuffed"]), ("BASE_N", n["applicable"])):
+        template = template.replace("{{" + key + "}}", str(value))
+    assert "{{" not in template[:template.index("/*DATA*/null")], "an unfilled placeholder in the lead"
     (ROOT / "docs" / "index.html").write_text(
         template.replace("/*DATA*/null", json.dumps(data).replace("</", "<\\/")),
         encoding="utf-8", newline="\n")

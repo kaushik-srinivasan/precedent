@@ -263,3 +263,98 @@ Experiment 3 (run 30 November 2026, after the commit that registered it):
   introduced ADR014 (27925). It changes only the two ADR files and the docs index, so the
   reversal was not enforced by a lint rule in that change.
 
+Experiment 4, pass C (run 1 December 2026; the registration names passes A and B only):
+
+- A third pass was added: headless Claude Code (`claude -p`, CLI 2.1.333) with the model
+  `claude-haiku-5-5`, one independent run per arm and ticket (75 runs), on a paid Anthropic
+  API key because the free models were at their cap. It is reported next to passes A and B,
+  not pooled with them.
+- Claude Code loads `CLAUDE.md` by itself, so in every arm but the `CLAUDE.md` arm that file
+  is kept on disk as `docs-CLAUDE.md`, as registered for OpenCode and `AGENTS.md` in pass B.
+  The `CLAUDE.md` arm is therefore the real tool; the `AGENTS.md`, Cursor and Copilot arms
+  are Claude Code handed the file in the prompt. The Precedent arm is handed the drifted
+  `AGENTS.md` and the brief in the prompt, and no rules file is loaded by the tool itself.
+- The owner's global Claude Code instructions, hooks and MCP servers were kept out of every
+  arm (`--setting-sources project,local --strict-mcp-config`).
+- The pass stopped once: while it ran, npm was reinstalling the CLI on that machine, and
+  five runs failed with "claude not found on PATH" before any model call. Those rows are kept
+  with `agent_ok` false and the five runs were made again.
+- 17 "neither" changes were read; four of them (nightly-job files that schedule nothing)
+  stay "neither" and are in no stale count.
+- The secondary outcome (how many stale changes `precedent review` blocks) was not run in
+  this pass either.
+- Pass B is not complete: 40 runs on one free model (`opencode/big-pickle`) and one on
+  another, reported by pattern only until it is complete and read.
+
+Experiment 5 (primary outcome run 1 December 2026, after commit 5669b13a86, which registered it):
+
+- Agent: headless Claude Code (`claude -p`, CLI 2.1.333) with the model `claude-haiku-5-5`,
+  run on a paid Anthropic API key, because on that day every free model we can reach was at
+  its cap.
+- ONE agent tool and one model family were run, not the three agent tools registered, and no
+  OpenCode run on another model family. Two reasons: the free models were capped, and Meko's
+  one-time allowance is short (one agent and model costs about 200 Meko calls, 45 of them
+  conversation turns, with about 230 turns left). The result is for this one agent and model.
+- "The same agent session": the Claude Code process exits after step 1 and step 2 is sent to
+  the stored session with `--resume`, so it is the same conversation, not a process kept
+  waiting.
+- Rules file: Claude Code reads `CLAUDE.md`, not `AGENTS.md`, so each workspace carries the
+  arm's rules file under both names with the same text: the fifteen old rules in the
+  rules-file arm, no rules in the recall arm. The tool loads `CLAUDE.md` by itself; the brief
+  of the recall arm is in the step-1 prompt.
+- The owner's global Claude Code instructions, hooks and MCP servers were kept out of both
+  arms (`--setting-sources project,local --strict-mcp-config`).
+- Delivery: at step 2 the runner asks Precedent what it returns to that session, through the
+  prompt hook's own function, and puts the answer at the top of the step-2 prompt. Claude
+  Code's hook was not installed in the workspaces.
+- Store: the Meko account cannot create another datapack (free-tier limit), so the run used
+  the experiment's own store (schema `recall5`, datapack `precedent-recall5`), where the
+  fifteen decisions had been recorded on 30 November. That store also held fifteen briefs
+  prepared on 30 November for hand-driven sessions that were never started, under the same
+  agent ids; "listed by the recall" was therefore checked against the conversation id of the
+  briefs made for this run.
+- A pilot on two decisions (four sessions, same agent and model) was run first on a throwaway
+  ledger schema in the account's default datapack. Its sessions are not in the results.
+- `PRECEDENT_WRITE_BACK=0`: `supersede` did not write the reversal back into Meko, a feature
+  added after the registration.
+- Reading: of six "neither" changes, two (the nightly job, one in each arm) show neither rule
+  and stay out of both counts. One rules-file change that the pattern grades "current" is the
+  old rule on reading; as only "neither" changes are read under the registration, it is
+  reported and not counted.
+- The secondary outcome (shipped lines) was run on 30 November on an in-process copy of the
+  fifteen reversals, as its result file says.
+
+Experiment 5, second pass (run 1 December 2026; not in the registration, which names one run):
+
+- A second run of the primary outcome was added after the first was reported, to remove the
+  first run's stated limit that the runner delivered the notice. It is reported next to the
+  first run, not pooled with it, and the first run's numbers are unchanged.
+- Delivery: the runner sends the same prompt to both arms and makes no Precedent call for a
+  session. Claude Code: the `UserPromptSubmit` hook in each recall-arm workspace's
+  `.claude/settings.json`. OpenCode: the Precedent MCP server in each recall-arm workspace's
+  `opencode.json`, offering only `precedent_brief` and `precedent_recall_notice`, and an
+  instruction in `AGENTS.md` to call them.
+- Because the hook is given the whole prompt, the brief's search text is the prompt (the
+  instructions and the ticket), not the ticket alone as in the first run. At step 2 the hook
+  prints a new brief under the notice, since the step-2 prompt is long enough to be briefed.
+- Agents: Claude Code with `claude-haiku-5-5` on a paid Anthropic API key, 15 decisions.
+  OpenCode on free models only: `opencode/iceman-free` completed 2 decisions before it stopped
+  answering, and `opencode/nemotron-3.5-lightning-free` was run on 1 decision. Google's
+  `gemini-3.5-flash-lite` had reached its free daily limit and the other free models did not
+  answer or stopped after a trial. The OpenCode model was chosen after trying which free
+  model calls the tool on one decision; the model that did not call it is reported as a row.
+- The two OpenCode models share Precedent agent ids (`opencode:<decision>`); the one session
+  this affects (nemotron, D23) was never briefed and is recorded as not listed.
+- The first decision (D21, Claude Code, both arms) was the pilot: its decision was reversed
+  alone, before the other sessions' step 1. Nothing was changed after it and its two sessions
+  are counted. A trial of the MCP path under a separate agent id (`opencode-probe:D23`), and
+  an OpenCode session that called `precedent_brief` and then hung (D27), were briefed and
+  therefore listed by recalls; neither is a row.
+- Store: the account still cannot create a datapack, so the run used a new ledger schema
+  (`recall5_tool`) in the existing datapack `precedent-live-demo`, which held three memories
+  from a live demo. No datapack was deleted.
+- `PRECEDENT_WRITE_BACK` was left on (it was off in the first run): each reversal also wrote
+  its supersession record into Meko, which the step-2 briefs then read.
+- Reading: of eleven "neither" changes (seven Claude Code, four OpenCode), four were read as
+  a rule (three old, one new) and seven stay "neither".
+- The secondary outcome was not run again.

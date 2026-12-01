@@ -21,6 +21,9 @@ from .tokens import count_tokens
 DECISION_RX = re.compile(r"\bDecision ([A-Z]{1,5}\d{2,4})\b")
 ADR_RX = re.compile(r"\bADR-(\d{2,3})\b")
 DECISION_ID_RX = re.compile(r"Decision ID:\s*([A-Z]{1,5}\d{2,4}?)(?=[A-Z]|\b)")
+# The supersession record Precedent writes INTO Meko on every reversal, and reads back.
+RECORD_MARK = "Supersession record:"
+RECORD_RX = re.compile(r"Supersession record: ([A-Za-z0-9_]+) -> ([A-Za-z0-9_]+)")
 _fresh_id = new_id   # recall() takes a ``new_id`` argument, which hides the function there
 
 
@@ -43,11 +46,14 @@ class Brief:
     conversation_id: str
     raw_hits: dict = field(default_factory=dict)
     notes: list[str] = field(default_factory=list)
+    # one entry per superseded hit: {"old", "new", "path": "meko" | "postgres", "source"}
+    resolution: list[dict] = field(default_factory=list)
 
     def as_dict(self) -> dict:
         return {"task": self.task, "decision_ids": self.decision_ids, "tokens": self.tokens,
                 "baseline_tokens": self.baseline_tokens, "match_quality": self.match_quality,
-                "conversation_id": self.conversation_id, "notes": self.notes, "text": self.text}
+                "conversation_id": self.conversation_id, "notes": self.notes,
+                "resolution": self.resolution, "text": self.text}
 
 
 @dataclass
@@ -61,11 +67,13 @@ class Review:
     surfaced: list[str]
     waived: list[dict] = field(default_factory=list)
     amendments: list[dict] = field(default_factory=list)   # proposed because of these waivers
+    resolution: list[dict] = field(default_factory=list)   # superseded hits: which path resolved them
 
     def as_dict(self) -> dict:
         return {"id": self.id, "verdict": self.verdict, "findings": self.findings,
                 "artifact_hash": self.artifact_hash, "conversation_id": self.conversation_id,
-                "surfaced": self.surfaced, "waived": self.waived, "amendments": self.amendments}
+                "surfaced": self.surfaced, "waived": self.waived, "amendments": self.amendments,
+                "resolution": self.resolution}
 
 
 class Precedent:
@@ -75,6 +83,8 @@ class Precedent:
         self.agent_id = self.meko.agent_id
         self.auto_tidy = True
         self.review_max_files = 4   # changed files that get their own Meko retrieval
+        self._chain: dict[str, tuple[str | None, str]] = {}   # old id -> (new id, source), from Meko
+        self.last_resolution: list[dict] = []
 
     def as_agent(self, agent_id: str) -> "Precedent":
         return Precedent(self.meko, self.ledger, agent_id)
@@ -161,6 +171,7 @@ class Precedent:
         ranked, excerpts = self._rank_hits(buckets)
         notes: list[str] = []
         chosen: list[dict] = []
+        resolution: list[dict] = []
         mems = buckets.get("memory") or []
         echoes = sum(1 for m in mems if not ((m.get("metadata") or {}).get("decision_id")
                                              or DECISION_RX.search(m.get("memory") or "")))
@@ -168,7 +179,7 @@ class Precedent:
         for did, why in ranked:
             if len(chosen) >= limit:
                 break
-            cur = self.ledger.resolve(did)
+            cur = self._resolve_hit(did, cid, buckets, resolution)
             if cur is None:
                 notes.append(f"{did}: retrieved from Meko but not in the ledger; ignored")
                 continue
@@ -195,7 +206,7 @@ class Precedent:
             # Meko returned little (typical for a teammate whose account cannot search the
             # author's private memories): fill from the ledger's own full-text search.
             for row in self.ledger.lexical(task, limit=3):
-                cur = self.ledger.resolve(row["id"])
+                cur = self._resolve_hit(row["id"], cid, buckets, resolution)
                 if cur and cur["status"] != "superseded" and cur["id"] not in [
                         c["id"] for c in chosen] and len(chosen) < limit:
                     cur["_why"] = f"ledger full-text match, rank {float(row['rank']):.2f}"
@@ -211,6 +222,8 @@ class Precedent:
         tokens = count_tokens(text)
         baseline = int(self.ledger.get_meta("baseline_tokens", 0) or 0)
         ids = [c["id"] for c in chosen]
+        notes.extend(self._resolution_notes(resolution))
+        self.last_resolution = resolution     # for the hook's and the MCP server's own logs
         reasoning = ("Meko context_search returned match quality '%s'. Kept %s. %s" % (
             quality, ", ".join(f"{c['id']} ({c['_why']})" for c in chosen) or "no decisions",
             " ".join(notes)))[:1500]
@@ -220,7 +233,8 @@ class Precedent:
                              "Resolve each hit against the Postgres decision ledger",
                              "Return only decisions that are law today"],
                        metadata=json.dumps({"decision_ids": ids, "context_tokens": tokens,
-                                            "baseline_tokens": baseline}))
+                                            "baseline_tokens": baseline,
+                                            "supersession_paths": resolution}))
         self.ledger.insert("briefs", {"id": new_id(), "task": task[:500], "agent": self.agent_id,
                                       "conversation_id": cid, "decision_ids": ids,
                                       "match_quality": quality, "context_tokens": tokens,
@@ -231,7 +245,148 @@ class Precedent:
             done = self.tidy()
             notes.append(f"memory was crowded ({echoes}/{len(mems)} echoes); tidied "
                          f"{done['removed']}")
-        return Brief(task, text, ids, tokens, baseline, quality, cid, raw_hits=res, notes=notes)
+        return Brief(task, text, ids, tokens, baseline, quality, cid, raw_hits=res, notes=notes,
+                     resolution=resolution)
+
+    # ------------------------------------------- supersession, read from Meko
+    def _record_in_hits(self, old_id: str, buckets: dict | None) -> tuple[str | None, str]:
+        """A supersession record for ``old_id`` among hits Meko already returned."""
+        for name, key, label in (("memory", "memory", "memory hit"),
+                                 ("knowledge_direct", "chunk_text", "knowledge hit"),
+                                 ("knowledge_base", "chunk_text", "knowledge hit")):
+            for h in (buckets or {}).get(name) or []:
+                text = h.get(key) or h.get("data") or ""
+                for m in RECORD_RX.finditer(text):
+                    if m.group(1) == old_id:
+                        return m.group(2), f"Meko {label} in this search"
+        return None, ""
+
+    def _meko_supersession(self, old_id: str, cid: str | None,
+                           buckets: dict | None = None) -> tuple[str | None, str]:
+        """What replaced ``old_id`` according to the supersession record stored in Meko.
+
+        First the hits of the search in hand, then one knowledge-base search for the record
+        by its exact id line (documents and promoted memories), then one memory search (a
+        record that was not promoted). ``PRECEDENT_MEKO_LOOKUP=0`` skips the two extra
+        searches (each is metered). Returns (new id or None, where it was read).
+        """
+        new_id, src = self._record_in_hits(old_id, buckets)
+        if new_id:
+            return new_id, src
+        if old_id in self._chain:
+            return self._chain[old_id]
+        found: tuple[str | None, str] = (None, "")
+        if os.environ.get("PRECEDENT_MEKO_LOOKUP", "1") != "0":
+            query = f"{RECORD_MARK} {old_id} ->"
+            for tool, bucket, label in (
+                    ("knowledgebase_search", "knowledge_direct", "knowledge-base lookup by record id"),
+                    ("memory_search", "memory", "memory lookup by record id")):
+                try:
+                    res = self.meko.call(tool, conversation_id=cid, query=query,
+                                         agent_id=self.agent_id, limit=5)
+                except Exception:
+                    continue
+                hits = (res.get("results") or []) if isinstance(res, dict) else []
+                new_id, _src = self._record_in_hits(old_id, {bucket: hits})
+                if new_id:
+                    found = (new_id, f"Meko {label}")
+                    break
+            self._chain[old_id] = found
+        return found
+
+    def _resolve_hit(self, decision_id: str, cid: str | None, buckets: dict | None,
+                     trace: list[dict]) -> dict | None:
+        """Follow a hit to the decision that is law today, Meko first.
+
+        Whether a decision is superseded, and its row (rule text, scope, check patterns), come
+        from the Postgres index. WHAT replaced it is read from the supersession record in
+        Meko; the index's ``superseded_by`` column is used only when Meko returns no record
+        (or names a decision the index does not hold). ``trace`` gets one entry per link.
+        """
+        cur = self.ledger.decision(decision_id)
+        seen: set[str] = set()
+        while cur and cur["status"] == "superseded" and cur["id"] not in seen:
+            seen.add(cur["id"])
+            new_id, src = self._meko_supersession(cur["id"], cid, buckets)
+            nxt = self.ledger.decision(new_id) if new_id else None
+            path = "meko"
+            if nxt is None:
+                path = "postgres"
+                src = ("Postgres index (Meko names %s, which the index does not hold)" % new_id
+                       if new_id else "Postgres index (Meko returned no supersession record)")
+                nxt = self.ledger.decision(cur.get("superseded_by") or "")
+                if nxt is None:
+                    break
+            link = {"old": cur["id"], "new": nxt["id"], "path": path, "source": src}
+            if cur.get("superseded_by") and cur["superseded_by"] != nxt["id"]:
+                link["index_says"] = cur["superseded_by"]
+            if link not in trace:
+                trace.append(link)
+            cur = nxt
+        return cur
+
+    @staticmethod
+    def _resolution_notes(resolution: list[dict]) -> list[str]:
+        return [f"supersession {x['old']} -> {x['new']} read from "
+                + ("Meko" if x["path"] == "meko" else "the Postgres index (fallback)")
+                + f": {x['source']}" for x in resolution]
+
+    def supersessions(self, search: bool = True) -> list[dict]:
+        """The supersession chain as read from Meko (not from the ledger).
+
+        Lists the datapack's memories, private and collective (``memory_get_all``), and,
+        when ``search``, asks the knowledge base once for the record documents. Each link
+        says where it was found; ``index`` says what the Postgres index holds for the same
+        old decision, for comparison only.
+        """
+        links: dict[tuple[str, str], dict] = {}
+
+        def take(text: str, source: str) -> None:
+            for m in RECORD_RX.finditer(text or ""):
+                key = (m.group(1), m.group(2))
+                row = links.setdefault(key, {"old": key[0], "new": key[1], "sources": [],
+                                             "statement": ""})
+                if source not in row["sources"]:
+                    row["sources"].append(source)
+                if not row["statement"]:
+                    row["statement"] = " ".join(text[m.start():].split())[:400]
+
+        cid = self.meko.new_conversation("supersessions: read the chain from Meko",
+                                         {"kind": "supersessions"})
+        for promoted, source in ((None, "memory"), (True, "collective memory")):
+            page = 1
+            while page <= 20:
+                try:
+                    res = self.meko.call("memory_get_all", conversation_id=cid, promoted=promoted,
+                                         page=page, page_size=100)
+                except MekoError:
+                    break
+                res = res if isinstance(res, dict) else {}
+                rows = res.get("promoted_memories") if promoted else res.get("memories")
+                for r in rows or []:
+                    take(r.get("data") or r.get("memory") or "", source)
+                if promoted or page >= int(res.get("total_pages") or 1) or not rows:
+                    break
+                page += 1
+        if search:
+            try:
+                res = self.meko.call("knowledgebase_search", conversation_id=cid,
+                                     query=RECORD_MARK, agent_id=self.agent_id, limit=50)
+                for k in (res.get("results") or []) if isinstance(res, dict) else []:
+                    meta = k.get("metadata_filters") or {}
+                    promoted_hit = isinstance(meta, dict) and meta.get("memory_id")
+                    take(k.get("chunk_text") or "",
+                         "collective memory" if promoted_hit or k.get("promoted")
+                         else "knowledge document")
+            except MekoError:
+                pass
+        out = []
+        for row in sorted(links.values(), key=lambda r: (r["old"], r["new"])):
+            idx = self.ledger.decision(row["old"])
+            row["index"] = (idx or {}).get("superseded_by")
+            row["agrees_with_index"] = row["index"] == row["new"]
+            out.append(row)
+        return out
 
     CANDIDATES = 25   # Meko's own skills fetch about 25 candidates and keep the best few
     KB_STRONG = 0.3   # rerank score at which a knowledge passage counts as evidence
@@ -351,6 +506,7 @@ class Precedent:
                                          {"kind": "review", "author": author_agent})
         files = sorted({p for p, _n, _t in added})
         surfaced: dict[str, str] = {}
+        resolution: list[dict] = []
         for path in files[:self.review_max_files]:
             code = "\n".join(t.strip() for p, _n, t in added if p == path)[:900]
             _res, hits = self._retrieve(
@@ -359,7 +515,7 @@ class Precedent:
             ranked, _ex = self._rank_hits(hits)
             ranked = ranked[:8]
             for did, why in ranked:
-                cur = self.ledger.resolve(did)
+                cur = self._resolve_hit(did, cid, hits, resolution)
                 if cur and cur["status"] != "superseded":
                     surfaced.setdefault(cur["id"], why)
         findings: list[checks.Finding] = []
@@ -419,6 +575,12 @@ class Precedent:
                 "snippet": f.snippet, "surfaced_by": row["surfaced_by"]})
         verdict = "block" if rows else "pass"
         report = self._render_report(change_ref, author_agent, verdict, rows, surfaced, files)
+        if resolution:
+            report += "\n## Superseded decisions met by this review\n\n" + "\n".join(
+                f"- {x['old']} -> {x['new']}: read from "
+                + ("the supersession record in Meko" if x["path"] == "meko"
+                   else "the Postgres index (fallback)") + f" ({x['source']})"
+                for x in resolution) + "\n"
         if waived:
             report += "\n## Waived by the model judge\n\n" + "\n".join(
                 f"- {w['decision_id']} `{w['file']}`: `{w['snippet'][:90]}`. {w['reason']}"
@@ -440,12 +602,13 @@ class Precedent:
             reasoning=(f"Meko surfaced {', '.join(sorted(surfaced)) or 'no decisions'} for the "
                        f"changed files. Checked every active ledger decision in scope. "
                        f"Verdict {verdict}: " + (", ".join(violated) if violated else
-                                                 "no decision is violated") + ".")[:1500],
+                                                 "no decision is violated") + ". "
+                       + " ".join(self._resolution_notes(resolution)))[:1500],
             plan=["Retrieve applicable precedent from Meko per changed file",
                   "Run each decision's check on the added lines",
                   "Store the report as an artifact and the findings in the ledger"],
             metadata=json.dumps({"review_id": rid, "verdict": verdict, "violated": violated,
-                                 "artifact_hash": digest}))
+                                 "artifact_hash": digest, "supersession_paths": resolution}))
         self.ledger.insert("reviews", {
             "id": rid, "change_ref": change_ref, "agent": self.agent_id,
             "author_agent": author_agent, "verdict": verdict, "n_findings": len(rows),
@@ -455,7 +618,7 @@ class Precedent:
             # the author's work now follows the rules in force: close its recall notices
             self.recall_ack(author_agent)
         return Review(rid, verdict, rows, report, digest, cid, sorted(surfaced), waived,
-                      amendments)
+                      amendments, resolution)
 
     @staticmethod
     def _llm_judge(judge: Callable[[str], str], diff: str, surfaced: dict[str, str],
@@ -502,6 +665,9 @@ class Precedent:
                       f"`{r['file']}:{r['line']}`  ({r['kind']}, surfaced by {r['surfaced_by']})",
                       "", f"    {r['snippet']}", "",
                       f"Rule: {r['rule']}", f"Why it exists: {r['origin']}",
+                      (f"Meko record: memory {r['memory_id']} in the team datapack."
+                       if r.get("memory_id") else
+                       "Meko record: none stored for this decision (index only)."),
                       f"If this line is a legitimate exception, appeal with a written reason: "
                       f"`precedent appeal {r['decision_id']} --reason \"...\"` (MCP tool "
                       f"precedent_appeal).", ""]
@@ -638,7 +804,13 @@ class Precedent:
           states the reversal;
         - ``verify``: only when asked (``verify=N`` or PRECEDENT_WRITE_BACK_VERIFY=N), up to
           N recent weak searches on the topic are replayed with ``selflearning_verify``
-          (each replay is a metered context search).
+          (each replay is a metered context search);
+        - ``record_document`` and ``record_memory``: the supersession record itself, which
+          ``brief`` and ``review`` read back: a knowledge document and a memory that both
+          begin "Supersession record: <old id> -> <new id>" and give the old rule, the new
+          rule, the reason, who reversed it and when. The memory is ADDED, never an edit;
+        - ``record_promote``: when the old decision was in collective memory, that added
+          record memory is promoted to collective memory too.
 
         Every step is guarded and reported; nothing here can undo the supersession.
         """
@@ -726,9 +898,93 @@ class Precedent:
         else:
             steps["verify"] = {"skipped": "each replay is a metered context search; verify=N (or "
                                           "PRECEDENT_WRITE_BACK_VERIFY=N) replays N weak searches"}
+        who, when = self._reversal(old_id, new)
+        statement = self._supersession_statement(old, new, who, when)
+
+        def record_document() -> dict:
+            import tempfile
+
+            folder = Path(tempfile.mkdtemp(prefix="precedent-"))
+            path = folder / f"supersession-record-{old_id.lower()}-to-{new['id'].lower()}.md"
+            path.write_text(self._supersession_document(old, new, who, when), encoding="utf-8",
+                            newline="\n")
+            try:
+                info = self.meko.upload_knowledge(
+                    path, cid or self.meko.new_conversation(f"write back: {old_id}"))
+            finally:
+                path.unlink(missing_ok=True)
+                folder.rmdir()
+            return {"file": path.name, "key": info.get("key"),
+                    "already_uploaded": bool(info.get("already_uploaded"))}
+
+        def record_memory() -> dict:
+            res = self.meko.call(
+                "memory_add", agent_id=self.agent_id, conversation_id=cid, text=statement,
+                metadata=json.dumps({"decision_id": new["id"], "kind": "supersession",
+                                     "old_id": old_id, "new_id": new["id"]}))
+            mid = find_key(res, "id")
+            if not mid:
+                raise MekoError("memory_add returned no id for the supersession record")
+            return {"memory_id": mid}
+
+        def record_promote() -> dict:
+            res = self.meko.call("memory_promote", conversation_id=cid, agent_id=self.agent_id,
+                                 memory_ids=[steps["record_memory"]["memory_id"]])
+            if not (find_key(res, "inserted_ids") or find_key(res, "updated_ids")):
+                raise MekoError(f"memory_promote did not take the record: {json.dumps(res)[:120]}")
+            return {"memory_id": steps["record_memory"]["memory_id"]}
+
+        steps["record_document"] = attempt(record_document)
+        earlier = next((b for b in before if b.get("record_memory")
+                        and b.get("new") == new["id"]), None)
+        if earlier:
+            steps["record_memory"] = {"skipped": "an earlier write-back already added the record"}
+            steps["record_promote"] = {"skipped": "nothing new to promote"}
+        else:
+            steps["record_memory"] = attempt(record_memory)
+            if not old.get("collective"):
+                steps["record_promote"] = {"skipped": "the old decision was not in collective "
+                                                      "memory, so the record stays a memory"}
+            elif not steps["record_memory"]["ok"]:
+                steps["record_promote"] = {"skipped": "the record memory could not be added"}
+            else:
+                steps["record_promote"] = attempt(record_promote)
+        self._chain.pop(old_id, None)
         led.event("written_back", old_id, self.agent_id, json.dumps({
-            "new": new["id"], **{k: v.get("ok") for k, v in steps.items()}}))
+            "new": new["id"], **{k: v.get("ok") for k, v in steps.items()},
+            "record_memory_id": steps["record_memory"].get("memory_id")}))
         return {"old": old_id, "new": new["id"], "steps": steps, "conversation_id": cid}
+
+    @staticmethod
+    def _supersession_statement(old: dict, new: dict, who: str, when: str) -> str:
+        """The one statement of a reversal that is stored in Meko as a memory."""
+        def one_line(text: str) -> str:
+            return " ".join((text or "").split())
+
+        return (f"{RECORD_MARK} {old['id']} -> {new['id']}. Decision {old['id']} "
+                f"({one_line(old['title'])}) was superseded by Decision {new['id']} "
+                f"({one_line(new['title'])}). Old rule (no longer in force): "
+                f"{one_line(old['rule'])} New rule: {one_line(new['rule'])} "
+                f"Reason: {one_line(new.get('origin') or '') or 'not recorded'} "
+                f"Reversed by {who} on {when[:16].replace('T', ' ')} UTC.")
+
+    @staticmethod
+    def _supersession_document(old: dict, new: dict, who: str, when: str) -> str:
+        """The knowledge document of a reversal. Every paragraph carries the record line,
+        so whichever passage Meko cuts from it can be matched by its exact ids."""
+        def one_line(text: str) -> str:
+            return " ".join((text or "").split())
+
+        mark = f"{RECORD_MARK} {old['id']} -> {new['id']}"
+        return (f"# {mark}\n\n"
+                f"{mark}. Decision {old['id']} ({one_line(old['title'])}) was superseded by "
+                f"Decision {new['id']} ({one_line(new['title'])}).\n\n"
+                f"- Decision ID: {new['id']}\n- Replaces: {old['id']}\n"
+                f"- Reversed by: {who}\n- When: {when[:16].replace('T', ' ')} UTC\n"
+                f"- Reason: {one_line(new.get('origin') or '') or 'not recorded'}\n\n"
+                f"{mark}. New rule, in force (Decision {new['id']}): {one_line(new['rule'])}\n\n"
+                f"{mark}. Old rule, no longer in force (Decision {old['id']}): "
+                f"{one_line(old['rule'])}\n")
 
     @staticmethod
     def _superseded_record(old: dict, new: dict) -> str:

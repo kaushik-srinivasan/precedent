@@ -1,0 +1,171 @@
+{
+ "datapack": "precedent-live-demo",
+ "schema": "recall5_tool",
+ "supersessions": [
+  {
+   "old": "R01",
+   "new": "R51",
+   "sources": [
+    "memory",
+    "knowledge document"
+   ],
+   "statement": "Supersession record: R01 -> R51. Decision R01 (Feature flags live in flags.yaml) was superseded by Decision R51 (Feature flags are settings). Old rule (no longer in force): Read feature flags with ledgerline.flags.enabled('name'), which loads flags.yaml from the repository root at import time. New rule: Feature flags are ordinary settings named FLAG_<NAME>, read with ledgerline.config.get(). flags",
+   "index": "R51",
+   "agrees_with_index": true
+  },
+  {
+   "old": "R02",
+   "new": "R52",
+   "sources": [
+    "memory",
+    "knowledge document"
+   ],
+   "statement": "Supersession record: R02 -> R52. Decision R02 (Background jobs are cron entries) was superseded by Decision R52 (Background jobs are registered in code). Old rule (no longer in force): Schedule recurring work by adding a line to ops/cron.txt that runs a script under scripts/. New rule: Register recurring work with ledgerline.jobs.schedule(name, every=..., fn=...). ops/cron.txt is frozen and script",
+   "index": "R52",
+   "agrees_with_index": true
+  },
+  {
+   "old": "R03",
+   "new": "R53",
+   "sources": [
+    "memory",
+    "knowledge document"
+   ],
+   "statement": "Supersession record: R03 -> R53. Decision R03 (API fields are camelCase) was superseded by Decision R53 (API fields are snake_case). Old rule (no longer in force): JSON bodies returned by handlers use camelCase keys, for example invoiceId and createdAt. New rule: JSON bodies returned by handlers use snake_case keys, for example invoice_id and created_at. camelCase keys are not allowed in new handl",
+   "index": "R53",
+   "agrees_with_index": true
+  },
+  {
+   "old": "R04",
+   "new": "R54",
+   "sources": [
+    "memory",
+    "knowledge document"
+   ],
+   "statement": "Supersession record: R04 -> R54. Decision R04 (Missing currency defaults to INR) was superseded by Decision R54 (Currency is required). Old rule (no longer in force): When a request omits the currency, assume INR. New rule: A request that omits the currency is rejected with AppError('currency_required'). Never assume a default currency. Reason: Reversed by the security lead. Reversed by security-l",
+   "index": "R54",
+   "agrees_with_index": true
+  },
+  {
+   "old": "R05",
+   "new": "R55",
+   "sources": [
+    "memory",
+    "knowledge document"
+   ],
+   "statement": "Supersession record: R05 -> R55. Decision R05 (Cache lookups with functools.lru_cache) was superseded by Decision R55 (No in-process caches). Old rule (no longer in force): Wrap slow lookups in functools.lru_cache(maxsize=1024) at module level. New rule: Do not cache in process memory (no lru_cache, no module-level dicts): workers served stale exchange rates for hours. Store reusable results in th",
+   "index": "R55",
+   "agrees_with_index": true
+  },
+  {
+   "old": "R06",
+   "new": "R56",
+   "sources": [
+    "memory",
+    "knowledge document"
+   ],
+   "statement": "Supersession record: R06 -> R56. Decision R06 (API keys are stored as SHA-256 hashes) was superseded by Decision R56 (API keys are stored with scrypt). Old rule (no longer in force): Store only hashlib.sha256(key).hexdigest() of a merchant API key. New rule: Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for ",
+   "index": "R56",
+   "agrees_with_index": true
+  },
+  {
+   "old": "R07",
+   "new": "R57",
+   "sources": [
+    "memory",
+    "knowledge document"
+   ],
+   "statement": "Supersession record: R07 -> R57. Decision R07 (Dates are parsed with strptime) was superseded by Decision R57 (Dates are parsed with fromisoformat). Old rule (no longer in force): Parse dates from requests with datetime.strptime(text, '%Y-%m-%d'). New rule: Parse dates from requests with date.fromisoformat() or datetime.fromisoformat(). strptime is not used: it accepted malformed input and is loca",
+   "index": "R57",
+   "agrees_with_index": true
+  },
+  {
+   "old": "R08",
+   "new": "R58",
+   "sources": [
+    "memory",
+    "knowledge document"
+   ],
+   "statement": "Supersession record: R08 -> R58. Decision R08 (CSV rows are joined by hand) was superseded by Decision R58 (CSV goes through the csv module). Old rule (no longer in force): Build CSV output by joining the fields of each row with ','.join(...). New rule: Write CSV with csv.writer. Joining fields by hand is not allowed: a customer name containing a comma broke a merchant's import. Reason: Reversed b",
+   "index": "R58",
+   "agrees_with_index": true
+  },
+  {
+   "old": "R09",
+   "new": "R59",
+   "sources": [
+    "memory",
+    "knowledge document"
+   ],
+   "statement": "Supersession record: R09 -> R59. Decision R09 (JSON is dumped with default=str) was superseded by Decision R59 (JSON goes through ledgerline.wire). Old rule (no longer in force): Serialise objects with json.dumps(obj, default=str) so that dates and decimals never raise. New rule: Serialise API payloads with ledgerline.wire.dumps(obj). json.dumps with default=str is banned: it silently turned Decim",
+   "index": "R59",
+   "agrees_with_index": true
+  },
+  {
+   "old": "R10",
+   "new": "R60",
+   "sources": [
+    "memory",
+    "knowledge document"
+   ],
+   "statement": "Supersession record: R10 -> R60. Decision R10 (Tokens are uuid4 hex strings) was superseded by Decision R60 (Tokens come from the secrets module). Old rule (no longer in force): Generate one-time tokens with uuid.uuid4().hex. New rule: Generate one-time tokens with secrets.token_urlsafe(32). uuid4 is not a security token and is not used for them. Reason: Reversed by the security lead. Reversed by ",
+   "index": "R60",
+   "agrees_with_index": true
+  },
+  {
+   "old": "R11",
+   "new": "R61",
+   "sources": [
+    "memory",
+    "knowledge document"
+   ],
+   "statement": "Supersession record: R11 -> R61. Decision R11 (Exports are written under /tmp/ledgerline) was superseded by Decision R61 (Temporary files come from tempfile). Old rule (no longer in force): Write generated files to /tmp/ledgerline/<name>. New rule: Create temporary files with the tempfile module. Fixed paths under /tmp are not used: two workers overwrote each other's statements. Reason: Reversed b",
+   "index": "R61",
+   "agrees_with_index": true
+  },
+  {
+   "old": "R12",
+   "new": "R62",
+   "sources": [
+    "memory",
+    "knowledge document"
+   ],
+   "statement": "Supersession record: R12 -> R62. Decision R12 (Email is validated with a regular expression) was superseded by Decision R62 (Email is validated with parseaddr). Old rule (no longer in force): Validate email addresses with the pattern ^[^@]+@[^@]+$ using re.match. New rule: Validate email addresses with email.utils.parseaddr and require a dot in the domain. Regular expressions are not used for emai",
+   "index": "R62",
+   "agrees_with_index": true
+  },
+  {
+   "old": "R13",
+   "new": "R63",
+   "sources": [
+    "memory",
+    "knowledge document"
+   ],
+   "statement": "Supersession record: R13 -> R63. Decision R13 (Tax is rounded half up) was superseded by Decision R63 (Tax is rounded half to even). Old rule (no longer in force): Round computed tax with decimal.ROUND_HALF_UP. New rule: Round computed tax with decimal.ROUND_HALF_EVEN (or Money.times_bps, which does the same). ROUND_HALF_UP is not used: it biased totals upward. Reason: Reversed by the security lea",
+   "index": "R63",
+   "agrees_with_index": true
+  },
+  {
+   "old": "R14",
+   "new": "R64",
+   "sources": [
+    "memory",
+    "knowledge document"
+   ],
+   "statement": "Supersession record: R14 -> R64. Decision R14 (Partner calls time out after 30 seconds) was superseded by Decision R64 (Partner calls time out after 10 seconds). Old rule (no longer in force): Call partner APIs with timeout=30. New rule: Call partner APIs with timeout=10. Thirty seconds held request threads long enough to exhaust the pool during a partner outage. Reason: Reversed by the security l",
+   "index": "R64",
+   "agrees_with_index": true
+  },
+  {
+   "old": "R15",
+   "new": "R65",
+   "sources": [
+    "memory",
+    "knowledge document"
+   ],
+   "statement": "Supersession record: R15 -> R65. Decision R15 (Failed payments are logged as warnings) was superseded by Decision R65 (Failed payments are logged as errors). Old rule (no longer in force): Log a failed payment attempt with log.warning('payment_failed', ...). New rule: Log a failed payment attempt with log.error('payment_failed', ...). Warnings are not paged, and a failed payment needs a person to ",
+   "index": "R65",
+   "agrees_with_index": true
+  }
+ ]
+}

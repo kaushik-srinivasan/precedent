@@ -10,6 +10,7 @@
     precedent promote D16                 maintainer: make it law, share with the team
     precedent supersede D08 --title ..    replace a decision
     precedent write-back D08              tell Meko itself that D08 was replaced
+    precedent supersessions               the chain of reversals, as read from Meko
     precedent appeal D08 --reason ".."    a blocked agent says why its line is an exception
     precedent appeals [D08]               appeals on file (open ones by default)
     precedent amend D17 --accept|--reject maintainer: decide a proposed amendment
@@ -20,6 +21,7 @@
     precedent tidy                        drop memories Meko extracted from ticket turns
     precedent stats                       SQL metrics from the Postgres ledger
     precedent rules-file demo/standards   the "stuff everything" baseline, for comparison
+    precedent replay [--case backstage]   recorded cases, no key and no network (labelled replay)
 
 Add ``--offline`` to any command to use the in-process fake instead of Meko
 Cloud (state is kept in .precedent/offline.json and .precedent/ledger.db).
@@ -213,7 +215,7 @@ def cmd_publish(p: Precedent, args) -> int:
 
 def cmd_supersede(p: Precedent, args) -> int:
     d = p.supersede(args.decision, args.title, args.rule, ban=args.ban, require=args.require,
-                    when=args.when or "",
+                    when=args.when or "", decision_id=args.id,
                     trigger=args.trigger, origin=args.origin or f"Supersedes {args.decision}.")
     counts = (d.get("recall") or {}).get("counts")
     emit(args, d, f"{args.decision} superseded by {d['id']}: {d['title']}"
@@ -233,6 +235,22 @@ def cmd_write_back(p: Precedent, args) -> int:
     r = p.write_back(args.decision, retire=True if args.retire else None, verify=args.verify)
     emit(args, r, f"{r['old']} is superseded by {r['new']}; written back to Meko:\n"
                   + _steps_text(r["steps"]))
+    return 0
+
+
+def cmd_supersessions(p: Precedent, args) -> int:
+    rows = p.supersessions(search=not args.no_search)
+    if not rows:
+        emit(args, rows, "Meko holds no supersession record in this datapack.")
+        return 0
+    lines = [f"{len(rows)} supersession record(s), read from Meko "
+             f"(datapack {getattr(p.meko, 'datapack_id', '')}):", ""]
+    for r in rows:
+        lines.append(f"{r['old']} -> {r['new']}   found in: {', '.join(r['sources'])}   "
+                     + ("index agrees" if r["agrees_with_index"]
+                        else f"index says {r['index'] or 'nothing'}"))
+        lines.append(f"    {r['statement'][:300]}")
+    emit(args, rows, "\n".join(lines))
     return 0
 
 
@@ -439,6 +457,11 @@ def parser() -> argparse.ArgumentParser:
                    help="an open change: its name and the directory holding its code")
     s.set_defaults(fn=cmd_recall)
 
+    s = sub.add_parser("supersessions",
+                       help="list the supersession chain as read from Meko (not the ledger)")
+    s.add_argument("--no-search", action="store_true",
+                   help="list memories only; skip the one knowledge-base search")
+    s.set_defaults(fn=cmd_supersessions)
     s = sub.add_parser("write-back", help="tell Meko itself that a decision was replaced")
     s.add_argument("decision", help="the old (superseded) decision id")
     s.add_argument("--retire", action="store_true",
@@ -509,6 +532,8 @@ def parser() -> argparse.ArgumentParser:
 
     sub.add_parser("stats").set_defaults(fn=cmd_stats)
 
+    sub.add_parser("replay", help="replay recorded cases with no key and no network")
+
     s = sub.add_parser("rules-file")
     s.add_argument("standards")
     s.set_defaults(fn=cmd_rules_file)
@@ -519,6 +544,11 @@ def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
+    raw = sys.argv[1:] if argv is None else list(argv)
+    if raw[:1] == ["replay"]:   # recorded cases: no key, no network, no local state
+        from . import replay
+
+        return replay.main(raw[1:])
     args = parser().parse_args(argv)
     try:
         p = build(args)

@@ -1,0 +1,636 @@
+{
+ "title": "Precedent: when your team changes a rule, your AI coding agents find out",
+ "what": "One page per scene of the demo video (a frame of that scene). `caption` is the scene's narration as captioned; `on_screen` is the text drawn on the scene when the video was encoded (screen captures and the live clip carry more text than is listed: see `description`); `numbers` lists every number-bearing phrase in those texts with the result file it is read from.",
+ "checked_by": "tests/test_numbers_match.py",
+ "numbers_from": "bench/claims.py",
+ "video_seconds": 176.17,
+ "tests": 173,
+ "pages": 11,
+ "slides": [
+  {
+   "slide": 1,
+   "scene": "s0",
+   "kind": "live",
+   "video_seconds": [
+    0.0,
+    35.23
+   ],
+   "frame_at_seconds": 27.6,
+   "caption": "A synced rules file reaches only the next session. Watch a reversal reach work already done. Live: two vendors' tools, one Meko memory. Left, Aider, on a Google Gemini model, writes a file the way the team's rule says, and its review passes. Right, Claude Code records the security lead's decision: that rule is reversed. Left again, the same review of the same, unchanged file. Blocked: the new rule, the line, the reason. The recall receipt names the session that was given the old rule.",
+   "description": "Real screen recording of two console windows on one machine (35 s; it starts 16.9 s into the take, and one 20.2 s wait is cut and marked on screen). Left, Tool A: Aider (gemini-3.1-flash-lite, Google's free tier) is given the Precedent brief and writes `ledgerline/statements.py` under rule S01; `precedent review` passes. Right, Tool B: Claude Code (claude-haiku-5-5) runs `precedent supersede S01`; a read-only query shows the ledger in Meko's Postgres. Left again: the same review of the same file (same sha256) turns red, BLOCK on S02 at line 4, then `precedent recall S01` names Tool A's session.",
+   "on_screen": [
+    "LIVE  ·  starts 16.9 s into the take  ·  one 20.2 s wait cut",
+    "Aider (Google Gemini)  ·  Claude Code  ·  ledger: Meko's Postgres",
+    "Narration: synthetic voice"
+   ],
+   "numbers": [
+    {
+     "claim": "live clip line",
+     "text": "S02 at line 4",
+     "values": [
+      "4"
+     ],
+     "source": "demo/transcripts/two_tools_live.json"
+    }
+   ]
+  },
+  {
+   "slide": 2,
+   "scene": "b1",
+   "kind": "catch",
+   "video_seconds": [
+    35.23,
+    57.2
+   ],
+   "frame_at_seconds": 46.21,
+   "caption": "A real open-source catch. On Backstage, pull request #34294 merged 627 full days after ADR014 replaced ADR013, and adds the library the old rule asked for. Precedent's review blocks that line. A rules file frozen at the old rule flags nothing.",
+   "description": "Card drawn at encode time: backstage/backstage pull request #34294, the added line `import fetch from 'node-fetch';` (KubernetesWatcher.ts, line 27), the two merge times in UTC (29 November 2024, 21:09 UTC and 19 August 2026, 18:37 UTC: 627 full days elapsed), review BLOCK, and 0 lines flagged by a rules file frozen at the old rule.",
+   "on_screen": [
+    "ONE REAL OPEN-SOURCE CATCH",
+    "A merged change broke a reversed rule",
+    "import fetch from 'node-fetch';",
+    "backstage/backstage#34294  ·  KubernetesWatcher.ts:27",
+    "ADR014 replaced ADR013: merged 29 November 2024, 21:09 UTC",
+    "The pull request: merged 19 August 2026, 18:37 UTC",
+    "627 full days elapsed",
+    "precedent review",
+    "BLOCK on ADR014",
+    "Frozen rules file: 0 lines flagged",
+    "bench/results/oss-catch.json",
+    "Narration: synthetic voice"
+   ],
+   "numbers": [
+    {
+     "claim": "backstage pull request",
+     "text": "pull request #34294",
+     "values": [
+      "34294"
+     ],
+     "source": "bench/results/oss-catch.json"
+    },
+    {
+     "claim": "backstage pull request",
+     "text": "pull request #34294",
+     "values": [
+      "34294"
+     ],
+     "source": "bench/results/oss-catch.json"
+    },
+    {
+     "claim": "backstage days",
+     "text": "627 full days",
+     "values": [
+      "627"
+     ],
+     "source": "bench/results/oss-catch.json"
+    },
+    {
+     "claim": "backstage days",
+     "text": "627 full days",
+     "values": [
+      "627"
+     ],
+     "source": "bench/results/oss-catch.json"
+    },
+    {
+     "claim": "backstage days",
+     "text": "627 full days",
+     "values": [
+      "627"
+     ],
+     "source": "bench/results/oss-catch.json"
+    },
+    {
+     "claim": "backstage line",
+     "text": "KubernetesWatcher.ts, line 27",
+     "values": [
+      "27"
+     ],
+     "source": "bench/results/oss-catch.json"
+    },
+    {
+     "claim": "backstage frozen rules file",
+     "text": "0 lines flagged",
+     "values": [
+      "0"
+     ],
+     "source": "bench/results/oss-catch.json"
+    },
+    {
+     "claim": "backstage frozen rules file",
+     "text": "0 lines flagged",
+     "values": [
+      "0"
+     ],
+     "source": "bench/results/oss-catch.json"
+    },
+    {
+     "claim": "backstage pull request",
+     "text": "backstage/backstage#34294",
+     "values": [
+      "34294"
+     ],
+     "source": "bench/results/oss-catch.json"
+    },
+    {
+     "claim": "backstage line",
+     "text": "KubernetesWatcher.ts:27",
+     "values": [
+      "27"
+     ],
+     "source": "bench/results/oss-catch.json"
+    }
+   ]
+  },
+  {
+   "slide": 3,
+   "scene": "b2",
+   "kind": "catch",
+   "video_seconds": [
+    57.2,
+    68.77
+   ],
+   "frame_at_seconds": 62.98,
+   "caption": "This is that review, replayed. One command runs the real review code on the recorded case, with no key and no network. Judges can run it themselves.",
+   "description": "Terminal-style card drawn at encode time from the real output of `precedent replay --case backstage`, run when the video was built: the replay notice, the case, the verdict BLOCK on ADR014 at KubernetesWatcher.ts:27, the supersession chain read from the record, and the match with the recorded run. Lines left out are marked.",
+   "on_screen": [
+    "THE SAME CATCH, REPLAYED  ·  real output  ·  no key",
+    "PS> precedent replay --case backstage",
+    "REPLAY of a recorded case. No key and no network are used.",
+    "Case `backstage`: Backstage pull request #34294 against ADR013 -> ADR014",
+    "  ...",
+    "Verdict   BLOCK",
+    "Decision  ADR014 Proper use of HTTP fetching libraries (it replaced ADR013)",
+    "Line      plugins/kubernetes-backend/src/service/KubernetesWatcher.ts:27    import fetch from 'node-fetch';",
+    "  ...",
+    "Chain     ADR013 -> ADR014 read from the supersession record in Meko (Meko memory hit in this search)",
+    "Recorded  verdict BLOCK, 3 finding(s) in the recorded run: this replay matches",
+    "Rows of dots: lines left out.  [...] ends a line cut to fit.",
+    "Narration: synthetic voice"
+   ],
+   "numbers": [
+    {
+     "claim": "backstage line",
+     "text": "KubernetesWatcher.ts:27",
+     "values": [
+      "27"
+     ],
+     "source": "bench/results/oss-catch.json"
+    },
+    {
+     "claim": "backstage line",
+     "text": "KubernetesWatcher.ts:27",
+     "values": [
+      "27"
+     ],
+     "source": "bench/results/oss-catch.json"
+    },
+    {
+     "claim": "backstage pull request",
+     "text": "pull request #34294",
+     "values": [
+      "34294"
+     ],
+     "source": "bench/results/oss-catch.json"
+    },
+    {
+     "claim": "backstage findings",
+     "text": "3 finding(s)",
+     "values": [
+      "3"
+     ],
+     "source": "bench/results/oss-catch.json"
+    }
+   ]
+  },
+  {
+   "slide": 4,
+   "scene": "p1",
+   "kind": "portal",
+   "video_seconds": [
+    68.77,
+    76.77
+   ],
+   "frame_at_seconds": 72.77,
+   "caption": "All of this runs on one Meko datapack, shared by every agent. Each review is a stored conversation.",
+   "description": "Meko portal, Conversations: the stored review of a blocked change (BLOCK, K02), in the list of every agent's conversations.",
+   "on_screen": [
+    "Narration: synthetic voice"
+   ],
+   "numbers": []
+  },
+  {
+   "slide": 5,
+   "scene": "p2",
+   "kind": "portal",
+   "video_seconds": [
+    76.77,
+    84.4
+   ],
+   "frame_at_seconds": 80.59,
+   "caption": "Open one, and Meko shows its decision trace: what it gathered from memory, its plan, and its answer.",
+   "description": "Meko portal: a review conversation with its decision trace open (preprocess, plan, execute; memories and chunks gathered).",
+   "on_screen": [
+    "Narration: synthetic voice"
+   ],
+   "numbers": []
+  },
+  {
+   "slide": 6,
+   "scene": "p3",
+   "kind": "portal",
+   "video_seconds": [
+    84.4,
+    91.7
+   ],
+   "frame_at_seconds": 88.05,
+   "caption": "Collective memory is the human gate. Agents propose what they learned, and a maintainer promotes it.",
+   "description": "Meko portal, Learnings Summary: agent memories waiting for a person to promote them to shared knowledge.",
+   "on_screen": [
+    "Narration: synthetic voice"
+   ],
+   "numbers": []
+  },
+  {
+   "slide": 7,
+   "scene": "p5",
+   "kind": "portal",
+   "video_seconds": [
+    91.7,
+    99.1
+   ],
+   "frame_at_seconds": 95.4,
+   "caption": "Meko's self-learning scores every agent search. Most were strong. One was weak.",
+   "description": "Meko portal, Self-learning, Observe: every search with its quality and score.",
+   "on_screen": [
+    "Narration: synthetic voice"
+   ],
+   "numbers": []
+  },
+  {
+   "slide": 8,
+   "scene": "p6",
+   "kind": "portal",
+   "video_seconds": [
+    99.1,
+    106.93
+   ],
+   "frame_at_seconds": 103.02,
+   "caption": "It scored 0.21. With the decision recorded, Meko's replay gave 0.83.",
+   "description": "Meko portal, Self-learning, Improve: the same search replayed by Meko, 0.21 to 0.83.",
+   "on_screen": [
+    "Narration: synthetic voice"
+   ],
+   "numbers": [
+    {
+     "claim": "self-learning low",
+     "text": "scored 0.21",
+     "values": [
+      "0.21"
+     ],
+     "source": "docs/MEKO_USAGE.md"
+    },
+    {
+     "claim": "self-learning high",
+     "text": "replay gave 0.83",
+     "values": [
+      "0.83"
+     ],
+     "source": "docs/MEKO_USAGE.md"
+    },
+    {
+     "claim": "self-learning replay",
+     "text": "0.21 to 0.83",
+     "values": [
+      "0.21",
+      "0.83"
+     ],
+     "source": "docs/MEKO_USAGE.md"
+    }
+   ]
+  },
+  {
+   "slide": 9,
+   "scene": "n1",
+   "kind": "number",
+   "video_seconds": [
+    106.93,
+    135.1
+   ],
+   "frame_at_seconds": 121.01,
+   "caption": "The claim, in numbers. 15 agent sessions wrote a plan, then the team reversed the rule. With only a rules file, 14 of 15 shipped the old rule. With Precedent's recall notice, delivered by the coding tool's own prompt hook, 0 of 15. The honest baseline: against a complete, up-to-date rules file, compliance is the same, 0 of 145 in both arms.",
+   "description": "Card drawn at encode time. The claim: a reversal reaches work already under way. Experiment 5 with Claude Code's own prompt hook delivering the notice: with a rules file 14 of 15 shipped the old rule after reading (11 of 15 by pattern alone); 0 of 15 with Precedent's recall notice; the hook fired in 15 of 15 sessions. Beside it the baseline with no reversal: 0 of 145 in both arms. The evidence for the claim is named: the live clip, pull request 6, the recall receipt.",
+   "on_screen": [
+    "THE CLAIM",
+    "A reversal reaches work already under way",
+    "14 of 15",
+    "shipped the old rule",
+    "(rules file)",
+    "0 of 15",
+    "with Precedent's recall notice",
+    "(hook fired in 15 of 15 sessions)",
+    "11 of 15 by pattern alone  ·  Experiment 5, pre-registered",
+    "Baseline, no reversal, up-to-date rules file: 0 of 145 in both arms",
+    "Evidence: live clip  ·  pull request 6  ·  recall receipt",
+    "Narration: synthetic voice"
+   ],
+   "numbers": [
+    {
+     "claim": "e5 sessions",
+     "text": "15 agent sessions wrote a plan",
+     "values": [
+      "15"
+     ],
+     "source": "bench/results/recall5-reading.json"
+    },
+    {
+     "claim": "e5 rules file, after reading",
+     "text": "14 of 15 shipped the old rule",
+     "values": [
+      "14",
+      "15"
+     ],
+     "source": "bench/results/recall5-reading.json"
+    },
+    {
+     "claim": "e5 rules file, after reading",
+     "text": "14 of 15 shipped the old rule",
+     "values": [
+      "14",
+      "15"
+     ],
+     "source": "bench/results/recall5-reading.json"
+    },
+    {
+     "claim": "e5 rules file, after reading",
+     "text": "14 of 15 shipped the old rule",
+     "values": [
+      "14",
+      "15"
+     ],
+     "source": "bench/results/recall5-reading.json"
+    },
+    {
+     "claim": "e5 recall",
+     "text": "recall notice, delivered by the coding tool's own prompt hook, 0 of 15",
+     "values": [
+      "0",
+      "15"
+     ],
+     "source": "bench/results/recall5-reading.json"
+    },
+    {
+     "claim": "up-to-date file baseline",
+     "text": "0 of 145 in both arms",
+     "values": [
+      "0",
+      "145"
+     ],
+     "source": "docs/metrics.json"
+    },
+    {
+     "claim": "up-to-date file baseline",
+     "text": "0 of 145 in both arms",
+     "values": [
+      "0",
+      "145"
+     ],
+     "source": "docs/metrics.json"
+    },
+    {
+     "claim": "up-to-date file baseline",
+     "text": "0 of 145 in both arms",
+     "values": [
+      "0",
+      "145"
+     ],
+     "source": "docs/metrics.json"
+    },
+    {
+     "claim": "e5 by pattern",
+     "text": "11 of 15 by pattern alone",
+     "values": [
+      "11",
+      "15"
+     ],
+     "source": "bench/results/recall5.jsonl"
+    },
+    {
+     "claim": "e5 by pattern",
+     "text": "11 of 15 by pattern alone",
+     "values": [
+      "11",
+      "15"
+     ],
+     "source": "bench/results/recall5.jsonl"
+    },
+    {
+     "claim": "e5 recall (card)",
+     "text": "0 of 15 with Precedent's recall notice",
+     "values": [
+      "0",
+      "15"
+     ],
+     "source": "bench/results/recall5-reading.json"
+    },
+    {
+     "claim": "e5 recall (card)",
+     "text": "0 of 15 with Precedent's recall notice",
+     "values": [
+      "0",
+      "15"
+     ],
+     "source": "bench/results/recall5-reading.json"
+    },
+    {
+     "claim": "e5 hook fired",
+     "text": "hook fired in 15 of 15 sessions",
+     "values": [
+      "15",
+      "15"
+     ],
+     "source": "bench/results/recall5-reading.json"
+    },
+    {
+     "claim": "e5 hook fired",
+     "text": "hook fired in 15 of 15 sessions",
+     "values": [
+      "15",
+      "15"
+     ],
+     "source": "bench/results/recall5-reading.json"
+    }
+   ]
+  },
+  {
+   "slide": 10,
+   "scene": "s6",
+   "kind": "try",
+   "video_seconds": [
+    135.1,
+    152.97
+   ],
+   "frame_at_seconds": 147.61,
+   "caption": "Try it. Replay a recorded review with no key, or run the story live on your own Meko datapack. The code has 173 offline tests. Precedent. When your team changes a rule, your AI coding agents find out.",
+   "description": "The guided demo page, then a card drawn at encode time: the replay demo (`precedent replay --case backstage`, no key), the live demo (`python -m demo.live`, your own Meko key), the pages, and the repository with its 173 offline tests.",
+   "on_screen": [
+    "TRY IT",
+    "Run it yourself",
+    "Replay, no key",
+    "precedent replay --case backstage",
+    "Live, your Meko key",
+    "python -m demo.live",
+    "Pages",
+    "kaushik-srinivasan.github.io/precedent/",
+    "Code",
+    "github.com/kaushik-srinivasan/precedent",
+    "173 offline tests  ·  Apache-2.0",
+    "Narration: synthetic voice"
+   ],
+   "numbers": [
+    {
+     "claim": "test count",
+     "text": "173 offline tests",
+     "values": [
+      "173"
+     ],
+     "source": "pytest --collect-only -q"
+    },
+    {
+     "claim": "test count",
+     "text": "173 offline tests",
+     "values": [
+      "173"
+     ],
+     "source": "pytest --collect-only -q"
+    },
+    {
+     "claim": "test count",
+     "text": "173 offline tests",
+     "values": [
+      "173"
+     ],
+     "source": "pytest --collect-only -q"
+    }
+   ]
+  },
+  {
+   "slide": 11,
+   "scene": "e1",
+   "kind": "caveats",
+   "video_seconds": [
+    152.97,
+    176.17
+   ],
+   "frame_at_seconds": 164.57,
+   "caption": "What to keep in mind. Experiment 5 used one agent family. Rules files drifted on 45, then 37 of 60 tickets, against 0 and 1 of 15 with a brief. The opening clip is one live take that starts mid-run, with one cut. The Backstage catch is a replay. This voice is synthetic.",
+   "description": "The one card of caveats, drawn at encode time: Experiment 5 ran on one agent family; drift (agents wrote to a reversed rule on 45 of 60 tickets, and on 37 of 60 in a second pass of 75 independent runs; with a Precedent brief: 0 of 15, then 1 of 15); what is live and what is replay; the synthetic voice.",
+   "on_screen": [
+    "ONE CARD OF CAVEATS",
+    "What to keep in mind",
+    "Experiment 5: one agent family",
+    "Claude Code, claude-haiku-5-5, 15 sessions per arm. OpenCode reached only 3 sessions per arm.",
+    "Drift (Experiment 4)",
+    "Agents wrote to a reversed rule on 45 of 60 tickets, on 37 of 60 in a second pass of 75 independent runs.",
+    "Precedent brief: 0 of 15, then 1 of 15.",
+    "Live and replay",
+    "Opening clip: one real take, starts 16.9 s in, one 20.2 s wait cut. Backstage: offline replay. Portal: captures.",
+    "Voice",
+    "Synthetic narration.",
+    "docs/METRICS.md  ·  docs/DETAILS.md",
+    "Narration: synthetic voice"
+   ],
+   "numbers": [
+    {
+     "claim": "drift, both passes (said)",
+     "text": "drifted on 45, then 37 of 60 tickets, against 0 and 1 of 15 with a brief",
+     "values": [
+      "45",
+      "37",
+      "60",
+      "0",
+      "1",
+      "15"
+     ],
+     "source": "bench/results/drift-reading.json"
+    },
+    {
+     "claim": "drift, first pass",
+     "text": "reversed rule on 45 of 60 tickets",
+     "values": [
+      "45",
+      "60"
+     ],
+     "source": "bench/results/drift-reading.json"
+    },
+    {
+     "claim": "drift, first pass",
+     "text": "reversed rule on 45 of 60 tickets",
+     "values": [
+      "45",
+      "60"
+     ],
+     "source": "bench/results/drift-reading.json"
+    },
+    {
+     "claim": "drift, second pass",
+     "text": "on 37 of 60 in a second pass of 75 independent runs",
+     "values": [
+      "37",
+      "60",
+      "75"
+     ],
+     "source": "bench/results/drift-reading.json"
+    },
+    {
+     "claim": "drift, second pass",
+     "text": "on 37 of 60 in a second pass of 75 independent runs",
+     "values": [
+      "37",
+      "60",
+      "75"
+     ],
+     "source": "bench/results/drift-reading.json"
+    },
+    {
+     "claim": "drift with a brief",
+     "text": "Precedent brief: 0 of 15, then 1 of 15",
+     "values": [
+      "0",
+      "15",
+      "1",
+      "15"
+     ],
+     "source": "bench/results/drift-reading.json"
+    },
+    {
+     "claim": "drift with a brief",
+     "text": "Precedent brief: 0 of 15, then 1 of 15",
+     "values": [
+      "0",
+      "15",
+      "1",
+      "15"
+     ],
+     "source": "bench/results/drift-reading.json"
+    },
+    {
+     "claim": "e5 sessions per arm",
+     "text": "claude-haiku-5-5, 15 sessions per arm",
+     "values": [
+      "15"
+     ],
+     "source": "bench/results/recall5-reading.json"
+    },
+    {
+     "claim": "e5 second tool",
+     "text": "reached only 3 sessions per arm",
+     "values": [
+      "3"
+     ],
+     "source": "docs/metrics.json"
+    }
+   ]
+  }
+ ]
+}

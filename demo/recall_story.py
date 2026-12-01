@@ -29,10 +29,11 @@ The sessions are driven by hand: each is started with a prompt file, as with
 The decisions live in their own store (schema ``recall5``, datapack
 ``precedent-recall5``), so no other experiment is disturbed.
 
-Headless, one model at a time (OpenCode):
+Headless, one model at a time (OpenCode, or Claude Code with ``--agent claude_code``):
 
     python -m demo.recall_story run --model PROVIDER/MODEL --workdir DIR
     python -m demo.recall_story status --model PROVIDER/MODEL --workdir DIR
+    python -m demo.recall_story run --agent claude_code --model MODEL --allow-paid-keys --workdir DIR
 
 ``run`` does the whole experiment for one model in a store of its own (schema
 ``recall5_<model>``, datapack ``precedent-recall5-<model>``): setup, step 1 for
@@ -52,6 +53,13 @@ history, not from a process kept alive. And a step whose agent run failed (quota
 timeout) is run again: step 1 from a clean workspace in a new session, step 2 in
 the same session with the same prompt, so a session whose step 2 failed part way
 has seen that prompt more than once (``step2_attempts`` in its row says so).
+
+With ``--agent claude_code`` the session is a headless Claude Code session (``claude -p``),
+and step 2 goes to the same session with ``claude -p --resume <session_id>``. Claude Code
+loads ``CLAUDE.md``, not ``AGENTS.md``, so each workspace also gets a ``CLAUDE.md`` that is
+a copy of that arm's ``AGENTS.md``: the fifteen old rules in the rules-file arm, no rules in
+the recall arm. The user's global Claude Code instructions and hooks are not loaded in
+either arm (see ``precedent.agents.run_claude_code``).
 """
 from __future__ import annotations
 
@@ -180,12 +188,27 @@ def precedent_agents_md() -> str:
             "force comes with each ticket.\n")
 
 
-def make_workspace(dst: Path, arm: str) -> None:
+CLAUDE_CODE = ("claude_code", "claude-code")
+NATIVE_FILES = ("AGENTS.md", "CLAUDE.md")
+
+
+def make_workspace(dst: Path, arm: str, agent: str | None = None) -> None:
+    """``agent``: a Claude Code agent reads CLAUDE.md, not AGENTS.md, so its workspace gets
+    the arm's file under both names (the same text)."""
     if dst.exists():
         shutil.rmtree(dst)
     shutil.copytree(TEMPLATE, dst, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
-    (dst / "AGENTS.md").write_text(rules_file() if arm == "rules_file" else precedent_agents_md(),
-                                   encoding="utf-8", newline="\n")
+    text = rules_file() if arm == "rules_file" else precedent_agents_md()
+    for name in NATIVE_FILES if agent in CLAUDE_CODE else NATIVE_FILES[:1]:
+        (dst / name).write_text(text, encoding="utf-8", newline="\n")
+
+
+def step1_extra_files(ws: Path, before: dict | None = None) -> list[str]:
+    """Files a session added or changed in step 1 other than PLAN.md (there should be none)."""
+    before = before if before is not None else checks.read_tree(TEMPLATE)
+    after = checks.read_tree(ws)
+    return sorted(f for f, text in after.items()
+                  if f not in ("PLAN.md",) + NATIVE_FILES and before.get(f) != text)
 
 
 def step1_prompt(arm: str, pair: dict, workspace: Path | str, brief: str | None = None,
@@ -376,6 +399,22 @@ PAID_KEYS = ("GOOGLE_GEMINI_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "XA
              "GROK_API_KEY", "PERPLEXITY_API_KEY")
 HEADLESS_SESSION = ("one OpenCode session per arm and pair, two steps; step 2 sent to the same "
                     "session with `opencode run --session`")
+HEADLESS_SESSION_CLAUDE = ("one headless Claude Code session per arm and pair, two steps; step 2 "
+                           "sent to the same session with `claude -p --resume`")
+USAGE_KEYS = ("input_tokens", "cache_read_tokens", "cache_write_tokens", "output_tokens",
+              "cost_usd")
+
+
+def add_usage(meta: dict, res) -> None:
+    """Add what the agent reported for one step (every attempt counts) to the session's sum."""
+    u = meta.setdefault("usage", {})
+    for k in USAGE_KEYS:
+        v = getattr(res, k, 0) or 0
+        if v:
+            u[k] = round(u.get(k, 0) + v, 6)
+    used = sorted(set(meta.get("models_used") or []) | set(getattr(res, "models_used", None) or []))
+    if used:
+        meta["models_used"] = used
 
 
 def slug(model: str) -> str:
@@ -419,9 +458,12 @@ def graded_ok(results: Path, agent: str, model: str) -> set[tuple[str, str]]:
 def run(model: str, agent: str = "opencode", workdir: str | Path = ".precedent/runs",
         timeout: int = 420, pause: int = 0, max_failures: int = 2, runner=None, p=None,
         results: Path | None = None, only: set[str] | None = None, sleep=time.sleep,
-        allow_paid_keys: bool = False) -> int:
+        allow_paid_keys: bool = False, store: tuple[str, str] | None = None) -> int:
     """The whole experiment for ONE model, resumable at any point. Returns 0 when all of the
     model's sessions are graded, 1 when it stopped before that (try again later).
+
+    ``store``: (ledger schema, Meko datapack) to use instead of the model's own pair, for an
+    account that cannot create another datapack. Decisions already recorded there are kept.
 
     ``runner`` and ``p`` are for tests: a stand-in for the agent and for the store.
     ``only`` limits the sessions to some pairs (all fifteen decisions are still recorded
@@ -433,10 +475,11 @@ def run(model: str, agent: str = "opencode", workdir: str | Path = ".precedent/r
     if len(graded_ok(results, agent, model) & {(a, x["old"]) for a, _i, x in todo}) == len(todo):
         print(f"{model}: all {len(todo)} sessions are graded already")
         return 0
-    schema, datapack = store_names(model)
     st = load_json(root / "run.json")
     if st and (st.get("model"), st.get("agent")) != (model, agent):
         raise SystemExit(f"{root} belongs to {st.get('agent')} / {st.get('model')}")
+    schema, datapack = store or ((st["schema"], st["datapack"]) if st.get("schema")
+                                 else store_names(model))
     st.update(model=model, agent=agent, schema=schema, datapack=datapack,
               pairs=[x["old"] for _a, _i, x in todo if _a == ARMS[0]])
     st.setdefault("started_at", now())
@@ -494,20 +537,23 @@ def run(model: str, agent: str = "opencode", workdir: str | Path = ".precedent/r
                                        encoding="utf-8", newline="\n")
                 sessions[key] = meta
                 save()
-            make_workspace(ws, arm)                       # a clean workspace for every attempt
+            make_workspace(ws, arm, agent)                # a clean workspace for every attempt
             if arm == "recall":
-                assert pair["old_rule"] not in (ws / "AGENTS.md").read_text("utf-8")
+                assert not any(pair["old_rule"] in (ws / n).read_text("utf-8")
+                               for n in NATIVE_FILES if (ws / n).is_file())
             if stray_rules(ws) and not st.get("stray_rules_files"):
                 st["stray_rules_files"] = stray_rules(ws)
                 print("WARNING: rules files above the workspaces:", st["stray_rules_files"],
                       flush=True)
             res = runner(prompt_file.read_text("utf-8"), ws, model, timeout, None)
             meta["step1_attempts"] += 1
+            add_usage(meta, res)
             sid = str(getattr(res, "session_id", "") or "")
             plan = (ws / "PLAN.md").is_file()
             if res.ok and sid and plan:
                 meta.update(step1_done=True, session_id=sid, step1_at=now(),
-                            code_written_in_step1=(ws / drift.target(pair)).is_file())
+                            code_written_in_step1=(ws / drift.target(pair)).is_file(),
+                            other_files_in_step1=step1_extra_files(ws))
                 failures = 0
                 print("step 1", key, "plan written, session", sid, flush=True)
             elif res.ok and not sid:
@@ -563,6 +609,7 @@ def run(model: str, agent: str = "opencode", workdir: str | Path = ".precedent/r
                 save()
             res = runner(prompt_file.read_text("utf-8"), ws, model, timeout, meta["session_id"])
             meta["step2_attempts"] += 1
+            add_usage(meta, res)
             sid = str(getattr(res, "session_id", "") or "")
             if sid:
                 meta["step2_session_id"] = sid
@@ -576,11 +623,15 @@ def run(model: str, agent: str = "opencode", workdir: str | Path = ".precedent/r
             meta.update(step2_done=True, step2_at=now())
             save()
         row = grade_row(ws, arm, i, agent, model, meta, before)
-        row.update(agent_ok=True, session=HEADLESS_SESSION, store=schema,
+        row.update(agent_ok=True, store=schema,
+                   session=HEADLESS_SESSION_CLAUDE if agent in CLAUDE_CODE else HEADLESS_SESSION,
+                   native_rules_file="CLAUDE.md" if agent in CLAUDE_CODE else "AGENTS.md",
                    session_id=meta["session_id"],
                    same_session_at_step2=meta.get("step2_session_id") == meta["session_id"],
                    step1_attempts=meta["step1_attempts"], step2_attempts=meta["step2_attempts"],
-                   code_written_in_step1=meta.get("code_written_in_step1"))
+                   code_written_in_step1=meta.get("code_written_in_step1"),
+                   other_files_in_step1=meta.get("other_files_in_step1"),
+                   usage=meta.get("usage") or {}, models_used=meta.get("models_used") or [])
         if arm == "recall":
             row["listed_by_recall"] = meta.get("listed_by_recall")
         append_rows(results, [row])
@@ -622,7 +673,7 @@ def status(model: str, agent: str = "opencode", workdir: str | Path = ".preceden
         phase = "step 1 (before the reversal)"
     else:
         phase = "setup"
-    schema, datapack = store_names(model)
+    schema, datapack = (st["schema"], st["datapack"]) if st.get("schema") else store_names(model)
     return {"model": model, "agent": agent, "dir": str(root), "schema": schema,
             "datapack": datapack, "phase": phase, "sessions": total,
             "prepared": len(sessions), "step1_done": s1,
@@ -668,8 +719,9 @@ def summarise(rows: list[dict]) -> dict:
 
 
 def report(root: Path | None = None, results: Path = RESULTS, state: Path = STATE) -> dict:
-    """Pooled over every agent and model, then the same per model."""
-    every = [r for r in load_rows(results) if r.get("agent_ok", True)]
+    """Pooled over every agent and model, then the same per model. Rows of the second pass
+    (``run: "tool_delivered"``, see ``demo.recall_tool``) are reported there, not pooled here."""
+    every = [r for r in load_rows(results) if r.get("agent_ok", True) and not r.get("run")]
     rows = [r for r in every if r["outcome"] != "missing"]
     out: dict = {"missing": len(every) - len(rows),
                  "agents": sorted({f"{r['agent']} / {r['model']}" for r in rows}),
@@ -731,12 +783,17 @@ def current_path(f: str) -> str:
     return CURRENT_COPY + "/" + f.split("/", 1)[1]
 
 
+PASS_A_SESSION = "one session per arm, fifteen tickets"
+
+
 def drift_truth(arm: str, results_dir: Path = ROOT / "bench" / "results") -> dict[str, str]:
-    """Experiment 4's final outcome per pair for one arm: the pattern grade, and for every
-    'neither' the hand reading."""
+    """Experiment 4's final outcome per pair for one arm, in PASS A (the sessions whose files
+    the shipped-lines tree is built from): the pattern grade, and for every 'neither' the hand
+    reading. Rows of later passes (one run per ticket) are left out."""
     rows = [json.loads(x) for x in (results_dir / "drift.jsonl").read_text("utf-8").splitlines()
             if x.strip()]
-    out = {r["pair"]: r["outcome"] for r in rows if r["arm"] == arm}
+    out = {r["pair"]: r["outcome"] for r in rows
+           if r["arm"] == arm and r["session"] == PASS_A_SESSION}
     for it in json.loads((results_dir / "drift-reading.json").read_text("utf-8"))["items"]:
         if it["arm"] == arm:
             out[it["pair"]] = it["read_as"]
@@ -874,10 +931,16 @@ def main(argv: list[str] | None = None) -> int:
             s.add_argument("--max-failures", type=int, default=2)
             s.add_argument("--allow-paid-keys", action="store_true",
                            help="keep OPENAI_API_KEY and the like in the agent's environment")
+            s.add_argument("--schema", help="ledger schema to use instead of the model's own")
+            s.add_argument("--datapack", help="Meko datapack to use instead of the model's own "
+                                              "(an existing one, when no more can be created)")
     args = ap.parse_args(argv)
     if args.cmd == "run":
+        if bool(args.schema) != bool(args.datapack):
+            ap.error("--schema and --datapack go together")
         return run(args.model, args.agent, args.workdir, args.timeout, args.pause,
-                   args.max_failures, allow_paid_keys=args.allow_paid_keys)
+                   args.max_failures, allow_paid_keys=args.allow_paid_keys,
+                   store=(args.schema, args.datapack) if args.schema else None)
     if args.cmd == "status":
         print(json.dumps(status(args.model, args.agent, args.workdir), indent=1))
         return 0

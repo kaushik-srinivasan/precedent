@@ -427,4 +427,52 @@ def test_opencode_session_id_is_read_from_the_events_and_passed_back(tmp_path, m
     agents.run_agent("opencode", "plan", tmp_path, "p/m")
     assert "--session" not in seen["cmd"]
     with pytest.raises(ValueError):
-        agents.run_agent("claude-code", "x", tmp_path, "haiku", session="s")
+        agents.run_agent("no-such-agent", "x", tmp_path, "m", session="s")
+
+
+def test_claude_code_session_id_is_read_from_the_result_and_passed_back(tmp_path, monkeypatch):
+    from precedent import agents
+
+    out = json.dumps({"result": "PLAN.md written", "session_id": "uuid-1", "num_turns": 3,
+                      "is_error": False, "total_cost_usd": 0.01, "modelUsage": {"model-x": {}},
+                      "usage": {"input_tokens": 4, "cache_read_input_tokens": 100,
+                                "cache_creation_input_tokens": 20, "output_tokens": 9}})
+    res = agents.parse_claude_code_result(out, agents.AgentResult(agent="claude-code", model="m"))
+    assert (res.session_id, res.steps, res.prompt_tokens, res.output_tokens, res.cost_usd) == (
+        "uuid-1", 3, 124, 9, 0.01)
+    assert res.models_used == ["model-x"]
+    assert not agents.parse_claude_code_result("no json", agents.AgentResult("claude-code", "m")).ok
+    seen = {}
+
+    def fake_run(cmd, **kw):
+        seen.update(cmd=cmd, kw=kw)
+        return types.SimpleNamespace(stdout=out, stderr="")
+    monkeypatch.setattr(agents.shutil, "which", lambda name: "claude")
+    monkeypatch.setattr(agents.subprocess, "run", fake_run)
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "the-enclosing-session")
+    monkeypatch.delenv("PRECEDENT_CLAUDE_USER_SETTINGS", raising=False)
+    r = agents.run_agent("claude_code", "Implement your plan now.", tmp_path, "m", session="uuid-1")
+    cmd = seen["cmd"]
+    assert cmd[cmd.index("--resume") + 1] == "uuid-1" and r.ok and r.session_id == "uuid-1"
+    assert seen["kw"]["input"] == "Implement your plan now."        # the prompt goes in on stdin
+    assert cmd[cmd.index("--setting-sources") + 1] == "project,local"   # no user-global files
+    assert "CLAUDE_CODE_SESSION_ID" not in seen["kw"]["env"]
+    agents.run_agent("claude-code", "plan", tmp_path, "m")
+    assert "--resume" not in seen["cmd"]
+
+
+def test_claude_code_workspaces_carry_the_arms_file_as_claude_md(tmp_path):
+    rs.make_workspace(tmp_path / "a", "rules_file", "claude_code")
+    rs.make_workspace(tmp_path / "b", "recall", "claude_code")
+    rs.make_workspace(tmp_path / "c", "rules_file")
+    old = rs.PAIRS[0]["old_rule"]
+    assert (tmp_path / "a" / "CLAUDE.md").read_text("utf-8") == rs.rules_file()
+    assert old in (tmp_path / "a" / "CLAUDE.md").read_text("utf-8")
+    assert (tmp_path / "b" / "CLAUDE.md").read_text("utf-8") == rs.precedent_agents_md()
+    assert not any(p["old_rule"] in (tmp_path / "b" / n).read_text("utf-8")
+                   for p in rs.PAIRS for n in rs.NATIVE_FILES)
+    assert not (tmp_path / "c" / "CLAUDE.md").exists()         # OpenCode: AGENTS.md alone
+    (tmp_path / "a" / "PLAN.md").write_text("plan\n", encoding="utf-8")
+    assert rs.step1_extra_files(tmp_path / "a") == []
+    (tmp_path / "a" / "ledgerline" / "x.py").write_text("x = 1\n", encoding="utf-8")
+    assert rs.step1_extra_files(tmp_path / "a") == ["ledgerline/x.py"]

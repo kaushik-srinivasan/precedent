@@ -140,6 +140,13 @@ def serve(p, stdin=sys.stdin, stdout=sys.stdout) -> None:
         stdout.write(json.dumps(msg) + "\n")
         stdout.flush()
 
+    from .hook import NOTICE_HEADING, describe, log_line
+
+    # PRECEDENT_MCP_TOOLS: offer only these tools (comma-separated). PRECEDENT_MCP_LOG: a file
+    # that gets one JSON line per tool call (the server's own record of what it returned).
+    only = {t.strip() for t in os.environ.get("PRECEDENT_MCP_TOOLS", "").split(",") if t.strip()}
+    log = os.environ.get("PRECEDENT_MCP_LOG")
+
     for line in stdin:
         line = line.strip()
         if not line:
@@ -159,15 +166,27 @@ def serve(p, stdin=sys.stdin, stdout=sys.stdout) -> None:
                           "capabilities": {"tools": {}},
                           "serverInfo": {"name": "precedent", "version": __version__}}
             elif method == "tools/list":
-                result = {"tools": TOOLS}
+                result = {"tools": [t for t in TOOLS if not only or t["name"] in only]}
             elif method == "tools/call":
                 params = req.get("params") or {}
+                name = params.get("name", "")
                 try:
-                    text = handle_tool(p, params.get("name", ""), params.get("arguments") or {})
+                    if only and name not in only:
+                        raise ValueError(f"tool {name} is not offered by this server")
+                    text = handle_tool(p, name, params.get("arguments") or {})
                     result = {"content": [{"type": "text", "text": text}]}
+                    log_line(log, {"event": "tool", "tool": name, "agent": p.agent_id,
+                                   "args_head": json.dumps(params.get("arguments") or {})[:200],
+                                   **describe(f"{NOTICE_HEADING}\n\n{text}" if name ==
+                                              "precedent_recall_notice" and text !=
+                                              "no recall applies" else text),
+                                   "supersession_paths": list(getattr(p, "last_resolution", []))
+                                   if name == "precedent_brief" else []})
                 except Exception as e:  # tool errors go back to the model, not the transport
                     result = {"content": [{"type": "text", "text": f"precedent error: {e}"}],
                               "isError": True}
+                    log_line(log, {"event": "error", "tool": name, "agent": p.agent_id,
+                                   "error": str(e)[:300]})
             elif method == "ping":
                 result = {}
             else:

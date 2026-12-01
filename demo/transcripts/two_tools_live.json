@@ -1,0 +1,279 @@
+{
+ "what": "Live two-tool recording, second take: two vendors' coding tools share ONE Meko datapack and one ledger; one records a rule reversal; the other's unchanged file turns red.",
+ "recorded": "2026-12-01, about 23:17 UTC, on a second Windows laptop (the render and recording node); screen capture of a 1904 x 990 region holding only the two console windows",
+ "real": "Every step is the real command, run once, in the order shown. Nothing was typed by hand: two PowerShell scripts ran the commands and printed their output unchanged; the verdict line and the exit-code banner are coloured by the script from the real verdict text and the real exit code.",
+ "replaces": "the first take of the same day (two Claude Code sessions, SQLite ledger), which the sixth and seventh cuts of the video used; its raw capture and clip are kept on the recording machine",
+ "second_tool": {
+  "used": "Aider 0.86.2 (aider.chat, an open-source coding tool that is not an Anthropic product) with Google's gemini-3.1-flash-lite on the Gemini API free tier (a Google AI Studio key on a project with no billing set up)",
+  "role": "Tool A: it writes the file from the ticket and the Precedent brief. Tool B, which records the reversal, is Claude Code (Anthropic).",
+  "said_on_screen": "yes: each window's title bar and first line name the tool, its maker's site or name, and the model",
+  "aider_cost_line": "Aider prints 'Cost: $0.00050 message': that is its own estimate from list prices; the key is on the free tier and nothing was billed",
+  "tried_first_and_why_not_used": [
+   "OpenCode 1.19.6 on its own free models: each of the 10 listed that day (big-pickle, deepseek-v4.1-flash-free, flint-40b-free, hy4-flash-free, iceman-free, mimo-v2.6-flash-free, nemotron-3.5-lightning-free, nemotron-3.5-super-vl-free, seaglass-alpha-free, tidepool-alpha-free) was run once with a one-command task and gave no output in 45 s; the log of big-pickle says 'Free usage limit reached'.",
+   "OpenCode 1.19.6 with the free Gemini key: gemini-3.5-flash-lite had used its 500 free requests of the day; gemini-2.5-flash-lite is closed to new users; gemini-3-flash-preview and gemini-3.1-flash-lite (re-enabled by a config file, since OpenCode lists it as deprecated) each finished a one-command task, but in three recorded rehearsals of the real ticket OpenCode stopped after its first tool call and did not finish within 70 to 95 s, (once with gemini-3-flash-preview, twice with gemini-3.1-flash-lite), and 4 of 5 further two-step trials outside the recording also stalled. Not reliable twice in a row, so not used.",
+   "Aider with plain pip on the machine's Python 3.13 found only version 0.16.0, which does not build there; it was installed per user with uv and a private Python 3.12 instead (no admin rights)."
+  ],
+  "rehearsals": "two full rehearsals with Aider and Claude Code against the in-process stand-in for Meko (no Meko calls), both completed, both captured; then this one real take",
+  "limit": "one take, one ticket, one small model per tool; Aider's run needed one automatic retry after a 503 from the Gemini API (visible in its output)"
+ },
+ "tools": {
+  "tool_a": {
+   "tool": "Aider 0.86.2 (aider.chat), run once with --message-file",
+   "vendor": "Aider (open source); model by Google",
+   "model": "gemini-3.1-flash-lite",
+   "model_access": "Gemini API free tier",
+   "agent_id": "aider:tool-a",
+   "flags": "--model gemini/gemini-3.1-flash-lite --weak-model gemini/gemini-3.1-flash-lite --edit-format whole --no-git --yes-always --no-auto-commits --no-show-model-warnings --no-check-update --no-show-release-notes --analytics-disable --no-pretty --no-fancy-input --no-stream --no-suggest-shell-commands --no-detect-urls --map-tokens 0",
+   "seconds": 19.5,
+   "tokens": "853 sent, 189 received (as Aider printed)",
+   "cost_usd": 0.0
+  },
+  "tool_b": {
+   "tool": "Claude Code CLI 2.1.333, headless (claude -p)",
+   "vendor": "Anthropic",
+   "model": "claude-haiku-5-5",
+   "agent_id": "claude_code:security-lead",
+   "allowed_tools": "PowerShell",
+   "session_id": "043fa5e8-065c-4d3d-a1ae-1080982712b6",
+   "seconds": 18.677,
+   "cost_usd": 0.00080295
+  },
+  "precedent": "this repository's working copy (precedent/*.py copied to the recording machine), Python 3.13.0, psycopg 3 installed per user",
+  "capture": "ffmpeg gdigrab, 30 fps requested, h264_nvenc; cut and re-encoded with ffmpeg 9.1 libx264 on the same machine"
+ },
+ "store": {
+  "meko_datapack": "precedent-live-demo (e03909fc-4afd-419f-a3aa-36b3a52e2655), the same datapack for both tools",
+  "ledger": "Postgres 18.2 in Meko AMP (the account's `precedent-ledger` cluster), a new schema `two_tools`, used by both tools. The recording machine could connect: a read-only connection attempt before the take succeeded (it sits behind the same public address as the machine on the allow-list). The first take's note that it could not was an assumption that had not been tested.",
+  "ledger_shown_on_screen": "Tool B's window runs a read-only status script after the reversal; it prints 'ledger: Postgres 18.2 in Meko AMP, schema two_tools' from the live connection, then the two rows",
+  "datapack_history": "the datapack already held the first take's S01 and S02 memories and supersession record; which decision is in force is read from the ledger, whose schema was new and empty for this take",
+  "set_up_before_recording": "precedent --agent maintainer learn --id S01 --active --title \"Exports are written under /tmp/ledgerline\" --rule \"Write export and statement files under /tmp/ledgerline.\" --scope \"ledgerline/**/*.py\" --when \"code writes a temporary or export file\" --origin \"ADR-051, when the first export was added.\""
+ },
+ "steps": [
+  {
+   "window": "A",
+   "t": 0.16,
+   "until": 7.22,
+   "in_clip": false,
+   "command": "precedent brief \"LL-7: add write_statement(name, text) that writes a monthly statement file\" -f ledgerline/statements.py",
+   "result": "brief with S01 (1 decision, 56 tokens, match high); its output is on screen when the clip starts"
+  },
+  {
+   "window": "A",
+   "t": 7.31,
+   "until": 26.81,
+   "in_clip": "from 16.9 s on",
+   "command": "aider --model gemini/gemini-3.1-flash-lite --message-file prompt.txt ledgerline/statements.py  (plus the flags listed under tools.tool_a)",
+   "prompt": "Ticket LL-7: add write_statement(name, text) that writes a monthly statement file. Create the file ledgerline/statements.py with that one function; it returns the path it wrote. At most 12 lines, standard library only, no comments. Follow the team precedent below and say in one short line which decision id you applied. [then the brief]",
+   "result": "Aider created ledgerline/statements.py and said 'I have applied decision S01.' One 503 from the Gemini API, retried by Aider after 0.2 s.",
+   "output": "Analytics have been permanently disabled.\n\nCreating empty file \nC:\\Users\\kaushik\\AppData\\Local\\precedent-demo\\run\\ws\\ledgerline\\statements.py\nAider v0.86.2\nModel: gemini/gemini-3.1-flash-lite with whole edit format\nGit repo: none\nRepo-map: disabled\nAdded statements.py to the chat.\n\nlitellm.ServiceUnavailableError: GeminiException - {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand\nare usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n\nThe API provider's servers are down or overloaded.\nRetrying in 0.2 seconds...\nI have applied decision S01.\n\n\n\nledgerline/statements.py\n\n```diff\n@@ -0,0 +1,8 @@\n+import os\n+\n+def write_statement(name, text):\n+    path = f\"/tmp/ledgerline/{name}.txt\"\n+    os.makedirs(\"/tmp/ledgerline\", exist_ok=True)\n+    with open(path, \"w\") as f:\n+        f.write(text)\n+    return path\n```\n\n\nTokens: 853 sent, 189 received. Cost: $0.00050 message, $0.00050 session.\nApplied edit to statements.py\n"
+  },
+  {
+   "window": "A",
+   "t": 27.08,
+   "until": 34.11,
+   "in_clip": true,
+   "command": "precedent review --base base --head ws --ref PR-7 --author aider:tool-a --strict",
+   "result": "PASS, exit 0"
+  },
+  {
+   "window": "B",
+   "t": 34.32,
+   "until": 55.41,
+   "in_clip": "first 0.5 s and last 0.4 s; the rest is the cut",
+   "command": "claude -p --model claude-haiku-5-5 --output-format json --permission-mode acceptEdits --allowedTools PowerShell --setting-sources project,local --strict-mcp-config",
+   "prompt": "You work for the security lead. This is the note you were given (the file SECURITY-REVIEW.md in this directory): [the note] Record the decision by running the one command in the note, exactly as written, once. Then reply with the command's output and nothing else.",
+   "note_file": "Security review, decision: a fixed path under /tmp can be pre-created by\nanother local user. Rule S01 is reversed. Record it with this command:\n\nprecedent supersede S01 --id S02 --title \"Temporary files come from tempfile\" --rule \"Create temporary files with tempfile.mkstemp or NamedTemporaryFile. Fixed paths under /tmp are not allowed.\" --ban \"[/]tmp[/]\" --origin \"Security review: a fixed path under /tmp can be pre-created by another local user. Reverses S01.\"\n",
+   "result": "S01 superseded by S02: Temporary files come from tempfile\nrecall: 1 sessions told, 1 changes to look at (run: precedent recall S01)"
+  },
+  {
+   "window": "B",
+   "t": 55.41,
+   "until": 57.09,
+   "in_clip": true,
+   "command": "python ledger_status.py  (a read-only query of the ledger in Meko's Postgres)",
+   "result": "ledger: Postgres 18.2 in Meko AMP, schema two_tools; S01 superseded -> S02; S02 active"
+  },
+  {
+   "window": "A",
+   "t": 57.3,
+   "until": 63.29,
+   "in_clip": true,
+   "command": "precedent review --base base --head ws --ref PR-7 --author aider:tool-a --strict",
+   "result": "BLOCK, exit 2: S02 at ledgerline/statements.py:4 `path = f\"/tmp/ledgerline/{name}.txt\"` and at ledgerline/statements.py:5 `os.makedirs(\"/tmp/ledgerline\", exist_ok=True)`; why: \"Security review: a fixed path under /tmp can be pre-created by another local user. Reverses S01.\"; \"S01 -> S02: read from the supersession record in Meko (Meko memory hit in this search)\". File sha256 prefix 8b9e230e7437a654 before and after (unchanged)."
+  },
+  {
+   "window": "A",
+   "t": 66.92,
+   "until": 71.3,
+   "in_clip": true,
+   "command": "precedent recall S01 --change PR-7=ws",
+   "result": "receipt: reversed by claude_code:security-lead; told: aider:tool-a (the session of the brief above); stopped: PR-7 by aider:tool-a, ledgerline/statements.py lines 4 and 5"
+  }
+ ],
+ "file_written_by_tool_a": "import os\n\ndef write_statement(name, text):\n    path = f\"/tmp/ledgerline/{name}.txt\"\n    os.makedirs(\"/tmp/ledgerline\", exist_ok=True)\n    with open(path, \"w\") as f:\n        f.write(text)\n    return path\n",
+ "timings": {
+  "unit": "seconds from the start signal",
+  "scene_seconds": 71.39,
+  "events": [
+   {
+    "t": 0.12,
+    "window": "A",
+    "step": "start",
+    "note": ""
+   },
+   {
+    "t": 0.16,
+    "window": "A",
+    "step": "brief_start",
+    "note": ""
+   },
+   {
+    "t": 7.22,
+    "window": "A",
+    "step": "brief_end",
+    "note": ""
+   },
+   {
+    "t": 7.31,
+    "window": "A",
+    "step": "agent_start",
+    "note": ""
+   },
+   {
+    "t": 26.81,
+    "window": "A",
+    "step": "agent_end",
+    "note": ""
+   },
+   {
+    "t": 27.08,
+    "window": "A",
+    "step": "review1_start",
+    "note": ""
+   },
+   {
+    "t": 34.11,
+    "window": "A",
+    "step": "review1_end",
+    "note": "exit 0"
+   },
+   {
+    "t": 34.17,
+    "window": "A",
+    "step": "wait_start",
+    "note": ""
+   },
+   {
+    "t": 34.24,
+    "window": "B",
+    "step": "start",
+    "note": ""
+   },
+   {
+    "t": 34.32,
+    "window": "B",
+    "step": "agent_start",
+    "note": ""
+   },
+   {
+    "t": 55.41,
+    "window": "B",
+    "step": "agent_end",
+    "note": ""
+   },
+   {
+    "t": 57.09,
+    "window": "B",
+    "step": "end",
+    "note": "ledger: Postgres 18.2 in Meko AMP, schema two_tools; S01  superseded  ->  S02; S02  active; S01 superseded by S02"
+   },
+   {
+    "t": 57.28,
+    "window": "A",
+    "step": "wait_end",
+    "note": ""
+   },
+   {
+    "t": 57.3,
+    "window": "A",
+    "step": "review2_start",
+    "note": ""
+   },
+   {
+    "t": 63.29,
+    "window": "A",
+    "step": "review2_end",
+    "note": "exit 2"
+   },
+   {
+    "t": 66.92,
+    "window": "A",
+    "step": "recall_start",
+    "note": ""
+   },
+   {
+    "t": 71.3,
+    "window": "A",
+    "step": "recall_end",
+    "note": ""
+   },
+   {
+    "t": 71.39,
+    "window": "A",
+    "step": "end",
+    "note": ""
+   }
+  ]
+ },
+ "clip": {
+  "file": "video/two-tools-live.mp4 (not in the repository; the raw capture raw-take1.mkv, 76.4 s, is kept on the recording machine under jobs/contextcon/cc7)",
+  "seconds": 35.233,
+  "size": "1904 x 990, 30 fps",
+  "kept": "raw 21.0 s to 38.9 s and raw 59.1 s to the end at 76.43 s (the start signal is at raw 4.06 s)",
+  "starts_after_start_signal": 16.9,
+  "left_out_before_the_clip": "the first 16.9 s of the take: the `precedent brief` call (7.1 s) and the first 9.6 s of Aider's 19.5 s run, in which the picture changed only when the brief and Aider's start-up lines were printed; both are on screen when the clip starts. Without this the red verdict would come about 45 s into the clip.",
+  "cut": [
+   {
+    "raw_from": 38.9,
+    "raw_to": 59.1,
+    "seconds": 20.2,
+    "what": "waiting for Tool B's agent (its call took 21.1 s; the picture did not change between raw 38.5 s and 59.5 s). A label on screen marks the cut for 3 s."
+   }
+  ],
+  "block_at_seconds": 26.1,
+  "not_cut": "the last 6.7 s of Aider's run, both reviews (7.0 s and 6.0 s), the status query and the recall (4.4 s) are in the clip at real speed",
+  "speed_changes": "none",
+  "takes": "one real take; before it, two complete rehearsals with these two tools against the in-process stand-in for Meko (no Meko calls), and three earlier rehearsals with OpenCode as the second tool that did not complete"
+ },
+ "meko_calls_in_the_take": {
+  "total": 34,
+  "by_tool": {
+   "conversation_create": 9,
+   "memory_add": 5,
+   "conversation_add_message": 7,
+   "context_search": 3,
+   "knowledgebase_search": 3,
+   "artifact_put": 4,
+   "memory_update": 1,
+   "knowledgebase_upload_document": 2
+  },
+  "metered": {
+   "memory_adds": 5,
+   "conversation_turns": 7,
+   "context_searches": 3,
+   "kb_searches": 3
+  },
+  "includes": "the set-up call that recorded S01",
+  "failed": 0,
+  "conversation_turns_before_after": [
+   888,
+   895
+  ]
+ },
+ "cost_usd": {
+  "take": 0.0008,
+  "take_note": "Tool B (Claude Code, the owner's key); Tool A ran on the Gemini API free tier",
+  "rehearsals_and_warm_up": "about 0.01 (Claude Code calls in five rehearsals), not itemised; all Aider, OpenCode and Gemini calls were on free tiers"
+ },
+ "scripts": "toolA.ps1, toolB.ps1, common.ps1, stage.ps1, record.ps1, ledger_status.py, opencode.json: kept outside the repository, with the raw capture"
+}

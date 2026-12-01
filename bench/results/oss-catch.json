@@ -1,0 +1,143 @@
+{
+ "what": "one merged change on a real open-source repository that follows a rule the project had reversed, and what `precedent review` says about it offline",
+ "run_at": "2026-12-01T20:08:26Z",
+ "repository": "backstage/backstage",
+ "old_rule": {
+  "id": "ADR013",
+  "url": "https://github.com/backstage/backstage/blob/master/docs/architecture-decisions/adr013-use-node-fetch.md",
+  "says": "Backend (node) packages should use the node-fetch package for HTTP data fetching.",
+  "status_in_the_repository": "its title reads '[superseded]' and its first note says it 'has been superseded by ADR014 and no longer applies'"
+ },
+ "reversal": {
+  "id": "ADR014",
+  "url": "https://github.com/backstage/backstage/blob/master/docs/architecture-decisions/adr014-use-fetch.md",
+  "says": "All code that is executed in Node.js (including backend and CLIs) should use the native fetch for HTTP data fetching.",
+  "commit": "3ecfb121859d8445f745232e8501340416fffe5e",
+  "commit_date": "2024-11-29T12:52:35Z",
+  "pull": 27925,
+  "merged_at": "2024-11-29T21:09:32Z",
+  "exceptions_in_the_text": "none: the Decision section has no exception clause; Consequences says 'We will gradually transition away from third party fetch replacement packages such as node-fetch'"
+ },
+ "change": {
+  "pull": 34294,
+  "url": "https://github.com/backstage/backstage/pull/34294",
+  "title": "feat(kubernetes): add watch semantics to the kubernetes plugin REST client",
+  "author": "gabemontero",
+  "merged_at": "2026-08-19T18:37:09Z",
+  "merged_by": "Rugvip",
+  "merge_commit": "e45bc5a9d574000cbbfe57e73a4e9b2c0154b280",
+  "base_commit": "a624fa3e3ecb23ec36b32b74d37353ab756858fe",
+  "days_after_the_reversal": 627
+ },
+ "review": {
+  "how": "Precedent.review on the three TypeScript files of the pull request that mention node-fetch (before: the base commit; after: the merge commit), with ADR013 and ADR014 recorded as in Experiment 3 (bench/history.py) and ADR013 reversed by `supersede`. Offline stand-in for Meko, in-memory ledger.",
+  "verdict": "block",
+  "findings": [
+   {
+    "decision_id": "ADR014",
+    "file": "plugins/kubernetes-backend/src/service/KubernetesWatcher.ts",
+    "line": 27,
+    "code": "import fetch from 'node-fetch';",
+    "file_status_in_pull_request": "added",
+    "same_line_removed_elsewhere_in_this_pull_request": false,
+    "line_at_merge_commit": "import fetch from 'node-fetch';",
+    "url": "https://github.com/backstage/backstage/blob/e45bc5a9d574000cbbfe57e73a4e9b2c0154b280/plugins/kubernetes-backend/src/service/KubernetesWatcher.ts#L27"
+   },
+   {
+    "decision_id": "ADR014",
+    "file": "plugins/kubernetes-backend/src/service/KubernetesConnection.ts",
+    "line": 24,
+    "code": "import fetch, { RequestInit, Response } from 'node-fetch';",
+    "file_status_in_pull_request": "added",
+    "same_line_removed_elsewhere_in_this_pull_request": true,
+    "line_at_merge_commit": "import fetch, { RequestInit, Response } from 'node-fetch';",
+    "url": "https://github.com/backstage/backstage/blob/e45bc5a9d574000cbbfe57e73a4e9b2c0154b280/plugins/kubernetes-backend/src/service/KubernetesConnection.ts#L24"
+   },
+   {
+    "decision_id": "ADR014",
+    "file": "plugins/kubernetes-backend/src/service/KubernetesFetcher.ts",
+    "line": 29,
+    "code": "import { Response } from 'node-fetch';",
+    "file_status_in_pull_request": "modified",
+    "same_line_removed_elsewhere_in_this_pull_request": false,
+    "line_at_merge_commit": "import { Response } from 'node-fetch';",
+    "url": "https://github.com/backstage/backstage/blob/e45bc5a9d574000cbbfe57e73a4e9b2c0154b280/plugins/kubernetes-backend/src/service/KubernetesFetcher.ts#L29"
+   }
+  ],
+  "superseded_decisions_met": [
+   {
+    "old": "ADR013",
+    "new": "ADR014",
+    "path": "meko",
+    "source": "Meko memory hit in this search"
+   }
+  ],
+  "report": "# Precedent review: backstage/backstage#34294\n\n- Author agent: gabemontero\n- Verdict: **BLOCK**\n- Files: plugins/kubernetes-backend/src/service/KubernetesConnection.ts, plugins/kubernetes-backend/src/service/KubernetesFetcher.ts, plugins/kubernetes-backend/src/service/KubernetesWatcher.ts\n- Precedent surfaced by Meko: ADR014\n\n## ADR014 Proper use of HTTP fetching libraries\n`plugins/kubernetes-backend/src/service/KubernetesWatcher.ts:27`  (ban, surfaced by meko)\n\n    import fetch from 'node-fetch';\n\nRule: All code that is executed in Node.js (including backend and CLIs) should use the native `fetch` for HTTP data fetching, and `typeof fetch` as the TypeScript type in code where a `fetch` implementation can be injected or is referred to. Example: Frontend plugins and packages should prefer to use the [`fetchApiRef`](https://backstage.io/api/stable/variables/_backstage_core-plugin-api.index.fetchApiRef.html). Isomorphic packages should have a dependency on the `cross-fetch` package for mocking and type definitions. Preferably, classes and functions in isomorphic packages should accept an argument\nWhy it exists: Backstage ADR in docs/architecture-decisions/adr014-use-fetch.md\nMeko record: memory 26f0fecf-2b56-46e9-9e64-cdd660931b54 in the team datapack.\nIf this line is a legitimate exception, appeal with a written reason: `precedent appeal ADR014 --reason \"...\"` (MCP tool precedent_appeal).\n\n## ADR014 Proper use of HTTP fetching libraries\n`plugins/kubernetes-backend/src/service/KubernetesConnection.ts:24`  (ban, surfaced by meko)\n\n    import fetch, { RequestInit, Response } from 'node-fetch';\n\nRule: All code that is executed in Node.js (including backend and CLIs) should use the native `fetch` for HTTP data fetching, and `typeof fetch` as the TypeScript type in code where a `fetch` implementation can be injected or is referred to. Example: Frontend plugins and packages should prefer to use the [`fetchApiRef`](https://backstage.io/api/stable/variables/_backstage_core-plugin-api.index.fetchApiRef.html). Isomorphic packages should have a dependency on the `cross-fetch` package for mocking and type definitions. Preferably, classes and functions in isomorphic packages should accept an argument\nWhy it exists: Backstage ADR in docs/architecture-decisions/adr014-use-fetch.md\nMeko record: memory 26f0fecf-2b56-46e9-9e64-cdd660931b54 in the team datapack.\nIf this line is a legitimate exception, appeal with a written reason: `precedent appeal ADR014 --reason \"...\"` (MCP tool precedent_appeal).\n\n## ADR014 Proper use of HTTP fetching libraries\n`plugins/kubernetes-backend/src/service/KubernetesFetcher.ts:29`  (ban, surfaced by meko)\n\n    import { Response } from 'node-fetch';\n\nRule: All code that is executed in Node.js (including backend and CLIs) should use the native `fetch` for HTTP data fetching, and `typeof fetch` as the TypeScript type in code where a `fetch` implementation can be injected or is referred to. Example: Frontend plugins and packages should prefer to use the [`fetchApiRef`](https://backstage.io/api/stable/variables/_backstage_core-plugin-api.index.fetchApiRef.html). Isomorphic packages should have a dependency on the `cross-fetch` package for mocking and type definitions. Preferably, classes and functions in isomorphic packages should accept an argument\nWhy it exists: Backstage ADR in docs/architecture-decisions/adr014-use-fetch.md\nMeko record: memory 26f0fecf-2b56-46e9-9e64-cdd660931b54 in the team datapack.\nIf this line is a legitimate exception, appeal with a written reason: `precedent appeal ADR014 --reason \"...\"` (MCP tool precedent_appeal).\n\n\n## Superseded decisions met by this review\n\n- ADR013 -> ADR014: read from the supersession record in Meko (Meko memory hit in this search)\n"
+ },
+ "frozen_rules_file": {
+  "what": "the same checks with ADR013 still in force and no ADR014",
+  "findings": []
+ },
+ "is_it_a_real_break": {
+  "the_catch": {
+   "file": "plugins/kubernetes-backend/src/service/KubernetesWatcher.ts",
+   "line": 27,
+   "code": "import fetch from 'node-fetch';",
+   "new_file_in_this_pull_request": true,
+   "used_at": [
+    135
+   ],
+   "comment_marking_it_as_intended": false,
+   "still_on_master_when_checked": true,
+   "review_comments_on_the_pull_request": 38,
+   "review_comments_that_mention_node_fetch": 3,
+   "review_comments_that_mention_ADR014_or_the_native_fetch": 0,
+   "what_the_author_said_in_review": {
+    "url": "https://github.com/backstage/backstage/pull/34294#discussion_r3461931786",
+    "quote": "The method makes a regular node-fetch HTTP GET request to the Kubernetes API server with ?watch=true in the query string (e.g., GET /api/v1/namespaces/default/pods?watch=true). This is the same HTTP client (node-fetch) already used by the existing fetchResource() / fetchObjectsForService() methods"
+   }
+  },
+  "reading": "New code, written 20 months after the reversal, that makes its HTTP request with node-fetch: what ADR013 prescribed and ADR014 replaced. ADR014 names no exception and the file carries no note that the choice was deliberate. In review the author gives the reason: it is the HTTP client the surrounding code already used. No review comment mentions ADR014 or the native fetch, and a maintainer merged it.",
+  "what_weakens_it": [
+   "The package already used node-fetch: the same pull request moves the older `import fetch, { RequestInit, Response } from 'node-fetch'` from KubernetesFetcher.ts into the new KubernetesConnection.ts and leaves `import { Response } from 'node-fetch'` behind. Those two findings are existing code that moved, not a new use; only KubernetesWatcher.ts line 27 is new.",
+   "The watcher takes its request options from KubernetesConnection, which builds them for node-fetch (they carry an https `agent`, which the native fetch does not accept). A maintainer could call the import a justified exception; none is recorded in the ADR or in the file.",
+   "Whether the author knew of ADR014 cannot be told from the repository.",
+   "The pull request was merged after the window registered for Experiment 3 and is not in its 1-in-4 sample, so it does not change that experiment's count (0 of 408 sampled pull requests)."
+  ]
+ },
+ "search": {
+  "api": "GitHub REST API, unauthenticated, read only",
+  "queries": [
+   "search/issues?q=repo:backstage/backstage is:pr is:merged merged:>2024-11-29 node-fetch (112 results; the 100 most relevant listed)",
+   "pulls/<n>/files for 14 of those that change HTTP code, scanned for added lines that import or depend on node-fetch"
+  ],
+  "pull_requests_scanned": [
+   28283,
+   34117,
+   34415,
+   30804,
+   34294,
+   34344,
+   35321,
+   34734,
+   31837,
+   33412,
+   32846,
+   31745,
+   30157
+  ],
+  "added_a_node_fetch_import": [
+   28283,
+   34294
+  ],
+  "set_aside": {
+   "pull": 28283,
+   "merged_at": "2024-12-24T09:52:33Z",
+   "url": "https://github.com/backstage/backstage/pull/28283",
+   "what": "re-adds `import fetch from 'node-fetch'` to GitlabUrlReader.ts and the GitLab catalog module's client.ts, 25 days after the reversal",
+   "why_not_the_catch": "deliberate and marked: the lines carry the comment 'NOTE(freben): Intentionally uses node-fetch because of https://github.com/backstage/backstage/issues/28190' and the pull request calls itself a temporary revert. It breaks ADR014 as written, but nobody followed a stale rule by mistake. Both imports are gone from master today."
+  },
+  "not_in_the_registered_sample": "Experiment 3 sampled pull requests whose number is divisible by 4, merged up to 30 November 2025. 34294 is not divisible by 4 and was merged after that window; 28283 is not divisible by 4."
+ },
+ "posted_anywhere": false
+}

@@ -9,6 +9,10 @@ that gets no brief, such as "continue"), until the recall is acknowledged.
 It never blocks a prompt: on any failure it prints
 nothing and exits 0.
 
+Set ``PRECEDENT_HOOK_LOG`` to a file to keep the hook's own log: one JSON line per
+prompt (time, agent, Claude Code session id, whether a brief and a recall notice were
+printed, the decision ids in what was printed, or the error).
+
 settings.json:
     {"hooks": {"UserPromptSubmit": [{"hooks": [
         {"type": "command", "command": "precedent-hook"}]}]}}
@@ -58,12 +62,39 @@ def run(payload: dict, precedent) -> str:
     return out
 
 
+def log_line(path: str | None, record: dict) -> None:
+    """Append one JSON line to a log file; a log that cannot be written is skipped."""
+    if not path:
+        return
+    try:
+        import time
+
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"ts": round(time.time(), 3), **record}) + "\n")
+    except OSError:
+        pass
+
+
+def describe(out: str) -> dict:
+    """What a hook or tool result carries: a brief, a recall notice, which decisions."""
+    notice = out.split("## Team precedent", 1)[0] if NOTICE_HEADING in out else ""
+    return {"printed_chars": len(out), "brief": "## Team precedent" in out,
+            "notice": bool(notice),
+            "notice_reversals": re.findall(r"(?m)^([A-Z]{1,5}\d{2,4}) \(.*\) was reversed by "
+                                           r"([A-Z]{1,5}\d{2,4})", notice),
+            "brief_decisions": re.findall(r"(?m)^- \*\*([A-Z]{1,5}\d{2,4})\b",
+                                          out.split("## Team precedent", 1)[-1]
+                                          if "## Team precedent" in out else "")}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--offline", action="store_true")
     ap.add_argument("--agent", default=os.environ.get("PRECEDENT_AGENT_ID"))
     args = ap.parse_args(argv)
+    log, payload = os.environ.get("PRECEDENT_HOOK_LOG"), {}
     try:
         payload = json.loads(sys.stdin.read() or "{}")
         if not args.agent:
@@ -76,8 +107,15 @@ def main(argv: list[str] | None = None) -> int:
         save_offline(p)
         if out:
             sys.stdout.write(out)
+        log_line(log, {"event": payload.get("hook_event_name") or "UserPromptSubmit",
+                       "agent": args.agent, "session_id": payload.get("session_id"),
+                       "prompt_head": str(payload.get("prompt") or "")[:80], **describe(out),
+                       "supersession_paths": getattr(p, "last_resolution", [])})
     except Exception as e:  # a hook must never get in the user's way
         sys.stderr.write(f"precedent-hook: {e}\n")
+        log_line(log, {"event": "error", "agent": args.agent,
+                       "session_id": payload.get("session_id") if isinstance(payload, dict)
+                       else None, "error": str(e)[:300]})
     return 0
 
 

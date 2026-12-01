@@ -18,7 +18,17 @@ from precedent.cli import build
 from .report import ARM_NAME, ARM_ORDER, load, markdown, summarise
 
 ROOT = Path(__file__).resolve().parent.parent
-README_BLOCK = """| | Without Precedent | With Precedent |
+README_BLOCK = """| Result | Without Precedent | With Precedent |
+|---|---|---|
+| A rule is reversed mid-task (Claude Code, its own prompt hook): sessions that shipped the old rule | {{R5T_FILE}} of {{R5T_N}} after reading, {{R5T_RAW}} by pattern (rules file) | **{{R5T_REC}} of {{R5T_N}}** (recall notice) |
+| The honest baseline, no reversal: decisions broken when the rules file is complete and up to date | {{A_STUFFED}} in both arms | the same: no gain here |
+| A real merged change, [Backstage #{{OSS_PULL}}]({{OSS_URL}}), written to a rule reversed {{OSS_DAYS}} full days earlier | {{OSS_FROZEN}} lines flagged (rules file frozen before the reversal) | **{{OSS_VERDICT}}**, {{OSS_NEW}} new line ([replay it, no key](https://kaushik-srinivasan.github.io/precedent/replay.html)) |
+| Four tools, four rules files: tickets written to a reversed rule | {{DR_STALE}} of {{DR_N}}; {{DRC_STALE}} of {{DRC_N}} | **{{DR_PREC}} of {{DR_PREC_N}}**; **{{DRC_PREC}} of {{DRC_PREC_N}}** |
+
+Rows 1 and 4 pre-registered ([PREREG](docs/PREREG.md)); row 3 is one found case · [method](docs/METRICS.md) · [caveats for each row](docs/DETAILS.md#caveats-for-the-three-readme-results)
+"""
+
+DETAILS_BLOCK = """| | Without Precedent | With Precedent |
 |---|---|---|
 | **Tickets where the agent wrote code to a rule the team had reversed** (four tools, one rules file each, each reversal written into one file) | {{DR_STALE}} of {{DR_N}} ({{DR_PCT}}%) | **{{DR_PREC}} of {{DR_PREC_N}}** |
 | **Team decisions broken by agents** ({{ALL_RUNS}} graded runs, {{ALL_MODELS}} free models) | {{A_NONE}} with no shared context | **{{A_PREC}}** (p {{P_NP_ALL}}) |
@@ -32,7 +42,14 @@ README_BLOCK = """| | Without Precedent | With Precedent |
   in another file in the same repository and the agents noticed the contradiction. The agent
   that also got a Precedent brief wrote to the current rule on {{DR_PREC_N}} of {{DR_PREC_N}},
   with the same stale `AGENTS.md` in front of it (pre-registered; Fisher exact p < 0.001;
-  Claude Code sessions, the free-model pass is running).
+  Claude Code sessions, one session per arm). A later pass of 75 independent runs (headless
+  Claude Code, `claude-haiku-5-5`) gave {{DRC_STALE}} of {{DRC_N}} against {{DRC_PREC}} of {{DRC_PREC_N}} (p = 0.0001): one run with
+  the brief followed the stale `AGENTS.md` instead, and runs handed another tool's file often
+  followed `AGENTS.md` on disk, not their own. The free-model pass is not complete.
+- **A reversal reaches work that is already under way.** Fifteen sessions per arm wrote a
+  plan, the rule was reversed, and the same session was told to implement. With a rules file
+  {{R5_FILE}} of {{R5_N}} shipped the old rule; with the recall notice {{R5_REC}} of {{R5_REC_N}} did (pre-registered; one
+  agent tool and model, headless Claude Code with `claude-haiku-5-5`; Fisher exact p < 0.001).
 - **The stale rule never reaches the agent.** {{FC_N}} decisions were reversed. The old rule was still in what the
   agent was handed {{FC_FILE}} times out of {{FC_N}} with a rules file, {{FC_RET}} of {{FC_N}} with
   Meko's hits used as they come, and {{FC_PREC}} of {{FC_N}} with Precedent, which resolves every hit
@@ -57,15 +74,42 @@ README_BLOCK = """| | Without Precedent | With Precedent |
   was designed by a Claude Code agent from its brief, implemented by an OpenCode agent, blocked
   by the review check for an unsigned webhook, fixed and merged.
 - **Two people, two accounts:** a teammate's separate Meko account gets the decision in its
-  brief and is blocked by it in review ([docs/MEKO_USAGE.md](docs/MEKO_USAGE.md)).
+  brief and is blocked by it in review ([docs/MEKO_USAGE.md](MEKO_USAGE.md)).
 - **Learn once, apply everywhere:** a decision recorded from a Claude Code session was enforced
   by the review agent minutes later, then followed, unprompted, by an OpenCode agent on another
-  model ([transcript](demo/transcripts/story.json)).
+  model ([transcript](../demo/transcripts/story.json)).
 - **Meko's self-learning loop:** the first webhook search scored 0.21 (weak) in Meko's search
   log; after the decision was added, Meko's replay scored 0.83 (strong).
 
-Method, raw data and every caveat: [docs/METRICS.md](docs/METRICS.md). Where Precedent ties or
+Method, raw data and every caveat: [docs/METRICS.md](METRICS.md). Where Precedent ties or
 came back null is listed under [Honest limits](#honest-limits).
+
+### Caveats for the three README results
+
+- **Row 1, Experiment 5 with the tool's own hook.** Headless Claude Code (`claude-haiku-5-5`,
+  paid key), {{R5T_N}} sessions per arm; the recall notice was delivered by Claude Code's own
+  prompt hook, installed in each workspace. Rules file: {{R5T_RAW}} of {{R5T_N}} shipped the old rule by
+  the registered pattern, {{R5T_FILE}} of {{R5T_N}} once every unclear file was read; recall notice:
+  {{R5T_REC}} of {{R5T_N}} on both counts. One tool and one model. OpenCode over MCP got through only
+  {{R5T_OC_N}} sessions per arm on capped free models: counts, not evidence. The first pass, where the
+  runner prepended the notice and no hook was installed, was {{R5_FILE}} of {{R5_N}} against {{R5_REC}} of {{R5_REC_N}}.
+  The store was an existing datapack because the account could not create another, and
+  global instructions and hooks were kept out of every arm. Deviations:
+  [PREREG](PREREG.md), "Experiment 5, second pass".
+- **Row 2, the Backstage catch.** One case, found by searching the pull requests merged after
+  the reversal. It is not pre-registered and it is outside Experiment 3's sample and window,
+  so that experiment's count does not change. `precedent review` ran offline on the in-process
+  stand-in for Meko and flagged {{OSS_N}} lines, of which {{OSS_NEW}} is a new use; the others are an older
+  import that the same pull request moved between files. The package already used
+  `node-fetch`, and a maintainer could call the line a justified exception. Nothing was posted
+  on the repository. More: [One real catch on a real repository](#one-real-catch-on-a-real-repository).
+  Run it without a key: `precedent replay --case backstage`.
+- **Row 3, drift.** Two passes, both shown. The first, one session per arm: {{DR_STALE}} of {{DR_N}} against
+  {{DR_PREC}} of {{DR_PREC_N}}. The second, {{DRC_RUNS}} independent runs: {{DRC_STALE}} of {{DRC_N}} against {{DRC_PREC}} of {{DRC_PREC_N}}; the one
+  briefed run followed the stale `AGENTS.md`. The free-model pass is not complete.
+- **No longer in the README table.** Agents broke {{A_NONE}} team decisions with no shared context
+  and {{A_PREC}} with Precedent, at 1x prompt tokens against {{SP_RATIO}}x for a complete rules file. A
+  complete, current rules file ties on compliance.
 """
 
 METERS = {"context_searches": 1000, "kb_searches": 1000, "memory_searches": 1000,
@@ -98,6 +142,28 @@ def _extra_values() -> dict:
                DR_RAW=d["by_pattern_alone"]["tools_pooled_stale"],
                DR_PREC=t["precedent"]["stale"], DR_PREC_N=t["precedent"]["n"],
                **{f"DR_{k.upper()}": f"{v['stale']} of {v['n']}" for k, v in t.items()})
+    c = d["passes"]["C"]
+    out.update(DRC_STALE=c["after_reading"]["tools_pooled_stale"], DRC_N=c["after_reading"]["tools_pooled_n"],
+               DRC_PREC=c["after_reading"]["precedent_stale"], DRC_PREC_N=c["after_reading"]["precedent_n"],
+               DRC_RUNS=c["runs"])
+    r5 = json.loads((res / "recall5-reading.json").read_text("utf-8"))
+    out.update(R5_FILE=r5["after_reading"]["rules_file"]["stale"], R5_N=r5["after_reading"]["rules_file"]["n"],
+               R5_REC=r5["after_reading"]["recall"]["stale"], R5_REC_N=r5["after_reading"]["recall"]["n"],
+               R5_RAW=r5["by_pattern_alone"]["rules_file"]["stale"])
+    runs = (r5.get("tool_delivered") or {}).get("runs") or []
+    if runs:
+        out.update(R5T_FILE=runs[0]["after_reading"]["rules_file"]["stale"],
+                   R5T_REC=runs[0]["after_reading"]["recall"]["stale"],
+                   R5T_N=runs[0]["n_per_arm"], R5T_OC_N=sum(r["n_per_arm"] for r in runs[1:]))
+        out["R5T_RAW"] = runs[0]["by_pattern_alone"]["rules_file"]["stale"]
+    oss = json.loads((res / "oss-catch.json").read_text("utf-8"))
+    found = oss["review"]["findings"]
+    out.update(OSS_PULL=oss["change"]["pull"], OSS_URL=oss["change"]["url"],
+               OSS_DAYS=oss["change"]["days_after_the_reversal"], OSS_N=len(found),
+               OSS_NEW=sum(f["file_status_in_pull_request"] == "added"
+                           and not f["same_line_removed_elsewhere_in_this_pull_request"] for f in found),
+               OSS_FROZEN=len(oss["frozen_rules_file"]["findings"]),
+               OSS_VERDICT="blocked" if oss["review"]["verdict"] == "block" else "passed")
     return out
 
 def table(header: list[str], rows: list[list]) -> str:
@@ -447,6 +513,18 @@ def main(argv: list[str] | None = None) -> int:
     if "<!-- measured:start -->" in rt:
         a, b = rt.index("<!-- measured:start -->"), rt.index("<!-- measured:end -->")
         targets[readme] = rt[:a] + "<!-- measured:start -->\n" + README_BLOCK + rt[b:]
+    if args.tests:      # the count in the criteria table follows --tests (tests/test_numbers_match.py checks it)
+        import re
+        targets[readme] = re.sub(r"\b\d+ offline tests\b", f"{args.tests} offline tests", targets[readme])
+    details =ROOT / "docs" / "DETAILS.md"
+    if details.exists():
+        dt = details.read_text(encoding="utf-8")
+        if "<!-- measured:start -->" in dt:
+            a, b = dt.index("<!-- measured:start -->"), dt.index("<!-- measured:end -->")
+            targets[details] = dt[:a] + "<!-- measured:start -->\n" + DETAILS_BLOCK + dt[b:]
+        if args.tests:  # every mention of the suite's size in DETAILS.md follows --tests too
+            import re
+            targets[details] = re.sub(r"\b\d{3} tests\b", f"{args.tests} tests", targets.get(details, dt))
     for path, text in targets.items():
         for k, v in values.items():
             text = text.replace("{{" + k + "}}", str(v))

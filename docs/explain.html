@@ -44,7 +44,7 @@ a{color:var(--accent)}
   <select id="pick" aria-label="Decision"></select>
   <div class="card" id="out"></div>
   <p class="lead" style="margin-top:18px;font-size:14.5px">Pre-registered before any agent ran. 95% intervals: 63% to 84% for the four tools pooled, 0% to 20% with Precedent. So far the agents are Claude Code sessions, one per arm, each handed the file its tool reads; the Claude Code arm is the real tool family, the Codex/OpenCode, Cursor and Copilot arms are an agent handed those tools' files. Independent runs on free models are queued behind daily free allowances.</p>
-  <div class="links"><a href="./">Try a ticket</a><a href="trace.html">Every blocked change</a><a href="recall.html">What happened when a rule changed (the receipt)</a><a href="dashboard.html">Results</a><a href="https://github.com/kaushik-srinivasan/precedent">GitHub</a></div>
+  <div class="links"><a href="./">Try a ticket</a><a href="trace.html">Every blocked change</a><a href="recall.html">What happened when a rule changed (the receipt)</a><a href="replay.html">Replay, no key needed</a><a href="dashboard.html">Results</a><a href="https://github.com/kaushik-srinivasan/precedent">GitHub</a></div>
 </div>
 <script>
 const $ = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (v == null) continue; if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v); } for (const k of kids.flat(Infinity)) if (k != null) e.append(k); return e; };

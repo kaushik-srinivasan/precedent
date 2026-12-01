@@ -171,5 +171,5 @@ def test_cli_write_back_offline(tmp_path, monkeypatch, capsys):
     capsys.readouterr()
     assert cli.main(["--offline", "write-back", "K01"]) == 0
     out = capsys.readouterr().out
-    assert "K01 is superseded by D02" in out and "memory_update" in out and "ok" in out
-    assert cli.main(["--offline", "write-back", "D02"]) == 1         # D02 is law, not reversed
+    assert "K01 is superseded by K02" in out and "memory_update" in out and "ok" in out
+    assert cli.main(["--offline", "write-back", "K02"]) == 1         # K02 is law, not reversed

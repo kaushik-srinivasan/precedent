@@ -1,0 +1,248 @@
+{
+ "case": "backstage",
+ "title": "Backstage pull request #34294 against ADR013 -> ADR014",
+ "replay_of": "bench/results/oss-catch.json, run 2026-12-01 by `python -m bench.oss_catch` on the files of the merged pull request",
+ "chain": {
+  "old": "ADR013",
+  "new": "ADR014"
+ },
+ "sources": [
+  {
+   "what": "old rule, ADR013",
+   "url": "https://github.com/backstage/backstage/blob/master/docs/architecture-decisions/adr013-use-node-fetch.md"
+  },
+  {
+   "what": "its replacement, ADR014",
+   "url": "https://github.com/backstage/backstage/blob/master/docs/architecture-decisions/adr014-use-fetch.md"
+  },
+  {
+   "what": "the change, merged 2026-08-19, 627 full days after the reversal",
+   "url": "https://github.com/backstage/backstage/pull/34294"
+  },
+  {
+   "what": "the line at the merge commit",
+   "url": "https://github.com/backstage/backstage/blob/e45bc5a9d574000cbbfe57e73a4e9b2c0154b280/plugins/kubernetes-backend/src/service/KubernetesWatcher.ts#L27"
+  }
+ ],
+ "dates_note": "ADR014 and the reversal carry the merge time of the pull request that added ADR014 (#27925). The date ADR013 was accepted is not in the recorded results; its row carries the second before the reversal.",
+ "changes": [
+  {
+   "ref": "backstage/backstage#34294",
+   "author": "gabemontero",
+   "label": "merged on the real repository",
+   "url": "https://github.com/backstage/backstage/pull/34294",
+   "open": true,
+   "lines_note": "Only the added lines the checks matched, and the call that uses the import, each at its line number in the merge commit e45bc5a9d5. The rest of each file is left out.",
+   "lines": {
+    "plugins/kubernetes-backend/src/service/KubernetesWatcher.ts": {
+     "27": "import fetch from 'node-fetch';",
+     "135": "      response = await fetch(url, requestInit);"
+    },
+    "plugins/kubernetes-backend/src/service/KubernetesConnection.ts": {
+     "24": "import fetch, { RequestInit, Response } from 'node-fetch';"
+    },
+    "plugins/kubernetes-backend/src/service/KubernetesFetcher.ts": {
+     "29": "import { Response } from 'node-fetch';"
+    }
+   },
+   "notes": {
+    "plugins/kubernetes-backend/src/service/KubernetesConnection.ts:24": "an older import that the same pull request moved here from KubernetesFetcher.ts; not a new use",
+    "plugins/kubernetes-backend/src/service/KubernetesFetcher.ts:29": "what the same pull request left of that older import; not a new use"
+   },
+   "recorded": {
+    "verdict": "block",
+    "findings": 3
+   }
+  }
+ ],
+ "live_records": [
+  {
+   "what": "the recorded result with its search log and caveats",
+   "url": "https://github.com/kaushik-srinivasan/precedent/blob/main/bench/results/oss-catch.json"
+  }
+ ],
+ "caveats": [
+  "Only KubernetesWatcher.ts line 27 is a new use; the other two lines are an older node-fetch import that the same pull request moved between files.",
+  "The package already used node-fetch, and its request options carry an https agent that the native fetch does not accept. A maintainer could call the import a justified exception; none is recorded in the ADR or the file.",
+  "The recorded run and this replay use the in-process stand-in for Meko, not a live datapack. Nothing was posted on the Backstage repository.",
+  "A rules file frozen before the reversal (ADR013 still in force) flags 0 lines of this change.",
+  "All of it: docs/DETAILS.md, 'One real catch on a real repository'."
+ ],
+ "decisions": [
+  {
+   "id": "ADR013",
+   "slug": "proper-use-of-http-fetching-libraries",
+   "title": "Proper use of HTTP fetching libraries",
+   "rule": "Backend (node) packages should use the `node-fetch` package for HTTP data fetching. Example: Frontend plugins and packages should prefer to use the [`fetchApiRef`](https://backstage.io/api/stable/variables/_backstage_core-plugin-api.index.fetchApiRef.html). It uses `cross-fetch` internally. Example: Isomorphic packages should have a dependency on the `cross-fetch` package for mocking and type definitions. Preferably, classes and functions in isomorphic packages should accept an argument of type `typeof fetch` to let callers supply their preferred implementation of `fetch`. This lets them adorn",
+   "source": "learned",
+   "status": "superseded",
+   "superseded_by": "ADR014",
+   "scope": [
+    "packages/*/src/*.ts",
+    "packages/*/src/*.tsx",
+    "plugins/*/src/*.ts",
+    "plugins/*/src/*.tsx"
+   ],
+   "ban": [
+    "from\\s+['\\\"](axios|got|superagent|request|request-promise|isomorphic-fetch|whatwg-fetch|unfetch)['\\\"]",
+    "require\\(\\s*['\\\"](axios|got|superagent|request|request-promise|isomorphic-fetch|whatwg-fetch|unfetch)['\\\"]"
+   ],
+   "require": [],
+   "trigger_rx": null,
+   "origin": "Backstage ADR in docs/architecture-decisions/adr013-use-node-fetch.md",
+   "memory_id": "9cc4e7ec-d55f-425c-a7e4-f2ef33474445",
+   "kb_doc": null,
+   "created_by": "maintainer",
+   "collective": 0,
+   "applies_when": "code makes an HTTP request",
+   "created_at": "2024-11-29T21:09:31Z"
+  },
+  {
+   "id": "ADR014",
+   "slug": "proper-use-of-http-fetching-libraries",
+   "title": "Proper use of HTTP fetching libraries",
+   "rule": "All code that is executed in Node.js (including backend and CLIs) should use the native `fetch` for HTTP data fetching, and `typeof fetch` as the TypeScript type in code where a `fetch` implementation can be injected or is referred to. Example: Frontend plugins and packages should prefer to use the [`fetchApiRef`](https://backstage.io/api/stable/variables/_backstage_core-plugin-api.index.fetchApiRef.html). Isomorphic packages should have a dependency on the `cross-fetch` package for mocking and type definitions. Preferably, classes and functions in isomorphic packages should accept an argument",
+   "source": "learned",
+   "status": "active",
+   "superseded_by": null,
+   "scope": [
+    "packages/*/src/*.ts",
+    "packages/*/src/*.tsx",
+    "plugins/*/src/*.ts",
+    "plugins/*/src/*.tsx"
+   ],
+   "ban": [
+    "from\\s+['\\\"]node-fetch['\\\"]",
+    "require\\(\\s*['\\\"]node-fetch['\\\"]",
+    "from\\s+['\\\"](axios|got|superagent|request|request-promise|isomorphic-fetch|whatwg-fetch|unfetch)['\\\"]",
+    "require\\(\\s*['\\\"](axios|got|superagent|request|request-promise|isomorphic-fetch|whatwg-fetch|unfetch)['\\\"]"
+   ],
+   "require": [],
+   "trigger_rx": null,
+   "origin": "Backstage ADR in docs/architecture-decisions/adr014-use-fetch.md",
+   "memory_id": "ee810e78-4497-4991-b1d1-958faaf1d45a",
+   "kb_doc": null,
+   "created_by": "maintainer",
+   "collective": 0,
+   "applies_when": "code makes an HTTP request",
+   "created_at": "2024-11-29T21:09:32Z"
+  }
+ ],
+ "events": [
+  {
+   "id": "089b2ddfb8404753",
+   "kind": "learned",
+   "ref": "ADR013",
+   "agent": "maintainer",
+   "detail": "Backstage ADR in docs/architecture-decisions/adr013-use-node-fetch.md",
+   "created_at": "2024-11-29T21:09:31Z"
+  },
+  {
+   "id": "4b6752206c704a25",
+   "kind": "trace",
+   "ref": "ADR013",
+   "agent": "maintainer",
+   "detail": "5055de6d53004220bd8780b7ffdc5358",
+   "created_at": "2024-11-29T21:09:31Z"
+  },
+  {
+   "id": "83ee8c48763b4596",
+   "kind": "learned",
+   "ref": "ADR014",
+   "agent": "maintainer",
+   "detail": "Backstage ADR in docs/architecture-decisions/adr014-use-fetch.md",
+   "created_at": "2024-11-29T21:09:32Z"
+  },
+  {
+   "id": "dade572da7bb4eaa",
+   "kind": "trace",
+   "ref": "ADR014",
+   "agent": "maintainer",
+   "detail": "f53b27cca41a4566ab50bcdfbf397b7e",
+   "created_at": "2024-11-29T21:09:32Z"
+  },
+  {
+   "id": "477f06d0175e45f7",
+   "kind": "superseded",
+   "ref": "ADR013",
+   "agent": "maintainer",
+   "detail": "superseded by ADR014",
+   "created_at": "2024-11-29T21:09:32Z"
+  },
+  {
+   "id": "77b49a49311f4037",
+   "kind": "written_back",
+   "ref": "ADR013",
+   "agent": "maintainer",
+   "detail": "{\"new\": \"ADR014\", \"memory_update\": true, \"document\": true, \"retire\": null, \"memory_add\": null, \"verify\": null, \"record_document\": true, \"record_memory\": true, \"record_promote\": null, \"record_memory_id\": \"2891540b-140c-46b2-91a4-3beead22f307\"}",
+   "created_at": "2024-11-29T21:09:31Z"
+  }
+ ],
+ "meko": {
+  "note": "The records the Meko client holds after the same learn and supersede calls, as stored by the in-process stand-in (precedent/fake_meko.py): the decision memories, the supersession record and its knowledge document. A live datapack holds the same texts under its own ids.",
+  "memories": {
+   "9cc4e7ec-d55f-425c-a7e4-f2ef33474445": {
+    "id": "9cc4e7ec-d55f-425c-a7e4-f2ef33474445",
+    "memory": "Decision ADR013 (SUPERSEDED by ADR014): Proper use of HTTP fetching libraries. No longer in force; follow Decision ADR014 (Proper use of HTTP fetching libraries): All code that is executed in Node.js (including backend and CLIs) should use the native `fetch` for HTTP data fetching, and `typeof fetch` as the TypeScript type in code where a `fetch` implementation can be injected or is referred to. Example: Frontend plugins and packages should prefer to use the [`fetchApiRef`](https://backstage.io/api/stable/variables/_backstage_core-plugin-api.index.fetchApiRef.html). Isomorphic packages should have a dependency on the `cross-fetch` package for mocking and type definitions. Preferably, classes and functions in isomorphic packages should accept an argument",
+    "metadata": {
+     "decision_id": "ADR013",
+     "kind": "decision",
+     "source": "learned"
+    },
+    "agent_id": "maintainer"
+   },
+   "ee810e78-4497-4991-b1d1-958faaf1d45a": {
+    "id": "ee810e78-4497-4991-b1d1-958faaf1d45a",
+    "memory": "Decision ADR014 (active): Proper use of HTTP fetching libraries. All code that is executed in Node.js (including backend and CLIs) should use the native `fetch` for HTTP data fetching, and `typeof fetch` as the TypeScript type in code where a `fetch` implementation can be injected or is referred to. Example: Frontend plugins and packages should prefer to use the [`fetchApiRef`](https://backstage.io/api/stable/variables/_backstage_core-plugin-api.index.fetchApiRef.html). Isomorphic packages should have a dependency on the `cross-fetch` package for mocking and type definitions. Preferably, classes and functions in isomorphic packages should accept an argument Applies when code makes an HTTP request. Applies to: packages/*/src/*.ts, packages/*/src/*.tsx, plugins/*/src/*.ts, plugins/*/src/*.tsx.",
+    "metadata": {
+     "decision_id": "ADR014",
+     "kind": "decision",
+     "source": "learned"
+    },
+    "agent_id": "maintainer"
+   },
+   "2891540b-140c-46b2-91a4-3beead22f307": {
+    "id": "2891540b-140c-46b2-91a4-3beead22f307",
+    "memory": "Supersession record: ADR013 -> ADR014. Decision ADR013 (Proper use of HTTP fetching libraries) was superseded by Decision ADR014 (Proper use of HTTP fetching libraries). Old rule (no longer in force): Backend (node) packages should use the `node-fetch` package for HTTP data fetching. Example: Frontend plugins and packages should prefer to use the [`fetchApiRef`](https://backstage.io/api/stable/variables/_backstage_core-plugin-api.index.fetchApiRef.html). It uses `cross-fetch` internally. Example: Isomorphic packages should have a dependency on the `cross-fetch` package for mocking and type definitions. Preferably, classes and functions in isomorphic packages should accept an argument of type `typeof fetch` to let callers supply their preferred implementation of `fetch`. This lets them adorn New rule: All code that is executed in Node.js (including backend and CLIs) should use the native `fetch` for HTTP data fetching, and `typeof fetch` as the TypeScript type in code where a `fetch` implementation can be injected or is referred to. Example: Frontend plugins and packages should prefer to use the [`fetchApiRef`](https://backstage.io/api/stable/variables/_backstage_core-plugin-api.index.fetchApiRef.html). Isomorphic packages should have a dependency on the `cross-fetch` package for mocking and type definitions. Preferably, classes and functions in isomorphic packages should accept an argument Reason: Backstage ADR in docs/architecture-decisions/adr014-use-fetch.md Reversed by maintainer on 2026-12-01 21:15 UTC.",
+    "metadata": {
+     "decision_id": "ADR014",
+     "kind": "supersession",
+     "old_id": "ADR013",
+     "new_id": "ADR014"
+    },
+    "agent_id": "maintainer"
+   },
+   "f09c3efd-ab45-4ec5-b502-a132b1592ae3": {
+    "id": "f09c3efd-ab45-4ec5-b502-a132b1592ae3",
+    "memory": "RECALL: Decision ADR013 (Proper use of HTTP fetching libraries) was reversed by Decision ADR014 (Proper use of HTTP fetching libraries). All code that is executed in Node.js (including backend and CLIs) should use the native `fetch` for HTTP data fetching, and `typeof fetch` as the TypeScript type in code where a `fetch` implementation can be injected or is referred to. Example: Frontend plugins and packages should prefer to use the [`fetchApiRef`](https://backstage.io/api/stable/variables/_backstage_core-plugin-api.index.fetchApiRef.html). Isomorphic packages should have a dependency on the `cross-fetch` package for mocking and type definitions. Preferably, classes and functions in isomorphic packages should accept an argument Reason: Backstage ADR in docs/architecture-decisions/adr014-use-fetch.md",
+    "metadata": {
+     "decision_id": "ADR014",
+     "kind": "recall",
+     "recalls": "ADR013"
+    },
+    "agent_id": "maintainer"
+   }
+  },
+  "promoted": {},
+  "chunks": [
+   {
+    "key": "offline/2cfe09efc921a423c9b80d40b6db5122e80e6d57aaefaa821003468dd48b046f/superseded-adr013-by-adr014.md",
+    "id": "2cfe09ef-0",
+    "document_id": "2cfe09efc921a423",
+    "chunk_text": "Section: SUPERSEDED by ADR014: Proper use of HTTP fetching libraries. All code that is executed in Node.js (including backend and CLIs) should use the native `fetch` for HTTP data fetching, and `typeof fetch` as the TypeScript type in code where a `fetch` implementation can be injected or is referred to. Example: Frontend plugins and packages should prefer to use the [`fetchApiRef`](https://backstage.io/api/stable/variables/_backstage_core-plugin-api.index.fetchApiRef.html). Isomorphic packages should have a dependency on the `cross-fetch` package for mocking and type definitions. Preferably, classes and functions in isomorphic packages should accept an argument > Overview\n\nDecision ADR013 (Proper use of HTTP fetching libraries) is no longer in force. Follow Decision ADR014 (Proper use of HTTP fetching libraries).\n\n- Decision ID: ADR014\n- Replaces: ADR013"
+   },
+   {
+    "key": "offline/2cfe09efc921a423c9b80d40b6db5122e80e6d57aaefaa821003468dd48b046f/superseded-adr013-by-adr014.md",
+    "id": "2cfe09ef-1",
+    "document_id": "2cfe09efc921a423",
+    "chunk_text": "Section: SUPERSEDED by ADR014: Proper use of HTTP fetching libraries. All code that is executed in Node.js (including backend and CLIs) should use the native `fetch` for HTTP data fetching, and `typeof fetch` as the TypeScript type in code where a `fetch` implementation can be injected or is referred to. Example: Frontend plugins and packages should prefer to use the [`fetchApiRef`](https://backstage.io/api/stable/variables/_backstage_core-plugin-api.index.fetchApiRef.html). Isomorphic packages should have a dependency on the `cross-fetch` package for mocking and type definitions. Preferably, classes and functions in isomorphic packages should accept an argument > History (superseded, do not follow)\n\nDecision ADR013 was replaced by Decision ADR014 and is kept here as history only. Until then Decision ADR013 (Proper use of HTTP fetching libraries) said: Backend (node) packages should use the `node-fetch` package for HTTP data fetching. Example: Frontend plugins and packages should prefer to use the [`fetchApiRef`](https://backstage.io/api/stable/variables/_backstage_core-plugin-api.index.fetchApiRef.html). It uses `cross-fetch` internally. Example: Isomorphic packages should have a dependency on the `cross-fetch` package for mocking and type definitions. Preferably, classes and functions in isomorphic packages should accept an argument of type `typeof fetch` to let callers supply their preferred implementation of `fetch`. This lets them adorn\n\nIt applied when code makes an HTTP request.\n\nWhy it was recorded: Backstage ADR in docs/architecture-decisions/adr013-use-node-fetch.md"
+   },
+   {
+    "key": "offline/b60a95fb043f41d61ca4e64b772a6c20f866eb77859943c44935f82d43a8737b/supersession-record-adr013-to-adr014.md",
+    "id": "b60a95fb-0",
+    "document_id": "b60a95fb043f41d6",
+    "chunk_text": "Section: Supersession record: ADR013 -> ADR014 > Overview\n\nSupersession record: ADR013 -> ADR014. Decision ADR013 (Proper use of HTTP fetching libraries) was superseded by Decision ADR014 (Proper use of HTTP fetching libraries).\n\n- Decision ID: ADR014\n- Replaces: ADR013\n- Reversed by: maintainer\n- When: 2026-12-01 21:15 UTC\n- Reason: Backstage ADR in docs/architecture-decisions/adr014-use-fetch.md\n\nSupersession record: ADR013 -> ADR014. New rule, in force (Decision ADR014): All code that is executed in Node.js (including backend and CLIs) should use the native `fetch` for HTTP data fetching, and `typeof fetch` as the TypeScript type in code where a `fetch` implementation can be injected or is referred to. Example: Frontend plugins and packages should prefer to use the [`fetchApiRef`](https://backstage.io/api/stable/variables/_backstage_core-plugin-api.index.fetchApiRef.html). Isomorphic packages should have a dependency on the `cross-fetch` package for mocking and type definitions. Preferably, classes and functions in isomorphic packages should accept an argument\n\nSupersession record: ADR013 -> ADR014. Old rule, no longer in force (Decision ADR013): Backend (node) packages should use the `node-fetch` package for HTTP data fetching. Example: Frontend plugins and packages should prefer to use the [`fetchApiRef`](https://backstage.io/api/stable/variables/_backstage_core-plugin-api.index.fetchApiRef.html). It uses `cross-fetch` internally. Example: Isomorphic packages should have a dependency on the `cross-fetch` package for mocking and type definitions. Preferably, classes and functions in isomorphic packages should accept an argument of type `typeof fetch` to let callers supply their preferred implementation of `fetch`. This lets them adorn"
+   }
+  ]
+ }
+}

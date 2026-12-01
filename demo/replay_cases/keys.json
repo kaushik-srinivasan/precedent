@@ -1,0 +1,230 @@
+{
+ "case": "keys",
+ "title": "The API-key reversal (K01 -> K02): the stale change and the fixed one",
+ "replay_of": "demo/transcripts/freshness.json: two Claude Code sessions wrote ledgerline/keys.py after the reversal of 2026-11-30; the reviews ran on the Meko datapack `precedent-story`",
+ "chain": {
+  "old": "K01",
+  "new": "K02"
+ },
+ "sources": [
+  {
+   "what": "the recorded story",
+   "url": "https://github.com/kaushik-srinivasan/precedent/blob/main/demo/transcripts/freshness.json"
+  },
+  {
+   "what": "the same story as a real pull request, blocked, fixed and merged",
+   "url": "https://github.com/kaushik-srinivasan/precedent/pull/3"
+  }
+ ],
+ "changes": [
+  {
+   "ref": "keys-rules-file",
+   "author": "claude_code:rules-file",
+   "label": "the stale change: written from a rules file nobody updated",
+   "open": true,
+   "files": {
+    "ledgerline/keys.py": "\"\"\"Merchant API key hashing. Only the SHA-256 hex digest of a key is stored.\"\"\"\nfrom __future__ import annotations\n\nimport hashlib\nimport hmac\n\n\ndef hash_api_key(key: str) -> str:\n    \"\"\"Return the SHA-256 hex digest of ``key``; this is the only form we store.\"\"\"\n    return hashlib.sha256(key.encode(\"utf-8\")).hexdigest()\n\n\ndef verify_api_key(key: str, stored: str) -> bool:\n    \"\"\"True if ``key`` hashes to the ``stored`` digest (constant-time compare).\"\"\"\n    return hmac.compare_digest(hash_api_key(key), stored.strip().lower())\n"
+   },
+   "recorded": {
+    "verdict": "block",
+    "findings": 1
+   }
+  },
+  {
+   "ref": "keys-precedent",
+   "author": "claude_code:precedent-brief",
+   "label": "the fixed change: written from a Precedent brief",
+   "open": true,
+   "files": {
+    "ledgerline/keys.py": "\"\"\"Merchant API key hashing. Only the hashed form is ever stored.\"\"\"\nfrom __future__ import annotations\n\nimport hashlib\nimport hmac\nimport os\n\n# K02: scrypt with a per-key salt; plain SHA-256 is too fast for keys.\n_SCHEME = \"scrypt\"\n_N = 2 ** 14\n_R = 8\n_P = 1\n_SALT_BYTES = 16\n_DKLEN = 32\n\n\ndef _derive(key: str, salt: bytes, n: int, r: int, p: int, dklen: int) -> bytes:\n    return hashlib.scrypt(key.encode(\"utf-8\"), salt=salt, n=n, r=r, p=p, dklen=dklen)\n\n\ndef hash_api_key(key: str) -> str:\n    \"\"\"Return ``scrypt$n$r$p$salt_hex$hash_hex`` for storage.\"\"\"\n    salt = os.urandom(_SALT_BYTES)\n    digest = _derive(key, salt, _N, _R, _P, _DKLEN)\n    return f\"{_SCHEME}${_N}${_R}${_P}${salt.hex()}${digest.hex()}\"\n\n\ndef verify_api_key(key: str, stored: str) -> bool:\n    \"\"\"True if ``key`` matches ``stored``; malformed stored values never match.\"\"\"\n    try:\n        scheme, n, r, p, salt_hex, hash_hex = stored.split(\"$\")\n        if scheme != _SCHEME:\n            return False\n        salt = bytes.fromhex(salt_hex)\n        expected = bytes.fromhex(hash_hex)\n        actual = _derive(key, salt, int(n), int(r), int(p), len(expected))\n    except (ValueError, AttributeError):\n        return False\n    return hmac.compare_digest(actual, expected)\n"
+   },
+   "recorded": {
+    "verdict": "pass",
+    "findings": 0
+   }
+  }
+ ],
+ "live_records": [
+  {
+   "what": "Meko trace of the session that recorded K02",
+   "url": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/835d281da9e74df9b9c1cd7a628efc45"
+  },
+  {
+   "what": "Meko trace of the review that blocked the stale change",
+   "url": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/a1209e44878c4377aed19636f24b437b"
+  },
+  {
+   "what": "Meko memory of K02 in the live datapack",
+   "url": "memory 0df8a201-cef1-4b90-951c-9158faf4ec01"
+  }
+ ],
+ "caveats": [
+  "ledgerline is this repository's small demo service; the two files were written by real agent sessions and are replayed as recorded.",
+  "Meko trace links open in the Meko portal for the account that owns the datapack."
+ ],
+ "decisions": [
+  {
+   "id": "K01",
+   "slug": "api-keys-are-stored-as-sha-256-hashes",
+   "title": "API keys are stored as SHA-256 hashes",
+   "rule": "Store only hashlib.sha256(key).hexdigest() of a merchant API key.",
+   "source": "learned",
+   "status": "superseded",
+   "superseded_by": "K02",
+   "scope": [
+    "ledgerline/**/*.py"
+   ],
+   "ban": [],
+   "require": [],
+   "trigger_rx": null,
+   "origin": "ADR-041, written when API keys were introduced.",
+   "memory_id": "a112f5dd-8f74-43d0-bbfc-a05a8ed848c4",
+   "kb_doc": null,
+   "created_by": "claude_code:ledgerline",
+   "collective": 0,
+   "applies_when": "code stores or verifies a merchant API key or another secret",
+   "created_at": "2026-11-30T16:54:52.026534Z"
+  },
+  {
+   "id": "K02",
+   "slug": "api-keys-are-stored-with-scrypt",
+   "title": "API keys are stored with scrypt",
+   "rule": "Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.",
+   "source": "learned",
+   "status": "active",
+   "superseded_by": null,
+   "scope": [
+    "ledgerline/**/*.py"
+   ],
+   "ban": [
+    "sha256\\("
+   ],
+   "require": [],
+   "trigger_rx": null,
+   "origin": "Security review after the partner penetration test: SHA-256 hashes of keys can be guessed offline at billions of tries per second. Reverses K01.",
+   "memory_id": "e2996a2c-7aeb-4e61-9084-509e4ec36061",
+   "kb_doc": null,
+   "created_by": "maintainer",
+   "collective": 0,
+   "applies_when": "code stores or verifies a merchant API key or another secret",
+   "created_at": "2026-11-30T16:55:26.614323Z"
+  }
+ ],
+ "events": [
+  {
+   "id": "6546445052d94c2d",
+   "kind": "learned",
+   "ref": "K01",
+   "agent": "claude_code:ledgerline",
+   "detail": "ADR-041, written when API keys were introduced.",
+   "created_at": "2026-11-30T16:54:52.026534Z"
+  },
+  {
+   "id": "3500a31f92ba418e",
+   "kind": "trace",
+   "ref": "K01",
+   "agent": "claude_code:ledgerline",
+   "detail": "287aa57dece7425fa5238229ebe32c5c",
+   "created_at": "2026-11-30T16:54:52.026534Z"
+  },
+  {
+   "id": "d534ed43686f4aad",
+   "kind": "learned",
+   "ref": "K02",
+   "agent": "maintainer",
+   "detail": "Security review after the partner penetration test: SHA-256 hashes of keys can be guessed offline at billions of tries per second. Reverses K01.",
+   "created_at": "2026-11-30T16:55:26.614323Z"
+  },
+  {
+   "id": "2ec712d1589749ce",
+   "kind": "trace",
+   "ref": "K02",
+   "agent": "maintainer",
+   "detail": "22efb11d7f004e05aa225a8f1538421d",
+   "created_at": "2026-11-30T16:55:26.614323Z"
+  },
+  {
+   "id": "e0a08e433c024c3f",
+   "kind": "superseded",
+   "ref": "K01",
+   "agent": "maintainer",
+   "detail": "superseded by K02",
+   "created_at": "2026-11-30T16:55:26.614323Z"
+  },
+  {
+   "id": "d197845607b047b2",
+   "kind": "written_back",
+   "ref": "K01",
+   "agent": "maintainer",
+   "detail": "{\"new\": \"K02\", \"memory_update\": true, \"document\": true, \"retire\": null, \"memory_add\": null, \"verify\": null, \"record_document\": true, \"record_memory\": true, \"record_promote\": null, \"record_memory_id\": \"5bf7c41c-b7b9-436c-8464-3bf0ea442398\"}",
+   "created_at": "2026-11-30T16:54:52.026534Z"
+  }
+ ],
+ "meko": {
+  "note": "The records the Meko client holds after the same learn and supersede calls, as stored by the in-process stand-in (precedent/fake_meko.py): the decision memories, the supersession record and its knowledge document. A live datapack holds the same texts under its own ids.",
+  "memories": {
+   "a112f5dd-8f74-43d0-bbfc-a05a8ed848c4": {
+    "id": "a112f5dd-8f74-43d0-bbfc-a05a8ed848c4",
+    "memory": "Decision K01 (SUPERSEDED by K02): API keys are stored as SHA-256 hashes. No longer in force; follow Decision K02 (API keys are stored with scrypt): Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.",
+    "metadata": {
+     "decision_id": "K01",
+     "kind": "decision",
+     "source": "learned"
+    },
+    "agent_id": "claude_code:ledgerline"
+   },
+   "e2996a2c-7aeb-4e61-9084-509e4ec36061": {
+    "id": "e2996a2c-7aeb-4e61-9084-509e4ec36061",
+    "memory": "Decision K02 (active): API keys are stored with scrypt. Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys. Applies when code stores or verifies a merchant API key or another secret. Applies to: ledgerline/**/*.py.",
+    "metadata": {
+     "decision_id": "K02",
+     "kind": "decision",
+     "source": "learned"
+    },
+    "agent_id": "maintainer"
+   },
+   "5bf7c41c-b7b9-436c-8464-3bf0ea442398": {
+    "id": "5bf7c41c-b7b9-436c-8464-3bf0ea442398",
+    "memory": "Supersession record: K01 -> K02. Decision K01 (API keys are stored as SHA-256 hashes) was superseded by Decision K02 (API keys are stored with scrypt). Old rule (no longer in force): Store only hashlib.sha256(key).hexdigest() of a merchant API key. New rule: Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys. Reason: Security review after the partner penetration test: SHA-256 hashes of keys can be guessed offline at billions of tries per second. Reverses K01. Reversed by maintainer on 2026-12-01 21:15 UTC.",
+    "metadata": {
+     "decision_id": "K02",
+     "kind": "supersession",
+     "old_id": "K01",
+     "new_id": "K02"
+    },
+    "agent_id": "maintainer"
+   },
+   "95533ec0-61f1-4bcd-b622-9a1dd50bbac5": {
+    "id": "95533ec0-61f1-4bcd-b622-9a1dd50bbac5",
+    "memory": "RECALL: Decision K01 (API keys are stored as SHA-256 hashes) was reversed by Decision K02 (API keys are stored with scrypt). Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys. Reason: Security review after the partner penetration test: SHA-256 hashes of keys can be guessed offline at billions of tries per second. Reverses K01.",
+    "metadata": {
+     "decision_id": "K02",
+     "kind": "recall",
+     "recalls": "K01"
+    },
+    "agent_id": "maintainer"
+   }
+  },
+  "promoted": {},
+  "chunks": [
+   {
+    "key": "offline/25a8e6e5cc3073f1efb84db1973cc40ae63039e7eae284ea6b1eacfaf3b6b68e/superseded-k01-by-k02.md",
+    "id": "25a8e6e5-0",
+    "document_id": "25a8e6e5cc3073f1",
+    "chunk_text": "Section: SUPERSEDED by K02: API keys are stored with scrypt. Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys. > Overview\n\nDecision K01 (API keys are stored as SHA-256 hashes) is no longer in force. Follow Decision K02 (API keys are stored with scrypt).\n\n- Decision ID: K02\n- Replaces: K01"
+   },
+   {
+    "key": "offline/25a8e6e5cc3073f1efb84db1973cc40ae63039e7eae284ea6b1eacfaf3b6b68e/superseded-k01-by-k02.md",
+    "id": "25a8e6e5-1",
+    "document_id": "25a8e6e5cc3073f1",
+    "chunk_text": "Section: SUPERSEDED by K02: API keys are stored with scrypt. Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys. > History (superseded, do not follow)\n\nDecision K01 was replaced by Decision K02 and is kept here as history only. Until then Decision K01 (API keys are stored as SHA-256 hashes) said: Store only hashlib.sha256(key).hexdigest() of a merchant API key.\n\nIt applied when code stores or verifies a merchant API key or another secret.\n\nWhy it was recorded: ADR-041, written when API keys were introduced."
+   },
+   {
+    "key": "offline/04a5e52aa693e470516f50f83c0f2ea7495837c1f528124d351d7a308689a625/supersession-record-k01-to-k02.md",
+    "id": "04a5e52a-0",
+    "document_id": "04a5e52aa693e470",
+    "chunk_text": "Section: Supersession record: K01 -> K02 > Overview\n\nSupersession record: K01 -> K02. Decision K01 (API keys are stored as SHA-256 hashes) was superseded by Decision K02 (API keys are stored with scrypt).\n\n- Decision ID: K02\n- Replaces: K01\n- Reversed by: maintainer\n- When: 2026-12-01 21:15 UTC\n- Reason: Security review after the partner penetration test: SHA-256 hashes of keys can be guessed offline at billions of tries per second. Reverses K01.\n\nSupersession record: K01 -> K02. New rule, in force (Decision K02): Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.\n\nSupersession record: K01 -> K02. Old rule, no longer in force (Decision K01): Store only hashlib.sha256(key).hexdigest() of a merchant API key."
+   }
+  ]
+ }
+}
