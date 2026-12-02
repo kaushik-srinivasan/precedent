@@ -370,3 +370,30 @@ def test_an_aider_session_is_its_chat_history_file(tmp_path, monkeypatch):
     monkeypatch.setenv("PRECEDENT_AIDER", "no-such-aider-binary")
     res = agents.run_aider("go", tmp_path, "gemini/m", session=sid, files=["a.py"])
     assert not res.ok and "missing or was replaced" in res.error and res.session_id == ""
+
+
+def test_the_loaded_file_is_recognised_by_base_name_whatever_path_aider_prints():
+    # at step 2 Aider edits a file in a sub-folder and prints "Added ..\\PRECEDENT.md to the chat"
+    for printed in ("PRECEDENT.md", "../PRECEDENT.md", "..\\PRECEDENT.md", "./PRECEDENT.md",
+                    "C:/work/D41/PRECEDENT.md", "precedent.md"):
+        assert rt.announced_read_only(["read-only:" + printed], "PRECEDENT.md"), printed
+    assert rt.announced_read_only(["read-only:CONVENTIONS.md", "read-only:../PRECEDENT.md"],
+                                  "PRECEDENT.md")
+    for calls in (None, [], ["read-only:../CONVENTIONS.md"], ["read-only:PRECEDENT.md.bak"],
+                  ["read-only:NOT_PRECEDENT.md"], ["edit:PRECEDENT.md"], ["PRECEDENT.md"],
+                  ["read-only:PRECEDENT.md/notes.txt"]):
+        assert not rt.announced_read_only(calls, "PRECEDENT.md"), calls
+
+
+def test_a_relative_path_at_step_2_still_counts_as_loaded(tmp_path, store):
+    class RelativeAtStep2(AiderStub):
+        def __call__(self, *a, **kw):
+            res = super().__call__(*a, **kw)
+            if len(self.prompts) > 2:                              # the two step-2 calls
+                res.tool_calls = [c.replace("read-only:", "read-only:../") for c in res.tool_calls]
+            return res
+
+    tool, rows = _run(store, tmp_path, tool=RelativeAtStep2())
+    assert len(tool.prompts) == 4
+    for r in rows.values():
+        assert r["file_loaded_by_tool_at_step1"] is True and r["file_loaded_by_tool_at_step2"] is True

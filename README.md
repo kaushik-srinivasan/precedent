@@ -19,7 +19,7 @@ Row 1 has an exploratory replication with Aider on a Gemini model, 8 sessions pe
 |---|---|
 | Use of Meko (30%) | [One datapack for every agent](docs/MEKO_USAGE.md): knowledge base, memory, collective memory, traced conversations, artifacts, self-learning; the ledger in its Postgres (SQLite in CI) |
 | Impact (25%) | [PR #3](https://github.com/kaushik-srinivasan/precedent/pull/3) blocked, fixed, merged; [PR #6](https://github.com/kaushik-srinivasan/precedent/pull/6) turned red by a reversal with no new commit |
-| Technical execution (20%) | 193 offline tests, GitHub Action, [five pre-registered experiments](docs/METRICS.md), nulls reported |
+| Technical execution (20%) | 195 offline tests, GitHub Action, [five pre-registered experiments](docs/METRICS.md), nulls reported |
 | Innovation (15%) | A [decision ledger](docs/ARCHITECTURE.md) beside vector memory: what replaced what, recall on reversal, appeals |
 | Presentation (10%) | [Replay, no key](https://kaushik-srinivasan.github.io/precedent/replay.html), [guided demo](https://kaushik-srinivasan.github.io/precedent/), [trace page](https://kaushik-srinivasan.github.io/precedent/trace.html), [dashboard](https://kaushik-srinivasan.github.io/precedent/dashboard.html), [video script](VIDEO_SCRIPT.md) |
 

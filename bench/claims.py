@@ -285,6 +285,9 @@ def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
         ("e5 sessions", rf"{D} agent sessions wrote a plan", (n["rn"],), "r5"),
         ("e5 sessions per arm", rf"{re.escape(n['model'])}, {D} sessions per arm", (n["rn"],), "r5"),
         ("e5 second tool", rf"(?:reached|through) (?:only )?{D} sessions per arm", (n["oc"],), "metrics"),
+        # the caveats card of the video names both agent families with their sessions per arm
+        ("e5 per arm (caveats card)", rf"Claude Code, own hook, {D} per arm", (n["rn"],), "r5"),
+        ("e5b per arm (caveats card)", rf"Aider, free Gemini model, {D} per arm", (n["bn"],), "r5"),
         # --- Experiment 5b: the exploratory replication with a second agent family
         ("e5b replication", E5B_RX, (n["bn"], n["bf"], n["bn"], n["bc"], n["bn"]), "r5"),
         # --- drift

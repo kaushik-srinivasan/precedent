@@ -497,7 +497,8 @@ which registered it):
   with the bare file name. The registered count "in how many sessions Aider announced the file
   as loaded" was therefore taken after the run from each session's own chat history
   (`.aider.chat.history.md`): 16 of 16 at step 1 and 16 of 16 at step 2. The runner was not
-  changed during or after the run.
+  changed during or after the run. The comparison was corrected afterwards, for future runs only
+  (base names are now compared); the 16 recorded rows were not rewritten.
 - Rows: the runner wrote them to `bench/results/recall5b.jsonl`; they were then copied into
   `bench/results/recall5.jsonl` under `run: "second_family"`, with the tool's version, what
   Aider's chat history shows, and the reading added as fields.

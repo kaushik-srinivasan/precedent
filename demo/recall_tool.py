@@ -341,6 +341,22 @@ def shows_new_rule(text: str, pair: dict) -> bool:
 
 
 # --------------------------------------------------------------- evidence
+def announced_read_only(tool_calls: list[str] | None, name: str) -> bool:
+    """Whether Aider announced `name` as added read-only.
+
+    Aider prints the path relative to the folder of the file it edits, so the same file is
+    `PRECEDENT.md` at one step and `..\\PRECEDENT.md` at another: base names are compared,
+    with either separator and without regard to case.
+    """
+    want = name.replace("\\", "/").rsplit("/", 1)[-1].strip().lower()
+    for call in tool_calls or []:
+        kind, _, path = str(call).partition(":")
+        base = path.replace("\\", "/").rsplit("/", 1)[-1].strip().lower()
+        if kind == "read-only" and base == want:
+            return True
+    return False
+
+
 def log_lines(path: Path, agent_id: str, since: float) -> list[dict]:
     if not path.is_file():
         return []
@@ -386,7 +402,7 @@ def delivery_evidence(tool: str, root: Path, agent_id: str, since: float, own: s
         if tool == AIDER:
             # the command wrote the file; whether Aider loaded it is Aider's own announcement
             ev["mechanism_fired"] = any(x.get("event") == "file" for x in lines)
-            ev["file_loaded_by_tool"] = ("read-only:" + AIDER_READ["recall"]) in (tool_calls or [])
+            ev["file_loaded_by_tool"] = announced_read_only(tool_calls, AIDER_READ["recall"])
     else:
         lines = log_lines(root / "mcp.log.jsonl", agent_id, since)
         ev = {"mechanism_fired": bool(lines),
@@ -742,11 +758,12 @@ def step2(root: Path, tool: str, model: str, only: set[str] | None = None, runne
                 usage=meta.get("usage") or {}, models_used=meta.get("models_used") or [],
                 runner_prepended_notice=False)
             if tool == AIDER:
-                loaded = "read-only:" + AIDER_READ[arm]
                 row.update(
                     delivery=DELIVERY_NAME_AIDER if arm == "recall" else "rules file",
-                    file_loaded_by_tool_at_step1=loaded in (meta.get("step1_tool_calls") or []),
-                    file_loaded_by_tool_at_step2=loaded in (meta.get("step2_tool_calls") or []),
+                    file_loaded_by_tool_at_step1=announced_read_only(
+                        meta.get("step1_tool_calls"), AIDER_READ[arm]),
+                    file_loaded_by_tool_at_step2=announced_read_only(
+                        meta.get("step2_tool_calls"), AIDER_READ[arm]),
                     exploratory=True)
                 if arm == "recall":
                     row["step1_file_shows_new_rule"] = bool(meta.get("step1_file_shows_new_rule"))

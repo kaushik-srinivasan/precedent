@@ -8,3 +8,7 @@ __pycache__/
 *.egg-info/
 bench/runs/
 node_modules/
+
+# a usage log written to a mangled path by mistake
+_workspace*usage*.jsonl
+*.usage.jsonl

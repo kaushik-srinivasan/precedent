@@ -6,7 +6,7 @@ One claim, under three minutes: when a team reverses a rule, the work already un
 
 **Where the ledger runs.** In the Meko datapack's Postgres where the machine's address is on the datapack's allow-list (as in this clip), and in SQLite otherwise (as in CI, and in the first take of this clip, which earlier cuts of the video used).
 
-**The voice is synthetic** (`en-IN-PrabhatNeural`), and the video says so on screen for its whole length ("Narration: synthetic voice"). The captions are the narration, burned in, and carry the detail. The caveats card holds half the words it did in the previous cut; every caveat is in [docs/DETAILS.md](docs/DETAILS.md#honest-limits) under "Honest limits".
+**The voice is synthetic** (`en-IN-PrabhatNeural`), and the video says so on screen for its whole length ("Narration: synthetic voice"). The captions are the narration, burned in, and carry the detail. The caveats card holds no more words than in the previous cut; every caveat is in [docs/DETAILS.md](docs/DETAILS.md#honest-limits) under "Honest limits".
 
 **The numbers are not typed in.** The builder formats every card and every line of narration from `bench/claims.py`, which reads the result files, and `tests/test_numbers_match.py` fails if a number in this file or in `docs/presentation.json` differs from them.
 
@@ -24,9 +24,9 @@ Order: live two-tool clip, one real catch, its replay, Meko portal, the claim in
 | 8 | 99 to 107 | Meko portal, Self-learning, Improve: the same search replayed by Meko, 0.21 to 0.83. | It scored 0.21. With the decision recorded, Meko's replay gave 0.83. |
 | 9 | 107 to 147 | Card drawn at encode time. The claim: a reversal reaches work already under way. Experiment 5, second run, notice delivered by Claude Code's own prompt hook: with a rules file 14 of 15 shipped the old rule after reading (11 of 15 by pattern alone); 0 of 15 with Precedent's recall notice; the hook fired in 15 of 15 sessions. The caption adds one sentence that is not on the card, the second agent family: exploratory replication with Aider on a Gemini model, 8 sessions per arm: the old rule shipped in 7 of 8 with a rules file, 0 of 8 with the recall notice (Experiment 5b; counts only, no test, not pooled). Beside it the baseline with no reversal, against a complete, up-to-date rules file: 0 of 145 in both arms (a tie). The evidence for the claim is named: the live clip, pull request 6, the recall receipt. | The claim, in numbers. 15 agent sessions wrote a plan, then the team reversed the rule. In the second run, with the notice delivered by Claude Code's own prompt hook: with only a rules file, 14 of 15 shipped the old rule. With Precedent's recall notice, 0 of 15. An exploratory replication with Aider on a Gemini model, 8 sessions per arm: the old rule shipped in 7 of 8 with a rules file, 0 of 8 with the recall notice. And with no reversal, against a complete, up-to-date rules file: 0 of 145 in both arms (a tie). |
 | 10 | 148 to 162 | The guided demo page, then a card drawn at encode time: the replay demo (`precedent replay --case backstage`, no key), the live demo (`python -m demo.live`, your own Meko key), the pages, and the repository. | Try it. Replay a recorded review with no key, or run the story live on your own Meko datapack. Precedent. When your team changes a rule, your AI coding agents find out. |
-| 11 | 162 to 175 | The one card of caveats, drawn at encode time, at half the words of the previous cut: Experiment 5 ran on one agent family; what is live and what is replay; the synthetic voice; and where every caveat is kept (docs/DETAILS.md, Honest limits). | Keep in mind. Experiment 5 used one agent family. The opening clip starts mid-run, with one cut. Backstage is a replay. This voice is synthetic. |
+| 11 | 162 to 177 | The one card of caveats, drawn at encode time, with no more words than in the previous cut: the two agent families (Experiment 5 with Claude Code and its own hook; Experiment 5b, exploratory, with Aider on a free Gemini model, where the notice came through a file the tool loads, not a hook); what is live and what is replay; the synthetic voice; and where every caveat is kept (docs/DETAILS.md, Honest limits). | Keep in mind. Two agent families; the Aider run is exploratory, its notice a file, not a hook. The clip starts mid-run, with one cut. Backstage is a replay. This voice is synthetic. |
 
-Total: 2 min 55 s (174.6 s). Meko portal scenes (rows 4 to 8): 38.2 s.
+Total: 2 min 57 s (177.1 s). Meko portal scenes (rows 4 to 8): 38.2 s.
 
 ## The numbers said in the video
 
@@ -41,8 +41,9 @@ Total: 2 min 55 s (174.6 s). Meko portal scenes (rows 4 to 8): 38.2 s.
 
 ## The caveats on the last card
 
-- Experiment 5 ran on one agent family: Claude Code with `claude-haiku-5-5`, 15 sessions per arm. (The repeat with a second family, Experiment 5b, is the small exploratory one named in row 9's caption.)
-- The opening clip is one live take: it starts mid-run and has one cut. The Backstage catch is an offline replay.
+- Two agent families. Experiment 5: Claude Code with `claude-haiku-5-5`, 15 sessions per arm; in its second run the notice was delivered by Claude Code's own prompt hook. Experiment 5b, exploratory: Aider 0.86.2 with `gemini-3.1-flash-lite` on Google's free tier, 8 per arm; counts only, no test, pooled with nothing (its counts are in row 9's caption).
+- In Experiment 5b the notice reached Aider through a file the tool loads (`PRECEDENT.md`, named under `read:` in its configuration and rewritten by a Precedent command that the runner starts), not through a hook.
+- The opening clip is one live take: it starts mid-run (16.9 s into the take) and has one cut (a 20.2 s wait). The Backstage catch is an offline replay.
 - The narration is a synthetic voice.
 
 Every caveat, including the ones this card no longer carries (the second tool's few sessions, both drift passes, the portal captures): [docs/DETAILS.md, "Honest limits"](docs/DETAILS.md#honest-limits).
