@@ -40,7 +40,7 @@ LEFT = "what the same pull request left of that older import; not a new use"
 def _dump(p, case: str, title: str, **extra) -> dict:
     """The ledger rows, events and Meko records of a recorded run, as a fixture."""
     s = p.meko.s
-    events = p.ledger.execute("SELECT * FROM events WHERE kind <> 'recalled' ORDER BY created_at")
+    events = p.ledger.execute("SELECT * FROM events WHERE kind NOT IN ('recalled', 'resolved') ORDER BY created_at")
     return {"case": case, "title": title, **extra,
             "decisions": p.ledger.export_decisions(), "events": events,
             "meko": {"note": "The records the Meko client holds after the same learn and "

@@ -226,6 +226,13 @@ class Precedent:
         ids = [c["id"] for c in chosen]
         notes.extend(self._resolution_notes(resolution))
         self.last_resolution = resolution     # for the hook's and the MCP server's own logs
+        self._log_resolution(resolution, "brief")
+        # what Meko returned, before the ledger join: kept so that a brief that misses a
+        # decision can be diagnosed (the hook saves it when PRECEDENT_RAW_HITS_DIR is set)
+        self.last_hits = {"query": query[:1500], "match_quality": quality, "buckets": buckets,
+                          "ranked": [[d, w] for d, w in ranked], "decision_ids": ids,
+                          "notes": list(notes), "resolution": resolution,
+                          "memory_candidates": len(mems), "memory_echoes": echoes}
         reasoning = ("Meko context_search returned match quality '%s'. Kept %s. %s" % (
             quality, ", ".join(f"{c['id']} ({c['_why']})" for c in chosen) or "no decisions",
             " ".join(notes)))[:1500]
@@ -332,6 +339,44 @@ class Precedent:
         return [f"supersession {x['old']} -> {x['new']} read from "
                 + ("Meko" if x["path"] == "meko" else "the Postgres index (fallback)")
                 + f": {x['source']}" for x in resolution]
+
+    def _log_resolution(self, resolution: list[dict], via: str) -> None:
+        """One ledger event per superseded hit a brief or review met, saying which path gave
+        the successor: the record in Meko or the index's column (the fallback). This is what
+        ``stats`` counts and ``explain`` prints. Append-only; never breaks the caller."""
+        for x in resolution:
+            try:
+                self.ledger.event("resolved", x["old"], self.agent_id, json.dumps({
+                    "new": x["new"], "path": x["path"], "source": x["source"], "via": via}))
+            except Exception:
+                pass
+
+    def resolution_counts(self, decision_id: str | None = None) -> dict:
+        """How superseded hits were resolved, counted from the ledger's ``resolved`` events:
+        ``meko`` (the supersession record stored in Meko named the successor) against
+        ``postgres`` (the index's ``superseded_by`` column, used only when Meko returned no
+        record). ``links`` has one row per old -> new pair with both counts and the last
+        source. With ``decision_id``: only links that start or end at that decision."""
+        rows = self.ledger.execute(
+            "SELECT ref, detail, created_at FROM events WHERE kind = 'resolved'"
+            " ORDER BY created_at")
+        links: dict[tuple[str, str], dict] = {}
+        for r in rows:
+            try:
+                d = json.loads(r["detail"] or "")
+            except ValueError:
+                continue
+            if decision_id and decision_id not in (r["ref"], d.get("new")):
+                continue
+            row = links.setdefault((r["ref"], d.get("new")), {
+                "old": r["ref"], "new": d.get("new"), "meko": 0, "postgres": 0})
+            path = "meko" if d.get("path") == "meko" else "postgres"
+            row[path] += 1
+            row.update(last_path=path, last_source=d.get("source") or "",
+                       last_via=d.get("via") or "", last_when=str(r["created_at"])[:16])
+        out = sorted(links.values(), key=lambda x: (x["old"], x["new"] or ""))
+        return {"meko": sum(x["meko"] for x in out), "postgres": sum(x["postgres"] for x in out),
+                "links": out}
 
     def supersessions(self, search: bool = True) -> list[dict]:
         """The supersession chain as read from Meko (not from the ledger).
@@ -577,6 +622,7 @@ class Precedent:
                 "snippet": f.snippet, "surfaced_by": row["surfaced_by"]})
         verdict = "block" if rows else "pass"
         report = self._render_report(change_ref, author_agent, verdict, rows, surfaced, files)
+        self._log_resolution(resolution, "review")
         if resolution:
             report += "\n## Superseded decisions met by this review\n\n" + "\n".join(
                 f"- {x['old']} -> {x['new']}: read from "
@@ -789,7 +835,7 @@ class Precedent:
 
     # ----------------------------------------------------------- write back
     def write_back(self, old_id: str, retire: bool | None = None,
-                   verify: int | None = None) -> dict:
+                   verify: int | None = None, records_only: bool = False) -> dict:
         """Teach Meko that a decision was reversed, so its own search says so.
 
         The ledger already knows; this changes what Meko returns without it:
@@ -813,6 +859,9 @@ class Precedent:
           rule, the reason, who reversed it and when. The memory is ADDED, never an edit;
         - ``record_promote``: when the old decision was in collective memory, that added
           record memory is promoted to collective memory too.
+
+        ``records_only`` (used by ``backfill_supersessions``): only the three record steps
+        run, for a reversal made before the record existed; the others are reported skipped.
 
         Every step is guarded and reported; nothing here can undo the supersession.
         """
@@ -879,9 +928,12 @@ class Precedent:
             return {"memory_id": find_key(res, "id")}
 
         steps: dict[str, dict] = {}
-        steps["memory_update"] = attempt(update_memory)
-        steps["document"] = attempt(upload_record)
-        if retire:
+        only = {"skipped": "records only: the supersession record is all that is written"}
+        steps["memory_update"] = dict(only) if records_only else attempt(update_memory)
+        steps["document"] = dict(only) if records_only else attempt(upload_record)
+        if records_only:
+            steps["retire"] = dict(only)
+        elif retire:
             steps["retire"] = attempt(lambda: self._retire_documents(old, cid))
         else:
             steps["retire"] = {"skipped": "the old documents are kept; retire=True (or "
@@ -889,13 +941,17 @@ class Precedent:
         before = [json.loads(e["detail"]) for e in led.execute(
             "SELECT detail FROM events WHERE kind = 'written_back' AND ref = ? ORDER BY created_at",
             (old_id,)) if (e["detail"] or "").startswith("{")]
-        if steps["memory_update"]["ok"]:
+        if records_only:
+            steps["memory_add"] = dict(only)
+        elif steps["memory_update"]["ok"]:
             steps["memory_add"] = {"skipped": "the old memory itself now states the reversal"}
         elif any(b.get("memory_add") for b in before):
             steps["memory_add"] = {"skipped": "an earlier write-back already added the memory"}
         else:
             steps["memory_add"] = attempt(add_memory)
-        if verify:
+        if records_only:
+            steps["verify"] = dict(only)
+        elif verify:
             steps["verify"] = attempt(lambda: self._verify_searches(old, new, int(verify), cid))
         else:
             steps["verify"] = {"skipped": "each replay is a metered context search; verify=N (or "
@@ -956,6 +1012,38 @@ class Precedent:
             "new": new["id"], **{k: v.get("ok") for k, v in steps.items()},
             "record_memory_id": steps["record_memory"].get("memory_id")}))
         return {"old": old_id, "new": new["id"], "steps": steps, "conversation_id": cid}
+
+    def backfill_supersessions(self, dry_run: bool = True) -> dict:
+        """Write the Meko supersession record for reversals made before the record existed.
+
+        A reversal made before ``write_back`` wrote the record has none in Meko, so ``brief``
+        and ``review`` resolve it from the Postgres index. This lists every superseded
+        decision whose ledger events show no record written and, unless ``dry_run``, writes
+        the record for each (document, memory, promotion when the old decision was
+        collective). The plan is read from the ledger alone: a dry run makes no Meko call.
+        It trusts the ledger's events; a record written by other means is not seen.
+        """
+        led = self.ledger
+        done = set()
+        for e in led.execute("SELECT ref, detail FROM events WHERE kind = 'written_back'"):
+            if (e["detail"] or "").startswith("{") and json.loads(e["detail"]).get("record_memory"):
+                done.add(e["ref"])
+        plan = []
+        for d in led.execute("SELECT id FROM decisions WHERE status = 'superseded' ORDER BY id"):
+            old = led.decision(d["id"])
+            if old["id"] in done or not led.decision(old.get("superseded_by") or ""):
+                continue
+            plan.append({"old": old["id"], "new": old["superseded_by"],
+                         "collective": bool(old.get("collective"))})
+        promotes = sum(1 for x in plan if x["collective"])
+        out = {"dry_run": dry_run, "missing": plan, "already_recorded": sorted(done),
+               "meko_calls": {"conversation_create": len(plan),
+                              "knowledgebase_upload_document": len(plan),
+                              "memory_add": len(plan), "memory_promote": promotes,
+                              "total": 3 * len(plan) + promotes, "conversation_turns": 0}}
+        if not dry_run:
+            out["written"] = [self.write_back(x["old"], records_only=True) for x in plan]
+        return out
 
     @staticmethod
     def _supersession_statement(old: dict, new: dict, who: str, when: str) -> str:
@@ -1590,7 +1678,8 @@ class Precedent:
             "law_today": current["id"] if current else None,
             "checks": {"ban": d["ban"], "require": d["require"], "trigger": d.get("trigger")},
             "history": [{"when": e["created_at"][:16], "event": e["kind"], "by": e["agent"]}
-                        for e in events if e["kind"] != "trace"],
+                        for e in events if e["kind"] not in ("trace", "resolved")],
+            "resolution": self.resolution_counts(decision_id)["links"],
             "broken_by": broken,
             "recent_findings": [{"change": f["change_ref"], "where": f"{f['file']}:{f['line']}",
                                  "code": f["snippet"], "review_trace": link(f["conversation_id"]),
@@ -1627,6 +1716,14 @@ class Precedent:
         if x["history"]:
             lines.append("History      " + "  ->  ".join(
                 f"{h['event']} by {h['by']} ({h['when'][5:]})" for h in x["history"]))
+        for r in x.get("resolution") or []:
+            lines.append(
+                f"Resolved     {r['old']} -> {r['new']}: {r['meko']} time(s) from the supersession "
+                f"record in Meko, {r['postgres']} from the Postgres index (fallback); last in a "
+                f"{r['last_via']}: {r['last_source']}")
+        if not x.get("resolution") and (x["superseded_by"] or x["replaces"]):
+            lines.append("Resolved     no brief or review has met this reversal since the path "
+                         "was recorded")
         lines.append("")
         if x["broken_by"]:
             lines.append("Broken by    " + "; ".join(
@@ -1654,5 +1751,6 @@ class Precedent:
                 "tokens": self.ledger.token_summary(),
                 "repeat_mistakes": [r for r in self.ledger.repeat_mistakes() if r["findings"]],
                 "agents": self.ledger.agent_scorecard(),
+                "supersessions_resolved": self.resolution_counts(),
                 "events": self.ledger.execute(
                     "SELECT kind, COUNT(*) AS n FROM events GROUP BY kind ORDER BY kind")}

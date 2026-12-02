@@ -203,3 +203,179 @@ def test_cli_supersessions(tmp_path, monkeypatch, capsys):
     assert cli.main(["--offline", "supersessions"]) == 0
     out = capsys.readouterr().out
     assert "read from Meko" in out and "K01 -> " in out and "index agrees" in out
+
+
+def test_a_reversal_made_before_the_record_existed_falls_back_and_a_backfill_repairs_it(
+        monkeypatch):
+    """Experiment 7: the fifteen reversals of the shared datapack were made on 30 November,
+    before a reversal wrote the record, so every supersession was resolved from the Postgres
+    index. The backfill is a dry run unless asked, plans from the ledger alone and writes
+    only the record."""
+    monkeypatch.setenv("PRECEDENT_WRITE_BACK", "0")        # a reversal as the old code made it
+    p = _p(promote=True)
+    _reverse(p)
+    monkeypatch.delenv("PRECEDENT_WRITE_BACK")
+    assert not any(MARK in m["memory"] for m in p.meko.s["memories"].values())
+    trace: list[dict] = []
+    assert p._resolve_hit("K01", None, None, trace)["id"] == "K02"
+    assert trace[0]["path"] == "postgres"                  # the lookup ran and found nothing
+    assert p.meko.s["calls"].count("knowledgebase_search") >= 1
+    p._chain.clear()
+
+    calls = len(p.meko.s["calls"])
+    plan = p.backfill_supersessions()
+    assert len(p.meko.s["calls"]) == calls                 # a dry run makes no Meko call
+    assert plan["dry_run"] and plan["missing"] == [{"old": "K01", "new": "K02",
+                                                    "collective": True}]
+    assert plan["meko_calls"] == {"conversation_create": 1, "knowledgebase_upload_document": 1,
+                                  "memory_add": 1, "memory_promote": 1, "total": 4,
+                                  "conversation_turns": 0}
+    assert "written" not in plan
+
+    before = list(p.meko.s["calls"])
+    done = p.backfill_supersessions(dry_run=False)
+    made = p.meko.s["calls"][len(before):]
+    assert "conversation_add_message" not in made and "memory_update" not in made
+    steps = done["written"][0]["steps"]
+    assert steps["record_document"]["ok"] and steps["record_memory"]["ok"]
+    assert steps["record_promote"]["ok"] and "skipped" in steps["memory_update"]
+    trace = []
+    assert p._resolve_hit("K01", None, None, trace)["id"] == "K02"
+    assert trace[0]["path"] == "meko"
+    again = p.backfill_supersessions()
+    assert again["missing"] == [] and again["already_recorded"] == ["K01"]
+
+
+def test_cli_backfill_supersessions_is_a_dry_run_unless_asked(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("PRECEDENT_WRITE_BACK", "0")
+    assert cli.main(["--offline", "learn", "--id", "K01", "--active", "--title",
+                     "API keys are stored as SHA-256 hashes", "--rule", OLD_RULE]) == 0
+    assert cli.main(["--offline", "supersede", "K01", "--title", "API keys are stored with scrypt",
+                     "--rule", NEW_RULE]) == 0
+    monkeypatch.delenv("PRECEDENT_WRITE_BACK")
+    capsys.readouterr()
+    assert cli.main(["--offline", "backfill-supersessions"]) == 0
+    out = capsys.readouterr().out
+    assert "1 reversal(s) with no supersession record" in out and "Dry run" in out
+    assert cli.main(["--offline", "supersessions"]) == 0
+    assert "no supersession record" in capsys.readouterr().out
+    assert cli.main(["--offline", "backfill-supersessions", "--write"]) == 0
+    assert "Wrote 1 record(s)." in capsys.readouterr().out
+    assert cli.main(["--offline", "backfill-supersessions"]) == 0
+    assert "0 reversal(s)" in capsys.readouterr().out
+
+
+# ----------------------------------------------- which path resolved it, made checkable
+KEYS_OLD = {"ledgerline/keys.py": ""}
+KEYS_NEW = {"ledgerline/keys.py": "import hashlib\n\n\ndef hash_api_key(key):\n"
+                                  "    return hashlib.sha256(key.encode()).hexdigest()\n"}
+
+
+def test_with_the_record_in_meko_brief_and_review_never_use_the_postgres_fallback():
+    """Fails if the fallback is used while Meko holds the record. First as the store is after
+    ``supersede``; then with the index's ``superseded_by`` blanked for the pair, where the
+    fallback could not name the successor at all."""
+    p = _p()
+    _reverse(p)
+    for blanked in (False, True):
+        if blanked:
+            p.ledger.execute("UPDATE decisions SET superseded_by = NULL WHERE id = 'K01'")
+            assert p.ledger.decision("K01")["superseded_by"] is None
+        b = p.as_agent("opencode:x").brief(TASK)                 # a fresh instance: no cache
+        assert "K02" in b.decision_ids and "K01" not in b.decision_ids
+        assert [(x["old"], x["new"], x["path"]) for x in b.resolution] == [("K01", "K02", "meko")]
+        assert not any("fallback" in n for n in b.notes)
+        r = p.as_agent("reviewer").review(KEYS_OLD, KEYS_NEW, f"pr-{blanked}",
+                                          author_agent="opencode:x")
+        assert [(x["old"], x["new"], x["path"]) for x in r.resolution] == [("K01", "K02", "meko")]
+        assert "read from the supersession record in Meko" in r.report
+        assert "fallback" not in r.report
+    counts = p.resolution_counts()
+    assert counts["meko"] == 4 and counts["postgres"] == 0
+    assert p.stats()["supersessions_resolved"]["postgres"] == 0
+    x = p.explain("K01")
+    assert x["resolution"][0]["meko"] == 4 and x["resolution"][0]["postgres"] == 0
+    line = next(ln for ln in p.render_explain(x).splitlines() if ln.startswith("Resolved"))
+    assert "K01 -> K02: 4 time(s) from the supersession record in Meko, 0 from the Postgres" in line
+    assert not any(h["event"] == "resolved" for h in x["history"])
+
+
+def test_without_the_record_the_fallback_is_used_and_reported_as_the_fallback():
+    p = _p()
+    _reverse(p)
+    _wipe_records(p)
+    b = p.as_agent("opencode:x").brief(TASK)
+    assert "K02" in b.decision_ids
+    assert [(x["old"], x["new"], x["path"]) for x in b.resolution] == [("K01", "K02", "postgres")]
+    assert any("read from the Postgres index (fallback)" in n for n in b.notes)
+    turn = p.meko.s["conversations"][b.conversation_id]["messages"][-1]
+    assert "Postgres index (fallback)" in turn["reasoning"]           # the Meko trace says so
+    r = p.as_agent("reviewer").review(KEYS_OLD, KEYS_NEW, "pr-9", author_agent="opencode:x")
+    assert "K01 -> K02: read from the Postgres index (fallback)" in r.report
+    counts = p.stats()["supersessions_resolved"]
+    assert counts["meko"] == 0 and counts["postgres"] == 2
+    assert counts["links"][0]["last_path"] == "postgres"
+    line = next(ln for ln in p.render_explain(p.explain("K02")).splitlines()
+                if ln.startswith("Resolved"))
+    assert "0 time(s) from the supersession record in Meko, 2 from the Postgres index" in line
+    # with the column blank as well, nothing names the successor: the old decision is dropped
+    p.ledger.execute("UPDATE decisions SET superseded_by = NULL WHERE id = 'K01'")
+    assert p.as_agent("opencode:y")._resolve_hit("K01", None, None, [])["id"] == "K01"
+
+
+def test_a_backfill_writes_what_supersede_writes_and_uses_no_conversation_turn(monkeypatch):
+    """Call types are counted on the stand-in: per pair one conversation, one document, one
+    added memory and one promotion (collective pairs only); never a saved turn. The document
+    and the memory are the ones ``supersede`` writes."""
+    import collections
+    import re
+
+    def record(p):
+        mem = [m["memory"] for m in list(p.meko.s["memories"].values())
+               + list(p.meko.s["promoted"].values()) if MARK in m["memory"]]
+        doc = sorted(c["chunk_text"] for c in p.meko.s["chunks"]
+                     if "supersession-record-k01" in c["key"])
+        when = re.compile(r"\d{4}-\d\d-\d\d \d\d:\d\d UTC")
+        return sorted(set(when.sub("WHEN", m) for m in mem)), [when.sub("WHEN", d) for d in doc]
+
+    a = _p(promote=True)
+    _reverse(a)                                             # as supersede writes it today
+    monkeypatch.setenv("PRECEDENT_WRITE_BACK", "0")
+    b = _p(promote=True)
+    _reverse(b)                                             # as the old code left it
+    monkeypatch.delenv("PRECEDENT_WRITE_BACK")
+    assert record(b) == ([], [])
+    mark = len(b.meko.s["calls"])
+    b.as_agent("maintainer").backfill_supersessions(dry_run=False)
+    made = collections.Counter(b.meko.s["calls"][mark:])
+    assert made == {"conversation_create": 1, "knowledgebase_upload_document": 1,
+                    "memory_add": 1, "memory_promote": 1}
+    assert record(b) == record(a) and record(a)[0] and record(a)[1]
+    mark = len(b.meko.s["calls"])
+    again = b.as_agent("maintainer").backfill_supersessions(dry_run=False)
+    assert again["written"] == [] and len(b.meko.s["calls"]) == mark      # idempotent
+
+
+def test_cli_prints_the_path_in_brief_explain_and_stats(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["--offline", "learn", "--id", "K01", "--active", "--title",
+                     "API keys are stored as SHA-256 hashes", "--rule", OLD_RULE,
+                     "--when", "code stores a merchant API key"]) == 0
+    assert cli.main(["--offline", "supersede", "K01", "--title", "API keys are stored with scrypt",
+                     "--rule", NEW_RULE]) == 0
+    capsys.readouterr()
+    assert cli.main(["--offline", "stats"]) == 0
+    assert "superseded hits resolved: 0 from the supersession record in Meko, 0 from the ledger " \
+           "fallback" in capsys.readouterr().out
+    assert cli.main(["--offline", "explain", "K01"]) == 0
+    assert "Resolved     no brief or review has met this reversal" in capsys.readouterr().out
+    assert cli.main(["--offline", "brief", TASK]) == 0
+    out = capsys.readouterr().out
+    assert "<!-- precedent: K01 -> " in out and "resolved from the supersession record in Meko" in out
+    assert cli.main(["--offline", "stats"]) == 0
+    assert "superseded hits resolved: 1 from the supersession record in Meko, 0 from the ledger " \
+           "fallback" in capsys.readouterr().out
+    assert cli.main(["--offline", "explain", "K01"]) == 0
+    assert "1 time(s) from the supersession record in Meko, 0 from the Postgres index" in \
+        capsys.readouterr().out

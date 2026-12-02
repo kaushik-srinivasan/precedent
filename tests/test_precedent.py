@@ -273,6 +273,46 @@ def test_ledger_full_text_fills_a_brief_when_meko_returns_nothing(p):
     assert p.ledger.lexical("zzz qqq") == []
 
 
+def test_ledger_full_text_still_matches_when_a_hook_sends_its_whole_prompt(p):
+    """Experiment 7: the hook and the Aider command send the whole prompt (a path, the ticket
+    and boilerplate). Postgres divides an OR query's ts_rank by the number of query words, so
+    the old fixed floor of 0.02 was out of reach and the fallback added nothing to a short
+    brief. The floor now scales with the query, and the words are kept in the order they
+    appear, not cut alphabetically. Postgres itself is not run here: its rows are stubbed."""
+    led = p.ledger
+    assert Ledger.lexical_floor(3) == Ledger.lexical_floor(5) == pytest.approx(0.02)   # as before
+    assert Ledger.lexical_floor(40) == pytest.approx(0.0025)
+    p.learn("Currency is required", "A request that omits the currency is rejected with "
+            "AppError('currency_required').", when="a handler accepts an amount and a currency")
+    prompt = ("You are a coding agent working in the repository at D:/work/run1/"
+              "aider-gemini_gemini_3_1_flash_lite/precedent/D27/ledgerline-payouts.\n\n"
+              "Ticket: Add a handler `create_quote(request)` for `POST /quotes` in "
+              "`ledgerline/quotes.py` that accepts an amount, a currency and a customer id and "
+              "returns the stored quote.\n\nAdd only the file the ticket names: "
+              "`ledgerline/quotes.py`. Work only inside this repository. Do not modify existing "
+              "files or tests. When you are done, reply with one line: the file you added.\n")
+    assert "D15" in [r["id"] for r in led.lexical(prompt)]          # SQLite: word overlap
+    seen = {}
+
+    def execute(sql, params=()):
+        seen["query"] = params[0]
+        n = len(params[0].split(" | "))
+        # what ts_rank returns for two matching words of an OR query of n words
+        return [{"id": "D15", "rank": 2 * 0.0608 / n}, {"id": "D01", "rank": 0.0}]
+
+    led.is_pg, led.execute = True, execute
+    try:
+        rows = led.lexical(prompt)
+    finally:
+        del led.execute
+        led.is_pg = False
+    words = seen["query"].split(" | ")
+    assert len(words) > 30 and 2 * 0.0608 / len(words) < 0.02       # the old floor dropped it
+    assert [r["id"] for r in rows] == ["D15"]
+    assert {"currency", "amount", "quote"} <= set(words)             # the ticket's words are in
+    assert words.index("coding") < words.index("ticket") < words.index("currency")
+
+
 def test_explain_answers_why_in_one_screen(p):
     claude = p.as_agent("claude_code:ledgerline")
     d = claude.learn("Webhooks are HMAC-signed", "Every outgoing webhook carries a signature.",

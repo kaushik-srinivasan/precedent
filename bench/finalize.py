@@ -18,26 +18,42 @@ from precedent.cli import build
 from .report import ARM_NAME, ARM_ORDER, load, markdown, summarise
 
 ROOT = Path(__file__).resolve().parent.parent
-# The README's first screen opens on the two things a synced rules file does not do and that are already evidenced
-# (an open pull request that turned red with no new commit; a block across two vendors' tools), then the one number,
-# then one line that links the limits (Experiment 6: what a simple hook also does).
-README_BLOCK = """**Two things a synced rules file does not do.**
-
-1. **A green pull request turned red with no new commit.** [PR #6]({{PR6_URL}}): the same commit went from green to red after the rule changed on main ([red status run]({{PR6_RUN}}) · [checks]({{PR6_CHECKS}}) · [evidence](bench/results/pr6-evidence.json)). Red check runs: [PR #7]({{PR7_CHECKS}}) ([evidence](bench/results/pr7-evidence.json)).
-2. **A block across two vendors' tools.** Aider and Claude Code on one Meko memory: Claude Code records a reversal, and the file Aider wrote, untouched, is blocked ([live recording, its transcript](demo/transcripts/two_tools_live.json) · [Experiment 5b](docs/DETAILS.md#the-other-numbers), exploratory).
-
-**The one number.** {{HOOK}} {{PLAIN_RESULT}} ({{PLAIN_SOURCE_SHORT}}: [method](docs/METRICS.md) · [every other number and every caveat](docs/DETAILS.md#the-other-numbers).)
-
-[Limits: what a simple hook also does](docs/DETAILS.md#limits-what-a-simple-hook-also-does): for an agent already mid-task, {{CONTROL}} (Experiment 6, our own control).
+# The README's first screen (cc15a, after the comparison with the best-scoring pack): one claim sentence with its
+# proofs inline, then this block: the cross-repository result for BOTH tools as measured (Experiment 7). The picture
+# follows, then README_MORE: the per-criterion table, whose rows carry the evidence on record (pull request #6, the
+# block across two vendors' tools, the open-source catch), and ONE line of limits that links docs/DETAILS.md.
+README_BLOCK = """**Across repositories** (Experiment 7, pre-registered). {{E7_BOTH_SHORT}} ([method](docs/METRICS.md) · [other numbers](docs/DETAILS.md#the-other-numbers))
 """
 
-# Until cc13 the pull requests stood in a block of their own under the picture; they now open the first block.
-README_MORE = ""
+README_MORE = """| Judging criterion | Where to look |
+|---|---|
+| Use of Meko (30%) | [One datapack for every agent](docs/MEKO_USAGE.md): knowledge base, memory, collective memory, traced conversations, artifacts, self-learning ({{SL_LOW}} to {{SL_HIGH}} on a replayed search), the ledger in its Postgres ([diagram](docs/meko-brain.svg)) |
+| Impact and usefulness (25%) | [PR #6]({{PR6_URL}}) went from green to red with no new commit ([red status run]({{PR6_RUN}}) · [checks]({{PR6_CHECKS}}) · [evidence](bench/results/pr6-evidence.json); red check runs: [PR #7]({{PR7_CHECKS}})). A real merged change, [Backstage #{{OSS_PULL}}]({{OSS_URL}}), is {{OSS_VERDICT}} ([replay, no key](https://kaushik-srinivasan.github.io/precedent/replay.html)) |
+| Technical execution (20%) | Aider and Claude Code on one Meko memory: the file Aider wrote, untouched, is blocked by Claude Code's reversal ([transcript](demo/transcripts/two_tools_live.json) · [Experiment 5b](docs/DETAILS.md#the-other-numbers), exploratory); offline tests, [registered experiments](docs/PREREG.md) |
+| Innovation (15%) | A [decision ledger](docs/ARCHITECTURE.md) beside vector memory: what replaced what, recalls, [who was told](docs/DETAILS.md#what-the-data-shows-precedent-on-meko-adds) |
+| Presentation (10%) | [Replay, no key](https://kaushik-srinivasan.github.io/precedent/replay.html) · [guided demo](https://kaushik-srinivasan.github.io/precedent/) · [trace page](https://kaushik-srinivasan.github.io/precedent/trace.html) · [video script](VIDEO_SCRIPT.md) |
+
+**Limits:** {{LIMITS_LINE}}. [Honest limits](docs/DETAILS.md#honest-limits).
+"""
+
+# DETAILS.md opens the way the README does: the claim, the cross-repository result for both tools as measured, what
+# is on record, the parts of Meko by name, and where every limit is.
+DETAILS_LEAD = """**{{LEAD_CLAIM}}** Old rules stop reaching your agents, and code written to an old rule is stopped in
+review, with the reason.
+
+**Measured across repositories** (Experiment 7, pre-registered; [METRICS.md](METRICS.md)). {{E7_BOTH}}
+
+**On record, below:** a block across two vendors' tools, and [pull request #6]({{PR6_URL}}), which turned red with no new
+commit. **On Meko:** one datapack serves every agent, through its knowledge base, memory, collective memory, traced
+conversations, artifacts, self-learning ({{SL_LOW}} to {{SL_HIGH}} on a replayed search) and the ledger in its Postgres
+([how each part is used](#how-precedent-uses-each-part-of-meko)). **Limits:** every one is under
+[Honest limits](#honest-limits), with our own control (Experiment 6) and the second tool's result in full.
+"""
 
 # What the README's first screen carried until cc12 and no longer does: every other number, with its label.
 DETAILS_OTHER = """## The other numbers
 
-The README's first screen carries two things on record, one number and the control. These are the others, each with its label.
+The README's first screen carries the cross-repository result for both tools and the evidence on record. These are the numbers, each with its label.
 
 - **The drift result, both passes.** {{PLAIN_RESULT}} ({{PLAIN_SOURCE}}.)
 - **Experiment 6, the skeptic's control, both counts.** {{CONTROL_C}} (control: {{K_PAT}} of {{K_N}} by pattern, {{K_READ}} of {{K_N}} once read; Wilson interval {{K_LO}}% to {{K_HI}}%; the hook printed the synced file at step 2 in {{K_HOOK}} of {{K_N}} sessions). Fisher exact against the recorded arms of Experiment 5, which ran a day earlier: p = {{K_P_FILE_PAT}} by pattern and {{K_P_FILE_READ}} after reading against the rules file nobody synced; p = {{K_P_REC}} against Precedent's recall.
@@ -624,7 +640,9 @@ def main(argv: list[str] | None = None) -> int:
         K_NEIP=claims.N['k_neip'], K_COST=claims.N['k_cost'], K_CLI=claims.N['k_cli'], PLAIN_5B=claims.plain_5b(), PR6=claims.pr6_sentence(), PR6_C=claims.pr6_sentence(capital=True),
         PR6_URL=claims.N["pr6"]["url"], PR6_RUN=claims.N["pr6"]["run"], PR6_CHECKS=claims.N["pr6"]["checks"],
         PR6_DAY=claims.N["pr6"]["day"], PR6_SHA=claims.N["pr6"]["sha"][:10], PR6_MAIN_SHA=claims.N["pr6"]["main_sha"][:10],
-        PR7=claims.pr7_sentence(), PR7_URL=claims.N["pr7"]["url"], PR7_CHECKS=claims.N["pr7"]["checks"])
+        PR7=claims.pr7_sentence(), PR7_URL=claims.N["pr7"]["url"], PR7_CHECKS=claims.N["pr7"]["checks"],
+        E7_BOTH=claims.e7_both_tools(), E7_BOTH_SHORT=claims.e7_both_tools(rerun=False), LIMITS_LINE=claims.LIMITS_LINE, LEAD_CLAIM=claims.LEAD_CLAIM,
+        SL_LOW=claims.N["sl_low"], SL_HIGH=claims.N["sl_high"])
     b = claims.N                      # Experiment 5b, the exploratory replication: read from the reading file by bench/claims.py
     values.update(
         E5B=claims.e5b_sentence(), E5B_C=claims.e5b_sentence(capital=True),
@@ -668,6 +686,9 @@ def main(argv: list[str] | None = None) -> int:
             a, b = dt.index("<!-- measured:start -->"), dt.index("<!-- measured:end -->")
             targets[details] = dt[:a] + "<!-- measured:start -->\n" + DETAILS_BLOCK + dt[b:]
         dt = targets.get(details, dt)
+        if "<!-- lead:start -->" in dt:       # the opening: the same lead as the README's first screen
+            a, b = dt.index("<!-- lead:start -->"), dt.index("<!-- lead:end -->")
+            targets[details] = dt = dt[:a] + "<!-- lead:start -->\n" + DETAILS_LEAD + dt[b:]
         if "<!-- other:start -->" in dt:      # the numbers that left the README's first screen
             a, b = dt.index("<!-- other:start -->"), dt.index("<!-- other:end -->")
             targets[details] = dt[:a] + "<!-- other:start -->\n" + DETAILS_OTHER + dt[b:]

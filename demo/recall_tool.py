@@ -297,7 +297,8 @@ def in_process_refresher(p):
             return {"ok": False, "error": str(e)[:300]}
         hook.log_line(str(root / "hook.log.jsonl"), {
             "event": "file", "agent": agent_id, "notice_only": notice_only, **hook.describe(out),
-            "supersession_paths": getattr(q, "last_resolution", [])})
+            "supersession_paths": getattr(q, "last_resolution", []),
+            "raw_hits": hook.save_raw_hits(q, agent_id)})
         return {"ok": True, "error": ""}
     return refresher
 

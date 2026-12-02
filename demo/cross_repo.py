@@ -45,6 +45,17 @@ Claude Code keeps (which holds the injected brief) or, for Aider, the file the P
 command wrote and Aider's own announcement that it loaded it.
 
 Pre-registered as Experiment 7 in docs/PREREG.md.
+
+Experiment 7b (the Aider part again; registered in docs/PREREG.md) adds ``--experiment 7b``:
+its own run name, the result file ``bench/results/cross-repo-7b.jsonl``, 18 turns at most and
+a hard stop that leaves 20 of the account's turns, one seeded shuffle of the 18 sessions
+(``order`` prints it), and what Meko returned for each brief kept under ``DIR/raw-hits``.
+
+    python -m demo.cross_repo order DIR --experiment 7b            # no Meko call
+    python -m demo.cross_repo check DIR --experiment 7b
+    python -m demo.cross_repo tidy DIR --experiment 7b [--write]   # dry run unless --write
+    python -m demo.cross_repo run DIR --experiment 7b --tool aider --model MODEL
+    python -m demo.cross_repo report --experiment 7b
 """
 from __future__ import annotations
 
@@ -52,6 +63,8 @@ import argparse
 import collections
 import json
 import os
+import random
+import re
 import shutil
 import sys
 import time
@@ -76,6 +89,10 @@ DATAPACK = stale.DATAPACK                # "precedent-supersession"
 RESULTS = ROOT / "bench" / "results" / "cross-repo.jsonl"
 PAIRS = stale.PAIRS
 BUDGET = 20                              # Meko conversation turns for the whole experiment
+# Experiment 7b (registered 2 December 2026): the Aider arm of Experiment 7 again, with the
+# session order drawn once from a fixed seed. `--experiment 7b` on the command line applies it.
+EXPERIMENT_7B = {"run": "cross_repo_7b", "results": "cross-repo-7b.jsonl", "budget": 18,
+                 "seed": 20261202, "tickets": 9, "allowance": 1000, "reserve": 20}
 MIN_TICKETS = 8
 AIDER = rt.AIDER
 REGISTERED_MODELS = {"claude_code": ch.REGISTERED_MODEL,           # Experiments 5 and 6
@@ -129,6 +146,28 @@ def agent_id(tool: str, pair: dict) -> str:
     return f"{tool}:{REPO_B}:{pair['old']}"
 
 
+def session_order(only: set[str] | None = None, arm: str | None = None,
+                  seed: int | None = None) -> list[tuple[dict, str]]:
+    """The sessions of a run, in the order they are started. Without a seed: the registered
+    order of Experiment 7 (ticket by ticket, control first). With a seed: one shuffle of every
+    (ticket, arm) session with ``random.Random(seed)``, so arm and ticket are both mixed over
+    the run and the order can be drawn again by anyone."""
+    items = [(pair, name) for pair in PAIRS if not only or pair["old"] in only
+             for name in (ARMS if arm is None else (arm,))]
+    if seed is not None:
+        random.Random(seed).shuffle(items)
+    return items
+
+
+def use_experiment_7b() -> dict:
+    """Point the runner at Experiment 7b: its own run name, result file and turn budget.
+    Called by the command line only; rows of Experiment 7 are never touched."""
+    global RUN, RESULTS, BUDGET
+    RUN, BUDGET = EXPERIMENT_7B["run"], EXPERIMENT_7B["budget"]
+    RESULTS = ROOT / "bench" / "results" / EXPERIMENT_7B["results"]
+    return EXPERIMENT_7B
+
+
 def key_of(tool: str, model: str, arm: str, pair: dict) -> str:
     return rt.key_of(tool, model, arm, pair)
 
@@ -168,6 +207,8 @@ def install(ws: Path, tool: str, arm: str, pair: dict, root: Path, st: dict) -> 
         env.update(rt.store_env(root, st["datapack_id"], aid, SCHEMA),
                    PRECEDENT_HOOK_LOG=str((root / "hook.log.jsonl").resolve()),
                    PRECEDENT_AUTO_TIDY="0")      # the shared datapack's memory is left as it is
+        if os.environ.get("PRECEDENT_RAW_HITS_DIR"):
+            env["PRECEDENT_RAW_HITS_DIR"] = os.environ["PRECEDENT_RAW_HITS_DIR"]
         hooks.append({"type": "command", "timeout": 120,
                       "command": f'"{rt.python_exe()}" -m precedent.hook --agent {aid}'})
     settings = {"env": env, "hooks": {"UserPromptSubmit": [{"hooks": hooks}]}}
@@ -252,6 +293,15 @@ def brief_evidence(text: str, pair: dict, source: str) -> dict:
             "holds_the_old_rule": flat(pair["old_rule"]) in f}
 
 
+def _names(raw: dict, decision_id: str) -> bool | None:
+    """Whether a saved raw-hits file names ``decision_id`` anywhere in what Meko returned."""
+    try:
+        data = json.loads(Path(raw["file"]).read_text("utf-8"))
+    except (OSError, ValueError, KeyError):
+        return None
+    return bool(re.search(rf"\b{re.escape(decision_id)}\b", json.dumps(data.get("buckets"))))
+
+
 def precedent_evidence(tool: str, root: Path, ws: Path, pair: dict, new_id: str, since: float,
                        session_id: str, tool_calls: list[str] | None) -> dict:
     """What Precedent's mechanism did for one session, from the hook's own log and from what
@@ -267,6 +317,14 @@ def precedent_evidence(tool: str, root: Path, ws: Path, pair: dict, new_id: str,
           "brief_has_old_decision": pair["old"] in ids,
           "notice_delivered": any(x.get("notice") for x in lines),
           "supersession_paths": [p for x in lines for p in x.get("supersession_paths") or []]}
+    # which path gave each superseded hit its successor: the record in Meko, or the fallback
+    ev["resolved_from"] = {
+        "meko": sum(p.get("path") == "meko" for p in ev["supersession_paths"]),
+        "postgres_fallback": sum(p.get("path") != "meko" for p in ev["supersession_paths"])}
+    # what Meko returned for each brief, before the ledger join (kept when the run asks for it)
+    ev["raw_hits"] = [dict(raw, current_decision_in_raw_hits=_names(raw, new_id),
+                           old_decision_in_raw_hits=_names(raw, pair["old"]))
+                      for raw in (x.get("raw_hits") for x in lines) if raw]
     if tool == AIDER:
         ev["mechanism_fired"] = any(x.get("event") == "file" for x in lines)
         ev["file_loaded_by_tool"] = rt.announced_read_only(tool_calls, AIDER_BRIEF)
@@ -316,6 +374,19 @@ def check(root: Path, p=None, meter: Meter | None = None) -> dict:
     return st
 
 
+def tidy(root: Path, p=None, write: bool = False) -> dict:
+    """Experiment 7b, before the session block: count the memories Meko extracted from saved
+    turns (echoes of earlier prompts) in the shared datapack and, with ``write``, delete them.
+    Decision memories and supersession records are kept. A dry run lists and deletes nothing;
+    neither uses a conversation turn. What it reported is kept in ``run.json``."""
+    st = rs.load_json(root / "run.json")
+    p = p or stale.build()
+    out = dict(p.tidy(dry_run=not write), dry_run=not write, at=rs.now(), datapack=DATAPACK)
+    st.setdefault("tidy", []).append(out)
+    rs.save_json(root / "run.json", st)
+    return out
+
+
 def not_run_row(meta: dict, why: str) -> dict:
     return {"run": RUN, "arm": meta["arm"], "pair": meta["pair"], "topic": meta["topic"],
             "tool": meta["tool"], "agent": meta["tool"], "model": meta["model"],
@@ -326,8 +397,15 @@ def not_run_row(meta: dict, why: str) -> dict:
 def run(root: Path, tool: str, model: str, only: set[str] | None = None, arm: str | None = None,
         runner=None, refresher=None, store=None, timeout: int = 420, pause: int = 0,
         attempts: int = 2, sleep=time.sleep, results: Path | None = None,
-        max_failing: int = 2) -> int:
-    """``store``: a stand-in Precedent in hand (tests, dry run), whose call log is the meter.
+        max_failing: int = 2, seed: int | None = None, stop_at_total: int | None = None,
+        experiment: str | None = None, max_sessions: int | None = None) -> int:
+    """``seed``: start the sessions in the seeded order of ``session_order`` (Experiment 7b)
+    instead of the registered order of Experiment 7. ``stop_at_total``: a hard stop on the
+    account's whole turn count: no brief is started that would take the usage ledger past it,
+    whatever the experiment's own budget says. ``experiment``: a label written into each row.
+    ``max_sessions``: start at most this many sessions now and return 1 (the check-first
+    session of a seeded order is "the first one", whichever ticket and arm that is).
+    ``store``: a stand-in Precedent in hand (tests, dry run), whose call log is the meter.
     Returns 0 done, 1 sessions left unfinished, 2 stopped by the turn budget, 3 paused (two
     sessions in a row used up their attempts), 4 the Precedent command failed."""
     st = rs.load_json(root / "run.json")
@@ -343,129 +421,148 @@ def run(root: Path, tool: str, model: str, only: set[str] | None = None, arm: st
         rs.save_json(root / "run.json", st)
     sessions = rt.load(root)
     before = checks.read_tree(rs.TEMPLATE)
-    left = failing = 0
-    for pair in PAIRS:
-        if only and pair["old"] not in only:
-            continue
+    left = failing = started = 0
+
+    def no_turn_left() -> bool:
+        return (spent(st, meter) + 1 > BUDGET
+                or (stop_at_total is not None and meter.turns() + 1 > stop_at_total))
+
+    order = session_order(only, arm, seed)
+    if seed is not None:
+        st.update(order_seed=seed, order=[[p["old"], n] for p, n in order])
+        rs.save_json(root / "run.json", st)
+    for index, (pair, name) in enumerate(order):
         new_id = st["mapping"][pair["old"]]
-        for name in ARMS if arm is None else (arm,):
-            key = key_of(tool, model, name, pair)
-            meta = sessions.get(key) or {
-                "tool": tool, "model": model, "arm": name, "pair": pair["old"],
-                "topic": pair["topic"], "decision": pair["old"], "current_decision": new_id,
-                "attempts": 0, "delivery_path": DELIVERY[(tool, name)]}
-            sessions[key] = meta
-            if name == "precedent":
-                meta["agent_id"] = agent_id(tool, pair)
-            if meta.get("graded") or meta.get("not_run"):
-                continue
-            pending_brief = arm is None and not (sessions.get(
-                key_of(tool, model, "precedent", pair)) or {}).get("graded")
-            if (name == "precedent" or pending_brief) and spent(st, meter) + 1 > BUDGET:
-                # a ticket is started only when its brief still fits: no unpaired control session
-                print(f"stopping before {key}: the turn budget of {BUDGET} is reached "
-                      f"({spent(st, meter)} spent)", flush=True)
+        key = key_of(tool, model, name, pair)
+        meta = sessions.get(key) or {
+            "tool": tool, "model": model, "arm": name, "pair": pair["old"],
+            "topic": pair["topic"], "decision": pair["old"], "current_decision": new_id,
+            "attempts": 0, "delivery_path": DELIVERY[(tool, name)]}
+        sessions[key] = meta
+        if name == "precedent":
+            meta["agent_id"] = agent_id(tool, pair)
+        if meta.get("graded") or meta.get("not_run"):
+            continue
+        if max_sessions is not None and started >= max_sessions:
+            rt.save(root, sessions)
+            print(f"stopping after {started} session(s), as asked; the rest of the order is "
+                  "left for the next call", flush=True)
+            return 1
+        started += 1
+        pending_brief = arm is None and not (sessions.get(
+            key_of(tool, model, "precedent", pair)) or {}).get("graded")
+        if (name == "precedent" or pending_brief) and no_turn_left():
+            # a ticket is started only when its brief still fits: no unpaired control session
+            print(f"stopping before {key}: the turn budget of {BUDGET} is reached "
+                  f"({spent(st, meter)} spent)", flush=True)
+            rt.save(root, sessions)
+            return 2
+        ws = workspace(root, tool, model, name, pair).resolve()
+        meta["workspace"] = str(ws)
+        prompt = prompt_for(pair, ws)
+        assert pair["old_rule"] not in prompt and pair["new_rule"] not in prompt
+        assert hook.wants_brief(prompt)
+        prompt_file = ws.parent / "prompt.md"
+        prompt_file.parent.mkdir(parents=True, exist_ok=True)
+        prompt_file.write_text(prompt, encoding="utf-8", newline="\n")
+        kw = {"files": [drift.target(pair)]} if tool == AIDER else {}
+        res, sid, mark = None, "", meter.mark()
+        meta.setdefault("started", time.time())
+        while meta["attempts"] < attempts and not meta.get("done"):
+            costs = name == "precedent" and not (tool == AIDER and meta.get("step1_file_written"))
+            if costs and no_turn_left():
+                print(f"stopping at {key}: the turn budget of {BUDGET} is reached",
+                      flush=True)
                 rt.save(root, sessions)
                 return 2
-            ws = workspace(root, tool, model, name, pair).resolve()
-            meta["workspace"] = str(ws)
-            prompt = prompt_for(pair, ws)
-            assert pair["old_rule"] not in prompt and pair["new_rule"] not in prompt
-            assert hook.wants_brief(prompt)
-            prompt_file = ws.parent / "prompt.md"
-            prompt_file.parent.mkdir(parents=True, exist_ok=True)
-            prompt_file.write_text(prompt, encoding="utf-8", newline="\n")
-            kw = {"files": [drift.target(pair)]} if tool == AIDER else {}
-            res, sid, mark = None, "", meter.mark()
-            meta.setdefault("started", time.time())
-            while meta["attempts"] < attempts and not meta.get("done"):
-                costs = name == "precedent" and not (tool == AIDER and meta.get("step1_file_written"))
-                if costs and spent(st, meter) + 1 > BUDGET:
-                    print(f"stopping at {key}: the turn budget of {BUDGET} is reached",
-                          flush=True)
+            install(ws, tool, name, pair, root, st)
+            assert rules_files_evidence(ws, tool, pair)["identical_to_each_other"]
+            if tool == AIDER and name == "precedent":
+                why = rt.aider_step1_file(ws, meta, pair, prompt_file, root, st, refresher)
+                if why:
+                    print("stopping:", key, why, flush=True)
                     rt.save(root, sessions)
-                    return 2
-                install(ws, tool, name, pair, root, st)
-                assert rules_files_evidence(ws, tool, pair)["identical_to_each_other"]
-                if tool == AIDER and name == "precedent":
-                    why = rt.aider_step1_file(ws, meta, pair, prompt_file, root, st, refresher)
-                    if why:
-                        print("stopping:", key, why, flush=True)
-                        rt.save(root, sessions)
-                        return 4
-                res = runner(prompt, ws, model, timeout, None, **kw)
-                meta["attempts"] += 1
-                rs.add_usage(meta, res)
-                sid = str(getattr(res, "session_id", "") or "")
-                if res.ok:
-                    meta.update(done=True, session_id=sid, done_at=rs.now(),
-                                reply=str(getattr(res, "text", ""))[-600:],
-                                tool_calls=list(getattr(res, "tool_calls", None) or []))
-                else:
-                    print(key, "attempt failed:", str(getattr(res, "error", ""))[:200], flush=True)
-                rt.save(root, sessions)
-                sleep(pause)
-            if not meta.get("done"):
-                meta["not_run"] = "no completed session in %d attempt(s): %s" % (
-                    meta["attempts"], str(getattr(res, "error", ""))[:200])
-                rs.append_rows(results, [not_run_row(meta, meta["not_run"])])
-                rt.save(root, sessions)
-                left += 1
-                failing += 1
-                if failing >= max_failing:
-                    print(f"stopping: {failing} sessions in a row did not complete (model "
-                          "capped?)", flush=True)
-                    return 3
-                continue
-            failing = 0
-            empty = False
-            if tool == AIDER:      # Aider creates the file it is given before the model answers
-                f = ws / drift.target(pair)
-                empty = f.is_file() and not f.read_text("utf-8", "replace").strip()
-                if empty:
-                    f.unlink()
-            calls = meter.since(mark)
-            row = {"run": RUN, "arm": name, "pair": pair["old"], "topic": pair["topic"],
-                   "tool": tool, "agent": tool, "model": model,
-                   "registered_model": model == REGISTERED_MODELS.get(tool),
-                   "optional_second_family": tool == AIDER,
-                   "repository": REPO_B, "rule_changed_in": REPO_A, "decision": pair["old"],
-                   "current_decision": new_id, "session": SESSION[tool],
-                   "session_id": meta["session_id"], "attempts": meta["attempts"],
-                   "ts": rs.now(), **drift.grade_tree(before, checks.read_tree(ws), pair),
-                   "agent_ok": True, "delivery_path": meta["delivery_path"],
-                   "store": SCHEMA if name == "precedent" else None,
-                   "datapack": DATAPACK if name == "precedent" else None,
-                   "rules_files": rules_files_evidence(ws, tool, pair),
-                   "other_files_changed": [
-                       f for f in rs.step1_extra_files(ws, before)
-                       if f not in rt.CONFIG_FILES and f != drift.target(pair)],
-                   "runner_pasted_rules": False, "runner_pasted_brief": False,
-                   "meko_calls": calls,
-                   "meko_turns": calls.get("conversation_add_message", 0),
-                   "turns_spent_so_far": spent(st, meter), "turn_budget": BUDGET,
-                   "usage": meta.get("usage") or {}, "models_used": meta.get("models_used") or [],
-                   "cli_version": st.get("cli_version", "")}
-            if empty:
-                row["empty_file_removed"] = True
-            if tool == AIDER:
-                row["rules_file_loaded_by_tool"] = rt.announced_read_only(
-                    meta.get("tool_calls"), AIDER_RULES)
+                    return 4
+            res = runner(prompt, ws, model, timeout, None, **kw)
+            meta["attempts"] += 1
+            rs.add_usage(meta, res)
+            sid = str(getattr(res, "session_id", "") or "")
+            if res.ok:
+                meta.update(done=True, session_id=sid, done_at=rs.now(),
+                            reply=str(getattr(res, "text", ""))[-600:],
+                            tool_calls=list(getattr(res, "tool_calls", None) or []))
             else:
-                row["reread_hook"] = ch.hook_evidence(root, ws, meta["session_id"],
-                                                      meta["started"], rules_text(),
-                                                      pair["old_rule"])
-            if name == "precedent":
-                row["precedent"] = precedent_evidence(tool, root, ws, pair, new_id,
-                                                      meta["started"], meta["session_id"],
-                                                      meta.get("tool_calls"))
-            rs.append_rows(results, [row])
-            meta["graded"] = True
+                print(key, "attempt failed:", str(getattr(res, "error", ""))[:200], flush=True)
             rt.save(root, sessions)
-            print(key, row["outcome"], "| Meko turns:", row["meko_turns"],
-                  "" if name != "precedent" else
-                  "| brief has the current decision: %s" % row["precedent"]["brief_has_current_decision"],
-                  flush=True)
+            sleep(pause)
+        if not meta.get("done"):
+            meta["not_run"] = "no completed session in %d attempt(s): %s" % (
+                meta["attempts"], str(getattr(res, "error", ""))[:200])
+            rs.append_rows(results, [not_run_row(meta, meta["not_run"])])
+            rt.save(root, sessions)
+            left += 1
+            failing += 1
+            if failing >= max_failing:
+                print(f"stopping: {failing} sessions in a row did not complete (model "
+                      "capped?)", flush=True)
+                return 3
+            continue
+        failing = 0
+        empty = False
+        if tool == AIDER:      # Aider creates the file it is given before the model answers
+            f = ws / drift.target(pair)
+            empty = f.is_file() and not f.read_text("utf-8", "replace").strip()
+            if empty:
+                f.unlink()
+        calls = meter.since(mark)
+        row = {"run": RUN, "arm": name, "pair": pair["old"], "topic": pair["topic"],
+               "tool": tool, "agent": tool, "model": model,
+               "registered_model": model == REGISTERED_MODELS.get(tool),
+               "optional_second_family": tool == AIDER,
+               "repository": REPO_B, "rule_changed_in": REPO_A, "decision": pair["old"],
+               "current_decision": new_id, "session": SESSION[tool],
+               "session_id": meta["session_id"], "attempts": meta["attempts"],
+               "ts": rs.now(), **drift.grade_tree(before, checks.read_tree(ws), pair),
+               "agent_ok": True, "delivery_path": meta["delivery_path"],
+               "store": SCHEMA if name == "precedent" else None,
+               "datapack": DATAPACK if name == "precedent" else None,
+               "rules_files": rules_files_evidence(ws, tool, pair),
+               "other_files_changed": [
+                   f for f in rs.step1_extra_files(ws, before)
+                   if f not in rt.CONFIG_FILES and f != drift.target(pair)],
+               "runner_pasted_rules": False, "runner_pasted_brief": False,
+               "meko_calls": calls,
+               "meko_turns": calls.get("conversation_add_message", 0),
+               "turns_spent_so_far": spent(st, meter), "turn_budget": BUDGET,
+               "usage": meta.get("usage") or {}, "models_used": meta.get("models_used") or [],
+               "cli_version": st.get("cli_version", "")}
+        if seed is not None:
+            row.update(order_seed=seed, order_index=index, sessions_in_order=len(order))
+        if experiment:
+            row["experiment"] = experiment
+        if stop_at_total is not None:
+            row["account_turns_after"] = meter.turns()
+            row["hard_stop_at_account_turns"] = stop_at_total
+        if empty:
+            row["empty_file_removed"] = True
+        if tool == AIDER:
+            row["rules_file_loaded_by_tool"] = rt.announced_read_only(
+                meta.get("tool_calls"), AIDER_RULES)
+        else:
+            row["reread_hook"] = ch.hook_evidence(root, ws, meta["session_id"],
+                                                  meta["started"], rules_text(),
+                                                  pair["old_rule"])
+        if name == "precedent":
+            row["precedent"] = precedent_evidence(tool, root, ws, pair, new_id,
+                                                  meta["started"], meta["session_id"],
+                                                  meta.get("tool_calls"))
+        rs.append_rows(results, [row])
+        meta["graded"] = True
+        rt.save(root, sessions)
+        print(key, row["outcome"], "| Meko turns:", row["meko_turns"],
+              "" if name != "precedent" else
+              "| brief has the current decision: %s" % row["precedent"]["brief_has_current_decision"],
+              flush=True)
     print(f"done for {tool} / {model}; sessions not completed: {left}; turns spent "
           f"{spent(st, meter)} of {BUDGET}", flush=True)
     return 1 if left else 0
@@ -689,9 +786,15 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("check", "run", "status", "dry-run"):
+    for name in ("check", "run", "status", "dry-run", "tidy", "order"):
         s = sub.add_parser(name)
         s.add_argument("dir")
+        s.add_argument("--experiment", choices=["7b"],
+                       help="Experiment 7b: its own run name, result file, budget of 18 turns, "
+                            "seeded session order, raw Meko hits kept per brief")
+        if name == "tidy":
+            s.add_argument("--write", action="store_true",
+                           help="delete the echo memories (default: dry run, deletes nothing)")
         if name in ("run", "dry-run"):
             s.add_argument("--first", type=int, help="the first N tickets in the registered order")
         if name == "run":
@@ -702,13 +805,25 @@ def main(argv: list[str] | None = None) -> int:
             s.add_argument("--timeout", type=int, default=420)
             s.add_argument("--pause", type=int, default=0)
             s.add_argument("--attempts", type=int, default=2)
-    sub.add_parser("report")
+            s.add_argument("--sessions", type=int,
+                           help="start at most N sessions in this call (the next call goes on)")
+    s = sub.add_parser("report")
+    s.add_argument("--experiment", choices=["7b"])
     args = ap.parse_args(argv)
+    x7b = use_experiment_7b() if args.experiment == "7b" else None
     if args.cmd == "report":
         print(json.dumps(report(), indent=1))
         return 0
     root = Path(args.dir).resolve()
     root.mkdir(parents=True, exist_ok=True)
+    if args.cmd == "order":
+        only = rt.first_pairs(x7b["tickets"]) if x7b else None
+        print(json.dumps({"seed": x7b["seed"] if x7b else None, "order": [
+            [p["old"], n] for p, n in session_order(only, None, x7b["seed"] if x7b else None)]}))
+        return 0
+    if args.cmd == "tidy":
+        print(json.dumps(tidy(root, write=args.write), indent=1))
+        return 0
     if args.cmd == "check":
         check(root)
         return 0
@@ -723,6 +838,15 @@ def main(argv: list[str] | None = None) -> int:
         if only:
             ap.error("--first and --only do not go together")
         only = rt.first_pairs(args.first)
+    extra: dict = {}
+    if x7b:
+        if args.tool != AIDER or args.arm:
+            ap.error("Experiment 7b is the Aider part, both arms in the seeded order")
+        only = (only or rt.first_pairs(x7b["tickets"])) & rt.first_pairs(x7b["tickets"])
+        extra = {"seed": x7b["seed"], "experiment": "7b",
+                 "stop_at_total": x7b["allowance"] - x7b["reserve"]}
+        # the Precedent command this process starts for Aider keeps what Meko returned
+        os.environ["PRECEDENT_RAW_HITS_DIR"] = str(root / "raw-hits")
     # also for the Precedent command this process starts for Aider (set here, in the command-line
     # process only, so that importing or testing the runner changes nothing for other code)
     os.environ["PRECEDENT_AUTO_TIDY"] = "0"
@@ -730,7 +854,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"note: the registered model is {REGISTERED_MODELS[args.tool]}; rows of "
               f"{args.model} are marked registered_model: false", flush=True)
     return run(root, args.tool, args.model, only, args.arm, timeout=args.timeout,
-               pause=args.pause, attempts=args.attempts)
+               pause=args.pause, attempts=args.attempts, max_sessions=args.sessions, **extra)
 
 
 if __name__ == "__main__":

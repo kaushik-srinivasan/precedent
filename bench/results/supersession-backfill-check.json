@@ -1,0 +1,557 @@
+{
+ "what": "The supersession records of datapack precedent-supersession (ledger schema supersession), written into Meko on 2 December 2026 for the fifteen reversals made on 30 November, before a reversal wrote the record; and a read-only check made after it. No conversation turn was used by either.",
+ "made": "2026-12-02",
+ "backfill": {
+  "command": "Precedent.backfill_supersessions(dry_run=False) as agent 'maintainer' (the CLI's `precedent backfill-supersessions --write`), on that datapack only",
+  "at": "2026-12-02T17:22:15Z",
+  "pairs_written": 15,
+  "pairs_failed": [],
+  "promoted_to_collective_memory": [
+   "D21",
+   "D23",
+   "D25",
+   "D41",
+   "D45",
+   "D49",
+   "D53",
+   "D57"
+  ],
+  "meko_calls": {
+   "conversation_create": 15,
+   "knowledgebase_upload_document": 15,
+   "memory_add": 15,
+   "memory_promote": 8
+  },
+  "meko_calls_total": 53,
+  "conversation_turns": 0,
+  "datapack_counts_before": {
+   "memory_count": 83,
+   "collective_memory_count": 8,
+   "knowledge_chunk_count": 133
+  },
+  "datapack_counts_3s_after": {
+   "memory_count": 90,
+   "collective_memory_count": 16,
+   "knowledge_chunk_count": 156
+  },
+  "pairs": [
+   {
+    "old": "D21",
+    "new": "D30"
+   },
+   {
+    "old": "D23",
+    "new": "D31"
+   },
+   {
+    "old": "D25",
+    "new": "D32"
+   },
+   {
+    "old": "D27",
+    "new": "D33"
+   },
+   {
+    "old": "D29",
+    "new": "D34"
+   },
+   {
+    "old": "D41",
+    "new": "D60"
+   },
+   {
+    "old": "D43",
+    "new": "D61"
+   },
+   {
+    "old": "D45",
+    "new": "D62"
+   },
+   {
+    "old": "D47",
+    "new": "D63"
+   },
+   {
+    "old": "D49",
+    "new": "D64"
+   },
+   {
+    "old": "D51",
+    "new": "D65"
+   },
+   {
+    "old": "D53",
+    "new": "D66"
+   },
+   {
+    "old": "D55",
+    "new": "D67"
+   },
+   {
+    "old": "D57",
+    "new": "D68"
+   },
+   {
+    "old": "D59",
+    "new": "D69"
+   }
+  ]
+ },
+ "check": {
+  "what": "Read-only check after the backfill of 2 December 2026: for each of the fifteen reversed decisions, Precedent._resolve_hit (the function brief and review use) asked as a repository-B agent id, with no search hits in hand, so the record has to come from the lookup by record id (one knowledge-base search, then one memory search if that finds nothing). No conversation turn.",
+  "at": "2026-12-02T17:22:53Z",
+  "resolved_from_meko": 15,
+  "resolved_from_postgres_fallback": 0,
+  "agree_with_index": 15,
+  "pairs": [
+   {
+    "old": "D21",
+    "resolved_to": "D30",
+    "index_says": "D30",
+    "path": "meko",
+    "source": "Meko knowledge-base lookup by record id",
+    "asked_as": "aider:ledgerline-payouts:D21"
+   },
+   {
+    "old": "D23",
+    "resolved_to": "D31",
+    "index_says": "D31",
+    "path": "meko",
+    "source": "Meko knowledge-base lookup by record id",
+    "asked_as": "aider:ledgerline-payouts:D23"
+   },
+   {
+    "old": "D25",
+    "resolved_to": "D32",
+    "index_says": "D32",
+    "path": "meko",
+    "source": "Meko knowledge-base lookup by record id",
+    "asked_as": "aider:ledgerline-payouts:D25"
+   },
+   {
+    "old": "D27",
+    "resolved_to": "D33",
+    "index_says": "D33",
+    "path": "meko",
+    "source": "Meko knowledge-base lookup by record id",
+    "asked_as": "aider:ledgerline-payouts:D27"
+   },
+   {
+    "old": "D29",
+    "resolved_to": "D34",
+    "index_says": "D34",
+    "path": "meko",
+    "source": "Meko knowledge-base lookup by record id",
+    "asked_as": "aider:ledgerline-payouts:D29"
+   },
+   {
+    "old": "D41",
+    "resolved_to": "D60",
+    "index_says": "D60",
+    "path": "meko",
+    "source": "Meko knowledge-base lookup by record id",
+    "asked_as": "aider:ledgerline-payouts:D41"
+   },
+   {
+    "old": "D43",
+    "resolved_to": "D61",
+    "index_says": "D61",
+    "path": "meko",
+    "source": "Meko knowledge-base lookup by record id",
+    "asked_as": "aider:ledgerline-payouts:D43"
+   },
+   {
+    "old": "D45",
+    "resolved_to": "D62",
+    "index_says": "D62",
+    "path": "meko",
+    "source": "Meko knowledge-base lookup by record id",
+    "asked_as": "aider:ledgerline-payouts:D45"
+   },
+   {
+    "old": "D47",
+    "resolved_to": "D63",
+    "index_says": "D63",
+    "path": "meko",
+    "source": "Meko knowledge-base lookup by record id",
+    "asked_as": "aider:ledgerline-payouts:D47"
+   },
+   {
+    "old": "D49",
+    "resolved_to": "D64",
+    "index_says": "D64",
+    "path": "meko",
+    "source": "Meko knowledge-base lookup by record id",
+    "asked_as": "aider:ledgerline-payouts:D49"
+   },
+   {
+    "old": "D51",
+    "resolved_to": "D65",
+    "index_says": "D65",
+    "path": "meko",
+    "source": "Meko knowledge-base lookup by record id",
+    "asked_as": "aider:ledgerline-payouts:D51"
+   },
+   {
+    "old": "D53",
+    "resolved_to": "D66",
+    "index_says": "D66",
+    "path": "meko",
+    "source": "Meko knowledge-base lookup by record id",
+    "asked_as": "aider:ledgerline-payouts:D53"
+   },
+   {
+    "old": "D55",
+    "resolved_to": "D67",
+    "index_says": "D67",
+    "path": "meko",
+    "source": "Meko knowledge-base lookup by record id",
+    "asked_as": "aider:ledgerline-payouts:D55"
+   },
+   {
+    "old": "D57",
+    "resolved_to": "D68",
+    "index_says": "D68",
+    "path": "meko",
+    "source": "Meko knowledge-base lookup by record id",
+    "asked_as": "aider:ledgerline-payouts:D57"
+   },
+   {
+    "old": "D59",
+    "resolved_to": "D69",
+    "index_says": "D69",
+    "path": "meko",
+    "source": "Meko knowledge-base lookup by record id",
+    "asked_as": "aider:ledgerline-payouts:D59"
+   }
+  ],
+  "listing_by_precedent_supersessions": [
+   {
+    "old": "D21",
+    "new": "D30",
+    "sources": [
+     "collective memory",
+     "knowledge document"
+    ],
+    "agrees_with_index": true
+   },
+   {
+    "old": "D23",
+    "new": "D31",
+    "sources": [
+     "collective memory",
+     "knowledge document"
+    ],
+    "agrees_with_index": true
+   },
+   {
+    "old": "D25",
+    "new": "D32",
+    "sources": [
+     "collective memory",
+     "knowledge document"
+    ],
+    "agrees_with_index": true
+   },
+   {
+    "old": "D27",
+    "new": "D33",
+    "sources": [
+     "memory",
+     "knowledge document"
+    ],
+    "agrees_with_index": true
+   },
+   {
+    "old": "D29",
+    "new": "D34",
+    "sources": [
+     "memory",
+     "knowledge document"
+    ],
+    "agrees_with_index": true
+   },
+   {
+    "old": "D41",
+    "new": "D60",
+    "sources": [
+     "collective memory",
+     "knowledge document"
+    ],
+    "agrees_with_index": true
+   },
+   {
+    "old": "D43",
+    "new": "D61",
+    "sources": [
+     "memory",
+     "knowledge document"
+    ],
+    "agrees_with_index": true
+   },
+   {
+    "old": "D45",
+    "new": "D62",
+    "sources": [
+     "collective memory",
+     "knowledge document"
+    ],
+    "agrees_with_index": true
+   },
+   {
+    "old": "D47",
+    "new": "D63",
+    "sources": [
+     "memory",
+     "knowledge document"
+    ],
+    "agrees_with_index": true
+   },
+   {
+    "old": "D49",
+    "new": "D64",
+    "sources": [
+     "collective memory",
+     "knowledge document"
+    ],
+    "agrees_with_index": true
+   },
+   {
+    "old": "D51",
+    "new": "D65",
+    "sources": [
+     "memory",
+     "knowledge document"
+    ],
+    "agrees_with_index": true
+   },
+   {
+    "old": "D53",
+    "new": "D66",
+    "sources": [
+     "collective memory",
+     "knowledge document"
+    ],
+    "agrees_with_index": true
+   },
+   {
+    "old": "D55",
+    "new": "D67",
+    "sources": [
+     "memory",
+     "knowledge document"
+    ],
+    "agrees_with_index": true
+   },
+   {
+    "old": "D57",
+    "new": "D68",
+    "sources": [
+     "collective memory",
+     "knowledge document"
+    ],
+    "agrees_with_index": true
+   },
+   {
+    "old": "D59",
+    "new": "D69",
+    "sources": [
+     "memory",
+     "knowledge document"
+    ],
+    "agrees_with_index": true
+   }
+  ],
+  "meko_calls": {
+   "conversation_create": 16,
+   "knowledgebase_search": 16,
+   "memory_get_all": 3
+  },
+  "conversation_turns": 0,
+  "note": "meko_calls covers the fifteen lookups, the listing (one knowledge-base search and the memory listing) and the tidy dry run below. All fifteen were found by the first lookup (knowledge-base search by record id); the memory lookup was never needed."
+ },
+ "tidy_dry_run": {
+  "seen": 90,
+  "kept": 29,
+  "echoes": 61,
+  "removed": 0,
+  "note": "precedent tidy --dry-run on the same datapack after the backfill: memories listed with memory_get_all, nothing deleted, no conversation turn. 'echoes' are memories Meko extracted from saved turns that are not decisions; a tidy would remove them. Collective memories are not in this listing."
+ },
+ "ledgers_without_a_meko_record": {
+  "what": "Read from the Postgres ledgers alone on 2 December 2026 (no Meko call): per ledger schema, superseded decisions whose events show no supersession record written to Meko. It trusts the ledger's events; a record written by other means would not be seen.",
+  "schemas": [
+   {
+    "schema": "backstage",
+    "datapack": "precedent-backstage",
+    "superseded": 1,
+    "record_written": 0,
+    "no_record": 1,
+    "reversals_made": [
+     "2026-11-30T16:36",
+     "2026-11-30T16:36"
+    ],
+    "decisions_without_record": [
+     "ADR013"
+    ]
+   },
+   {
+    "schema": "live_demo",
+    "datapack": "precedent-live-demo",
+    "superseded": 2,
+    "record_written": 1,
+    "no_record": 1,
+    "reversals_made": [
+     "2026-11-30T18:14",
+     "2026-12-01T21:22"
+    ],
+    "decisions_without_record": [
+     "L11301814A"
+    ]
+   },
+   {
+    "schema": "recall5",
+    "datapack": "precedent-recall5",
+    "superseded": 15,
+    "record_written": 0,
+    "no_record": 15,
+    "reversals_made": [
+     "2026-12-01T05:58",
+     "2026-12-01T05:58"
+    ],
+    "decisions_without_record": [
+     "R01",
+     "R02",
+     "R03",
+     "R04",
+     "R05",
+     "R06",
+     "R07",
+     "R08",
+     "R09",
+     "R10",
+     "R11",
+     "R12",
+     "R13",
+     "R14",
+     "R15"
+    ]
+   },
+   {
+    "schema": "recall5_pilot_cc",
+    "datapack": "not recorded in the ledger",
+    "superseded": 2,
+    "record_written": 0,
+    "no_record": 2,
+    "reversals_made": [
+     "2026-12-01T05:49",
+     "2026-12-01T05:49"
+    ],
+    "decisions_without_record": [
+     "R01",
+     "R02"
+    ]
+   },
+   {
+    "schema": "recall5_tool",
+    "datapack": "precedent-live-demo",
+    "superseded": 16,
+    "record_written": 16,
+    "no_record": 0,
+    "reversals_made": [
+     "2026-12-01T19:57",
+     "2026-12-01T21:05"
+    ],
+    "decisions_without_record": []
+   },
+   {
+    "schema": "recall5b",
+    "datapack": "precedent-live-demo",
+    "superseded": 8,
+    "record_written": 0,
+    "no_record": 8,
+    "reversals_made": [
+     "2026-12-02T00:52",
+     "2026-12-02T01:01"
+    ],
+    "decisions_without_record": [
+     "R01",
+     "R02",
+     "R03",
+     "R04",
+     "R05",
+     "R06",
+     "R07",
+     "R08"
+    ]
+   },
+   {
+    "schema": "story",
+    "datapack": "precedent-story",
+    "superseded": 3,
+    "record_written": 0,
+    "no_record": 3,
+    "reversals_made": [
+     "2026-11-30T16:55",
+     "2026-11-30T16:55"
+    ],
+    "decisions_without_record": [
+     "K01",
+     "K03",
+     "K05"
+    ]
+   },
+   {
+    "schema": "supersession",
+    "datapack": "precedent-supersession",
+    "superseded": 15,
+    "record_written": 15,
+    "no_record": 0,
+    "reversals_made": [
+     "2026-11-30T00:28",
+     "2026-11-30T10:23"
+    ],
+    "decisions_without_record": []
+   },
+   {
+    "schema": "two_tools",
+    "datapack": "not recorded in the ledger",
+    "superseded": 1,
+    "record_written": 1,
+    "no_record": 0,
+    "reversals_made": [
+     "2026-12-01T23:17",
+     "2026-12-01T23:17"
+    ],
+    "decisions_without_record": []
+   },
+   {
+    "schema": "writeback",
+    "datapack": "precedent-writeback",
+    "superseded": 15,
+    "record_written": 0,
+    "no_record": 15,
+    "reversals_made": [
+     "2026-11-30T22:55",
+     "2026-11-30T22:57"
+    ],
+    "decisions_without_record": [
+     "D21",
+     "D23",
+     "D25",
+     "D27",
+     "D29",
+     "D41",
+     "D43",
+     "D45",
+     "D47",
+     "D49",
+     "D51",
+     "D53",
+     "D55",
+     "D57",
+     "D59"
+    ]
+   }
+  ]
+ }
+}

@@ -3,7 +3,7 @@
  "what": "One page per scene of the demo video (a frame of that scene). `caption` is the scene's narration as captioned; `on_screen` is the text drawn on the scene when the video was encoded (screen captures and the live clip carry more text than is listed: see `description`); `numbers` lists every number-bearing phrase in those texts with the result file it is read from.",
  "checked_by": "tests/test_numbers_match.py",
  "numbers_from": "bench/claims.py",
- "video_seconds": 178.23,
+ "video_seconds": 169.43,
  "pages": 9,
  "slides": [
   {
@@ -243,10 +243,10 @@
    "kind": "adds",
    "video_seconds": [
     126.23,
-    163.43
+    158.23
    ],
-   "frame_at_seconds": 160.43,
-   "caption": "What else does Precedent on Meko add? One notice reaches every vendor's tool, and it records who was told. Across repositories: a rule was reversed in one repository, and the work was in another: with that repository's own rules files, 8 of 9 files followed the old rule; with Precedent, 0 of 9. That is Claude Code. A second tool's brief missed the rule in 5 of 8 sessions. Limits: inside one repository, a hook that re-reads a synced rules file does this too: 0 of 15 sessions shipped the old rule.",
+   "frame_at_seconds": 155.23,
+   "caption": "Precedent also records who was told. Across repositories: a rule was reversed in one repository, and the work was in another: with that repository's own rules files, 8 of 9 files followed the old rule; with Precedent, 0 of 9. That is Claude Code. A second tool's brief missed the rule in 5 of 8 sessions. Limits: inside one repository, a hook that re-reads a synced rules file does this too: 0 of 15 sessions shipped the old rule.",
    "description": "Live footage in place of two text cards: the last 8.9 s of the two-tool recording of row 2, replayed at real speed (the BLOCK, the recall command, the receipt that names the session that was told), then its last frame held. A label says it is a replay. From 9 s into the scene a panel on the lower part of the picture carries two lines. Across repositories (Experiment 7, registered before it ran; Claude Code, `claude-haiku-5-5`, 9 tickets per arm): 8 of 9 files followed the old rule with the repository's own synced rules files; 0 of 9 with Precedent. Under it, in red, the second tool's result, which counts against Precedent: Second tool, run after it and not completed (Aider on a Gemini model, 8 files graded per arm): 7 of 8 against 5 of 8; its brief missed the decision in force in 5 of 8 sessions, and each of those wrote the old rule. Under the word \"Limits\": 0 of 15 with a hook over a synced rules file, inside one repository (Experiment 6, our own control). What the three things said in this scene rest on is in docs/DETAILS.md.",
    "on_screen": [
     "FROM THE LIVE RECORDING ABOVE, replayed at real speed  ·  Tool A: Aider  ·  then its last frame, held",
@@ -366,11 +366,11 @@
    "scene": "e1",
    "kind": "cta",
    "video_seconds": [
-    163.43,
-    178.23
+    158.23,
+    169.43
    ],
-   "frame_at_seconds": 170.83,
-   "caption": "Try it. Replay a real check in your browser: no key, nothing to install. Or install it on your own repository. Both links are on screen. The caveats are in the details file.",
+   "frame_at_seconds": 163.83,
+   "caption": "Try it. Replay a real check in your browser, with no key. Or install it on your own repository. The caveats are in the details file.",
    "description": "The closing card, drawn at encode time: a call to action. The replay page's address (kaushik-srinivasan.github.io/precedent/replay.html; no key, nothing to install), one line to install it on your own repository (`pip install -e .`, then `precedent --offline bootstrap . --apply`), and the repository's address (github.com/kaushik-srinivasan/precedent). The heading names the challenge theme, \"Coding agents and ADLC\". One end line names the caveats and points to docs/DETAILS.md.",
    "on_screen": [
     "TRY IT  ·  ContextCon theme: Coding agents and ADLC",

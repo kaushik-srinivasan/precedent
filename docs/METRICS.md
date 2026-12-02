@@ -745,8 +745,10 @@ it and why, the change that broke it, and the Meko traces.
 This is a demonstration with three tickets and one agent per arm, not a powered experiment, and
 the rules file here holds only the old rule. In the pre-registered experiment (Experiment 1 in
 [PREREG.md](PREREG.md)), where the context holds both the old and the new ADR, none of the 17
-runs completed so far produced code to the stale rule in any arm; that experiment is still
-running and will be reported whatever it shows.
+runs completed produced code to the stale rule in any arm. That experiment was closed at those
+17 runs on 2 December 2026, before its registered stop date of 4 December: a deviation, listed
+as one in PREREG.md (its free-model queue had been off since 1 December, and its datapack was
+changed that day by the backfill of supersession records). No test is claimed from 17 runs.
 
 The first story run also found a bug: the brief for one ticket quoted a knowledge-base passage
 from the superseded decision's record, because decision ids that do not start with "D" were not
@@ -1043,7 +1045,7 @@ Free tier, one-time allowances, counted by the client's local ledger for the who
 | Meter | Used | Free allowance |
 |---|---|---|
 | context_searches | 559 | 1,000 |
-| kb_searches | 620 | 1,000 |
+| kb_searches | 636 | 1,000 |
 | memory_searches | 55 | 1,000 |
 | conversation_turns | 958 | 1,000 |
-| memory_adds | 505 | 10,000 |
+| memory_adds | 520 | 10,000 |

@@ -30,6 +30,7 @@ SRC = {
     "live": "demo/transcripts/two_tools_live.json",
     "shipped": "bench/results/recall5-shipped.json",
     "pr6": "bench/results/pr6-evidence.json",
+    "backfill": "bench/results/supersession-backfill-check.json",
     "pr7": "bench/results/pr7-evidence.json",
     "x7": "bench/results/cross-repo-reading.json",
     "x7rows": "bench/results/cross-repo.jsonl",
@@ -304,6 +305,20 @@ def e7_numbers(tool: str = "claude_code") -> dict:
         n_p=t["n_per_arm_precedent"], both=t["tickets_graded_in_both_arms"])
 
 
+def backfill_numbers() -> dict:
+    """The supersession records backfilled into Meko on 2 December 2026 and the read-only check after it.
+
+    m of n: reversals the lookup resolved from Meko, of those checked; none: (datapack, without a record, reversed)
+    for every ledger that still holds reversals with no record written to Meko, read from the ledgers alone."""
+    d = _json(SRC["backfill"])
+    c = d["check"]
+    return dict(m=c["resolved_from_meko"], n=len(c["pairs"]), fallback=c["resolved_from_postgres_fallback"],
+                calls=d["backfill"]["meko_calls_total"], turns=d["backfill"]["conversation_turns"] + c["conversation_turns"],
+                written=d["backfill"]["pairs_written"],
+                none=[(s["datapack"], s["no_record"], s["superseded"]) for s in d["ledgers_without_a_meko_record"]["schemas"]])
+
+
+BF = backfill_numbers()
 X7 = e7_numbers()
 X7B = e7_numbers("aider") if "aider" in _json(SRC["x7"])["by_tool"] else None
 N = numbers()
@@ -405,6 +420,27 @@ E7_CAVEAT = ("An organisation-wide shared rules repository that every repository
 def e7_sentence(capital: bool = False) -> str:
     text = E7.format(s=X7["s"], n=X7["n"], p=X7["p"])
     return cap(text) if capital else text
+
+
+# The first screens lead with Experiment 7 for BOTH tools as measured: the completed tool's sentence with its name,
+# then the second tool's own counts and what went against Precedent there. The wording for the second tool changes
+# when its part is completed (Experiment 7b is registered and not run), so the function refuses to guess.
+E7_FRONT_B = ("Second tool, run after it and not completed (Aider on a Gemini model, {n} files graded per arm): "
+              "{s} of {n} against {p} of {n}; its brief missed the decision in force in {m} of {n} sessions")
+E7_RERUN = "a rerun in random order is registered as Experiment 7b and has not been run"
+LEAD_CLAIM = "When your team reverses a rule, the work already under way finds out, in your other repositories too."
+LEAD_PROOFS = ("turned red with no new commit", "one tool's reversal blocks the other's unchanged file", "names who was told")
+LIMITS_LINE = "small samples; within one repository a hook re-reading a synced file does as well"
+
+
+def e7_both_tools(capital: bool = True, rerun: bool = True) -> str:
+    """'A rule was reversed in one repository ... 8 of 9 ...; with Precedent, 0 of 9 (Claude Code). Second tool ...'."""
+    text = f"{e7_sentence(capital)} ({X7['tool']})."
+    if X7B:
+        assert not X7B["completed"] and X7B["n"] == X7B["n_p"], "the second tool's wording is for a part that is not completed"
+        missed = len(X7B["against"]["brief_missed_the_current_decision"])
+        text += " " + E7_FRONT_B.format(n=X7B["n"], s=X7B["s"], p=X7B["p"], m=missed) + ("; " + E7_RERUN if rerun else "") + "."
+    return text
 
 
 def e7_card() -> str:
@@ -582,6 +618,9 @@ def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
             (X7B["n"], X7B["s"], X7B["n"], X7B["p"], X7B["n"], len(X7B["against"]["brief_missed_the_current_decision"]), X7B["n"]), "x7")] if X7B else []),
         *([("e7 second family (said)", rf"second tool's brief missed the rule in {P} sessions",
             (len(X7B["against"]["brief_missed_the_current_decision"]), X7B["n"]), "x7")] if X7B else []),
+        # --- the supersession records backfilled into Meko, and the read-only check after it
+        ("backfill check", rf"resolved {P} from Meko", (BF["m"], BF["n"]), "backfill"),
+        ("backfill calls", rf"{D} Meko calls(?: \(15 conversations|: 15 conversations|, no conversation turn)", (BF["calls"],), "backfill"),
         # --- pull request #6: one commit, two statuses
         ("pr6 green then red", PR6_RX, (n["pr6"]["green"], n["pr6"]["red"]), "pr6"),
     ]
@@ -734,6 +773,8 @@ def other_of15() -> list[tuple[str, str, set]]:
         ("write-back, after", rf"After write-back(?: \||:) {P}(?: \||,) {P}(?: \| {P})?", row("after")),
         ("write-back, old documents deleted", rf"After also deleting the old documents \| {P} \| {P}(?: \| {P})?", row("after_retire")),
         ("write-back, memory edits", rf"Meko accepted {P} memory edits", S(n["wb_edits"])),
+        ("backfill check", rf"resolved {P} from Meko", S((BF["m"], BF["n"]))),
+        ("reversals with no record in Meko", rf"(precedent-[a-z0-9-]+) {P}", S(*[x for x in BF["none"] if x[2] == 15])),
     ]
 
 

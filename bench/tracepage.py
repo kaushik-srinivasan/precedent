@@ -87,7 +87,8 @@ def collect(schema: str | None, label: str, datapack: str, about: str) -> dict |
     if label == "Backstage" and hist.is_file():   # only flagged pull requests were reviewed on Meko
         t = json.loads(hist.read_text("utf-8"))["summary"]["pull_requests"]
         passes = t["before"] + t["after"] - len(reviews)
-    events = led.execute("SELECT kind, ref, agent, detail, created_at FROM events ORDER BY created_at")
+    events = led.execute("SELECT kind, ref, agent, detail, created_at FROM events"
+                         " WHERE kind <> 'resolved' ORDER BY created_at")
     decisions = {}
     for d in led.decisions(("active", "proposed", "superseded")):
         ev = [e for e in events if e["ref"] == d["id"]]

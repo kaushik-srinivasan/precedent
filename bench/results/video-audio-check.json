@@ -1,6 +1,6 @@
 {
  "what": "Per-scene measurements of the video's audio and captions. No person listened to this cut: these numbers stand in for a listen and do not replace one.",
- "video": "video/precedent-demo.mp4 (fourteenth cut, cc14)",
+ "video": "video/precedent-demo.mp4 (fourteenth cut, trimmed to 169.5 s on 2 December 2026: the narration of scenes x1 and e1 was shortened and those two scenes were rendered again; nothing was sped up)",
  "measured": "2026-12-02, on the render node, from the rendered scene files",
  "voice": "edge-tts en-IN-PrabhatNeural, +14% (a stock synthetic voice)",
  "method": {
@@ -12,7 +12,7 @@
   "flag_rules": "words per minute above 190 or below 120; peak at or above -0.5 dB or any sample at 0 dB (clipping); a caption appearing more than 0.5 s after its first word or leaving more than 0.5 s before its last word ends"
  },
  "whole_file": {
-  "audio_seconds": 178.255333,
+  "audio_seconds": 169.455333,
   "mean_db": -20.1,
   "peak_db": -5.0,
   "samples_at_0db": 0
@@ -783,156 +783,138 @@
   {
    "scene": "x1",
    "kind": "adds",
-   "scene_seconds": 37.2,
-   "narration_seconds": 36.98,
+   "scene_seconds": 32.0,
+   "narration_seconds": 31.8,
    "mean_db": -19.9,
    "peak_db": -5.0,
    "samples_at_0db": 0,
    "silences": [
     {
-     "start": 2.22,
-     "seconds": 0.81,
-     "after_narration": false
-    },
-    {
-     "start": 7.4,
+     "start": 2.2,
      "seconds": 0.88,
      "after_narration": false
     },
     {
-     "start": 20.7,
+     "start": 15.51,
      "seconds": 0.89,
      "after_narration": false
     },
     {
-     "start": 22.64,
+     "start": 17.44,
      "seconds": 0.78,
      "after_narration": false
     },
     {
-     "start": 27.21,
+     "start": 22.01,
      "seconds": 0.77,
      "after_narration": false
     },
     {
-     "start": 36.22,
+     "start": 31.02,
      "seconds": 0.98,
      "after_narration": true
     }
    ],
-   "pauses_inside_narration": 5,
+   "pauses_inside_narration": 4,
    "longest_pause_inside_narration": 0.89,
    "pauses_of_1_5_s_or_more": [],
-   "caption_words": 92,
-   "words_per_minute": 149.3,
-   "spoken_words": 92,
-   "spoken_words_per_minute": 149.3,
+   "caption_words": 79,
+   "words_per_minute": 149.1,
+   "spoken_words": 79,
+   "spoken_words_per_minute": 149.1,
    "flag_notes": "",
-   "first_word_to_last_word_seconds": 36.16,
-   "captions": 8,
+   "first_word_to_last_word_seconds": 30.96,
+   "captions": 7,
    "caption_appears_late_by_max": 0.2,
-   "caption_leaves_early_by_max": 0.05,
+   "caption_leaves_early_by_max": 0.07,
    "flags": [],
    "caption_rows": [
     {
      "on_screen": [
       0.0,
-      3.2
+      3.24
      ],
      "spoken": [
       0.09,
-      3.25
-     ],
-     "appears_late_by": 0.0,
-     "leaves_early_by": 0.05,
-     "text": "What else does Precedent on Meko add?"
-    },
-    {
-     "on_screen": [
-      3.2,
-      8.67
-     ],
-     "spoken": [
-      3.25,
-      8.63
+      2.28
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
-     "text": "One notice reaches every vendor's tool, and it records who was told."
+     "text": "Precedent also records who was told."
     },
     {
      "on_screen": [
-      8.67,
-      12.81
+      3.24,
+      7.4
      ],
      "spoken": [
-      8.67,
-      12.82
+      3.04,
+      7.29
      ],
-     "appears_late_by": 0.0,
-     "leaves_early_by": 0.01,
+     "appears_late_by": 0.2,
+     "leaves_early_by": 0.0,
      "text": "Across repositories: a rule was reversed in one repository,"
     },
     {
      "on_screen": [
-      12.81,
-      17.31
+      7.4,
+      11.93
      ],
      "spoken": [
-      12.82,
-      17.11
+      7.29,
+      11.91
      ],
-     "appears_late_by": 0.0,
+     "appears_late_by": 0.11,
      "leaves_early_by": 0.0,
      "text": "and the work was in another: with that repository's own rules files,"
     },
     {
      "on_screen": [
-      17.31,
-      21.77
+      11.93,
+      16.47
      ],
      "spoken": [
-      17.11,
-      21.77
+      11.91,
+      15.56
      ],
-     "appears_late_by": 0.2,
+     "appears_late_by": 0.02,
      "leaves_early_by": 0.0,
      "text": "8 of 9 files followed the old rule; with Precedent, 0 of 9."
     },
     {
      "on_screen": [
-      21.77,
-      28.01
+      16.47,
+      22.72
      ],
      "spoken": [
-      21.77,
-      27.17
+      16.33,
+      21.97
      ],
-     "appears_late_by": 0.0,
+     "appears_late_by": 0.14,
      "leaves_early_by": 0.0,
      "text": "That is Claude Code. A second tool's brief missed the rule in 5 of 8 sessions."
     },
     {
      "on_screen": [
-      28.01,
-      34.03
+      22.72,
+      28.8
      ],
      "spoken": [
-      27.93,
-      34.07
+      22.73,
+      28.87
      ],
-     "appears_late_by": 0.08,
-     "leaves_early_by": 0.04,
+     "appears_late_by": 0.0,
+     "leaves_early_by": 0.07,
      "text": "Limits: inside one repository, a hook that re-reads a synced rules file does this too:"
     },
     {
      "on_screen": [
-      34.03,
-      37.2
+      28.8,
+      32.0
      ],
      "spoken": [
-      34.08,
-      36.25
+      28.88,
+      31.05
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
@@ -943,10 +925,10 @@
   {
    "scene": "e1",
    "kind": "cta",
-   "scene_seconds": 14.8,
-   "narration_seconds": 14.57,
-   "mean_db": -19.8,
-   "peak_db": -5.2,
+   "scene_seconds": 11.2,
+   "narration_seconds": 10.97,
+   "mean_db": -19.7,
+   "peak_db": -5.1,
    "samples_at_0db": 0,
    "silences": [
     {
@@ -955,36 +937,31 @@
      "after_narration": false
     },
     {
-     "start": 5.41,
-     "seconds": 0.83,
-     "after_narration": false
-    },
-    {
-     "start": 8.52,
+     "start": 4.38,
      "seconds": 0.8,
      "after_narration": false
     },
     {
-     "start": 11.01,
-     "seconds": 0.86,
+     "start": 7.46,
+     "seconds": 0.8,
      "after_narration": false
     },
     {
-     "start": 13.8,
-     "seconds": 1.0,
+     "start": 10.19,
+     "seconds": 1.01,
      "after_narration": true
     }
    ],
-   "pauses_inside_narration": 4,
-   "longest_pause_inside_narration": 0.86,
+   "pauses_inside_narration": 3,
+   "longest_pause_inside_narration": 0.8,
    "pauses_of_1_5_s_or_more": [],
-   "caption_words": 33,
-   "words_per_minute": 135.9,
-   "spoken_words": 33,
-   "spoken_words_per_minute": 135.9,
+   "caption_words": 26,
+   "words_per_minute": 142.2,
+   "spoken_words": 26,
+   "spoken_words_per_minute": 142.2,
    "flag_notes": "",
-   "first_word_to_last_word_seconds": 13.74,
-   "captions": 4,
+   "first_word_to_last_word_seconds": 10.14,
+   "captions": 3,
    "caption_appears_late_by_max": 0.0,
    "caption_leaves_early_by_max": 0.0,
    "flags": [],
@@ -992,24 +969,24 @@
     {
      "on_screen": [
       0.0,
-      6.18
+      5.12
      ],
      "spoken": [
       0.09,
-      5.46
+      4.32
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
-     "text": "Try it. Replay a real check in your browser: no key, nothing to install."
+     "text": "Try it. Replay a real check in your browser, with no key."
     },
     {
      "on_screen": [
-      6.18,
-      9.27
+      5.12,
+      8.2
      ],
      "spoken": [
-      6.18,
-      8.49
+      5.12,
+      7.42
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
@@ -1017,25 +994,12 @@
     },
     {
      "on_screen": [
-      9.27,
-      11.81
+      8.2,
+      11.2
      ],
      "spoken": [
-      9.27,
-      11.05
-     ],
-     "appears_late_by": 0.0,
-     "leaves_early_by": 0.0,
-     "text": "Both links are on screen."
-    },
-    {
-     "on_screen": [
-      11.81,
-      14.8
-     ],
-     "spoken": [
-      11.81,
-      13.84
+      8.2,
+      10.23
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
@@ -1044,5 +1008,31 @@
    ]
   }
  ],
+ "picture_black_spans": {
+  "method": "ffmpeg blackdetect over the whole file on the render node (d=0.03, pic_th=0.98, pix_th=0.10)",
+  "before_the_trim": [
+   {
+    "start": 34.95,
+    "seconds": 0.167
+   },
+   {
+    "start": 73.12,
+    "seconds": 0.167
+   }
+  ],
+  "this_file": [
+   {
+    "start": 34.95,
+    "seconds": 0.167,
+    "scene": "s0"
+   },
+   {
+    "start": 73.12,
+    "seconds": 0.167,
+    "scene": "m1"
+   }
+  ],
+  "reading": "two spans of five frames each, both at the one trimmed wait of a console recording (a dip to black in place of a cut label: 0.09 s half dark, 0.17 s black, 0.09 s half dark). No other black span. Check stills are no longer taken on a dip (the still k_m1_dip.jpg of the earlier set was one of these five frames)."
+ },
  "not_measured": "pronunciation, intonation, whether a name is said right, how the voice sounds against the live clips: these need a person"
 }

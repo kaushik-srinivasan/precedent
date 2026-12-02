@@ -164,6 +164,13 @@ def cmd_brief(p: Precedent, args) -> int:
     footer = (f"\n<!-- precedent: {len(b.decision_ids)} decisions, {b.tokens} tokens "
               f"(full standards corpus: {b.baseline_tokens}), match {b.match_quality}, "
               f"trace {b.conversation_id} -->")
+    if b.resolution:
+        # which path gave each superseded hit its successor: the record in Meko, or the fallback
+        footer += "\n<!-- precedent: " + "; ".join(
+            f"{x['old']} -> {x['new']} resolved from "
+            + ("the supersession record in Meko" if x["path"] == "meko"
+               else "the Postgres index (fallback)") + f" ({x['source']})"
+            for x in b.resolution) + " -->"
     emit(args, b.as_dict(), b.text + footer)
     return 0
 
@@ -235,6 +242,30 @@ def cmd_write_back(p: Precedent, args) -> int:
     r = p.write_back(args.decision, retire=True if args.retire else None, verify=args.verify)
     emit(args, r, f"{r['old']} is superseded by {r['new']}; written back to Meko:\n"
                   + _steps_text(r["steps"]))
+    return 0
+
+
+def cmd_backfill_supersessions(p: Precedent, args) -> int:
+    out = p.backfill_supersessions(dry_run=not args.write)
+    calls = out["meko_calls"]
+    print(f"{len(out['missing'])} reversal(s) with no supersession record written to Meko "
+          f"({len(out['already_recorded'])} already recorded).")
+    for x in out["missing"]:
+        print(f"  {x['old']} -> {x['new']}" + ("  (collective: the record is promoted)"
+                                               if x["collective"] else ""))
+    print(f"Writing them takes {calls['total']} Meko calls ({calls['conversation_create']} "
+          f"conversations, {calls['knowledgebase_upload_document']} documents, "
+          f"{calls['memory_add']} memories, {calls['memory_promote']} promotions) and no "
+          "conversation turn.")
+    if out["dry_run"]:
+        print("Dry run: nothing was written. Add --write to write the records.")
+    else:
+        bad = [w["old"] for w in out["written"]
+               if not (w["steps"]["record_document"].get("ok")
+                       and w["steps"]["record_memory"].get("ok"))]
+        print(f"Wrote {len(out['written']) - len(bad)} record(s)."
+              + (f" Failed: {', '.join(bad)}." if bad else ""))
+        return 1 if bad else 0
     return 0
 
 
@@ -385,6 +416,11 @@ def cmd_stats(p: Precedent, args) -> int:
     lines += ["", "agents:"]
     lines += [f"  {r['agent']}: {r['passed']}/{r['reviews']} reviews passed, "
               f"{r['findings']} findings" for r in s["agents"]] or ["  none"]
+    res = s["supersessions_resolved"]
+    lines += ["", f"superseded hits resolved: {res['meko']} from the supersession record in Meko, "
+                  f"{res['postgres']} from the ledger fallback (the Postgres index)"]
+    lines += [f"  {x['old']} -> {x['new']}: Meko {x['meko']}, fallback {x['postgres']}; last "
+              f"{x['last_source']}" for x in res["links"]]
     emit(args, s, "\n".join(lines))
     return 0
 
@@ -462,6 +498,11 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--no-search", action="store_true",
                    help="list memories only; skip the one knowledge-base search")
     s.set_defaults(fn=cmd_supersessions)
+    s = sub.add_parser("backfill-supersessions",
+                       help="write Meko's supersession record for older reversals (dry run "
+                            "unless --write)")
+    s.add_argument("--write", action="store_true", help="write the records (Meko calls)")
+    s.set_defaults(fn=cmd_backfill_supersessions)
     s = sub.add_parser("write-back", help="tell Meko itself that a decision was replaced")
     s.add_argument("decision", help="the old (superseded) decision id")
     s.add_argument("--retire", action="store_true",

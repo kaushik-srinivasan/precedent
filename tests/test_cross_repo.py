@@ -335,3 +335,131 @@ def test_the_switch_that_keeps_a_brief_from_tidying_a_shared_datapack(monkeypatc
     for _ in range(30):
         p.brief("Add an endpoint that stores a customer record in the database")
     assert "memory_delete_by_id" not in p.meko.s["calls"]                           # nothing removed
+
+
+# ------------------------------------------------- Experiment 7b: the runner's changes
+NINE = rt.first_pairs(9)
+
+
+def test_the_seeded_order_mixes_arms_and_tickets_and_can_be_drawn_again():
+    plain = cr.session_order(NINE)
+    assert [(p["old"], n) for p, n in plain[:4]] == [
+        ("D21", "synced_files"), ("D21", "precedent"), ("D23", "synced_files"), ("D23", "precedent")]
+    seed = cr.EXPERIMENT_7B["seed"]
+    a, b = cr.session_order(NINE, seed=seed), cr.session_order(NINE, seed=seed)
+    key = lambda items: [(p["old"], n) for p, n in items]            # noqa: E731
+    assert key(a) == key(b) and key(a) != key(plain) and sorted(key(a)) == sorted(key(plain))
+    assert len(a) == 18 and key(cr.session_order(NINE, seed=seed + 1)) != key(a)
+    # the order registered for Experiment 7b in docs/PREREG.md, word for word ("control" is the synced_files arm)
+    said = ("D21 precedent, D47 precedent, D27 control, D43 precedent, D41 control, D27 precedent, D47 control, "
+            "D25 control, D45 precedent, D45 control, D43 control, D23 precedent, D29 control, D23 control, "
+            "D41 precedent, D21 control, D29 precedent, D25 precedent")
+    assert ", ".join(f"{t} {'control' if n == 'synced_files' else n}" for t, n in key(a)) == said
+    prereg = " ".join((cr.ROOT / "docs" / "PREREG.md").read_text("utf-8").split())
+    assert said in prereg and f"random.Random({seed}).shuffle" in prereg
+    arms = [n for _p, n in a]
+    # neither arm runs as one block: both arms occur in the first half and in the second
+    assert set(arms[:9]) == set(arms[9:]) == set(cr.ARMS)
+    tickets = [p["old"] for p, _n in a]
+    assert tickets[0::2] != tickets[1::2]                 # not ticket by ticket either
+
+
+def test_a_seeded_run_records_its_order_the_resolution_path_and_the_raw_meko_hits(
+        env, shared, monkeypatch):
+    monkeypatch.setenv("PRECEDENT_RAW_HITS_DIR", str(env / "raw-hits"))
+    seed = cr.EXPERIMENT_7B["seed"]
+    rc, agent, rows = go(env, shared, tool="aider", only=TWO, seed=seed, experiment="7b",
+                         stop_at_total=turns(shared) + 10)
+    assert rc == 0 and len(rows) == 4
+    order = [[p["old"], n] for p, n in cr.session_order(TWO, seed=seed)]
+    assert order != [[p["old"], n] for p, n in cr.session_order(TWO)]
+    assert rs.load_json(env / "run.json")["order"] == order
+    got = sorted(rows.values(), key=lambda r: r["order_index"])
+    assert [[r["pair"], r["arm"]] for r in got] == order
+    for r in got:
+        assert r["experiment"] == "7b" and r["order_seed"] == seed and r["sessions_in_order"] == 4
+        assert r["hard_stop_at_account_turns"] >= r["account_turns_after"]
+        if r["arm"] == "synced_files":
+            assert "precedent" not in r and r["meko_calls"] == {}
+            continue
+        ev = r["precedent"]
+        assert ev["brief_decisions"] and ev["brief_has_current_decision"]
+        # the stand-in holds the records (supersede wrote them), so nothing falls back
+        assert ev["resolved_from"]["meko"] == len(ev["supersession_paths"]) >= 1
+        assert ev["resolved_from"]["postgres_fallback"] == 0
+        assert len(ev["raw_hits"]) == 1
+        raw = ev["raw_hits"][0]
+        assert raw["current_decision_in_raw_hits"] is True
+        assert raw["ranked_decisions"] and raw["memory_candidates"] is not None
+        saved = json.loads(Path(raw["file"]).read_text("utf-8"))
+        assert Path(raw["file"]).parent == env / "raw-hits"
+        assert saved["agent"] == ev["agent_id"] and saved["decision_ids"] == ev["brief_decisions"]
+        assert set(saved["buckets"]) >= {"memory", "knowledge_direct"}
+        assert saved["resolution"] == ev["supersession_paths"]
+        assert "Ticket:" in saved["query"]
+
+
+def test_the_fallback_is_counted_as_the_fallback_in_a_session_s_record(env, monkeypatch):
+    p = cr.fake_store()
+    s = p.meko.s                               # a store whose reversals predate the record
+    s["memories"] = {k: m for k, m in s["memories"].items() if "Supersession record:" not in m["memory"]}
+    s["promoted"] = {k: m for k, m in s["promoted"].items() if "Supersession record:" not in m["memory"]}
+    s["chunks"] = [c for c in s["chunks"] if "Supersession record:" not in c["chunk_text"]]
+    rc, agent, rows = go(env, p, tool="aider", only={"D21"})
+    ev = rows["precedent", "D21"]["precedent"]
+    assert ev["supersession_paths"] and ev["resolved_from"]["meko"] == 0
+    assert ev["resolved_from"]["postgres_fallback"] == len(ev["supersession_paths"])
+    assert ev["raw_hits"] == []                # not asked for: nothing is written
+
+
+def test_the_hard_stop_on_the_account_s_turn_count_wins_over_the_experiment_s_budget(env, shared):
+    rc, agent, rows = go(env, shared, tool="aider", only=rt.first_pairs(3),
+                         seed=cr.EXPERIMENT_7B["seed"], stop_at_total=turns(shared) + 1)
+    assert rc == 2
+    assert sum(r["arm"] == "precedent" for r in rows.values()) == 1
+    assert all(r["account_turns_after"] <= r["hard_stop_at_account_turns"] for r in rows.values())
+
+
+def test_experiment_7b_has_its_own_run_name_result_file_and_budget(monkeypatch):
+    for name in ("RUN", "RESULTS", "BUDGET"):
+        monkeypatch.setattr(cr, name, getattr(cr, name))          # restored after the test
+    x = cr.use_experiment_7b()
+    assert cr.RUN == "cross_repo_7b" and cr.RESULTS.name == "cross-repo-7b.jsonl"
+    assert cr.BUDGET == 18 == 2 * x["tickets"] and x["allowance"] - x["reserve"] == 980
+    assert cr.RESULTS.parent == rs.RESULTS.parent and not cr.RESULTS.exists()   # nothing run yet
+
+
+def test_the_tidy_dry_run_counts_echoes_deletes_nothing_and_uses_no_turn(env):
+    p = cr.fake_store()
+    p.meko.call("memory_add", text="User requests implementing a payout export for merchants")
+    before, n = turns(p), len(p.meko.s["memories"])
+    out = cr.tidy(env, p)
+    assert out["dry_run"] and out["echoes"] == 1 and out["removed"] == 0
+    assert len(p.meko.s["memories"]) == n and turns(p) == before
+    assert "memory_delete_by_id" not in p.meko.s["calls"]
+    assert rs.load_json(env / "run.json")["tidy"][0]["echoes"] == 1
+    done = cr.tidy(env, p, write=True)
+    assert done["removed"] == 1 and len(p.meko.s["memories"]) == n - 1 and turns(p) == before
+    # the supersession records are decisions' own text and are kept
+    assert any("Supersession record:" in m["memory"] for m in p.meko.s["memories"].values())
+
+
+def test_the_hook_keeps_no_raw_hits_unless_asked(tmp_path, monkeypatch, shared):
+    monkeypatch.delenv("PRECEDENT_RAW_HITS_DIR", raising=False)
+    q = shared.as_agent("aider:x")
+    q.brief("Add ledgerline/keys.py that stores a merchant API key hash")
+    assert q.last_hits["buckets"] and hook.save_raw_hits(q, "aider:x") == {}
+    monkeypatch.setenv("PRECEDENT_RAW_HITS_DIR", str(tmp_path / "raw"))
+    out = hook.save_raw_hits(q, "aider:x")
+    assert Path(out["file"]).is_file() and out["hits_per_bucket"]["memory"] >= 1
+    assert hook.save_raw_hits(shared.as_agent("nobody"), "nobody") == {}      # no brief was made
+
+
+def test_the_check_first_session_of_a_seeded_order_is_run_alone_and_the_run_goes_on(env, shared):
+    seed = cr.EXPERIMENT_7B["seed"]
+    first = cr.session_order(TWO, seed=seed)[0]
+    rc, agent, rows = go(env, shared, tool="aider", seed=seed, max_sessions=1)
+    assert rc == 1 and list(rows) == [(first[1], first[0]["old"])] and len(agent.prompts) == 1
+    rc, agent, rows = go(env, shared, tool="aider", seed=seed)
+    assert rc == 0 and len(rows) == 4 and len(agent.prompts) == 3
+    assert sorted(r["order_index"] for r in rows.values()) == [0, 1, 2, 3]

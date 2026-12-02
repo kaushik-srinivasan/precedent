@@ -110,6 +110,33 @@ def log_line(path: str | None, record: dict) -> None:
         pass
 
 
+def save_raw_hits(precedent, agent: str | None) -> dict:
+    """With ``PRECEDENT_RAW_HITS_DIR`` set: write what Meko returned for the last brief (every
+    bucket as returned, the ranking, the decisions kept, which path resolved each superseded
+    hit) to one JSON file there, and return a short summary for the hook's log. Without the
+    variable, or when no brief was made, nothing is written. Never raises."""
+    folder, hits = os.environ.get("PRECEDENT_RAW_HITS_DIR"), getattr(precedent, "last_hits", None)
+    if not folder or not hits:
+        return {}
+    try:
+        import time
+
+        os.makedirs(folder, exist_ok=True)
+        name = re.sub(r"[^A-Za-z0-9_.-]+", "_", str(agent or "agent")) + f"-{time.time_ns()}.json"
+        path = os.path.join(os.path.abspath(folder), name)
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump({"agent": agent, "ts": round(time.time(), 3), **hits}, fh, indent=1,
+                      default=str)
+        return {"file": path, "match_quality": hits.get("match_quality"),
+                "hits_per_bucket": {k: len(v) for k, v in (hits.get("buckets") or {}).items()
+                                    if isinstance(v, list)},
+                "memory_candidates": hits.get("memory_candidates"),
+                "memory_echoes": hits.get("memory_echoes"),
+                "ranked_decisions": [d for d, _w in hits.get("ranked") or []]}
+    except Exception:
+        return {}
+
+
 def describe(out: str) -> dict:
     """What a hook or tool result carries: a brief, a recall notice, which decisions."""
     notice = out.split("## Team precedent", 1)[0] if NOTICE_HEADING in out else ""
@@ -152,7 +179,8 @@ def main(argv: list[str] | None = None) -> int:
         log_line(log, {"event": payload.get("hook_event_name") or "UserPromptSubmit",
                        "agent": args.agent, "session_id": payload.get("session_id"),
                        "prompt_head": str(payload.get("prompt") or "")[:80], **describe(out),
-                       "supersession_paths": getattr(p, "last_resolution", [])})
+                       "supersession_paths": getattr(p, "last_resolution", []),
+                       "raw_hits": save_raw_hits(p, args.agent)})
     except Exception as e:  # a hook must never get in the user's way
         sys.stderr.write(f"precedent-hook: {e}\n")
         log_line(log, {"event": "error", "agent": args.agent,
@@ -179,7 +207,8 @@ def write_file(args, log: str | None) -> int:
         log_line(log, {"event": "file", "agent": args.agent, "file": os.path.abspath(args.file),
                        "notice_only": bool(args.notice_only), "prompt_head": prompt[:80],
                        **describe(out),
-                       "supersession_paths": getattr(p, "last_resolution", [])})
+                       "supersession_paths": getattr(p, "last_resolution", []),
+                       "raw_hits": save_raw_hits(p, args.agent)})
         return 0
     except Exception as e:
         sys.stderr.write(f"precedent-hook: {e}\n")

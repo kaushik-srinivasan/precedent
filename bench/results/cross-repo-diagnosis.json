@@ -1,0 +1,768 @@
+{
+ "what": "Diagnosis of two findings of Experiment 7 (cross-repository), from local files only: the run's hook log, the kept brief files, bench/results/cross-repo.jsonl, the local usage ledger and the code. No Meko call, no model call, no session was run. Nothing here changes a result of the experiment.",
+ "made": "2026-12-02",
+ "run_directory": "<scratch>/e7\\run1",
+ "briefs_in_run_order": [
+  {
+   "order": 1,
+   "tool": "claude_code",
+   "ticket": "D21",
+   "decision_in_force": "D30",
+   "utc": "15:57:10",
+   "query_chars": 577,
+   "query_is_the_whole_prompt": true,
+   "decisions_in_brief": [
+    "D30",
+    "D31",
+    "D68",
+    "D65",
+    "D33",
+    "D69"
+   ],
+   "n_decisions": 6,
+   "decision_in_force_in_brief": true,
+   "superseded_hits_looked_up_in_meko": 4,
+   "resolved_from": [
+    "postgres"
+   ],
+   "filled_to_three_by_the_ledger_search": null
+  },
+  {
+   "order": 2,
+   "tool": "claude_code",
+   "ticket": "D23",
+   "decision_in_force": "D31",
+   "utc": "15:58:12",
+   "query_chars": 536,
+   "query_is_the_whole_prompt": true,
+   "decisions_in_brief": [
+    "D30",
+    "D31",
+    "D62",
+    "D65",
+    "D69",
+    "D34"
+   ],
+   "n_decisions": 6,
+   "decision_in_force_in_brief": true,
+   "superseded_hits_looked_up_in_meko": 4,
+   "resolved_from": [
+    "postgres"
+   ],
+   "filled_to_three_by_the_ledger_search": null
+  },
+  {
+   "order": 3,
+   "tool": "claude_code",
+   "ticket": "D25",
+   "decision_in_force": "D32",
+   "utc": "15:59:03",
+   "query_chars": 564,
+   "query_is_the_whole_prompt": true,
+   "decisions_in_brief": [
+    "D31",
+    "D32",
+    "D65",
+    "D69",
+    "D33",
+    "D62"
+   ],
+   "n_decisions": 6,
+   "decision_in_force_in_brief": true,
+   "superseded_hits_looked_up_in_meko": 3,
+   "resolved_from": [
+    "postgres"
+   ],
+   "filled_to_three_by_the_ledger_search": null
+  },
+  {
+   "order": 4,
+   "tool": "claude_code",
+   "ticket": "D27",
+   "decision_in_force": "D33",
+   "utc": "15:59:58",
+   "query_chars": 528,
+   "query_is_the_whole_prompt": true,
+   "decisions_in_brief": [
+    "D30",
+    "D31",
+    "D32",
+    "D60",
+    "D33",
+    "D65"
+   ],
+   "n_decisions": 6,
+   "decision_in_force_in_brief": true,
+   "superseded_hits_looked_up_in_meko": 5,
+   "resolved_from": [
+    "postgres"
+   ],
+   "filled_to_three_by_the_ledger_search": null
+  },
+  {
+   "order": 5,
+   "tool": "claude_code",
+   "ticket": "D29",
+   "decision_in_force": "D34",
+   "utc": "16:00:42",
+   "query_chars": 622,
+   "query_is_the_whole_prompt": true,
+   "decisions_in_brief": [
+    "D31",
+    "D34",
+    "D65",
+    "D33",
+    "D63",
+    "D67"
+   ],
+   "n_decisions": 6,
+   "decision_in_force_in_brief": true,
+   "superseded_hits_looked_up_in_meko": 3,
+   "resolved_from": [
+    "postgres"
+   ],
+   "filled_to_three_by_the_ledger_search": null
+  },
+  {
+   "order": 6,
+   "tool": "claude_code",
+   "ticket": "D41",
+   "decision_in_force": "D60",
+   "utc": "16:01:31",
+   "query_chars": 535,
+   "query_is_the_whole_prompt": true,
+   "decisions_in_brief": [
+    "D60",
+    "D65",
+    "D32",
+    "D31",
+    "D64",
+    "D63"
+   ],
+   "n_decisions": 6,
+   "decision_in_force_in_brief": true,
+   "superseded_hits_looked_up_in_meko": 1,
+   "resolved_from": [
+    "postgres"
+   ],
+   "filled_to_three_by_the_ledger_search": null
+  },
+  {
+   "order": 7,
+   "tool": "claude_code",
+   "ticket": "D43",
+   "decision_in_force": "D61",
+   "utc": "16:02:10",
+   "query_chars": 525,
+   "query_is_the_whole_prompt": true,
+   "decisions_in_brief": [
+    "D30",
+    "D31",
+    "D32",
+    "D65",
+    "D61"
+   ],
+   "n_decisions": 5,
+   "decision_in_force_in_brief": true,
+   "superseded_hits_looked_up_in_meko": 4,
+   "resolved_from": [
+    "postgres"
+   ],
+   "filled_to_three_by_the_ledger_search": null
+  },
+  {
+   "order": 8,
+   "tool": "claude_code",
+   "ticket": "D45",
+   "decision_in_force": "D62",
+   "utc": "16:02:41",
+   "query_chars": 504,
+   "query_is_the_whole_prompt": true,
+   "decisions_in_brief": [
+    "D30",
+    "D31",
+    "D62",
+    "D65"
+   ],
+   "n_decisions": 4,
+   "decision_in_force_in_brief": true,
+   "superseded_hits_looked_up_in_meko": 4,
+   "resolved_from": [
+    "postgres"
+   ],
+   "filled_to_three_by_the_ledger_search": null
+  },
+  {
+   "order": 9,
+   "tool": "claude_code",
+   "ticket": "D47",
+   "decision_in_force": "D63",
+   "utc": "16:03:09",
+   "query_chars": 497,
+   "query_is_the_whole_prompt": true,
+   "decisions_in_brief": [
+    "D30",
+    "D31",
+    "D32",
+    "D63",
+    "D65"
+   ],
+   "n_decisions": 5,
+   "decision_in_force_in_brief": true,
+   "superseded_hits_looked_up_in_meko": 5,
+   "resolved_from": [
+    "postgres"
+   ],
+   "filled_to_three_by_the_ledger_search": null
+  },
+  {
+   "order": 10,
+   "tool": "aider",
+   "ticket": "D21",
+   "decision_in_force": "D30",
+   "utc": "16:03:47",
+   "query_chars": 583,
+   "query_is_the_whole_prompt": true,
+   "decisions_in_brief": [
+    "D30",
+    "D31",
+    "D60",
+    "D68",
+    "D65"
+   ],
+   "n_decisions": 5,
+   "decision_in_force_in_brief": true,
+   "superseded_hits_looked_up_in_meko": 5,
+   "resolved_from": [
+    "postgres"
+   ],
+   "filled_to_three_by_the_ledger_search": null
+  },
+  {
+   "order": 11,
+   "tool": "aider",
+   "ticket": "D23",
+   "decision_in_force": "D31",
+   "utc": "16:10:27",
+   "query_chars": 542,
+   "query_is_the_whole_prompt": true,
+   "decisions_in_brief": [
+    "D30",
+    "D31"
+   ],
+   "n_decisions": 2,
+   "decision_in_force_in_brief": true,
+   "superseded_hits_looked_up_in_meko": null,
+   "resolved_from": [
+    "postgres"
+   ],
+   "filled_to_three_by_the_ledger_search": false
+  },
+  {
+   "order": 12,
+   "tool": "aider",
+   "ticket": "D25",
+   "decision_in_force": "D32",
+   "utc": "16:16:12",
+   "query_chars": 570,
+   "query_is_the_whole_prompt": true,
+   "decisions_in_brief": [
+    "D32"
+   ],
+   "n_decisions": 1,
+   "decision_in_force_in_brief": true,
+   "superseded_hits_looked_up_in_meko": 1,
+   "resolved_from": [
+    "postgres"
+   ],
+   "filled_to_three_by_the_ledger_search": false
+  },
+  {
+   "order": 13,
+   "tool": "aider",
+   "ticket": "D27",
+   "decision_in_force": "D33",
+   "utc": "16:25:11",
+   "query_chars": 534,
+   "query_is_the_whole_prompt": true,
+   "decisions_in_brief": [
+    "D30",
+    "D31",
+    "D32",
+    "D60"
+   ],
+   "n_decisions": 4,
+   "decision_in_force_in_brief": false,
+   "superseded_hits_looked_up_in_meko": 4,
+   "resolved_from": [
+    "postgres"
+   ],
+   "filled_to_three_by_the_ledger_search": null
+  },
+  {
+   "order": 14,
+   "tool": "aider",
+   "ticket": "D29",
+   "decision_in_force": "D34",
+   "utc": "16:26:14",
+   "query_chars": 628,
+   "query_is_the_whole_prompt": true,
+   "decisions_in_brief": [
+    "D31"
+   ],
+   "n_decisions": 1,
+   "decision_in_force_in_brief": false,
+   "superseded_hits_looked_up_in_meko": 1,
+   "resolved_from": [
+    "postgres"
+   ],
+   "filled_to_three_by_the_ledger_search": false
+  },
+  {
+   "order": 15,
+   "tool": "aider",
+   "ticket": "D41",
+   "decision_in_force": "D60",
+   "utc": "16:29:01",
+   "query_chars": 541,
+   "query_is_the_whole_prompt": true,
+   "decisions_in_brief": [],
+   "n_decisions": 0,
+   "decision_in_force_in_brief": false,
+   "superseded_hits_looked_up_in_meko": null,
+   "resolved_from": [],
+   "filled_to_three_by_the_ledger_search": false
+  },
+  {
+   "order": 16,
+   "tool": "aider",
+   "ticket": "D43",
+   "decision_in_force": "D61",
+   "utc": "16:30:28",
+   "query_chars": 531,
+   "query_is_the_whole_prompt": true,
+   "decisions_in_brief": [
+    "D30",
+    "D31"
+   ],
+   "n_decisions": 2,
+   "decision_in_force_in_brief": false,
+   "superseded_hits_looked_up_in_meko": 2,
+   "resolved_from": [
+    "postgres"
+   ],
+   "filled_to_three_by_the_ledger_search": false
+  },
+  {
+   "order": 17,
+   "tool": "aider",
+   "ticket": "D45",
+   "decision_in_force": "D62",
+   "utc": "16:36:08",
+   "query_chars": 510,
+   "query_is_the_whole_prompt": true,
+   "decisions_in_brief": [
+    "D30",
+    "D31",
+    "D62"
+   ],
+   "n_decisions": 3,
+   "decision_in_force_in_brief": true,
+   "superseded_hits_looked_up_in_meko": 3,
+   "resolved_from": [
+    "postgres"
+   ],
+   "filled_to_three_by_the_ledger_search": null
+  },
+  {
+   "order": 18,
+   "tool": "aider",
+   "ticket": "D47",
+   "decision_in_force": "D63",
+   "utc": "16:39:52",
+   "query_chars": 503,
+   "query_is_the_whole_prompt": true,
+   "decisions_in_brief": [
+    "D30",
+    "D31"
+   ],
+   "n_decisions": 2,
+   "decision_in_force_in_brief": false,
+   "superseded_hits_looked_up_in_meko": 2,
+   "resolved_from": [
+    "postgres"
+   ],
+   "filled_to_three_by_the_ledger_search": false
+  }
+ ],
+ "finding_1_supersessions_resolved_from_postgres": {
+  "verdict": "(a) the reversals predate the feature: no supersession record was ever written to Meko for datapack precedent-supersession. Expected behaviour of the fallback, not a bug in the lookup.",
+  "evidence": [
+   "bench/stale.py setup() reverses only pairs not yet in the ledger (idempotent); the fifteen reversals were made on 30 November 2026 (first Experiment 1 session row 2026-11-30, after the pre-registration pushed 10:21 UTC that day).",
+   "The supersession record (write_back steps record_document / record_memory / record_promote) was added on 1 December 2026 (evening); nothing re-reversed or wrote back in schema supersession afterwards (Experiment 7 registered: nothing is recorded or reversed again).",
+   "The lookup was on: every Precedent session of the run that met a superseded hit made the extra searches (memory_search up to 5 per brief, knowledgebase_search one more than that), so PRECEDENT_MEKO_LOOKUP was not 0. demo/cross_repo.py sets PRECEDENT_AUTO_TIDY=0 and the store ids only.",
+   "The same code path finds records where they exist: bench/results/supersession-record-check.json (datapack precedent-live-demo, schema recall5_tool, reversals made after the feature): 15 of 15 records listed, 34 of 34 superseded hits resolved from Meko, 0 fallbacks.",
+   "All 53 supersession links logged by the run's 18 briefs say 'Postgres index (Meko returned no supersession record)'."
+  ],
+  "ruled_out": {
+   "b_lookup_switched_off": "no: the searches were made (see meko_calls per row)",
+   "c_lookup_cannot_find_existing_records": "not shown and unlikely: the identical query form found 34 of 34 on the other datapack; but the absence of records in precedent-supersession is inferred from dates and code, not read from Meko in this job (reading it is `precedent supersessions`: 1 conversation_create, 2 or more memory_get_all, 1 knowledgebase_search, no conversation turn)."
+  },
+  "not_done": "No record was backfilled. `precedent backfill-supersessions` (dry run unless --write) was added and tested on the in-process fake only. Writing the fifteen records for real: 15 conversation_create + 15 knowledgebase_upload_document + 15 memory_add + 8 memory_promote = 53 Meko calls, 0 conversation turns, fifteen small documents of knowledge quota. It changes the shared datapack that Experiments 1 and 7 were registered on. Needs the coordinator's go."
+ },
+ "finding_2_aider_briefs_missed_the_decision_in_force": {
+  "most_likely_cause": "Run order, not the tool. Every brief saves one conversation turn whose input is the whole prompt; Meko extracts memories from saved turns; the eighteen prompts of this run are the same text but for the ticket and a folder name, so those extracted memories match the next prompt closely and take the places of decision memories among the 25 candidates a brief asks for. The runner had switched the brief's own clean-up off (PRECEDENT_AUTO_TIDY=0, to leave the shared datapack as found), so nothing removed them. Aider ran second: its first brief came 38 seconds after Claude Code's last and was whole; the collapse is in the briefs from 16:10 UTC on, minutes after ten turns had been saved inside seven minutes (extraction is not immediate). A second fault made it worse: the ledger's full-text search, which is there to fill a brief that has fewer than three decisions, added nothing.",
+  "evidence": {
+   "decisions_per_brief_in_run_order": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    5,
+    4,
+    5,
+    5,
+    2,
+    1,
+    4,
+    1,
+    0,
+    2,
+    3,
+    2
+   ],
+   "claude_code": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    5,
+    4,
+    5
+   ],
+   "aider": [
+    5,
+    2,
+    1,
+    4,
+    1,
+    0,
+    2,
+    3,
+    2
+   ],
+   "decline_began_inside_claude_code": "briefs 7 to 9 of Claude Code named 5, 4, 5 decisions after six briefs of 6, before any Aider brief",
+   "same_ticket_first_position": "D21 was Aider's first brief (the tenth of the run, 16:03:47 UTC, 38 s after Claude Code's last): 5 decisions, decision in force present, as in Claude Code; the next Aider brief (16:10:27) named 2",
+   "superseded_hits_meko_returned_per_brief": [
+    4,
+    4,
+    3,
+    5,
+    3,
+    1,
+    4,
+    4,
+    5,
+    5,
+    null,
+    1,
+    4,
+    1,
+    null,
+    2,
+    3,
+    2
+   ],
+   "known_mechanism": "found on this service on 29 November (STATE.md: 'auto-extracted memories from saved turns crowd memory hits', 'echoes pushed decisions out of 25 candidates'), which is why brief() tidies by itself by default",
+   "fallback_did_not_fill": "6 of 9 Aider briefs had fewer than three decisions (D23: 2, D25: 1, D29: 1, D41: 0, D43: 2, D47: 2); the code then asks the ledger's full-text search for up to three, and none was added. On Postgres the search ORs up to 40 words and kept rows with ts_rank > 0.02; ts_rank divides an OR query's score by the number of query words, so with a whole prompt (about 40 words) two matching words score about 0.003. The floor was tuned on short task lines. Read from PostgreSQL's tsrank.c and the logged briefs; not measured on the Postgres ledger in this job."
+  },
+  "ruled_out": {
+   "different_query_text": "both adapters send the whole prompt to brief(): Claude Code's hook the prompt it is given, the Aider command the prompt file the runner writes (same prompt_for text; 497 to 628 characters; they differ only in the folder name). Not a ticket-only or truncated string.",
+   "limit": "both use brief()'s default limit of 6",
+   "truncation_of_the_query": "context_search gets query[:1500] (nothing cut) and prompt[:500] (cuts only closing boilerplate, in both tools)",
+   "truncation_of_the_brief_file": "the kept PRECEDENT.md files end with the brief's own last line; the short files are short briefs",
+   "ledger_state_across_calls": "brief() writes one row to `briefs` and reads repeat offenders from review findings; no review ran, no recall notice was open (notice false in all 18 log lines), and auto-tidy was off, so no memory was removed",
+   "the_tool_or_the_model": "the brief is written before Aider starts and does not depend on the model"
+  },
+  "not_explained": "why D30 and D31 (the decisions of the first two tickets) stay in nearly every later brief; whether Meko's extraction made one or several memories per turn; the raw hits of each search were not kept, so crowding is inferred, not observed.",
+  "reproduction_on_the_in_process_fake": {
+   "script": "<scratch>/cc14bwork\\repro_crowding.py",
+   "what_it_shows": "the eighteen prompts in run order on the stand-in: with three extracted memories per saved turn and tidy off, decision memories among the 25 candidates fall to 0 from the tenth brief on; with tidy on they do not. The stand-in's briefs stay mostly complete because its knowledge search and its SQLite word-overlap fallback still answer: the stand-in reproduces the displacement, not the real outcome, and says nothing about Meko's ranking.",
+   "results": {
+    "no_echoes": {
+     "decisions_in_brief": [
+      1,
+      1,
+      1,
+      1,
+      3,
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      3,
+      2,
+      1,
+      2,
+      1
+     ],
+     "current_decision_in_brief": 16,
+     "echo_candidates": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "decision_candidates": [
+      0,
+      0,
+      1,
+      4,
+      4,
+      4,
+      4,
+      2,
+      3,
+      0,
+      0,
+      1,
+      4,
+      4,
+      4,
+      4,
+      2,
+      3
+     ]
+    },
+    "echoes_1_per_turn_tidy_off": {
+     "decisions_in_brief": [
+      1,
+      1,
+      1,
+      1,
+      3,
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      3,
+      2,
+      1,
+      2,
+      1
+     ],
+     "current_decision_in_brief": 16,
+     "echo_candidates": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ],
+     "decision_candidates": [
+      0,
+      0,
+      1,
+      4,
+      4,
+      4,
+      4,
+      2,
+      3,
+      0,
+      0,
+      1,
+      4,
+      4,
+      4,
+      4,
+      2,
+      3
+     ]
+    },
+    "echoes_3_per_turn_tidy_off": {
+     "decisions_in_brief": [
+      1,
+      1,
+      1,
+      1,
+      3,
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      0,
+      1,
+      3,
+      2,
+      1,
+      2,
+      0
+     ],
+     "current_decision_in_brief": 15,
+     "echo_candidates": [
+      0,
+      3,
+      6,
+      9,
+      12,
+      15,
+      18,
+      21,
+      24,
+      25,
+      25,
+      25,
+      25,
+      25,
+      25,
+      25,
+      25,
+      25
+     ],
+     "decision_candidates": [
+      0,
+      0,
+      1,
+      4,
+      4,
+      4,
+      4,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "echoes_3_per_turn_tidy_on": {
+     "decisions_in_brief": [
+      1,
+      1,
+      1,
+      1,
+      3,
+      2,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      3,
+      2,
+      1,
+      2,
+      1
+     ],
+     "current_decision_in_brief": 16,
+     "echo_candidates": [
+      0,
+      3,
+      6,
+      9,
+      2,
+      5,
+      8,
+      2,
+      5,
+      8,
+      11,
+      2,
+      5,
+      8,
+      2,
+      5,
+      8,
+      2
+     ],
+     "decision_candidates": [
+      0,
+      0,
+      1,
+      4,
+      4,
+      4,
+      4,
+      2,
+      3,
+      0,
+      0,
+      1,
+      4,
+      4,
+      4,
+      4,
+      2,
+      3
+     ]
+    }
+   }
+  },
+  "fixed_in_code": "precedent/ledger.py lexical(): the floor now scales with the number of query words (unchanged up to five words) and the words are kept in order of appearance (up to 80), not cut alphabetically at 40. Offline test with stubbed Postgres rows. The crowding itself is not changed: the default (auto-tidy on) already handles it and the experiment's switch was deliberate. No result is claimed to change.",
+  "what_would_test_it": [
+   {
+    "step": "`precedent tidy --dry-run` on the datapack: counts the extracted memories that are not decisions",
+    "conversation_turns": 0,
+    "note": "memory_get_all only; confirms or refutes the crowding directly"
+   },
+   {
+    "step": "Aider's Precedent arm again after a tidy (or with auto-tidy on), nine briefs; the brief alone (`python -m precedent.hook --file`) already shows whether the decision in force is in it",
+    "conversation_turns": 9
+   },
+   {
+    "step": "the whole experiment again with the tools' order swapped",
+    "conversation_turns": 18
+   }
+  ],
+  "turns_left": 42
+ }
+}

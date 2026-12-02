@@ -35,8 +35,22 @@ memory be edited, so the record is added and nothing is rewritten. When `brief` 
 meets a hit on a superseded decision, it reads what replaced it from that record: first among
 the hits Meko has just returned, then with one `knowledgebase_search` and one `memory_search`
 for the record's exact id line. The ledger's `superseded_by` column is the fallback, and the
-trace says which path answered. What Meko's Postgres does here, and the check on a real
-datapack: [DETAILS.md](DETAILS.md#meko-owns-the-supersession-record).
+trace says which path answered; `precedent stats` counts both paths and `precedent explain`
+prints them for one reversal.
+
+What is true today: new reversals write the record into Meko (since the evening of 1 December
+2026). Older ones have a record only where it was backfilled: on 2 December 2026 the fifteen
+reversals of the datapack `precedent-supersession` were backfilled with
+`precedent backfill-supersessions --write` (53 Meko calls: 15 conversations, 15 documents,
+15 memories, 8 promotions; no conversation turn), and a read-only check then resolved 15 of 15
+from Meko and 0 from the fallback
+([supersession-backfill-check.json](../bench/results/supersession-backfill-check.json)).
+Experiment 7 ran before the backfill and was resolved from the fallback throughout. Reversals
+in the other experiment and demo datapacks made before the record existed still have none
+(`precedent-recall5`, `precedent-writeback`, `precedent-story`, `precedent-backstage`, and
+part of `precedent-live-demo`); the list, read from the ledgers with no Meko call, what
+Meko's Postgres does here, and the check on a real datapack are in
+[DETAILS.md](DETAILS.md#meko-owns-the-supersession-record).
 
 ## Why not a synced rules file, and what Meko's Postgres does here
 
@@ -60,7 +74,12 @@ Meko for beyond that, each true of this build and no wider:
    trail are rows there, which is how the receipt can name the sessions that were told and how an open pull
    request is checked again when a rule changes (pull requests #6 and #7). Which rule replaced which is read
    from the supersession record in Meko's memory and knowledge base first, with the ledger's `superseded_by`
-   column as the fallback.
+   column as the fallback. A reversal made before 1 December 2026 has no record in Meko (the record was
+   added that day) unless it was backfilled, so the fallback answers for it: in Experiment 7 it answered
+   for every supersession, because that datapack's fifteen reversals date from 30 November. They were
+   backfilled on 2 December 2026, after the experiment (`precedent backfill-supersessions --write`), and a
+   read-only check then resolved 15 of 15 from Meko. Other datapacks still hold older reversals without a
+   record ([list](DETAILS.md#meko-owns-the-supersession-record)).
 
 Which parts of the repository call Meko and which do not (the replay does not):
 [DETAILS.md](DETAILS.md#what-calls-meko-and-what-does-not).
@@ -209,8 +228,8 @@ benchmark and every experiment:
 | Meter | Used | Free allowance |
 |---|---|---|
 | context_searches | 559 | 1,000 |
-| kb_searches | 620 | 1,000 |
+| kb_searches | 636 | 1,000 |
 | memory_searches | 55 | 1,000 |
 | conversation_turns | 958 | 1,000 |
-| memory_adds | 505 | 10,000 |
+| memory_adds | 520 | 10,000 |
 <!-- quota:end -->

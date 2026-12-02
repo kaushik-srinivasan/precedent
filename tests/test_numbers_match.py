@@ -61,18 +61,20 @@ def test_deck_numbers():
 
 
 def test_readme_numbers():
-    """The README's first screen says the control first (Experiment 6) and carries ONE result (the Experiment 4
-    comparison, second pass, in plain words). Every other number is in docs/DETAILS.md, in the generated block
-    "The other numbers", from the same source."""
+    """The README's first screen leads with Experiment 7 for both tools as measured (cc15a) and carries, in its
+    criteria table, the open-source catch by its pull-request number and Meko's self-learning replay. Every other
+    number is in docs/DETAILS.md, in the generated block "The other numbers", from the same source."""
     readme = (ROOT / "README.md").read_text("utf-8")
-    want = {"e6 control", "drift lead", "drift lead, runs (short)"}
+    want = {"e7 cross-repository", "e7 second family", "backstage pull request", "backstage pull request link",
+            "self-learning replay"}
     check(readme, claims.TRACKED_DOCS, want)
     found, _ = claims.audit(readme, tests=claims.collected_tests(), tracked=claims.TRACKED_DOCS)
     assert {f["claim"] for f in found} == want, sorted({f["claim"] for f in found})
     details = (ROOT / "docs" / "DETAILS.md").read_text("utf-8")
     other = details[details.index("<!-- other:start -->"):details.index("<!-- other:end -->")]
     check(other, claims.TRACKED_DOCS,
-          ["drift lead", "drift lead, first pass", "e6 control", "e6 control, by pattern", "e6 hook fired", "shipped lines",
+          ["e7 cross-repository", "e7 second family", "drift lead", "drift lead, first pass", "e6 control",
+           "e6 control, by pattern", "e6 hook fired", "shipped lines",
            "e5b plain", "e5 second run (sentence)", "backstage pull request", "backstage days", "backstage frozen rules file",
            "backstage new lines", "up-to-date file baseline", "e5b replication", "pr6 green then red"])
 
@@ -81,8 +83,8 @@ def test_submission_sheet_numbers():
     if not SHEET.exists():
         pytest.skip("SUBMISSION.md is kept outside the repository")
     check(SHEET.read_text("utf-8"), claims.TRACKED_DOCS,
-          ["drift lead", "drift lead, first pass", "e6 control", "e5b replication", "pr6 green then red",
-           "e5 second run (sentence)", "e5 first run (sentence)", "drift, first pass", "drift, second pass (sheet)", "backstage pull request",
+          ["e7 cross-repository", "e7 second family", "drift lead", "drift lead, first pass", "e6 control",
+           "e5b replication", "pr6 green then red", "e5 second run (sentence)", "e5 first run (sentence)", "drift, first pass", "drift, second pass (sheet)", "backstage pull request",
            "backstage days", "no-context baseline", "prompt cost", "up-to-date file baseline"])
 
 
@@ -129,19 +131,28 @@ def test_backstage_days_are_computed_once_from_the_two_timestamps():
 
 
 def test_demo_page_lead_numbers():
-    """The lead of the guided demo page (docs/index.html) carries the Experiment 5 numbers and the baseline."""
+    """The lead of the guided demo page (docs/index.html): the claim, Experiment 7 for both tools as measured, what
+    is on record and one line of limits; under it, smaller, the drift number, the baseline, the control and
+    Experiment 5, as before."""
     import re
     html = (ROOT / "docs" / "index.html").read_text("utf-8")
-    lead = html[html.index('<p class="pitch">'):html.index("</p>", html.index('<p class="num">'))]
+    lead = html[html.index('<p class="pitch">'):html.index("</p>", html.index('<p class="more small">'))]
     assert "{{" not in lead
     text = re.sub(r"<[^>]+>", "", lead)
-    check(text, claims.TRACKED_ALL, ["drift lead", "drift lead, first pass", "e6 control", "e5 rules file, after reading",
-                                     "e5 recall", "up-to-date file baseline"])
-    assert "already mid-task" in text and "pull requests already open" in text
-    order = [text.index(x) for x in ("Two things a synced rules file does not do", "pull request 6", "Aider and Claude Code",
-                                     "The one number.", "Limits: what a simple hook also does.",
+    check(text, claims.TRACKED_ALL, ["e7 cross-repository", "e7 second family", "drift lead", "drift lead, first pass",
+                                     "e6 control", "e5 rules file, after reading", "e5 recall", "up-to-date file baseline"])
+    first = re.sub(r"<[^>]+>", "", html[html.index('<p class="pitch">'):html.index('<p class="more">')])
+    assert claims.LEAD_CLAIM in first and claims.e7_both_tools() in first, "the page opens on the claim and Experiment 7"
+    assert [f["claim"] for f in claims.audit(first, tracked=claims.TRACKED_ALL)[0]] == ["e7 cross-repository", "e7 second family"]
+    assert "honest-limits" in lead and claims.LIMITS_LINE in text
+    order = [text.index(x) for x in (claims.LEAD_CLAIM, "Measured across repositories", "Second tool, run after it and not completed",
+                                     "On record.", "Aider and Claude Code", "pull request 6", "Limits:", "The one number.",
+                                     "Limits: what a simple hook also does.",
                                      "shipped the old rule; with Precedent's recall notice")]
-    assert order == sorted(order), "the page opens on the two things, then the one number, then the limits"
+    assert order == sorted(order), "claim, cross-repository result, what is on record, one line of limits, then the rest"
+    template = (ROOT / "bench" / "demo.template.html").read_text("utf-8")
+    for key in ("{{LEAD_CLAIM}}", "{{E7_BOTH}}", "{{LIMITS_LINE}}", "{{PLAIN_RESULT}}", "{{CONTROL}}"):
+        assert key in template, key
 
 
 def test_what_is_said_about_the_live_clip_is_what_its_transcript_says():
@@ -192,7 +203,7 @@ def test_experiment_5b_is_said_as_measured_and_always_called_exploratory():
         assert sentence.lower() in claims.plain(text).lower(), f"{name} does not carry the Experiment 5b sentence"
     readme = (ROOT / "README.md").read_text("utf-8")     # named there, called exploratory, with no count
     assert readme.count("Experiment 5b") == 1 and "#the-other-numbers), exploratory)" in readme
-    assert f"of {N['bn']} " not in readme and f"of {N['bn']})" not in readme, "the README's first screen carries one number"
+    assert claims.plain_5b() not in readme and "sessions per arm" not in readme, "Experiment 5b's counts are in DETAILS.md"
     metrics = claims.plain((ROOT / "docs" / "METRICS.md").read_text("utf-8"))
     part = metrics[metrics.index("Experiment 5b: exploratory replication with a second agent family"):metrics.index("Experiment 6: the skeptic's control")]
     assert "no significance test" in part and not re.search(r"Fisher|p [<=] 0", part)
@@ -362,14 +373,15 @@ def test_every_n_of_15_is_sourced_and_experiment_5_carries_its_run_label():
     for path in of15_files():
         found, problems = claims.audit_of15(of15_units(path))
         assert not problems, path.name + ":\n" + "\n".join(problems)
-        assert found, path.name
+        assert found or path.name == "README.md", path.name      # since cc15a the README's lead is Experiment 7 (n = 9, 8)
         seen[path.name] = {f["claim"] for f in found}
     for name, claimed in seen.items():      # the hook-delivered run is said everywhere Experiment 5 is
         # the README's first screen carries the control (Experiment 6) and Experiment 4 only; since the cc14 cut the
         # deck's slides do too (the recall card is gone; the script still names Experiment 5's second run in its notes)
         if name not in ("README.md", "presentation.json"):
             assert "Experiment 5, second run" in claimed, (name, sorted(claimed))
-    for name in ("README.md", "METRICS.md", "DETAILS.md"):   # the skeptic's control is said wherever the lead is
+    assert not seen["README.md"], "the README's first screen carries no N of 15: the control is one line of words"
+    for name in ("METRICS.md", "DETAILS.md"):   # the skeptic's control, with its count
         assert "Experiment 6, the control" in seen[name], (name, sorted(seen[name]))
     for name in ["METRICS.md", "DETAILS.md"] + (["SUBMISSION.md"] if SHEET.exists() else []):
         assert "Experiment 5, first run" in seen[name], name
@@ -411,8 +423,12 @@ def test_a_hand_edit_of_an_n_of_15_or_of_its_run_label_is_caught():
         # the labels swapped
         (script, claims.RUN2, claims.RUN1, "first run"),
         # the README's plain sentence, and its labelled one
-        (readme, f"does this too: {N['kc']} of 15 sessions", f"does this too: {N['kc'] + 2} of 15 sessions", "control"),
-        (readme, f"with a Precedent brief, {N['cp']} of 15", f"with a Precedent brief, {N['cp'] + 2} of 15", "drift"),
+        (details, f"does this too: {N['kc']} of 15 sessions", f"does this too: {N['kc'] + 2} of 15 sessions", "control"),
+        (details, f"with a Precedent brief, {N['cp']} of 15", f"with a Precedent brief, {N['cp'] + 2} of 15", "drift"),
+        # the read-only check after the backfill of supersession records, and the list of ledgers without a record
+        (details, f"resolved {claims.BF['m']} of 15 from Meko", f"resolved {claims.BF['m'] - 1} of 15 from Meko", "backfill"),
+        (details, "`precedent-recall5` 15 of 15", "`precedent-recall5` 14 of 15", "no record"),
+        (readme, "| Innovation (15%) |", "| Innovation (15%) | 3 of 15 rules", "no source"),
         (metrics, f"control: {N['kcp']} of 15 by pattern", f"control: {N['kcp'] + 1} of 15 by pattern", "control"),
         (details, f"{r[2]['filep']} of 15 by pattern, against", f"{r[2]['filep'] + 1} of 15 by pattern, against", "has"),
         # numbers of other experiments
@@ -510,7 +526,7 @@ def test_experiment_6_the_control_is_said_as_measured_under_limits_on_the_first_
     sentence = claims.control_sentence()
     readme = (ROOT / "README.md").read_text("utf-8")
     deck = " ".join(" ".join([x["caption"], x["description"]]) for x in json.loads(DECK.read_text("utf-8"))["slides"])
-    texts = {"README.md": readme, "DETAILS.md": (ROOT / "docs" / "DETAILS.md").read_text("utf-8"),
+    texts = {"DETAILS.md": (ROOT / "docs" / "DETAILS.md").read_text("utf-8"),
              "METRICS.md": (ROOT / "docs" / "METRICS.md").read_text("utf-8"), "MEKO_USAGE.md": (ROOT / "docs" / "MEKO_USAGE.md").read_text("utf-8"),
              "VIDEO_SCRIPT.md": SCRIPT.read_text("utf-8"), "presentation.json": deck,
              "index.html": re.sub(r"<[^>]+>", "", (ROOT / "docs" / "index.html").read_text("utf-8"))}
@@ -521,11 +537,16 @@ def test_experiment_6_the_control_is_said_as_measured_under_limits_on_the_first_
         assert sentence.lower() in flat.lower(), f"{name} does not say the control's result"
         for gone in ("cannot reach work already under way", "reaches only the next session", "A reversed rule reaches work already under way"):
             assert gone not in flat, f"{name} still says: {gone}"
-    # on the README's first screen, in one line under its own title, linked to the section that states it in full
-    line = next(x for x in readme.splitlines() if sentence in x)
-    assert line.startswith("[Limits: what a simple hook also does](docs/DETAILS.md#limits-what-a-simple-hook-also-does)")
-    assert readme.index("**The one number.**") < readme.index(sentence) < readme.index("**What else it adds**")
+    # on the README's first screen the control is ONE line of words, with no count, linked to the section that holds
+    # every limit; the sentence with its count is there and under "Limits: what a simple hook also does"
+    for gone in ("cannot reach work already under way", "reaches only the next session", "A reversed rule reaches work already under way"):
+        assert gone not in claims.plain(readme), f"README.md still says: {gone}"
+    line = next(x for x in readme.splitlines() if x.startswith("**Limits:**"))
+    assert claims.LIMITS_LINE in line and "a hook re-reading a synced file does as well" in line
+    assert "(docs/DETAILS.md#honest-limits)" in line and sentence not in readme
     details = texts["DETAILS.md"]
+    honest = details[details.index("\n## Honest limits\n"):details.index("\n## Licence")]
+    assert "A hook that re-reads a synced rules file does as well for sessions in flight" in honest and "Experiment 6" in honest
     section = details[details.index("\n## Limits: what a simple hook also does\n"):details.index("\n## What calls Meko and what does not\n")]
     assert sentence in section and "is enough" in section, "the control's result is stated as plainly as before"
     metrics = claims.plain(texts["METRICS.md"])
@@ -534,13 +555,15 @@ def test_experiment_6_the_control_is_said_as_measured_under_limits_on_the_first_
                  "a day earlier", "cannot show that two arms are equal", f"{N['k_ci'][0]}% to {N['k_ci'][1]}%", f"${N['k_cost']}"):
         assert said in part, said
     # a count edited by hand is caught
-    assert claims.audit(readme.replace(f"does this too: {N['kc']} of", f"does this too: {N['kc'] + 1} of"), tracked=claims.TRACKED_DOCS)[1]
+    assert claims.audit(details.replace(f"does this too: {N['kc']} of", f"does this too: {N['kc'] + 1} of"), tracked=claims.TRACKED_DOCS,
+                        only=("e6 control",))[1]
 
 
 def test_experiment_7_cross_repository_is_said_as_measured_per_tool_with_its_caveat():
     """Experiment 7's numbers are the rows' (by pattern) and the reading's (only a `neither` is re-graded); they are
     said per tool, pooled with nothing, in one wording, with the registered caveat, in DETAILS, METRICS, the
-    submission sheet, the video script and the deck. The README's first screen keeps its one number."""
+    submission sheet, the video script and the deck. Since cc15a the README's first screen leads with it, for both
+    tools as measured."""
     import re
     from bench.stats import fisher_exact
     reading = json.loads((ROOT / "bench" / "results" / "cross-repo-reading.json").read_text("utf-8"))
@@ -600,8 +623,20 @@ def test_experiment_7_cross_repository_is_said_as_measured_per_tool_with_its_cav
     for said in ("902cc14018", f"{x['fisher_read']}", f"{x['fisher_pat']}", f"{x['ci_s'][0]}% to {x['ci_s'][1]}%", f"{x['ci_p'][0]}% to {x['ci_p'][1]}%",
                  "Nothing is pooled", "counts against Precedent"):
         assert said in part, said
-    readme = (ROOT / "README.md").read_text("utf-8")
-    assert not re.search(r"\d+ of 9\b", readme), "the README's first screen keeps one number and the control"
+    readme = claims.plain((ROOT / "README.md").read_text("utf-8"))
+    both = claims.e7_both_tools(rerun=False)
+    assert both in readme and claims.e7_both_tools() in claims.plain(details_text := texts["DETAILS.md"])
+    if SHEET.exists():      # the sheet's first screen: the same sentence, before the first rule
+        top = claims.plain(texts["SUBMISSION.md"].split("\n---\n")[0])
+        assert claims.e7_both_tools(capital=False) in top and claims.LEAD_CLAIM in top and claims.LIMITS_LINE in top
+        assert len(top.split()) <= 340, "the sheet's first screen is three short paragraphs and one line of limits"
+        assert "Honest limits" in top and "Experiment 7b" in top
+    found, problems = claims.audit(readme, tracked=r"\b\d+ of [89]\b", only=("e7 cross-repository", "e7 second family"))
+    assert not problems and len(found) == 2, problems
+    xb = claims.X7B                # the second tool's own counts are said wherever the first tool's are led with
+    assert f"{xb['s']} of {xb['n']} against {xb['p']} of {xb['n']}" in readme and "not completed" in readme
+    assert claims.audit(readme.replace(f"{xb['s']} of {xb['n']} against", f"{xb['s'] - 1} of {xb['n']} against"),
+                        tracked=r"\b\d+ of [89]\b", only=("e7 second family",))[1], "an edited count for the second tool went unnoticed"
     # a count edited by hand is caught
     details = texts["DETAILS.md"]
     assert claims.audit(details.replace(f"{x['s']} of {x['n']} files followed", f"{x['s'] - 1} of {x['n']} files followed"), tracked=r"\b\d+ of 9\b",

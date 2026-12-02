@@ -178,6 +178,6 @@
   <!-- footer -->
   <text x="24" y="722" class="lbl">One brief = one context search across memory, knowledge and past conversations, one knowledge-base search, then every hit is resolved</text>
   <text x="24" y="739" class="lbl">against the ledger, so a reversed decision is replaced by its successor before an agent sees it. Which rule replaced which is read from</text>
-  <text x="24" y="756" class="lbl">the supersession record in Meko first; the ledger's own column is the fallback.</text>
+  <text x="24" y="756" class="lbl">the supersession record in Meko first; the ledger's own column is the fallback, and every trace says which of the two answered (precedent stats counts them).</text>
   <text x="24" y="778" class="lbl">Not Meko: the replay page, the tests and CI run on an in-process stand-in and SQLite and make no Meko call. Sources: docs/MEKO_USAGE.md, precedent/core.py.</text>
 </svg>

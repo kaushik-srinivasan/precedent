@@ -236,6 +236,17 @@ class Ledger:
             self.insert("decisions", r)
         return len(rows)
 
+    LEXICAL_WORDS = 80   # a whole hook prompt (boilerplate, path, ticket) fits
+
+    @staticmethod
+    def lexical_floor(n_words: int) -> float:
+        """The lowest Postgres ``ts_rank`` that counts as a match for an OR query of
+        ``n_words`` words. ``ts_rank`` divides an OR query's score by the number of query
+        words, so a fixed floor (0.02, tuned on five-word tasks) could not be reached by any
+        decision when a tool's hook sent its whole prompt. The floor scales with the query:
+        unchanged up to five words, the same matched weight (about two matching words) above."""
+        return 0.1 / max(5, n_words)
+
     def lexical(self, text: str, limit: int = 3) -> list[dict]:
         """Decisions whose wording matches ``text``, best first.
 
@@ -244,8 +255,9 @@ class Ledger:
         fill a brief when Meko returns too little, for example for a teammate
         whose account cannot search the author's private memories.
         """
-        words = sorted({w for w in re.findall(r"[a-z][a-z0-9_]{2,}", text.lower())
-                        if w not in _STOP})[:40]
+        # in order of appearance, not alphabetical: a cut-off must not depend on spelling
+        words = list(dict.fromkeys(w for w in re.findall(r"[a-z][a-z0-9_]{2,}", text.lower())
+                                   if w not in _STOP))[:self.LEXICAL_WORDS]
         if not words:
             return []
         if self.is_pg:
@@ -254,7 +266,7 @@ class Ledger:
                                       COALESCE(applies_when, '')), to_tsquery('english', ?)) AS rank
                    FROM decisions WHERE status <> 'superseded'
                    ORDER BY rank DESC, id LIMIT ?""", (" | ".join(words), limit))
-            return [r for r in rows if float(r["rank"]) > 0.02]
+            return [r for r in rows if float(r["rank"]) > self.lexical_floor(len(words))]
         scored = []
         for d in self.decisions():
             hay = set(re.findall(r"[a-z][a-z0-9_]{2,}",

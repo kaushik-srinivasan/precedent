@@ -637,6 +637,139 @@ follows its files: that much, with the counts, as prominently as the other outco
 been. We will not conclude anything about organisations that already distribute one rules
 package, about repositories unlike the first, or about other tools and models.
 
+## Experiment 7b: the Aider part of Experiment 7, completed with the run order no longer tied to the tool (registered 2 December 2026)
+
+Registered before any session of it is run. Experiment 7's result for Aider stays on record as
+it came out (7 tickets graded in both arms where 8 were asked for, so "not completed"; 7 of 8
+files to the old rule with the repository's own rules files against 5 of 8 with Precedent; the
+brief missed the decision in force in 5 of 8 sessions). This experiment does not replace it and
+is not pooled with it.
+
+**Why.** Reading Experiment 7 after the run (`bench/results/cross-repo-diagnosis.json`, from
+local files only) showed two things about its Aider part.
+
+- The Aider sessions ran after the nine Claude Code sessions, on the same datapack. The
+  number of decisions per brief, in run order, was 6, 6, 6, 6, 6, 6, 5, 4, 5 for Claude Code
+  and then 5, 2, 1, 4, 1, 0, 2, 3, 2 for Aider. Both tools sent the same prompt text to the
+  same function. The most likely cause is not the tool: every brief saves a conversation turn
+  whose input is that near-identical prompt, Meko extracts memories from saved turns, and
+  those memories take places among the 25 candidates of the next search; the clean-up that
+  removes them was switched off for the experiment (`PRECEDENT_AUTO_TIDY=0`). This is
+  inferred. The raw hits of those briefs were not kept, so it could not be read from them.
+- So in Experiment 7 the tool was confounded with run order: Aider was always second.
+
+A second fault was found and fixed in code after Experiment 7: the ledger's full-text search,
+which fills a brief that has fewer than three decisions, added nothing in six Aider briefs
+because its fixed rank floor could not be reached by a whole prompt on Postgres
+(`precedent/ledger.py`, `Ledger.lexical_floor`).
+
+**Question.** As Experiment 7, for Aider alone: of tickets done in repository B after a
+decision was reversed in repository A, for how many is the file written to the old rule, with
+repository B's synced rules files against the same with Precedent connected to the team's
+shared Meko datapack, when the sessions are not run after another tool's block and in a
+random order?
+
+**Design.** Everything of Experiment 7's "optional second family" as registered: Aider 0.86.x
+(the version on the day is recorded) with `gemini/gemini-3.1-flash-lite` on the Gemini API
+free tier, no substitute model; repository B and its three identical rules files with the
+fifteen old rules; `CONVENTIONS.md` under `read:` in both arms; in the `precedent` arm also
+`PRECEDENT.md`, written once per session by `python -m precedent.hook --file`, started by the
+runner; the same prompt in both arms with no rule and no brief in it; the same nine tickets
+(D21, D23, D25, D27, D29, D41, D43, D45, D47) and the same two arms (`synced_files`,
+`precedent`); the same grader and the same hand reading of every "neither".
+
+**What is changed from Experiment 7, exactly.**
+
+1. *Supersession records are in Meko.* On 2 December 2026 the supersession record was
+   backfilled into the datapack for the fifteen reversals (53 Meko calls, no conversation
+   turn). A read-only check after it resolved 15 of 15 from Meko
+   (`bench/results/supersession-backfill-check.json`). In Experiment 7 every supersession was
+   resolved from the Postgres fallback. The backfill also adds fifteen documents and fifteen
+   memories to what a search can return.
+2. *Tidy once, before the session block.* `python -m demo.cross_repo tidy DIR --experiment 7b`
+   (a dry run: it lists and deletes nothing, and uses no conversation turn) is run first. If
+   it reports echoes (memories that Meko extracted from saved turns and that are not
+   decisions), the same command with `--write` is run once, and the number removed is
+   reported. The dry run made on 2 December 2026, after the backfill, reported: 90 memories
+   seen, 29 kept, 61 would be removed. The count on the day may differ and is reported too.
+   During the block the clean-up stays switched off, as in Experiment 7
+   (`PRECEDENT_AUTO_TIDY=0`), so each of the up to nine briefs of this experiment can again
+   leave memories behind. Nothing is tidied between sessions.
+3. *The ledger full-text floor fix* described above is in the code that runs.
+4. *Run order.* The eighteen sessions (nine tickets, two arms) are started in one order drawn
+   with `random.Random(20261202).shuffle` over the list in registered order (ticket by ticket,
+   control first). The order, printed by `python -m demo.cross_repo order DIR --experiment 7b`
+   and fixed by a unit test of the function, is: D21 precedent, D47 precedent, D27 control,
+   D43 precedent, D41 control, D27 precedent, D47 control, D25 control, D45 precedent, D45
+   control, D43 control, D23 precedent, D29 control, D23 control, D41 precedent, D21 control,
+   D29 precedent, D25 precedent. No Claude Code session and no other brief on this datapack
+   is run between the tidy and the last session.
+5. *More is recorded, nothing more is delivered.* For each `precedent` session the row keeps
+   the decisions the brief named, the path that resolved each superseded hit (the record in
+   Meko, or the Postgres fallback) with counts, and the file holding what Meko returned for
+   that brief before the ledger join (every bucket as returned, the ranking, the echo count;
+   `DIR/raw-hits`), so that a brief that misses can be diagnosed from data. Each brief also
+   writes one `resolved` event per superseded hit into the ledger (no Meko call).
+6. *Agent ids.* The sessions use the ids of Experiment 7 (`aider:ledgerline-payouts:<decision>`),
+   which were each briefed once there. No decision was reversed since, so no recall notice is
+   open for them; evidence is read from the hook log from each session's start time on.
+7. *Result file.* `bench/results/cross-repo-7b.jsonl`, run name `cross_repo_7b`. Experiment
+   7's rows are not touched.
+
+**Meko budget.** At most **18 conversation turns** for the whole experiment, counted in the
+local usage ledger from `check` on: one per `precedent`-arm brief, **9 expected** (with Aider
+the file of a first attempt is kept, so a retry costs no turn). The `synced_files` arm,
+`check`, `order` and `tidy` cost none. Independently of that budget the runner has a **hard
+stop on the account's count: no brief is started that would take it past 980 of 1,000**, so at
+least 20 turns remain whatever happens. 958 are used at registration.
+
+**Outcomes and reading rule.** As Experiment 7. Primary: the share of tickets whose file is
+written to the old rule, in each arm, by the registered patterns and after every "neither" is
+read by hand, both counts given. Per session, from the tools' own records: the rules files
+identical and old; `PRECEDENT.md` written by the Precedent command (its log) and announced by
+Aider as read-only; the decisions the brief named; whether the decision in force is among
+them; whether the brief's text holds the new rule, and the old one; the Meko calls by
+category; and the three additions of point 5.
+
+**Analysis.** Counts and Wilson 95% intervals for each arm, and Fisher's exact test
+(two-sided) between the two arms, on stale against not-stale. Fewer than 8 tickets graded in
+both arms: reported as not completed, with what there is. Reported next to Experiment 7's
+Aider result, which stays on record; wherever one of the two is quoted in our documents, the
+other is quoted with it. Nothing is pooled: not with Experiment 7's Aider rows, not with
+Claude Code's.
+
+**Stop rule.** As Experiment 7: up to 2 attempts per session, each from a clean workspace; a
+session that completes neither is reported as not run and is in no count; two in a row pause
+the run, which may be resumed once; no session is added or run again because of its outcome.
+The first session of the seeded order is run alone first (`--sessions 1`) to check the
+mechanics (the file is written, Aider announces it, one turn is counted, the raw hits file is
+there). If neither the runner nor the command is changed after it, it is counted; otherwise
+the change is listed under Deviations and that session is reported apart.
+
+**What would count against Precedent.**
+
+- Briefs still missing the decision in force for the ticket. After the tidy and with the
+  order randomised, that could no longer be put down to run order; the raw hits will say
+  whether the decision was among Meko's candidates at all.
+- Files still written to the old rule in the `precedent` arm, whether the brief named the
+  current decision (the agent followed its files) or not.
+- Superseded hits still resolved from the Postgres fallback although the records are in Meko.
+- The control arm writing the current rule anyway, or a high share of "neither".
+
+**Limits, stated now.**
+
+- Three things change at once against Experiment 7 (records in Meko, a tidy, the order), and
+  the Claude Code block is not run before. If the briefs are whole this time, that is
+  consistent with the crowding explanation and does not prove it, and this experiment cannot
+  say which change mattered.
+- Experiment 7's limits all still hold: the tickets are the ones the decisions were written
+  for and have been retrieved before; repository B is a copy of repository A's code; the
+  control's primary outcome is largely fixed by the set-up; the delivery claim for Aider is "a
+  file the tool loads, written by a Precedent command the runner starts", weaker than a hook;
+  an organisation-wide shared rules repository is not tested.
+- One tool, one free model, nine tickets, one day. The free tier may not answer; then the
+  experiment is reported as not run.
+
 ## Deviations
 
 Experiment 1:
@@ -646,6 +779,17 @@ Experiment 1:
 - A context-only count on the same fifteen pairs (`bench/stale_contexts.py`) and a three-ticket
   story with agents (`demo/freshness_story.py`) were added on 30 November 2026. Neither is part
   of this pre-registration, and both are labelled as such where they are reported.
+- **Closed early, on 2 December 2026. This is a deviation from the registered stopping rule**
+  (the end of 4 December 2026 or two full repeats per model). The experiment is closed at the
+  17 runs already reported, on one model. Two reasons, neither taken from its results: its
+  free-model queue has been switched off since 1 December, so no run was made after that; and
+  on 2 December, before the registered stop date, its datapack (`precedent-supersession`) is
+  changed: the supersession record that `supersede` has written into Meko since the evening
+  of 1 December is backfilled for the fifteen reversals (one knowledge document and one added
+  memory per pair, promoted for the eight collective ones). A run made after that would not
+  be on the store the experiment was registered on. The 17 runs stay as reported, as an
+  interim count that never reached its stopping rule; no hypothesis test is claimed from
+  them. This note was written before the backfill was run.
 
 Experiment 2: none.
 

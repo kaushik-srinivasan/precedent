@@ -76,7 +76,8 @@ def main() -> int:
     for key, value in (("E5_FILE", n["rf"]), ("E5_REC", n["rc"]), ("E5_N", n["rn"]),
                        ("RUN2", claims.RUN2), ("BASE_FILE", claims.baseline_file()),
                        ("PLAIN_RESULT", claims.plain_result()), ("PLAIN_SOURCE", claims.plain_source()),
-                       ("CONTROL", claims.control_sentence())):
+                       ("CONTROL", claims.control_sentence()), ("LEAD_CLAIM", claims.LEAD_CLAIM),
+                       ("E7_BOTH", claims.e7_both_tools()), ("LIMITS_LINE", claims.LIMITS_LINE)):
         template = template.replace("{{" + key + "}}", str(value))
     assert "{{" not in template[:template.index("/*DATA*/null")], "an unfilled placeholder in the lead"
     (ROOT / "docs" / "index.html").write_text(

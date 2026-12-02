@@ -4,8 +4,18 @@ Everything that used to be on the front page of the repository, kept whole: the 
 verb, how each part of Meko is used, how to run it, the write-back table and the
 [honest limits](#honest-limits). The one-screen summary is the [README](../README.md).
 
-**When your team changes a rule, your AI coding agents find out, whichever tool they run in.**
-Old rules stop reaching them, and code written to an old rule is stopped in review, with the reason.
+<!-- lead:start -->
+**When your team reverses a rule, the work already under way finds out, in your other repositories too.** Old rules stop reaching your agents, and code written to an old rule is stopped in
+review, with the reason.
+
+**Measured across repositories** (Experiment 7, pre-registered; [METRICS.md](METRICS.md)). A rule was reversed in one repository, and the work was in another: with that repository's own rules files, 8 of 9 files followed the old rule; with Precedent, 0 of 9 (Claude Code). Second tool, run after it and not completed (Aider on a Gemini model, 8 files graded per arm): 7 of 8 against 5 of 8; its brief missed the decision in force in 5 of 8 sessions; a rerun in random order is registered as Experiment 7b and has not been run.
+
+**On record, below:** a block across two vendors' tools, and [pull request #6](https://github.com/kaushik-srinivasan/precedent/pull/6), which turned red with no new
+commit. **On Meko:** one datapack serves every agent, through its knowledge base, memory, collective memory, traced
+conversations, artifacts, self-learning (0.21 to 0.83 on a replayed search) and the ledger in its Postgres
+([how each part is used](#how-precedent-uses-each-part-of-meko)). **Limits:** every one is under
+[Honest limits](#honest-limits), with our own control (Experiment 6) and the second tool's result in full.
+<!-- lead:end -->
 
 Teams keep a rules file for each coding tool: `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, Copilot
 instructions. A rule changes, one file gets updated, and agents on the other tools keep following
@@ -250,7 +260,7 @@ came back null is listed under [Honest limits](#honest-limits).
 <!-- other:start -->
 ## The other numbers
 
-The README's first screen carries two things on record, one number and the control. These are the others, each with its label.
+The README's first screen carries the cross-repository result for both tools and the evidence on record. These are the numbers, each with its label.
 
 - **The drift result, both passes.** Four coding tools, four rules files, each reversal written into one of them: agents followed a reversed rule in 37 of 60 tickets; with a Precedent brief, 1 of 15. (Experiment 4, pre-registered, second pass of 75 independent runs; first pass, one session per arm: 45 of 60 against 0 of 15.)
 - **Experiment 6, the skeptic's control, both counts.** A hook that re-reads a synced rules file does this too: 0 of 15 sessions shipped the old rule (control: 0 of 15 by pattern, 0 of 15 once read; Wilson interval 0% to 20%; the hook printed the synced file at step 2 in 15 of 15 sessions). Fisher exact against the recorded arms of Experiment 5, which ran a day earlier: p = 5.0e-05 by pattern and 2.1e-07 after reading against the rules file nobody synced; p = 1.0 against Precedent's recall.
@@ -264,6 +274,74 @@ The README's first screen carries two things on record, one number and the contr
 
 Tables, drift and the judging criteria follow below; every caveat is under [Honest limits](#honest-limits).
 <!-- other:end -->
+
+### Experiment 7, read after the run: two things that went against the plain story
+
+Both were diagnosed on 2 December 2026 from the run's own logs and the code, with no call to
+Meko and no new session ([cross-repo-diagnosis.json](../bench/results/cross-repo-diagnosis.json)).
+Neither changes a count above.
+
+**Every supersession in the run was resolved from the Postgres index, not from Meko's
+supersession record.** That is the fallback working as written, not a fault in the lookup.
+The fifteen reversals in the shared datapack (`precedent-supersession`) were made on
+30 November, for Experiment 1. A reversal began to write its supersession record into Meko on
+1 December. Nothing was reversed again for Experiment 7 (the registration says so), so no
+record exists in Meko for these fifteen. The lookup was on: each brief searched Meko for the
+record of every superseded hit (one knowledge-base search and one memory search per hit) and
+got none: all 53 supersession links in the traces of the run's 18 briefs say "Postgres index
+(Meko returned no supersession record)". The same code found 34 of 34 on the datapack where the reversals were made after the
+feature (see "Meko owns the supersession record" below). What is inferred and not read: that
+Meko held no such record for this datapack at the time of the run (reading it takes Meko
+calls).
+
+*Since then (2 December 2026, after Experiment 7):* the fifteen records were written into
+Meko with `precedent backfill-supersessions --write`, on this datapack only: 53 Meko calls
+(15 conversations, 15 documents, 15 memories, 8 promotions) and no conversation turn. A
+read-only check afterwards, with the function `brief` and `review` use and no search hits in
+hand, resolved 15 of 15 from Meko and 0 from the fallback, each by the knowledge-base lookup
+of the record's id line
+([supersession-backfill-check.json](../bench/results/supersession-backfill-check.json)). That
+is a check of the lookup, not a session: no agent has yet been briefed from the backfilled
+records. The backfill changes the datapack Experiment 1 was registered on; Experiment 1 was
+closed first, as a deviation ([PREREG.md](PREREG.md), "Deviations"). Experiment 7's result
+above is unchanged: it was resolved from the fallback.
+
+**Aider's brief missed the decision in force in 5 of its 8 graded sessions.** The most likely
+cause is the order of the run, not the tool:
+
+- Both tools sent `brief()` the same text, the whole prompt (about 500 to 630 characters:
+  the folder, the ticket, the closing instructions), with the same limit of six decisions.
+  Nothing was cut from the query or from the brief file.
+- The briefs got shorter in run order, starting inside Claude Code: 6, 6, 6, 6, 6, 6, 5, 4, 5
+  decisions, then Aider's 5, 2, 1, 4, 1, 0, 2, 3, 2. Aider's first brief came 38 seconds after
+  Claude Code's last and was whole; the short ones start six minutes later.
+- Every brief saves one conversation turn whose input is that prompt. Meko extracts memories
+  from saved turns, and here the eighteen prompts are nearly the same text, so the extracted
+  memories match the next prompt closely and take the places of decision memories among the
+  25 candidates a brief asks for. This crowding was found on Meko on 29 November, and a brief
+  normally removes such memories by itself. The runner had switched that off
+  (`PRECEDENT_AUTO_TIDY=0`), so that the experiment left the shared datapack as it found it.
+- A real fault made it worse and is fixed in code: when a brief holds fewer than three
+  decisions, the ledger's full-text search should fill it. It added nothing in the six Aider
+  briefs that were that short. On Postgres its floor for a match was fixed, and Postgres
+  divides the score of an OR query by the number of query words, so a whole prompt could not
+  reach it. The floor now scales with the query (`precedent/ledger.py`, offline test with
+  stubbed Postgres rows; not measured on the Postgres ledger).
+
+Ruled out: a different or truncated query for Aider, a different limit, a truncated brief
+file, state in the ledger that builds up across briefs (no review ran, no recall notice was
+open), and the model (the brief is written before Aider starts). Not explained: why the
+decisions of the first two tickets stay in nearly every later brief. The raw search hits were
+not kept, so the crowding is inferred from the counts, the timing and the earlier finding, not
+observed. On the offline stand-in, the same eighteen prompts with three extracted memories per
+saved turn push every decision memory out of the 25 candidates from the tenth brief on, and
+not when the brief tidies; the stand-in shows the displacement only and says nothing about
+Meko's ranking.
+
+What would test it, none of it run: counting the extracted memories in the datapack
+(`precedent tidy --dry-run`, no conversation turn); Aider's nine briefs again after a tidy
+(9 turns); the whole experiment with the tools' order swapped (18 turns). The fix to the
+full-text search is not claimed to change the result until one of these is run.
 
 ## The story in one screen
 
@@ -365,7 +443,7 @@ shaped the design.
 |---|---|
 | Use of Meko (30%) | The table above; [docs/MEKO_USAGE.md](MEKO_USAGE.md); the Postgres ledger joined into retrieval ([docs/ARCHITECTURE.md](ARCHITECTURE.md)) |
 | Impact and usefulness (25%) | With four drifting rules files, agents wrote to a reversed rule on 45 of 60 tickets and 0 of 15 with Precedent (pre-registered; a second pass of independent runs gave 37 of 60 and 1 of 15). Reversed rules reaching the agent: 15 of 15 with a rules file, 0 of 15 with Precedent, and 3 of 3 against 0 of 3 on what agents then wrote. The review step on real pull requests ([#1](https://github.com/kaushik-srinivasan/precedent/pull/1), [#2](https://github.com/kaushik-srinivasan/precedent/pull/2)); 14 of 145 decision checks failed with no shared context; 0 of 145 with Precedent; Django's 60 latest commits reviewed against rules quoted from its own style guide; 694 Backstage pull requests replayed against its own ADRs |
-| Technical execution (20%) | 229 tests with no network; an offline mode; a GitHub Action; five pre-registered experiments, one of them a null reported as a null; generated [METRICS.md](METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
+| Technical execution (20%) | 244 tests with no network; an offline mode; a GitHub Action; five pre-registered experiments, one of them a null reported as a null; generated [METRICS.md](METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
 | Innovation (15%) | A decision ledger beside vector memory, so reversed decisions stop reaching agents: supersession chains, a model judge that can only waive with a reason, checks stored with the decision, `explain`, and review findings that feed back into briefs |
 | Presentation (10%) | A [guided demo](https://kaushik-srinivasan.github.io/precedent/) with nothing to install, the [video script](../VIDEO_SCRIPT.md), a [dashboard](https://kaushik-srinivasan.github.io/precedent/dashboard.html), a [clickable trace page](https://kaushik-srinivasan.github.io/precedent/trace.html) for every blocked change, [slides](presentation.pdf), [pre-registration](PREREG.md) of the experiments still running |
 
@@ -536,7 +614,7 @@ the style guide was a good one. Full output: [bench/results/bootstrap-django.txt
 
 ```bash
 pip install -e ".[dev]"
-python -m pytest                                              # 229 tests, no network
+python -m pytest                                              # 244 tests, no network
 export OPENCODE_BIN=/path/to/opencode                         # free models, no key needed
 python -m demo.story --model-a opencode/<model> --model-b opencode/<model>
 python -m demo.teach D08:claude_code:ledgerline D11:opencode:ledgerline D15:opencode:ledgerline
@@ -560,14 +638,37 @@ demo/story.py     the live cross-agent run; demo/transcripts/story.json is what 
 demo/freshness_story.py   the reversed-decision story the guided demo and video replay
 bench/            10 tickets, 3 context arms, grader, report, dashboard, raw results;
                   stale.py, scale.py, history.py (the pre-registered experiments), tracepage.py
-tests/            229 tests against the in-process fake and SQLite
+tests/            244 tests against the in-process fake and SQLite
 docs/             ARCHITECTURE, MEKO_USAGE, METRICS, PREREG, index.html (guided demo), dashboard.html, trace.html
 ```
 
 ## Meko owns the supersession record
 
 When a decision is reversed, the record of the reversal is stored in Meko and read back from
-Meko. `supersede` writes three things into the team's datapack:
+Meko. What is true today, exactly:
+
+- **New reversals write the record into Meko** (every `supersede` since the evening of
+  1 December 2026).
+- **Older reversals have one only where it was backfilled.** On 2 December 2026 the fifteen
+  reversals of the datapack `precedent-supersession` (made 30 November) were backfilled with
+  `precedent backfill-supersessions --write`; a read-only check then resolved 15 of 15 from
+  Meko ([supersession-backfill-check.json](../bench/results/supersession-backfill-check.json)).
+  Experiment 7 ran before that, and all of it was resolved from the ledger.
+- **Reversals that still have no record in Meko**, read from the ledgers' own events with no
+  Meko call (same file): `precedent-recall5` 15 of 15; `precedent-writeback` 15 of 15;
+  `precedent-live-demo` 9 (8 of 8 in the ledger of Experiment 5b, 1 of 2 in the live demo's;
+  0 of 16 in the ledger of Experiment 5's second pass); `precedent-story` 3 of 3;
+  `precedent-backstage` 1 of 1; and 2 of 2 in a pilot ledger whose datapack the ledger does
+  not name. These are experiment and demo stores; a hit on one of those decisions is resolved
+  from the ledger and the trace says "fallback".
+- **Which path answered is counted.** Each brief and review writes one ledger event per
+  superseded hit; `precedent stats` prints "superseded hits resolved: N from the supersession
+  record in Meko, M from the ledger fallback", `precedent explain <id>` prints the same for
+  one reversal, and `precedent brief` prints the path under the brief. Two tests fail if the
+  fallback is used while the record is in Meko (one with the ledger's `superseded_by` column
+  blanked, so that only Meko can name the successor) or if a fallback is not reported as one.
+
+`supersede` writes three things into the team's datapack:
 
 - a knowledge document titled "Supersession record: <old id> -> <new id>" with the old rule,
   the new rule, the reason, who reversed it and when;
@@ -620,8 +721,17 @@ all 34 from the record in Meko (33 among the hits of the same search, 1 by a kno
 lookup); none fell back to Postgres. A sixteenth decision was promoted to collective memory
 and then reversed: Meko refused the edit of the promoted memory (`memory_is_promoted`), the
 added record was promoted, and it was read back as collective memory and as a knowledge
-document. Not checked on the real service: the fallback itself (it is covered by the offline
-tests), and a store with hundreds of records.
+document. Not checked on the real service: a store with hundreds of records.
+
+The fallback has since run on the real service. In Experiment 7 (2 December 2026, datapack
+`precedent-supersession`) all 18 briefs resolved every superseded hit from the Postgres index,
+because the fifteen reversals there were made on 30 November, before a reversal wrote the
+record, and nothing was reversed again. The lookup ran each time and Meko returned no record.
+So during Experiment 7 the ledger, not Meko, owned the supersession record on that datapack.
+After the experiment, on 2 December 2026, the fifteen records were backfilled into Meko
+(53 Meko calls, no conversation turn), and a read-only check resolved 15 of 15 from Meko, 0
+from the fallback. No agent session has been run on the backfilled records yet; Experiment 7b
+is registered to do that for Aider ([PREREG.md](PREREG.md)).
 
 ## One real catch on a real repository
 
@@ -724,6 +834,19 @@ What did not work or did not differ, in one place. Nothing here is left out of
   [Limits: what a simple hook also does](#limits-what-a-simple-hook-also-does). Experiment 5's gain is over a file nobody
   synced. What Precedent adds beyond the control rests on Experiment 4 and on differences of design
   that were not measured against the control.
+- **Across repositories, the second tool's part is incomplete and its briefs missed the rule.**
+  Experiment 7's result for Claude Code is clean; for the second agent family it is not
+  (Aider on a Gemini model, 8 files graded per arm): 7 of 8 against 5 of 8, and its brief missed the decision in force in 5 of 8 sessions,
+  each of which wrote the old rule; only 7 tickets were graded in both arms where the
+  registration asks for 8. The Aider sessions ran after the Claude Code sessions on the same
+  datapack, with the memory clean-up switched off, so the tool is confounded with run order;
+  the most likely cause is inferred, not shown
+  ([Experiment 7, read after the run](#experiment-7-read-after-the-run-two-things-that-went-against-the-plain-story)).
+  A rerun in random order is registered as Experiment 7b ([PREREG.md](PREREG.md)) and has not
+  been run. In the same experiment every supersession was resolved from the ledger's fallback,
+  not from Meko's record; the records were backfilled afterwards and checked read-only
+  ([Meko owns the supersession record](#meko-owns-the-supersession-record)), and no agent
+  session has run on them yet.
 - **Experiment 5 has one agent family; the second is a small exploratory repeat.** Both runs
   used headless Claude Code with `claude-haiku-5-5`, 15 sessions per arm, on a paid key. A
   second tool (OpenCode on free models, over MCP) got through only 3 sessions per arm:
@@ -774,9 +897,12 @@ applied the reversal correctly, and no brief carried the superseded ADR. Details
   OpenCode and the MCP server, on the three recall sessions free models could complete, one
   fetched the notice, one did not ask, and one model never called Precedent at all
   ([METRICS.md](METRICS.md), Experiment 5, second pass). Three sessions is not a measurement.
-- **Agents handed both the old and the new ADR have not written to the old one so far.** In
-  the 17 runs of the pre-registered agent experiment completed to date (one model), no run in
-  any arm produced code to the stale rule. The stale rule does its damage when the context
+- **Agents handed both the old and the new ADR did not write to the old one, and that
+  experiment was closed early.** In the 17 runs of the pre-registered agent experiment
+  (Experiment 1, one model), no run in any arm produced code to the stale rule. It was closed
+  at those 17 runs on 2 December 2026, before its registered stop date, which is a deviation
+  from its registration ([PREREG.md](PREREG.md), "Deviations"): its free-model queue had been
+  off since 1 December and its datapack was changed by the backfill of supersession records. The stale rule does its damage when the context
   holds only the old rule, as in the story above.
 - The demo repository is small. A capable model already infers most conventions from the code
   it can read, which is why the no-context arm is not a disaster. The decisions that still get

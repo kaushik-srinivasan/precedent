@@ -98,6 +98,7 @@ Why          Backstage ADR in docs/architecture-decisions/adr014-use-fetch.md
 Applies when code makes an HTTP request
 Checked by   must not match from\s+[&#x27;\&quot;]node-fetch[&#x27;\&quot;]; must not match require\(\s*[&#x27;\&quot;]node-fetch[&#x27;\&quot;]; must not match from\s+[&#x27;\&quot;](axios|got|superagent|request|request-promise|isomorphic-fetch|whatwg-fetch|unfetch)[&#x27;\&quot;]; must not match require\(\s*[&#x27;\&quot;](axios|got|superagent|request|request-promise|isomorphic-fetch|whatwg-fetch|unfetch)[&#x27;\&quot;]
 History      learned by maintainer (11-29T21:09)
+Resolved     ADR013 -&gt; ADR014: 1 time(s) from the supersession record in Meko, 0 from the Postgres index (fallback); last in a review: Meko memory hit in this search
 
 Broken by    gabemontero: 3 finding(s) in 1 review(s)
   backstage/backstage#34294  plugins/kubernetes-backend/src/service/KubernetesFetcher.ts:29  import { Response } from &#x27;node-fetch&#x27;;
@@ -212,6 +213,7 @@ Why          Security review after the partner penetration test: SHA-256 hashes 
 Applies when code stores or verifies a merchant API key or another secret
 Checked by   must not match sha256\(
 History      learned by maintainer (11-30T16:55)
+Resolved     K01 -&gt; K02: 2 time(s) from the supersession record in Meko, 0 from the Postgres index (fallback); last in a review: Meko memory hit in this search
 
 Broken by    claude_code:rules-file: 1 finding(s) in 1 review(s)
   keys-rules-file  ledgerline/keys.py:10  return hashlib.sha256(key.encode(&quot;utf-8&quot;)).hexdigest()
