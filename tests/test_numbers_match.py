@@ -62,10 +62,17 @@ def test_deck_numbers():
 
 
 def test_readme_numbers():
-    check((ROOT / "README.md").read_text("utf-8"), claims.TRACKED_DOCS,
-          ["e5 plain, rules files", "e5 plain, recall", "e5b plain", "e5 second run (sentence)", "backstage pull request",
-           "backstage days", "backstage frozen rules file", "backstage new lines", "test count", "up-to-date file baseline",
-           "e5b replication", "pr6 green then red"])
+    """The README's first screen carries ONE number (the Experiment 5 comparison, in plain words). Every other number
+    it used to carry is in docs/DETAILS.md, in the generated block "The other numbers", from the same source."""
+    readme = (ROOT / "README.md").read_text("utf-8")
+    check(readme, claims.TRACKED_DOCS, ["e5 plain, rules files", "e5 plain, recall"])
+    found, _ = claims.audit(readme, tests=claims.collected_tests(), tracked=claims.TRACKED_DOCS)
+    assert {f["claim"] for f in found} == {"e5 plain, rules files", "e5 plain, recall"}, sorted({f["claim"] for f in found})
+    details = (ROOT / "docs" / "DETAILS.md").read_text("utf-8")
+    other = details[details.index("<!-- other:start -->"):details.index("<!-- other:end -->")]
+    check(other, claims.TRACKED_DOCS,
+          ["e5b plain", "e5 second run (sentence)", "backstage pull request", "backstage days", "backstage frozen rules file",
+           "backstage new lines", "up-to-date file baseline", "e5b replication", "pr6 green then red"])
 
 
 def test_submission_sheet_numbers():
@@ -92,10 +99,11 @@ def test_every_mention_of_the_suite_size_and_of_the_day_count():
                                        only=claims.COUNT_CLAIMS)
         assert not problems, path.name + ":\n" + "\n".join(problems)
         said[path.name] = {f["claim"] for f in found}
-    for name in ("README.md", "DETAILS.md", "VIDEO_SCRIPT.md", "presentation.json"):
+    for name in ("DETAILS.md", "VIDEO_SCRIPT.md", "presentation.json"):
         assert "backstage days" in said[name], (name, said[name])
-    for name in ("README.md", "DETAILS.md", "ARCHITECTURE.md"):      # where bench.finalize writes the count
+    for name in ("DETAILS.md", "ARCHITECTURE.md"):      # where bench.finalize writes the count
         assert "test count" in said[name], (name, said[name])
+    assert not said["README.md"], "the README's first screen carries no suite size and no day count"
     # a stale count in any of them is caught
     details = (ROOT / "docs" / "DETAILS.md").read_text("utf-8")
     assert f"{n} tests" in details
@@ -173,10 +181,11 @@ def test_experiment_5b_is_said_as_measured_and_always_called_exploratory():
     sentence = claims.e5b_sentence()
     assert sentence.startswith("exploratory replication") and f"{N['bn']} sessions per arm" in sentence
     deck = " ".join(" ".join([x["caption"], x["description"]]) for x in json.loads(DECK.read_text("utf-8"))["slides"])
-    texts = {"README.md": (ROOT / "README.md").read_text("utf-8"), "DETAILS.md": (ROOT / "docs" / "DETAILS.md").read_text("utf-8"),
+    texts = {"DETAILS.md": (ROOT / "docs" / "DETAILS.md").read_text("utf-8"),
              "VIDEO_SCRIPT.md": SCRIPT.read_text("utf-8"), "presentation.json": deck}
     for name, text in texts.items():
         assert sentence.lower() in claims.plain(text).lower(), f"{name} does not carry the Experiment 5b sentence"
+    assert "exploratory" not in (ROOT / "README.md").read_text("utf-8"), "the README's first screen carries one number"
     metrics = claims.plain((ROOT / "docs" / "METRICS.md").read_text("utf-8"))
     part = metrics[metrics.index("Experiment 5b: exploratory replication with a second agent family"):metrics.index("Fifteen reversed decisions")]
     assert "no significance test" in part and not re.search(r"Fisher|p [<=] 0", part)
@@ -232,8 +241,10 @@ def test_pull_request_6_is_said_with_the_times_the_public_api_returned():
     sentence = claims.pr6_sentence()
     assert sentence == f"same commit, green at {p6['green']} UTC, red at {p6['red']} UTC after the rule changed on main"
     deck = json.loads(DECK.read_text("utf-8"))
-    texts = {"README.md": (ROOT / "README.md").read_text("utf-8"),
-             "DETAILS.md": (ROOT / "docs" / "DETAILS.md").read_text("utf-8"),
+    readme = (ROOT / "README.md").read_text("utf-8")
+    assert p6["run"] in readme and p6["checks"] in readme and not re.search(claims.PR6_RX, claims.plain(readme)), \
+        "the README links the run and the checks tab; the two times are in DETAILS.md"
+    texts = {"DETAILS.md": (ROOT / "docs" / "DETAILS.md").read_text("utf-8"),
              "recall.html": re.sub(r"<[^>]+>", "", (ROOT / "docs" / "recall.html").read_text("utf-8")),
              "VIDEO_SCRIPT.md": SCRIPT.read_text("utf-8"),
              "presentation.json": " ".join(" ".join([s["caption"], s["description"], *s["on_screen"]]) for s in deck["slides"])}
@@ -243,11 +254,14 @@ def test_pull_request_6_is_said_with_the_times_the_public_api_returned():
         assert said and set(said) == {(p6["green"], p6["red"])}, (name, said)
         links = raw.get(name, text)
         assert p6["run"] in links and p6["checks"] in links, f"{name}: no link to the run or to the checks tab"
-    assert sentence in " ".join(t for s in deck["slides"] for t in s["on_screen"]), "the claim card shows the two times"
+    assert sentence in " ".join(t for s in deck["slides"] for t in s["on_screen"]), "the last card shows the two times"
     assert "<!--PR6-->" in (ROOT / "bench" / "recall.template.html").read_text("utf-8"), "the page's sentence is filled in"
     # a time edited by hand is caught
-    readme = texts["README.md"]
-    assert claims.audit(readme.replace(f"red at {p6['red']} UTC", "red at 22:05 UTC"), tests=claims.collected_tests(),
+    details = texts["DETAILS.md"]
+    other = details[details.index("<!-- other:start -->"):details.index("<!-- other:end -->")]
+    assert f"red at {p6['red']} UTC" in other
+    assert not claims.audit(other, tests=claims.collected_tests(), tracked=claims.TRACKED_DOCS)[1]
+    assert claims.audit(other.replace(f"red at {p6['red']} UTC", "red at 22:05 UTC"), tests=claims.collected_tests(),
                         tracked=claims.TRACKED_DOCS)[1]
 
 
@@ -286,16 +300,17 @@ def test_test_count_is_the_collected_count():
     n = claims.collected_tests()
     h = json.loads((ROOT / "docs" / "metrics.json").read_text("utf-8"))["headline"]
     assert h["TESTS"] == n, "run bench.finalize with --tests set to the collected count"
-    assert f"{n} offline tests" in (ROOT / "README.md").read_text("utf-8")
+    assert f"{n} tests" in (ROOT / "docs" / "DETAILS.md").read_text("utf-8")
 
 
 def test_a_number_edited_by_hand_is_caught():
     text = SCRIPT.read_text("utf-8")
     n = claims.collected_tests()
-    readme = (ROOT / "README.md").read_text("utf-8")
-    assert f"{n} offline tests" in readme
-    assert claims.audit(readme.replace(f"{n} offline tests", f"{n - 7} offline tests"), tests=n,
-                        tracked=claims.TRACKED_DOCS)[1], "a suite size edited by hand in the README went unnoticed"
+    details = (ROOT / "docs" / "DETAILS.md").read_text("utf-8")
+    assert f"{n} tests" in details
+    assert not claims.audit(details, tests=n, tracked=claims.TRACKED_COUNTS, only=claims.COUNT_CLAIMS)[1]
+    assert claims.audit(details.replace(f"{n} tests", f"{n - 7} tests", 1), tests=n, tracked=claims.TRACKED_COUNTS,
+                        only=claims.COUNT_CLAIMS)[1], "a suite size edited by hand in DETAILS.md went unnoticed"
     for old, new in ((f"{N['rf']} of {N['rn']} shipped", f"{N['rf'] - 1} of {N['rn']} shipped"),
                      (f"{N['days']} full days", f"{N['days'] + 1} full days"),
                      (f"{N['days']} full days", f"{N['days']} days"),
@@ -375,7 +390,7 @@ def test_a_hand_edit_of_an_n_of_15_or_of_its_run_label_is_caught():
         # the README's plain sentence, and its labelled one
         (readme, f"shipped the old rule in {r[2]['file']} of 15 sessions", f"shipped the old rule in {r[1]['file']} of 15 sessions", "has"),
         (readme, f"with Precedent's recall, {r[2]['rec']} of 15", f"with Precedent's recall, {r[2]['rec'] + 1} of 15", "has"),
-        (readme, f"{r[2]['filep']} of 15 by pattern", f"{r[2]['filep'] + 1} of 15 by pattern", "has"),
+        (details, f"{r[2]['filep']} of 15 by pattern, against", f"{r[2]['filep'] + 1} of 15 by pattern, against", "has"),
         # numbers of other experiments
         (metrics, "| Before write-back | 14 of 15 |", "| Before write-back | 13 of 15 |", "write-back"),
         (details, f"**{N['ap']} of {N['apn']}**", f"**{N['ap'] + 1} of {N['apn']}**", "drift"),
@@ -413,8 +428,9 @@ def test_the_two_baselines_are_always_labelled():
         said[path.name] = {f["baseline"] for f in found}
     assert claims.baseline_none() == f"{N['none']} of {N['applicable']} decision checks failed with no shared context; {N['prec']} of {N['applicable']} with Precedent"
     assert claims.baseline_file() == f"against a complete, up-to-date rules file: {N['stuffed']} of {N['applicable']} in both arms (a tie)"
-    for name in ("README.md", "METRICS.md", "DETAILS.md", "VIDEO_SCRIPT.md", "presentation.json", "index.html"):
+    for name in ("METRICS.md", "DETAILS.md", "VIDEO_SCRIPT.md", "presentation.json", "index.html"):
         assert "up-to-date rules file" in said[name], name
+    assert not said["README.md"], "the README's first screen carries no baseline number"
     for name in ["METRICS.md", "DETAILS.md", "index.html"] + (["SUBMISSION.md"] if SHEET.exists() else []):
         assert said[name] == {"no shared context", "up-to-date rules file"}, (name, said[name])
     template = (ROOT / "bench" / "demo.template.html").read_text("utf-8")

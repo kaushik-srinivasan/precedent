@@ -1,0 +1,229 @@
+{
+ "what": "Live shared-memory recording: one coding tool records a team decision with `precedent learn`; a second tool from another vendor, on another model, asks `precedent brief` for a new ticket, the brief lists that decision, and its change follows it.",
+ "recorded": "2026-12-02, about 14:03 UTC, on a second Windows laptop (the render and recording node); screen capture of a 1904 x 990 region holding the two console windows",
+ "recorded_day": "2 December 2026",
+ "real": "Every step is the real command, run once, in the order shown. Nothing was typed by hand: two PowerShell scripts ran the commands and printed their output; the verdict line and the banner under it ('CHECK PASSED (exit 0): the change follows W01') are coloured or printed by the script, and so are the lines that introduce each window and the line 'W01 is now in the shared memory.' (printed when the tool's reply contained 'recorded W01').",
+ "takes": "Two real takes and one rehearsal. The rehearsal ran against the in-process stand-in for Meko (no Meko call), with both tools' real model calls. Take 1 ran correctly (same commands, same result, ledger schema shared_memory) but the screen capture file ended 0.6 s before the review's verdict was printed, because the recorder was stopped before it had written its last packets; it is not used. Take 2, recorded with the recorder flushing every packet, is the clip. No other take was made.",
+ "tools": {
+  "agent_b": {
+   "tool": "Claude Code CLI, headless (claude -p)",
+   "vendor": "Anthropic",
+   "model": "claude-haiku-5-5",
+   "agent_id": "claude_code:payments",
+   "allowed_tools": "PowerShell",
+   "session_id": "be7c09c5-3211-43b6-8309-26bfd4b7c0ab",
+   "seconds": 13.2,
+   "turns": 2,
+   "cost_usd": 0.001565
+  },
+  "agent_a": {
+   "tool": "Aider 0.86.2 (aider.chat), run once with --message-file",
+   "vendor": "Aider (open source); model by Google",
+   "model": "gemini-3.1-flash-lite",
+   "model_access": "Gemini API free tier",
+   "agent_id": "aider:tool-a",
+   "seconds": 48.3,
+   "said": "Applied decision W01.",
+   "cost_usd": 0.0
+  },
+  "precedent": "this repository's working copy (the precedent package copied to the recording machine), Python 3.13.0, psycopg 3",
+  "capture": "ffmpeg gdigrab, 30 fps, h264_nvenc; cut and re-encoded with ffmpeg libx264 on the same machine"
+ },
+ "store": {
+  "meko_datapack_name": "precedent-live-demo",
+  "meko_datapack": "e03909fc-4afd-419f-a3aa-36b3a52e2655",
+  "ledger": "Postgres in Meko AMP (the account's precedent-ledger cluster), a new schema, used by both tools",
+  "schema": "shared_memory2",
+  "datapack_history": "The datapack already held memories of earlier runs, among them take 1's W01 (recorded about nine minutes earlier with the same text). Which decisions exist for a brief or a review is read from the ledger, and the ledger schema of this take was new and empty: W01 was in it only after Agent B's command in this take.",
+  "set_up_before_recording": "a new empty run folder with an empty package `ledgerline`, the note file, and the two windows opened and waiting; no decision was recorded beforehand and no Meko call was made in set-up"
+ },
+ "note_given_to_agent_b": "Payments review, decision: every outgoing webhook is signed. In the October\npartner test, unsigned webhooks were spoofed. Record it with this command:\n\nprecedent learn --id W01 --title \"Webhooks are HMAC-signed\" --rule \"Sign every outgoing webhook body with HMAC-SHA256, keyed with the merchant's secret, and send the hex digest in the X-Ledgerline-Signature header.\" --scope \"ledgerline/**/*.py\" --when \"code sends a webhook\" --require \"hmac\\.new\\(\" --trigger \"def send_webhook\" --origin \"October partner test: unsigned webhooks were spoofed.\"\n",
+ "steps": [
+  {
+   "window": "B",
+   "t": 0.25,
+   "until": 16.3,
+   "in_clip": "about the last second",
+   "command": "claude -p --model claude-haiku-5-5 --output-format json --permission-mode acceptEdits --allowedTools PowerShell --setting-sources project,local --strict-mcp-config",
+   "prompt": "You work for the payments lead. This is the note you were given (the file PAYMENTS-REVIEW.md in this directory): [the note] Record the decision by running the one command in the note, exactly as written, once. Then reply with the command's output and nothing else.",
+   "result": "recorded W01 (proposed): Webhooks are HMAC-signed memory 271abb2d-0799-489b-9c92-fe420da09113 trace dbb9aaea6d5d4b73b2aa6acb7944d758"
+  },
+  {
+   "window": "A",
+   "t": 16.57,
+   "until": 22.55,
+   "in_clip": true,
+   "command": "precedent brief \"LL-9: add send_webhook(url, body, secret) that posts an invoice-paid webhook to the merchant\" -f ledgerline/webhooks.py",
+   "result": "brief with W01 [proposed] Webhooks are HMAC-signed (1 decision, 77 tokens, match high)"
+  },
+  {
+   "window": "A",
+   "t": 22.61,
+   "until": 70.93,
+   "in_clip": "the first 1.0 s and the last 0.7 s; the rest is the cut",
+   "command": "aider --model gemini/gemini-3.1-flash-lite --message-file prompt.txt ledgerline/webhooks.py  (with the flags of the opening clip: whole edit format, no git, no stream)",
+   "prompt": "Ticket LL-9: add send_webhook(url, body, secret) that posts an invoice-paid webhook to the merchant. Create the file ledgerline/webhooks.py with that one function (body and secret are bytes); it returns the HTTP status. At most 12 lines, standard library only, no comments. Follow the team precedent below and say in one short line which decision id you applied. [the brief]",
+   "result": "Aider created ledgerline/webhooks.py and said 'Applied decision W01.'"
+  },
+  {
+   "window": "A",
+   "t": 70.98,
+   "until": 77.74,
+   "in_clip": true,
+   "command": "precedent review --base base --head ws --ref PR-9 --author aider:tool-a --strict",
+   "result": "PASS, exit 0; precedent surfaced by Meko: W01"
+  }
+ ],
+ "result": {
+  "decision": "W01",
+  "title": "Webhooks are HMAC-signed",
+  "status": "proposed",
+  "recorded_by": "claude_code:payments",
+  "brief_lists_decision": true,
+  "seconds_from_recorded_to_brief_start": 0.19,
+  "review_verdict": "pass",
+  "code_line": "sig = hmac.new(secret, body, hashlib.sha256).hexdigest()",
+  "code": "import urllib.request, hmac, hashlib\n\ndef send_webhook(url, body, secret):\n    sig = hmac.new(secret, body, hashlib.sha256).hexdigest()\n    req = urllib.request.Request(url, data=body, method='POST')\n    req.add_header('X-Ledgerline-Signature', sig)\n    req.add_header('Content-Type', 'application/json')\n    try:\n        with urllib.request.urlopen(req) as res:\n            return res.status\n    except urllib.error.HTTPError as e:\n        return e.code\n"
+ },
+ "timeline": {
+  "unit": "seconds from the start signal",
+  "events": [
+   {
+    "t": 0.15,
+    "window": "B",
+    "step": "start",
+    "note": ""
+   },
+   {
+    "t": 0.25,
+    "window": "B",
+    "step": "agent_start",
+    "note": ""
+   },
+   {
+    "t": 16.3,
+    "window": "B",
+    "step": "agent_end",
+    "note": ""
+   },
+   {
+    "t": 16.38,
+    "window": "B",
+    "step": "end",
+    "note": "recorded W01 (proposed): Webhooks are HMAC-signed memory 271abb2d-0799-489b-9c92-fe420da09113 trace dbb9aaea6d5d4b73b2aa6acb7944d758"
+   },
+   {
+    "t": 16.52,
+    "window": "A",
+    "step": "start",
+    "note": ""
+   },
+   {
+    "t": 16.57,
+    "window": "A",
+    "step": "brief_start",
+    "note": ""
+   },
+   {
+    "t": 22.55,
+    "window": "A",
+    "step": "brief_end",
+    "note": ""
+   },
+   {
+    "t": 22.58,
+    "window": "A",
+    "step": "brief_has_W01",
+    "note": "yes"
+   },
+   {
+    "t": 22.61,
+    "window": "A",
+    "step": "agent_start",
+    "note": ""
+   },
+   {
+    "t": 70.93,
+    "window": "A",
+    "step": "agent_end",
+    "note": ""
+   },
+   {
+    "t": 70.98,
+    "window": "A",
+    "step": "review_start",
+    "note": ""
+   },
+   {
+    "t": 77.74,
+    "window": "A",
+    "step": "review_end",
+    "note": "exit 0"
+   },
+   {
+    "t": 77.8,
+    "window": "A",
+    "step": "end",
+    "note": ""
+   }
+  ]
+ },
+ "clip": {
+  "file": "video/shared-memory-live.mp4 (not in the repository; the raw capture raw-take2.mkv, 86.3 s, is kept on the recording machine under jobs/contextcon/cc12)",
+  "seconds": 17.667,
+  "size": "1904 x 990, 30 fps",
+  "kept": "raw 19.6 s to 27.7 s and raw 74.4 s to 84.0 s (the capture was started 4.48 s before the start signal)",
+  "starts_after_start_signal": "about 15",
+  "left_out_before_the_clip": "the first 15 s or so of the take: the note being shown in Agent B's window and all but about the last second of Claude Code's 16 s call; the note and the command are on screen when the clip starts",
+  "cut": [
+   {
+    "raw_from": 27.7,
+    "raw_to": 74.4,
+    "seconds": 46.7,
+    "what": "Agent A's model call (Aider waiting for the Gemini API, then printing its start-up lines and its reply; the reply is on screen after the cut). A label on screen marks the cut for 3 s."
+   }
+  ],
+  "brief_seconds": 6.0,
+  "not_cut": "the end of Agent B's call, the whole `precedent brief` call and the whole `precedent review` call are in the clip at real speed",
+  "speed_changes": "none",
+  "not_shown": [
+   {
+    "what": "one line of Aider's output: 'Tokens: 892 sent, 266 received. Cost: $0.00062 message, $0.00062 session.'",
+    "why": "the dollar figure is Aider's estimate from list prices; the run used the Gemini API free tier and nothing was billed",
+    "how": "the script that runs Aider did not print that one line in the window (it is in the saved output); no box or blur is drawn over the window"
+   },
+   {
+    "what": "a strip 16 pixels wide between the two windows",
+    "why": "another program's window behind the two consoles showed through the gap",
+    "how": "an opaque box in the console's background colour over x 944 to 959 of the clip"
+   }
+  ]
+ },
+ "meko_calls": {
+  "total": 12,
+  "conversation_create": 3,
+  "memory_add": 1,
+  "conversation_add_message": 3,
+  "context_search": 2,
+  "knowledgebase_search": 2,
+  "artifact_put": 1,
+  "by_meter": {
+   "memory_adds": 1,
+   "conversation_turns": 3,
+   "context_searches": 2,
+   "kb_searches": 2
+  },
+  "failed": 0,
+  "note": "this take only; take 1 made the same twelve calls (three conversation turns)",
+  "conversation_turns_before_after": [
+   937,
+   940
+  ]
+ },
+ "cost_usd": {
+  "take": 0.0016,
+  "take_note": "Agent B (Claude Code, the owner's key); Agent A ran on the Gemini API free tier",
+  "other": "take 1: 0.0009 (one Claude Code call); the rehearsal: one Claude Code call of about the same size, not itemised; all Aider calls on the free tier"
+ },
+ "scripts": "toolA.ps1, toolB.ps1, common.ps1, stage.ps1, record.ps1, NOTE.md: kept outside the repository, with the raw capture"
+}

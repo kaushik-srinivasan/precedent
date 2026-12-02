@@ -305,14 +305,23 @@ def e5b_sentence(capital: bool = False) -> str:
     return cap(text) if capital else text
 
 
-# The README opens with the result in plain words; the run label and the by-pattern count follow in the same paragraph.
+# The README's first screen and the video's claim card carry ONE hook and ONE number. Every other number
+# (the by-pattern count, Experiment 5b, the baseline, Backstage, the pull request's two times) is in docs/DETAILS.md
+# and on the video's last card.
+HOOK = "A reversed rule reaches work already under way."
 PLAIN = ("With rules files, agents already mid-task shipped the old rule in {f} of {n} sessions; with Precedent's recall, "
-         "{r} of {n}. An exploratory repeat with a second vendor's agent gave {bf} of {bn} against {br} of {bn}.")
+         "{r} of {n}.")
+# Experiment 5b in plain words, for docs/DETAILS.md (it was on the README's first screen until cc12).
+PLAIN_5B = "An exploratory repeat with a second vendor's agent gave {bf} of {bn} against {br} of {bn}."
 
 
 def plain_result() -> str:
-    """The one result as the README's first screen says it (Experiment 5, second run; then Experiment 5b)."""
-    return PLAIN.format(f=N["rf"], n=N["rn"], r=N["rc"], bf=N["bf"], bn=N["bn"], br=N["bc"])
+    """The one result as the README's first screen says it (Experiment 5, second run): one number."""
+    return PLAIN.format(f=N["rf"], n=N["rn"], r=N["rc"])
+
+
+def plain_5b() -> str:
+    return PLAIN_5B.format(bf=N["bf"], bn=N["bn"], br=N["bc"])
 
 
 # Pull request #7 is the one to open to see red checks. One sentence, built from the evidence file.

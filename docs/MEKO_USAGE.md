@@ -35,8 +35,29 @@ memory be edited, so the record is added and nothing is rewritten. When `brief` 
 meets a hit on a superseded decision, it reads what replaced it from that record: first among
 the hits Meko has just returned, then with one `knowledgebase_search` and one `memory_search`
 for the record's exact id line. The ledger's `superseded_by` column is the fallback, and the
-trace says which path answered. What still comes from Postgres, and the check on a real
+trace says which path answered. What Meko's Postgres does here, and the check on a real
 datapack: [DETAILS.md](DETAILS.md#meko-owns-the-supersession-record).
+
+## Why not a synced rules file, and what Meko's Postgres does here
+
+Three plain statements, each true of this build and no wider (the video's "why not" card says the same):
+
+1. **What a synced rules file cannot do.** It reaches the next session. It does not reach a session that is
+   already running, or a pull request that is already open (Experiment 5; pull requests #6 and #7).
+2. **What Meko's memory gives.** One memory that tools from different vendors read and write (run for this
+   project: Claude Code, Aider and OpenCode; Codex and Cursor have setup files only and were not run); a
+   decision trace stored for every brief and every review; and collective memory as the human gate: a person
+   promotes what every agent gets.
+3. **What Meko's Postgres does here.** It holds the enforcement ledger. The decision ledger lives in the Meko
+   datapack's own Postgres (in SQLite where the machine is not on the datapack's allow-list, as in CI). A
+   review's block is decided by the checks stored in that ledger; recalls, findings, appeals and the audit
+   trail are rows there. Which rule replaced which is read from the supersession record in Meko's memory and
+   knowledge base first, with the ledger's `superseded_by` column as the fallback.
+
+Where each is in the code: `precedent/ledger.py` (the tables; `Ledger.from_env` picks Postgres or SQLite),
+`core.py: review` (it runs `checks.check_decision` for every decision in `ledger.decisions()`),
+`core.py: recall` and `_file_appeal` (rows in `recalls`, `recall_items`, `appeals`, `events`), and
+`core.py: _meko_supersession` and `_resolve_hit` (Meko first, ledger fallback).
 
 ## The recall
 
@@ -176,9 +197,9 @@ benchmark and every experiment:
 <!-- quota:start -->
 | Meter | Used | Free allowance |
 |---|---|---|
-| context_searches | 537 | 1,000 |
-| kb_searches | 545 | 1,000 |
+| context_searches | 541 | 1,000 |
+| kb_searches | 549 | 1,000 |
 | memory_searches | 2 | 1,000 |
-| conversation_turns | 934 | 1,000 |
-| memory_adds | 503 | 10,000 |
+| conversation_turns | 940 | 1,000 |
+| memory_adds | 505 | 10,000 |
 <!-- quota:end -->

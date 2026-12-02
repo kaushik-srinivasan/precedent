@@ -20,12 +20,24 @@ from .report import ARM_NAME, ARM_ORDER, load, markdown, summarise
 ROOT = Path(__file__).resolve().parent.parent
 # The README's first screen: the one result in plain words (first block), then, under the try-it steps and the
 # picture, the evidence on a real pull request and the same numbers with their labels (second block).
-README_BLOCK = """**The one result.** A team rule was reversed while agents were in the middle of a task. {{PLAIN_RESULT}} (Experiment 5, pre-registered, {{RUN2}}: [method](docs/METRICS.md), [every caveat](docs/DETAILS.md#honest-limits).)
+README_BLOCK = """**The one result.** {{HOOK}} {{PLAIN_RESULT}} (Experiment 5, pre-registered, {{RUN2}}: [method](docs/METRICS.md) · [every other number and every caveat](docs/DETAILS.md#the-other-numbers).)
 """
 
-README_MORE = """**On a real pull request.** [PR #6]({{PR6_URL}}): {{PR6}}, with no new commit ([the run that posted the red status]({{PR6_RUN}}) · [checks tab]({{PR6_CHECKS}}) · [evidence](bench/results/pr6-evidence.json)). Blocked with red checks: [PR #7]({{PR7_CHECKS}}) ([evidence](bench/results/pr7-evidence.json)).
+README_MORE = """**On a real pull request.** [PR #6]({{PR6_URL}}): the same commit went from green to red after the rule changed on main, with no new commit ([the run that posted the red status]({{PR6_RUN}}) · [checks tab]({{PR6_CHECKS}}) · [evidence](bench/results/pr6-evidence.json)). Blocked with red checks: [PR #7]({{PR7_CHECKS}}) ([evidence](bench/results/pr7-evidence.json)).
+"""
 
-**The numbers, with their labels.** {{E5_RUN2_C}}. An {{E5B}}. With no reversal, {{BASE_FILE}}. [Backstage #{{OSS_PULL}}]({{OSS_URL}}), a real merged change written to a rule reversed {{OSS_DAYS}} full days earlier: {{OSS_VERDICT}}, {{OSS_NEW}} new line; a rules file frozen before the reversal: {{OSS_FROZEN}} lines flagged. Tables, drift, judging criteria: [docs/DETAILS.md](docs/DETAILS.md).
+# What the README's first screen carried until cc12 and no longer does: every other number, with its label.
+DETAILS_OTHER = """## The other numbers
+
+The README's first screen carries one result. These are the others, each with its label.
+
+- **Experiment 5, both counts.** {{E5_RUN2_C}}. {{PLAIN_5B}}
+- **A second agent family.** An {{E5B}}.
+- **With no reversal,** {{BASE_FILE}}.
+- **One real open-source catch.** [Backstage #{{OSS_PULL}}]({{OSS_URL}}), a real merged change written to a rule reversed {{OSS_DAYS}} full days earlier: {{OSS_VERDICT}}, {{OSS_NEW}} new line; a rules file frozen before the reversal: {{OSS_FROZEN}} lines flagged.
+- **Pull request #6:** {{PR6}}, with no new commit.
+
+Tables, drift and the judging criteria follow below; every caveat is under [Honest limits](#honest-limits).
 """
 
 DETAILS_BLOCK = """| | Without Precedent | With Precedent |
@@ -532,7 +544,7 @@ def main(argv: list[str] | None = None) -> int:
         BASE_NONE=claims.baseline_none(values["A_NONE"], values["A_PREC"]),
         BASE_FILE=claims.baseline_file(values["A_STUFFED"]),
         BASE_FILE_C=claims.baseline_file(values["A_STUFFED"], capital=True),
-        PLAIN_RESULT=claims.plain_result(), PR6=claims.pr6_sentence(), PR6_C=claims.pr6_sentence(capital=True),
+        PLAIN_RESULT=claims.plain_result(), HOOK=claims.HOOK, PLAIN_5B=claims.plain_5b(), PR6=claims.pr6_sentence(), PR6_C=claims.pr6_sentence(capital=True),
         PR6_URL=claims.N["pr6"]["url"], PR6_RUN=claims.N["pr6"]["run"], PR6_CHECKS=claims.N["pr6"]["checks"],
         PR6_DAY=claims.N["pr6"]["day"], PR6_SHA=claims.N["pr6"]["sha"][:10], PR6_MAIN_SHA=claims.N["pr6"]["main_sha"][:10],
         PR7=claims.pr7_sentence(), PR7_URL=claims.N["pr7"]["url"], PR7_CHECKS=claims.N["pr7"]["checks"])
@@ -578,6 +590,10 @@ def main(argv: list[str] | None = None) -> int:
         if "<!-- measured:start -->" in dt:
             a, b = dt.index("<!-- measured:start -->"), dt.index("<!-- measured:end -->")
             targets[details] = dt[:a] + "<!-- measured:start -->\n" + DETAILS_BLOCK + dt[b:]
+        dt = targets.get(details, dt)
+        if "<!-- other:start -->" in dt:      # the numbers that left the README's first screen
+            a, b = dt.index("<!-- other:start -->"), dt.index("<!-- other:end -->")
+            targets[details] = dt[:a] + "<!-- other:start -->\n" + DETAILS_OTHER + dt[b:]
         if args.tests:  # every mention of the suite's size in DETAILS.md follows --tests too
             import re
             targets[details] = re.sub(r"\b\d{3} tests\b", f"{args.tests} tests", targets.get(details, dt))

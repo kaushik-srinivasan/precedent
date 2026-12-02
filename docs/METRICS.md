@@ -889,8 +889,8 @@ Free tier, one-time allowances, counted by the client's local ledger for the who
 
 | Meter | Used | Free allowance |
 |---|---|---|
-| context_searches | 537 | 1,000 |
-| kb_searches | 545 | 1,000 |
+| context_searches | 541 | 1,000 |
+| kb_searches | 549 | 1,000 |
 | memory_searches | 2 | 1,000 |
-| conversation_turns | 934 | 1,000 |
-| memory_adds | 503 | 10,000 |
+| conversation_turns | 940 | 1,000 |
+| memory_adds | 505 | 10,000 |

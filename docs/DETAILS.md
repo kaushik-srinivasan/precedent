@@ -41,7 +41,7 @@ agent from it, and reviews every change against it.
 - **Video script:** [VIDEO_SCRIPT.md](../VIDEO_SCRIPT.md) (the video is not uploaded yet) Â· **Method and raw numbers:** [docs/METRICS.md](METRICS.md)
 
 Built for [ContextCon: Remember Everything](https://www.hackerearth.com/lp/challenges/contextcon),
-Theme 1, *One Memory, Every Coding Agent*.
+theme: Coding agents and ADLC.
 
 ## Three results
 
@@ -151,6 +151,20 @@ came back null is listed under [Honest limits](#honest-limits).
   there the brief costs 1x prompt tokens against 2.2x for the complete rules file.
 <!-- measured:end -->
 
+<!-- other:start -->
+## The other numbers
+
+The README's first screen carries one result. These are the others, each with its label.
+
+- **Experiment 5, both counts.** Second run, notice delivered by Claude Code's own prompt hook: 14 of 15 after reading, 11 of 15 by pattern, against 0 of 15. An exploratory repeat with a second vendor's agent gave 7 of 8 against 0 of 8.
+- **A second agent family.** An exploratory replication with Aider on a Gemini model, 8 sessions per arm: the old rule shipped in 7 of 8 with a rules file, 0 of 8 with the recall notice.
+- **With no reversal,** against a complete, up-to-date rules file: 0 of 145 in both arms (a tie).
+- **One real open-source catch.** [Backstage #34294](https://github.com/backstage/backstage/pull/34294), a real merged change written to a rule reversed 627 full days earlier: blocked, 1 new line; a rules file frozen before the reversal: 0 lines flagged.
+- **Pull request #6:** same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main, with no new commit.
+
+Tables, drift and the judging criteria follow below; every caveat is under [Honest limits](#honest-limits).
+<!-- other:end -->
+
 ## The story in one screen
 
 The team stored API keys as SHA-256 hashes, then a security review reversed that: keys are now
@@ -247,7 +261,7 @@ shaped the design.
 |---|---|
 | Use of Meko (30%) | The table above; [docs/MEKO_USAGE.md](MEKO_USAGE.md); the Postgres ledger joined into retrieval ([docs/ARCHITECTURE.md](ARCHITECTURE.md)) |
 | Impact and usefulness (25%) | With four drifting rules files, agents wrote to a reversed rule on 45 of 60 tickets and 0 of 15 with Precedent (pre-registered; a second pass of independent runs gave 37 of 60 and 1 of 15). Reversed rules reaching the agent: 15 of 15 with a rules file, 0 of 15 with Precedent, and 3 of 3 against 0 of 3 on what agents then wrote. The review step on real pull requests ([#1](https://github.com/kaushik-srinivasan/precedent/pull/1), [#2](https://github.com/kaushik-srinivasan/precedent/pull/2)); 14 of 145 decision checks failed with no shared context; 0 of 145 with Precedent; Django's 60 latest commits reviewed against rules quoted from its own style guide; 694 Backstage pull requests replayed against its own ADRs |
-| Technical execution (20%) | 199 tests with no network; an offline mode; a GitHub Action; five pre-registered experiments, one of them a null reported as a null; generated [METRICS.md](METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
+| Technical execution (20%) | 200 tests with no network; an offline mode; a GitHub Action; five pre-registered experiments, one of them a null reported as a null; generated [METRICS.md](METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
 | Innovation (15%) | A decision ledger beside vector memory, so reversed decisions stop reaching agents: supersession chains, a model judge that can only waive with a reason, checks stored with the decision, `explain`, and review findings that feed back into briefs |
 | Presentation (10%) | A [guided demo](https://kaushik-srinivasan.github.io/precedent/) with nothing to install, the [video script](../VIDEO_SCRIPT.md), a [dashboard](https://kaushik-srinivasan.github.io/precedent/dashboard.html), a [clickable trace page](https://kaushik-srinivasan.github.io/precedent/trace.html) for every blocked change, [slides](presentation.pdf), [pre-registration](PREREG.md) of the experiments still running |
 
@@ -335,6 +349,44 @@ Meko Cloud.
 Free-tier quotas on Meko are one-time, so the client logs every metered call to
 `.precedent/usage.jsonl` and `precedent doctor` prints the running totals.
 
+## 60 seconds on your own repository
+
+Offline, with no account: `--offline` uses the in-process stand-in for Meko and a SQLite ledger, both kept under
+`.precedent/` in the folder you run from.
+
+```bash
+pip install -e .                                   # in a clone of this repository
+cd path/to/your-repo
+precedent --offline bootstrap . --apply            # decisions proposed from its ADRs, CONTRIBUTING and style guides
+precedent --offline learn --title "No print" --rule "Use the logger" --ban "print\("
+precedent --offline review --base path/before --head path/after --strict
+precedent --offline ledger export precedent-ledger.json
+```
+
+What each step does, and what it does not:
+
+- `bootstrap` reads the repository's own ADR folders, CONTRIBUTING and style guides and records what it finds
+  (without `--apply` it only lists them). No model is involved. What it records has a rule in words and **no
+  check pattern**, so a review passes against it until a decision is given a check.
+- `learn --ban` (or `--require` with `--trigger`) records a decision with a check: a regular expression that
+  must not (or must) appear in added lines. That is what a block is decided by. A model's second opinion is
+  optional (`review --judge`, see [Review a change](#review-a-change)).
+- `review` compares two directories: the tree before the change and the tree after it (for a branch,
+  `git worktree add ../before main` gives the first). With `--strict` the exit code is 2 when a line breaks a
+  decision, and the report names the decision, the file and line, and the rule.
+- The GitHub Action: copy [.github/workflows/precedent-review.yml](../.github/workflows/precedent-review.yml)
+  into your repository, set `PROJECT_DIR` in it to the directory to compare, commit the
+  `precedent-ledger.json` written by the last command, and add the `MEKO_API_KEY` and `MEKO_DATAPACK_ID`
+  secrets (the workflow's header says what each is for). The workflow installs Precedent with
+  `pip install ".[postgres]"` from the checked-out repository, so that line needs to point at a copy of
+  Precedent when the workflow runs elsewhere.
+
+Checked on 2 December 2026 by running these commands offline in an empty folder holding a copy of this
+repository's eleven demo ADRs and a two-file change: eleven decisions recorded from the ADRs, a pass before a
+check existed, then a block with exit code 2 on the `print(` line, and an export of twelve decisions.
+`tests/test_own_repo.py` runs the same path on every test run. Not checked: the workflow copied into another
+repository.
+
 ## Review a change
 
 ```bash
@@ -380,7 +432,7 @@ the style guide was a good one. Full output: [bench/results/bootstrap-django.txt
 
 ```bash
 pip install -e ".[dev]"
-python -m pytest                                              # 199 tests, no network
+python -m pytest                                              # 200 tests, no network
 export OPENCODE_BIN=/path/to/opencode                         # free models, no key needed
 python -m demo.story --model-a opencode/<model> --model-b opencode/<model>
 python -m demo.teach D08:claude_code:ledgerline D11:opencode:ledgerline D15:opencode:ledgerline
@@ -404,7 +456,7 @@ demo/story.py     the live cross-agent run; demo/transcripts/story.json is what 
 demo/freshness_story.py   the reversed-decision story the guided demo and video replay
 bench/            10 tickets, 3 context arms, grader, report, dashboard, raw results;
                   stale.py, scale.py, history.py (the pre-registered experiments), tracepage.py
-tests/            199 tests against the in-process fake and SQLite
+tests/            200 tests against the in-process fake and SQLite
 docs/             ARCHITECTURE, MEKO_USAGE, METRICS, PREREG, index.html (guided demo), dashboard.html, trace.html
 ```
 
@@ -425,26 +477,31 @@ that record: first among the hits Meko has just returned, then with one knowledg
 and one memory search for the record's exact id line. The brief's notes, the review report
 and the Meko conversation turn of each say which path answered ("read from Meko" or "Postgres
 index (fallback)"). `precedent supersessions` lists the chain as read from Meko, and says for
-each link whether the index agrees.
+each link whether the ledger agrees.
 
 The checks are Meko-backed decision enforcement, not an ADR linter. Each check belongs to a
 decision that is stored in Meko as a memory (and as a published record once promoted), and
 every block in a review report cites that Meko record next to the rule and its reason. A
 decision changes by `learn`, `promote`, `supersede` and appeals, not by editing a rules file.
 
-What still comes from Postgres, stated plainly:
+What Meko's Postgres does here, stated plainly (the code's own messages call the ledger "the
+Postgres index" where they say which path answered):
 
-- The Postgres tables are in the Meko datapack's own database (Meko AMP). They are an index
-  and an audit log: decisions with their scope and check patterns, briefs, reviews, findings,
-  recalls, appeals and events.
-- Whether a decision is superseded at all, and its rule text, scope and check patterns, are
-  read from that index. Only the link "what replaced it" is read from Meko first.
-- `review` runs the check of every active decision in the index, whether or not Meko
-  surfaced it for the change.
-- When Meko returns no supersession record (a reversal made before this was added, a document
-  Meko has not finished indexing, or a search that misses), or the record names a decision the
-  index does not hold, the index's `superseded_by` column answers and the trace says so.
-- Which sessions were briefed with a reversed rule (the recall) is read from the index only.
+- The decision ledger is a set of tables in the Meko datapack's own Postgres (Meko AMP):
+  decisions with their status, scope and check patterns, briefs, reviews, findings, recalls,
+  appeals and events. Where the machine's address is not on the datapack's allow-list (a hosted
+  CI runner, for example) the same tables are in SQLite, loaded from `precedent-ledger.json`.
+- It is the enforcement ledger, not a copy. `review` runs the check of every active or proposed
+  decision in the ledger against the added lines, whether or not Meko surfaced that decision
+  for the change, and a block is decided by those checks (with `--judge`, a model can waive a
+  flagged line with a written reason). Whether a decision is superseded at all, and its rule
+  text, scope and check patterns, are read from the ledger.
+- Recalls (which sessions were briefed with a reversed rule), findings, appeals and the audit
+  trail (`events`) are rows in the ledger and are read from there only.
+- Only the link "what replaced it" is read from Meko first. When Meko returns no supersession
+  record (a reversal made before this was added, a document Meko has not finished indexing, or
+  a search that misses), or the record names a decision the ledger does not hold, the ledger's
+  `superseded_by` column answers and the trace says so.
 - `PRECEDENT_MEKO_LOOKUP=0` switches the two extra searches off (each is metered);
   `PRECEDENT_WRITE_BACK=0` stops a reversal from writing anything back into Meko.
 
