@@ -34,7 +34,7 @@ it".
 | `bench/` | The benchmark (ten tickets, three context arms, deterministic grading, a report and a dashboard), the pre-registered experiments, the generated pages, and `claims.py`, the one source of every number said in the README, the video and the deck. |
 | `demo/` | `ledgerline` (the demo repository), `standards/` (15 decisions, 11 ADRs, 20 org documents), `story.py` (the live cross-agent run), `freshness_story.py` (the reversal story), `recall_story.py` and `recall_tool.py` (Experiment 5 and 5b), `live.py` (the one-minute live run), `replay.py`. |
 | `.github/workflows/` | `precedent-review` checks a pull request against the ledger snapshot; `precedent-recall` re-reviews every open pull request when the snapshot changes on `main` and posts a commit status on each. |
-| `tests/` | 228 tests, all offline: the in-process stand-in for Meko and SQLite. |
+| `tests/` | 229 tests, all offline: the in-process stand-in for Meko and SQLite. |
 
 ## Data model
 

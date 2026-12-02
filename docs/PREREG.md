@@ -816,3 +816,39 @@ which registered it):
   `skeptic_control`.
 - Meko: no call; the local usage ledger has the same number of lines before and after.
 - Nothing else differed from the registration.
+
+Experiment 7 (run 2 December 2026 UTC, 15:53 to 16:42, after commit 902cc14018 of 15:51 UTC,
+which registered it):
+
+- Plan: the Aider session that decides the plan (D21, `synced_files`, no Meko call) completed
+  at its first attempt, so Plan A applied: nine tickets per arm for each tool.
+- Claude Code: nothing differed. Eighteen sessions, each completed at its first attempt; D21
+  was run alone first, neither the runner nor a hook was changed after it, and its sessions
+  are counted. The two turns kept for Claude Code retries were not used.
+- Aider did not reach the registered n. The free Gemini tier answered "503, high demand" on
+  and off during the run. Two sessions completed neither of their two attempts and are
+  reported as not run, in no count: `precedent` D23 and `synced_files` D47. They were not in
+  a row, so the run was not paused, and they were not tried again. That leaves eight graded
+  files per arm and **seven tickets graded in both arms, one fewer than the registered
+  minimum of eight: Aider's part is reported as not completed, with what there is**. Four
+  other Aider sessions completed at their second attempt.
+- Aider's first ticket was not run alone in both arms. D21 `synced_files` was run alone (it
+  is the session that decides the plan); D21 `precedent` was the first session of a group of
+  five tickets. Nothing was changed between sessions.
+- The runs were started in groups (tickets 1, 2 to 5 and 6 to 9 for Claude Code; 1 to 5 and 6
+  to 9 for Aider) so that the Meko turns could be counted between groups. The runner skips
+  sessions that already have a row; no session was run again.
+- Meko turns: 18, inside the cap of 20 (940 used before, 958 after). One of them bought no
+  graded file: the brief for Aider's `precedent` D23 was written before the model failed.
+- Reading: every "neither" was read (four of Claude Code's files, three of Aider's); the
+  by-pattern counts and the counts after reading are both reported, with a reason for each
+  file, in `bench/results/cross-repo-reading.json`. Rows are in
+  `bench/results/cross-repo.jsonl` as the runner wrote them, not edited.
+- Added after the run, and labelled as such: two observations that are not registered
+  outcomes. (1) In every brief the successor of a superseded decision was read from the
+  ledger's index in the datapack's Postgres; Meko's searches returned no supersession record.
+  (2) The briefs named fewer decisions as the run went on (Claude Code first, then Aider), and
+  five of Aider's eight briefs did not name the decision in force. Tool and run order cannot
+  be told apart in this design, and the cause was not investigated, because that needs Meko
+  turns. Both are written out in METRICS.md, "Experiment 7".
+- Nothing else differed from the registration.

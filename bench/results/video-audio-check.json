@@ -1,6 +1,6 @@
 {
  "what": "Per-scene measurements of the video's audio and captions. No person listened to this cut: these numbers stand in for a listen and do not replace one.",
- "video": "video/precedent-demo.mp4 (thirteenth cut, cc13)",
+ "video": "video/precedent-demo.mp4 (fourteenth cut, cc14)",
  "measured": "2026-12-02, on the render node, from the rendered scene files",
  "voice": "edge-tts en-IN-PrabhatNeural, +14% (a stock synthetic voice)",
  "method": {
@@ -12,85 +12,126 @@
   "flag_rules": "words per minute above 190 or below 120; peak at or above -0.5 dB or any sample at 0 dB (clipping); a caption appearing more than 0.5 s after its first word or leaving more than 0.5 s before its last word ends"
  },
  "whole_file": {
-  "audio_seconds": 157.755333,
-  "mean_db": -20.2,
-  "peak_db": -4.9,
+  "audio_seconds": 178.255333,
+  "mean_db": -20.1,
+  "peak_db": -5.0,
   "samples_at_0db": 0
  },
  "flags": [],
  "scenes": [
   {
-   "scene": "n1",
-   "kind": "number",
-   "scene_seconds": 12.733,
-   "narration_seconds": 12.53,
-   "mean_db": -19.9,
-   "peak_db": -5.1,
+   "scene": "o1",
+   "kind": "pr",
+   "scene_seconds": 17.1,
+   "narration_seconds": 16.87,
+   "mean_db": -20.5,
+   "peak_db": -5.5,
    "samples_at_0db": 0,
    "silences": [
     {
-     "start": 4.71,
-     "seconds": 0.88,
+     "start": 3.3,
+     "seconds": 0.78,
      "after_narration": false
     },
     {
-     "start": 11.74,
-     "seconds": 1.0,
+     "start": 5.92,
+     "seconds": 0.79,
+     "after_narration": false
+    },
+    {
+     "start": 8.82,
+     "seconds": 0.84,
+     "after_narration": false
+    },
+    {
+     "start": 12.82,
+     "seconds": 0.82,
+     "after_narration": false
+    },
+    {
+     "start": 16.13,
+     "seconds": 0.97,
      "after_narration": true
     }
    ],
-   "pauses_inside_narration": 1,
-   "longest_pause_inside_narration": 0.88,
+   "pauses_inside_narration": 4,
+   "longest_pause_inside_narration": 0.84,
    "pauses_of_1_5_s_or_more": [],
-   "caption_words": 34,
-   "words_per_minute": 162.8,
-   "spoken_words": 35,
-   "spoken_words_per_minute": 167.6,
+   "caption_words": 42,
+   "words_per_minute": 149.4,
+   "spoken_words": 42,
+   "spoken_words_per_minute": 149.4,
    "flag_notes": "",
-   "first_word_to_last_word_seconds": 11.68,
-   "captions": 3,
-   "caption_appears_late_by_max": 0.21,
-   "caption_leaves_early_by_max": 0.0,
+   "first_word_to_last_word_seconds": 15.99,
+   "captions": 5,
+   "caption_appears_late_by_max": 0.09,
+   "caption_leaves_early_by_max": 0.04,
    "flags": [],
    "caption_rows": [
     {
      "on_screen": [
       0.0,
-      6.15
+      4.08
      ],
      "spoken": [
       0.09,
-      5.93
+      3.27
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
-     "text": "When a team reverses a rule, the rules files of its coding tools fall out of sync."
+     "text": "For teams whose coding agents work from written rules."
     },
     {
      "on_screen": [
-      6.15,
-      11.33
+      4.08,
+      6.75
      ],
      "spoken": [
-      5.94,
-      11.23
+      4.02,
+      5.87
      ],
-     "appears_late_by": 0.21,
+     "appears_late_by": 0.06,
      "leaves_early_by": 0.0,
-     "text": "Agents followed a reversed rule in 37 of 60 tickets; with a Precedent brief,"
+     "text": "This pull request passed its check."
     },
     {
      "on_screen": [
-      11.33,
-      12.73
+      6.75,
+      9.84
      ],
      "spoken": [
-      11.23,
-      11.78
+      6.66,
+      9.78
      ],
-     "appears_late_by": 0.1,
+     "appears_late_by": 0.09,
      "leaves_early_by": 0.0,
-     "text": "1 of 15."
+     "text": "Then the team reversed a rule on main."
+    },
+    {
+     "on_screen": [
+      9.84,
+      13.71
+     ],
+     "spoken": [
+      9.81,
+      13.75
+     ],
+     "appears_late_by": 0.03,
+     "leaves_early_by": 0.04,
+     "text": "No new commit: the same commit now has a red status."
+    },
+    {
+     "on_screen": [
+      13.71,
+      17.1
+     ],
+     "spoken": [
+      13.75,
+      16.09
+     ],
+     "appears_late_by": 0.0,
+     "leaves_early_by": 0.0,
+     "text": "Pull request #7 shows the red check runs."
     }
    ]
   },
@@ -266,6 +307,81 @@
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
      "text": "Then it names the session that was given the old rule."
+    }
+   ]
+  },
+  {
+   "scene": "n1",
+   "kind": "number",
+   "scene_seconds": 12.733,
+   "narration_seconds": 12.53,
+   "mean_db": -19.9,
+   "peak_db": -5.1,
+   "samples_at_0db": 0,
+   "silences": [
+    {
+     "start": 4.71,
+     "seconds": 0.88,
+     "after_narration": false
+    },
+    {
+     "start": 11.74,
+     "seconds": 1.0,
+     "after_narration": true
+    }
+   ],
+   "pauses_inside_narration": 1,
+   "longest_pause_inside_narration": 0.88,
+   "pauses_of_1_5_s_or_more": [],
+   "caption_words": 34,
+   "words_per_minute": 162.8,
+   "spoken_words": 35,
+   "spoken_words_per_minute": 167.6,
+   "flag_notes": "",
+   "first_word_to_last_word_seconds": 11.68,
+   "captions": 3,
+   "caption_appears_late_by_max": 0.21,
+   "caption_leaves_early_by_max": 0.0,
+   "flags": [],
+   "caption_rows": [
+    {
+     "on_screen": [
+      0.0,
+      6.15
+     ],
+     "spoken": [
+      0.09,
+      5.93
+     ],
+     "appears_late_by": 0.0,
+     "leaves_early_by": 0.0,
+     "text": "When a team reverses a rule, the rules files of its coding tools fall out of sync."
+    },
+    {
+     "on_screen": [
+      6.15,
+      11.33
+     ],
+     "spoken": [
+      5.94,
+      11.23
+     ],
+     "appears_late_by": 0.21,
+     "leaves_early_by": 0.0,
+     "text": "Agents followed a reversed rule in 37 of 60 tickets; with a Precedent brief,"
+    },
+    {
+     "on_screen": [
+      11.33,
+      12.73
+     ],
+     "spoken": [
+      11.23,
+      11.78
+     ],
+     "appears_late_by": 0.1,
+     "leaves_early_by": 0.0,
+     "text": "1 of 15."
     }
    ]
   },
@@ -665,198 +781,162 @@
    ]
   },
   {
-   "scene": "c1",
-   "kind": "control",
-   "scene_seconds": 16.6,
-   "narration_seconds": 16.39,
-   "mean_db": -20.2,
-   "peak_db": -4.9,
+   "scene": "x1",
+   "kind": "adds",
+   "scene_seconds": 37.2,
+   "narration_seconds": 36.98,
+   "mean_db": -19.9,
+   "peak_db": -5.0,
    "samples_at_0db": 0,
    "silences": [
     {
-     "start": 1.21,
-     "seconds": 0.82,
-     "after_narration": false
-    },
-    {
-     "start": 4.47,
+     "start": 2.22,
      "seconds": 0.81,
      "after_narration": false
     },
     {
-     "start": 15.59,
-     "seconds": 1.01,
-     "after_narration": true
-    }
-   ],
-   "pauses_inside_narration": 2,
-   "longest_pause_inside_narration": 0.82,
-   "pauses_of_1_5_s_or_more": [],
-   "caption_words": 38,
-   "words_per_minute": 139.1,
-   "spoken_words": 39,
-   "spoken_words_per_minute": 142.8,
-   "flag_notes": "",
-   "first_word_to_last_word_seconds": 15.54,
-   "captions": 3,
-   "caption_appears_late_by_max": 0.0,
-   "caption_leaves_early_by_max": 0.01,
-   "flags": [],
-   "caption_rows": [
-    {
-     "on_screen": [
-      0.0,
-      5.52
-     ],
-     "spoken": [
-      0.09,
-      5.44
-     ],
-     "appears_late_by": 0.0,
-     "leaves_early_by": 0.0,
-     "text": "The honest control. We tested the simple alternative ourselves."
-    },
-    {
-     "on_screen": [
-      5.52,
-      11.44
-     ],
-     "spoken": [
-      5.52,
-      11.45
-     ],
-     "appears_late_by": 0.0,
-     "leaves_early_by": 0.01,
-     "text": "For a session already mid-task, a hook that re-reads a synced rules file does this too:"
-    },
-    {
-     "on_screen": [
-      11.44,
-      16.6
-     ],
-     "spoken": [
-      11.46,
-      15.64
-     ],
-     "appears_late_by": 0.0,
-     "leaves_early_by": 0.0,
-     "text": "0 of 15 sessions shipped the old rule, the same as Precedent's recall."
-    }
-   ]
-  },
-  {
-   "scene": "w1",
-   "kind": "adds",
-   "scene_seconds": 17.2,
-   "narration_seconds": 16.99,
-   "mean_db": -20.7,
-   "peak_db": -5.2,
-   "samples_at_0db": 0,
-   "silences": [
-    {
-     "start": 2.14,
-     "seconds": 0.83,
-     "after_narration": false
-    },
-    {
-     "start": 5.54,
-     "seconds": 0.89,
-     "after_narration": false
-    },
-    {
-     "start": 10.82,
-     "seconds": 0.79,
-     "after_narration": false
-    },
-    {
-     "start": 13.01,
+     "start": 7.4,
      "seconds": 0.88,
      "after_narration": false
     },
     {
-     "start": 16.16,
-     "seconds": 1.04,
+     "start": 20.7,
+     "seconds": 0.89,
      "after_narration": false
+    },
+    {
+     "start": 22.64,
+     "seconds": 0.78,
+     "after_narration": false
+    },
+    {
+     "start": 27.21,
+     "seconds": 0.77,
+     "after_narration": false
+    },
+    {
+     "start": 36.22,
+     "seconds": 0.98,
+     "after_narration": true
     }
    ],
    "pauses_inside_narration": 5,
-   "longest_pause_inside_narration": 1.04,
+   "longest_pause_inside_narration": 0.89,
    "pauses_of_1_5_s_or_more": [],
-   "caption_words": 41,
-   "words_per_minute": 144.8,
-   "spoken_words": 41,
-   "spoken_words_per_minute": 144.8,
+   "caption_words": 92,
+   "words_per_minute": 149.3,
+   "spoken_words": 92,
+   "spoken_words_per_minute": 149.3,
    "flag_notes": "",
-   "first_word_to_last_word_seconds": 16.11,
-   "captions": 5,
-   "caption_appears_late_by_max": 0.03,
-   "caption_leaves_early_by_max": 0.0,
+   "first_word_to_last_word_seconds": 36.16,
+   "captions": 8,
+   "caption_appears_late_by_max": 0.2,
+   "caption_leaves_early_by_max": 0.05,
    "flags": [],
    "caption_rows": [
     {
      "on_screen": [
       0.0,
-      2.93
+      3.2
      ],
      "spoken": [
       0.09,
-      2.13
+      3.25
+     ],
+     "appears_late_by": 0.0,
+     "leaves_early_by": 0.05,
+     "text": "What else does Precedent on Meko add?"
+    },
+    {
+     "on_screen": [
+      3.2,
+      8.67
+     ],
+     "spoken": [
+      3.25,
+      8.63
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
-     "text": "So what does Precedent on Meko add?"
+     "text": "One notice reaches every vendor's tool, and it records who was told."
     },
     {
      "on_screen": [
-      2.93,
-      6.41
+      8.67,
+      12.81
      ],
      "spoken": [
-      2.92,
-      5.59
+      8.67,
+      12.82
      ],
-     "appears_late_by": 0.01,
-     "leaves_early_by": 0.0,
-     "text": "It works when rules files are out of sync."
+     "appears_late_by": 0.0,
+     "leaves_early_by": 0.01,
+     "text": "Across repositories: a rule was reversed in one repository,"
     },
     {
      "on_screen": [
-      6.41,
-      11.47
+      12.81,
+      17.31
      ],
      "spoken": [
-      6.38,
-      10.78
-     ],
-     "appears_late_by": 0.03,
-     "leaves_early_by": 0.0,
-     "text": "One notice reaches every vendor's tool, with no hook to write for each."
-    },
-    {
-     "on_screen": [
-      11.47,
-      13.78
-     ],
-     "spoken": [
-      11.56,
-      13.06
+      12.82,
+      17.11
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
-     "text": "It records who was told."
+     "text": "and the work was in another: with that repository's own rules files,"
     },
     {
      "on_screen": [
-      13.78,
-      17.2
+      17.31,
+      21.77
      ],
      "spoken": [
-      13.84,
-      16.21
+      17.11,
+      21.77
+     ],
+     "appears_late_by": 0.2,
+     "leaves_early_by": 0.0,
+     "text": "8 of 9 files followed the old rule; with Precedent, 0 of 9."
+    },
+    {
+     "on_screen": [
+      21.77,
+      28.01
+     ],
+     "spoken": [
+      21.77,
+      27.17
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
-     "text": "And open pull requests are checked again."
+     "text": "That is Claude Code. A second tool's brief missed the rule in 5 of 8 sessions."
+    },
+    {
+     "on_screen": [
+      28.01,
+      34.03
+     ],
+     "spoken": [
+      27.93,
+      34.07
+     ],
+     "appears_late_by": 0.08,
+     "leaves_early_by": 0.04,
+     "text": "Limits: inside one repository, a hook that re-reads a synced rules file does this too:"
+    },
+    {
+     "on_screen": [
+      34.03,
+      37.2
+     ],
+     "spoken": [
+      34.08,
+      36.25
+     ],
+     "appears_late_by": 0.0,
+     "leaves_early_by": 0.0,
+     "text": "0 of 15 sessions shipped the old rule."
     }
    ]
   },

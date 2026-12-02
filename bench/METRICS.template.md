@@ -573,6 +573,67 @@ assumption in full; and Claude Code exits between the steps, so a resumed sessio
 `CLAUDE.md` again by itself, and this experiment cannot say how much of the effect is the
 hook's and how much the tool's own reload.
 
+#### Experiment 7: a rule reversed in one repository, work in another (2 December 2026, UTC)
+
+`python -m demo.cross_repo`. Registered in [PREREG.md](PREREG.md), "Experiment 7", public at
+commit 902cc14018 (15:51 UTC on 2 December 2026) before any session of it ran. The objection it
+answers is "then symlink or sync the rules files": a symlink does not cross repositories.
+
+**True by construction, and not a finding.** Repository B (`ledgerline-payouts`) has rules
+files that are identical to each other and hold the fifteen old rules; the reversals were
+recorded during work in repository A and nobody copied them into repository B. So the
+`synced_files` arm is given only old rules, twice (the tool's own load and the re-read hook of
+Experiment 6). That it writes the old rule is the set-up. The informative numbers are the
+`precedent` arm's and the evidence counts: whether the brief, asked from repository B, held
+the decision in force, and whether the agent followed it over its own repository's files.
+
+**Result.** {{E7_C}} ({{X7_TOOL}} with `{{X7_MODEL}}`, CLI {{X7_CLI}}, {{X7_N}} tickets per
+arm, one independent session per arm and ticket). {{E7_DETAIL}}
+
+{{X7_TABLE}}
+
+Nothing is pooled: not the two tools, and not with any earlier experiment. {{X7_SESSIONS}}
+
+**Per-session evidence, from the tools' own records.** The rules files' hashes at grading time;
+the re-read hook's own log and the transcript Claude Code keeps; Precedent's hook log (which
+decision ids the brief named) and the brief's text as the session received it (for Claude
+Code, an entry in the transcript that the model did not write; for Aider, the file the
+Precedent command wrote and Aider's own "added read-only" line). Each cell is sessions of
+that kind.
+
+{{X7_EVIDENCE}}
+
+Every row, with its hashes and the brief's decision ids, is in
+`bench/results/cross-repo.jsonl`; the per-session summary and the readings are in
+`bench/results/cross-repo-reading.json`.
+
+**What counts against Precedent, as registered.** {{X7_AGAINST}} A session whose file follows
+neither rule did not ship the old rule, and it did not do what the brief said either: for
+those tickets the brief was delivered and not applied.
+
+**Every "neither" was read.**
+
+{{X7_ITEMS}}
+
+**One thing the evidence shows that the registration did not ask about.** {{X7_NOTES}}
+
+**Cost.** {{X7_USAGE}} Meko: {{X7_TURNS}} conversation turns for the whole experiment, inside
+the registered cap of 20; the `synced_files` arm and the `check` made none.
+
+**Limits.** The control's result is largely fixed by the set-up. The fifteen tickets are the
+ones repository A's decisions were written for, and the brief's retrieval had been run on them
+before, so finding them again from repository B shows that the answer does not depend on which
+repository or session asks; it is not a test of retrieval on tickets nobody has seen.
+Repository B is a copy of repository A's code; a repository with other code and vocabulary is
+a harder case and was not tested. One model per tool, nine tickets, one day. **Not tested: an
+organisation-wide shared rules repository or package that every repository pulls in** (a
+submodule, a package, a scheduled copy job). That would put the new rule into repository B's
+files too; it is another sync, which works once it has reached every repository and every
+tool's file format. Precedent is also a shared store that every tool must be connected to. What
+this experiment shows is narrow: with the connection in place, a reversal made once was what
+the next session in another repository was told, without a copy step in between, and for this
+tool and model it was followed over synced-but-old local files in the tickets counted above.
+
 ### Fifteen reversed decisions
 
 `python -m bench.stale_contexts` repeats the count on the fifteen reversed decisions of the

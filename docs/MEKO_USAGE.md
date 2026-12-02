@@ -208,9 +208,9 @@ benchmark and every experiment:
 <!-- quota:start -->
 | Meter | Used | Free allowance |
 |---|---|---|
-| context_searches | 541 | 1,000 |
-| kb_searches | 549 | 1,000 |
-| memory_searches | 2 | 1,000 |
-| conversation_turns | 940 | 1,000 |
+| context_searches | 559 | 1,000 |
+| kb_searches | 620 | 1,000 |
+| memory_searches | 55 | 1,000 |
+| conversation_turns | 958 | 1,000 |
 | memory_adds | 505 | 10,000 |
 <!-- quota:end -->

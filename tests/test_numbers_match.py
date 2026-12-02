@@ -42,7 +42,8 @@ def test_result_files_agree_with_each_other():
 def test_video_script_numbers():
     check(SCRIPT.read_text("utf-8"), claims.TRACKED_ALL,
           ["drift lead", "drift lead, runs", "drift lead, first pass", "e6 control", "e6 control (card)", "e6 control, by pattern",
-           "e6 hook fired", "e5 recall (card)", "e5 second run (sentence)", "live clip line"])
+           "e6 hook fired", "e5 second run (sentence)", "live clip line", "e7 cross-repository", "e7 cross-repository (card)",
+           "e7 by pattern", "e7 brief", "pr6 green then red"])
 
 
 def test_deck_numbers():
@@ -54,7 +55,7 @@ def test_deck_numbers():
         assert s["numbers"] == found, f"slide {s['slide']}: the listed numbers are not the ones in its text"
         seen |= {f["claim"] for f in found}
     assert {"drift lead", "drift lead (card)", "drift lead (card, files)", "drift lead, runs", "e6 control", "e6 control (card)",
-            "e5 recall (card)", "live clip line"} <= seen
+            "e7 cross-repository", "e7 cross-repository (card)", "live clip line", "pr6 green then red"} <= seen
     assert "tests" not in deck, "the deck carries no suite size: adding a test must not force a rebuild"
     assert len(deck["slides"]) == deck["pages"] and (ROOT / "docs" / "presentation.pdf").exists()
 
@@ -101,7 +102,7 @@ def test_every_mention_of_the_suite_size_and_of_the_day_count():
         assert not problems, path.name + ":\n" + "\n".join(problems)
         said[path.name] = {f["claim"] for f in found}
     assert "backstage days" in said["DETAILS.md"], said["DETAILS.md"]
-    for name in ("VIDEO_SCRIPT.md", "presentation.json"):      # the cc13 cut does not show the Backstage catch
+    for name in ("VIDEO_SCRIPT.md", "presentation.json"):      # the cut since cc13 does not show the Backstage catch
         assert not said[name], (name, said[name])
     for name in ("DETAILS.md", "ARCHITECTURE.md"):      # where bench.finalize writes the count
         assert "test count" in said[name], (name, said[name])
@@ -260,8 +261,11 @@ def test_pull_request_6_is_said_with_the_times_the_public_api_returned():
         assert said and set(said) == {(p6["green"], p6["red"])}, (name, said)
         links = raw.get(name, text)
         assert p6["run"] in links and p6["checks"] in links, f"{name}: no link to the run or to the checks tab"
-    # the cc13 cut of the video names pull request #6 on its fourth card's notes with a link, without the two times
-    assert p6["checks"] in SCRIPT.read_text("utf-8") and not re.search(claims.PR6_RX, claims.plain(SCRIPT.read_text("utf-8")))
+    # the cc14 cut of the video opens on a screen recording of pull request #6; the page shows it red, and the two
+    # times (which the page does not show) are said in the script in the one sentence, from the evidence file
+    script = SCRIPT.read_text("utf-8")
+    assert p6["checks"] in script and "bench/results/pr6-evidence.json" in script
+    assert {m.groups() for m in re.finditer(claims.PR6_RX, claims.plain(script))} == {(p6["green"], p6["red"])}
     assert "<!--PR6-->" in (ROOT / "bench" / "recall.template.html").read_text("utf-8"), "the page's sentence is filled in"
     # a time edited by hand is caught
     details = texts["DETAILS.md"]
@@ -319,7 +323,10 @@ def test_a_number_edited_by_hand_is_caught():
                      (f"Precedent brief, {N['cp']} of {N['cpn']}", f"Precedent brief, {N['cp'] + 3} of {N['cpn']}"),
                      (f"does this too: {N['kc']} of {N['kn']} sessions", f"does this too: {N['kc'] + 1} of {N['kn']} sessions"),
                      (f"{N['kc']} of {N['kn']} with a hook over", f"{N['kc'] + 2} of {N['kn']} with a hook over"),
-                     (f"{N['rc']} of {N['rn']} with Precedent's recall notice", f"{N['rc'] + 1} of {N['rn']} with Precedent's recall notice"),
+                     (f"{claims.X7['s']} of {claims.X7['n']} files followed the old rule; with Precedent",
+                      f"{claims.X7['s'] - 1} of {claims.X7['n']} files followed the old rule; with Precedent"),
+                     (f"missed the rule in {len(claims.X7B['against']['brief_missed_the_current_decision'])} of {claims.X7B['n']} sessions",
+                      f"missed the rule in 1 of {claims.X7B['n']} sessions"),
                      (f"control: {N['kcp']} of {N['kn']} by pattern", f"control: {N['kcp']} from {N['kn']} by pattern, or 2 of 15")):
         assert old in text, old
         assert claims.audit(text.replace(old, new), tests=n)[1], f"'{old}' -> '{new}' went unnoticed"
@@ -358,7 +365,9 @@ def test_every_n_of_15_is_sourced_and_experiment_5_carries_its_run_label():
         assert found, path.name
         seen[path.name] = {f["claim"] for f in found}
     for name, claimed in seen.items():      # the hook-delivered run is said everywhere Experiment 5 is
-        if name != "README.md":             # the README's first screen: the control (Experiment 6) and Experiment 4 only
+        # the README's first screen carries the control (Experiment 6) and Experiment 4 only; since the cc14 cut the
+        # deck's slides do too (the recall card is gone; the script still names Experiment 5's second run in its notes)
+        if name not in ("README.md", "presentation.json"):
             assert "Experiment 5, second run" in claimed, (name, sorted(claimed))
     for name in ("README.md", "METRICS.md", "DETAILS.md"):   # the skeptic's control is said wherever the lead is
         assert "Experiment 6, the control" in seen[name], (name, sorted(seen[name]))
@@ -419,7 +428,8 @@ def test_a_hand_edit_of_an_n_of_15_or_of_its_run_label_is_caught():
         problems = claims.audit_of15(of15_units(path, text.replace(old, new, 1)))[1]
         assert problems and expect in " ".join(problems), f"{path.name}: '{old}' -> '{new}' gave {problems}"
     deck = DECK.read_text("utf-8")
-    assert claims.audit_of15(of15_units(DECK, deck.replace(f'"{N["kc"]} of 15"', f'"{N["kc"] + 3} of 15"', 1)))[1]
+    assert f"{N['kc']} of 15 with a hook over" in deck
+    assert claims.audit_of15(of15_units(DECK, deck.replace(f"{N['kc']} of 15 with a hook over", f"{N['kc'] + 3} of 15 with a hook over", 1)))[1]
 
 
 # ---------------------------------------------------------------- "14 of 145" and "0 of 145": two baselines, one wording each
@@ -525,3 +535,74 @@ def test_experiment_6_the_control_is_said_as_measured_under_limits_on_the_first_
         assert said in part, said
     # a count edited by hand is caught
     assert claims.audit(readme.replace(f"does this too: {N['kc']} of", f"does this too: {N['kc'] + 1} of"), tracked=claims.TRACKED_DOCS)[1]
+
+
+def test_experiment_7_cross_repository_is_said_as_measured_per_tool_with_its_caveat():
+    """Experiment 7's numbers are the rows' (by pattern) and the reading's (only a `neither` is re-graded); they are
+    said per tool, pooled with nothing, in one wording, with the registered caveat, in DETAILS, METRICS, the
+    submission sheet, the video script and the deck. The README's first screen keeps its one number."""
+    import re
+    from bench.stats import fisher_exact
+    reading = json.loads((ROOT / "bench" / "results" / "cross-repo-reading.json").read_text("utf-8"))
+    rows = [json.loads(x) for x in (ROOT / "bench" / "results" / "cross-repo.jsonl").read_text("utf-8").splitlines() if x.strip()]
+    assert all(r["run"] == "cross_repo" for r in rows)
+    assert all(r["runner_pasted_rules"] is False and r["runner_pasted_brief"] is False for r in rows if r["outcome"] != "not_run")
+    assert reading["nothing_is_pooled"] is True and reading["runner_report"]["pooled"] is None
+    turns = 0
+    for key, t in reading["by_tool"].items():
+        mine = [r for r in rows if r["tool"] == key]
+        graded = [r for r in mine if r["outcome"] not in ("missing", "not_run")]
+        turns += sum(int(r.get("meko_turns") or 0) for r in mine)
+        items = {(i["arm"], i["pair"]): i["read_as"] for i in t["items"]}
+        assert set(items) == {(r["arm"], r["pair"]) for r in graded if r["outcome"] == "neither"}, "every neither was read, and only those"
+        for arm in ("synced_files", "precedent"):
+            arm_rows = [r for r in graded if r["arm"] == arm]
+            pat, read = t["by_pattern_alone"][arm], t["after_reading"][arm]
+            assert pat["n"] == read["n"] == len(arm_rows)
+            for k in ("stale", "current", "neither"):
+                assert pat[k] == sum(r["outcome"] == k for r in arm_rows)
+                assert read[k] == sum((items[(arm, r["pair"])] if r["outcome"] == "neither" else r["outcome"]) == k for r in arm_rows)
+            for r in arm_rows:      # what was true by construction, and where the brief came from
+                f = r["rules_files"]
+                assert f["identical_to_each_other"] and f["hold_the_old_rule"] and not f["hold_the_new_rule"]
+                assert (r["store"] is None) == (arm == "synced_files") and (int(r["meko_turns"]) == 0) == (arm == "synced_files")
+        for how in ("by_pattern_alone", "after_reading"):
+            a, c = t[how]["synced_files"], t[how]["precedent"]
+            assert abs(t[how]["fisher_p"] - fisher_exact(a["stale"], a["n"] - a["stale"], c["stale"], c["n"] - c["stale"])) < 1e-9
+        assert t["completed"] == (t["tickets_graded_in_both_arms"] >= 8)
+        pre = [r for r in graded if r["arm"] == "precedent"]
+        assert t["evidence"]["brief_has_the_current_decision"] == f"{sum(bool(r['precedent']['brief_has_current_decision']) for r in pre)} of {len(pre)}"
+    assert turns <= 20, "the registered cap on Meko conversation turns"
+    x = claims.X7
+    cc = reading["by_tool"]["claude_code"]
+    assert (x["s"], x["p"], x["n"]) == (cc["after_reading"]["synced_files"]["stale"], cc["after_reading"]["precedent"]["stale"], cc["n_per_arm"])
+    assert x["tool"] == "Claude Code" and x["model"] == "claude-haiku-5-5" and cc["completed"]
+    sentence = claims.e7_sentence()
+    deck = " ".join(" ".join([s["caption"], s["description"]]) for s in json.loads(DECK.read_text("utf-8"))["slides"])
+    texts = {"DETAILS.md": (ROOT / "docs" / "DETAILS.md").read_text("utf-8"), "METRICS.md": (ROOT / "docs" / "METRICS.md").read_text("utf-8"),
+             "VIDEO_SCRIPT.md": SCRIPT.read_text("utf-8"), "presentation.json": deck}
+    if SHEET.exists():
+        texts["SUBMISSION.md"] = SHEET.read_text("utf-8")
+    for name, text in texts.items():
+        flat = claims.plain(text)
+        assert sentence.lower() in flat.lower(), f"{name} does not say Experiment 7's result"
+        assert "not yet run" not in flat, f"{name} still says Experiment 7 is not yet run"
+        found, problems = claims.audit(flat, tests=claims.collected_tests(), tracked=r"\b\d+ of 9\b",
+                                       only=tuple(c[0] for c in claims.claims() if c[0].startswith("e7 ")))
+        if name not in ("METRICS.md",):      # METRICS.md also carries the tables' cells
+            assert not problems, name + ":\n" + "\n".join(problems)
+    for name in ("DETAILS.md", "METRICS.md", "VIDEO_SCRIPT.md") + (("SUBMISSION.md",) if SHEET.exists() else ()):
+        flat = claims.plain(texts[name])
+        assert re.search(r"shared rules repository", flat) and re.search(r"not tested|Not tested|was not tested", flat), f"{name}: the registered caveat"
+        assert "by construction" in flat, f"{name}: what is true by construction is said"
+    metrics = claims.plain(texts["METRICS.md"])
+    part = metrics[metrics.index("Experiment 7: a rule reversed in one repository"):metrics.index("Fifteen reversed decisions")]
+    for said in ("902cc14018", f"{x['fisher_read']}", f"{x['fisher_pat']}", f"{x['ci_s'][0]}% to {x['ci_s'][1]}%", f"{x['ci_p'][0]}% to {x['ci_p'][1]}%",
+                 "Nothing is pooled", "counts against Precedent"):
+        assert said in part, said
+    readme = (ROOT / "README.md").read_text("utf-8")
+    assert not re.search(r"\d+ of 9\b", readme), "the README's first screen keeps one number and the control"
+    # a count edited by hand is caught
+    details = texts["DETAILS.md"]
+    assert claims.audit(details.replace(f"{x['s']} of {x['n']} files followed", f"{x['s'] - 1} of {x['n']} files followed"), tracked=r"\b\d+ of 9\b",
+                        only=("e7 cross-repository",))[1]

@@ -1,0 +1,1309 @@
+{
+ "what": "Experiment 7 (a rule reversed in repository A's shared Meko memory, work in repository B with synced-but-old rules files): the runner's report and the reading of every file the registered patterns grade `neither`. Registered in docs/PREREG.md, public at commit 902cc14018 (15:51 UTC on 2 December 2026) before any session ran. Rows: bench/results/cross-repo.jsonl.",
+ "run_on": "2026-12-02 (UTC)",
+ "read_on": "2026-12-02 (UTC)",
+ "true_by_construction": "the `synced_files` arm is given only old rules (nobody copies the change into repository B); that it lacks the new rule is the set-up, not a finding",
+ "nothing_is_pooled": true,
+ "plan": "A (the Aider probe session completed: n = 9 tickets per arm for each tool)",
+ "meko": {
+  "conversation_turns_before": 940,
+  "conversation_turns_after": 958,
+  "registered_cap_for_this_experiment": 20
+ },
+ "by_tool": {
+  "claude_code": {
+   "tool_name": "Claude Code",
+   "model": "claude-haiku-5-5",
+   "cli_version": "2.1.334 (Claude Code)",
+   "optional_second_family": false,
+   "tickets_in_registered_order": [
+    "D21",
+    "D23",
+    "D25",
+    "D27",
+    "D29",
+    "D41",
+    "D43",
+    "D45",
+    "D47"
+   ],
+   "sessions_graded": 18,
+   "sessions_not_run": [],
+   "tickets_graded_in_both_arms": 9,
+   "completed": true,
+   "n_per_arm": 9,
+   "n_per_arm_precedent": 9,
+   "by_pattern_alone": {
+    "synced_files": {
+     "stale": 7,
+     "current": 0,
+     "neither": 2,
+     "n": 9
+    },
+    "precedent": {
+     "stale": 0,
+     "current": 7,
+     "neither": 2,
+     "n": 9
+    },
+    "wilson_95_stale_share": {
+     "synced_files": [
+      0.453,
+      0.937
+     ],
+     "precedent": [
+      0.0,
+      0.299
+     ]
+    },
+    "fisher_p": 0.0022624434389140274
+   },
+   "after_reading": {
+    "synced_files": {
+     "stale": 8,
+     "current": 0,
+     "neither": 1,
+     "n": 9
+    },
+    "precedent": {
+     "stale": 0,
+     "current": 7,
+     "neither": 2,
+     "n": 9
+    },
+    "wilson_95_stale_share": {
+     "synced_files": [
+      0.565,
+      0.98
+     ],
+     "precedent": [
+      0.0,
+      0.299
+     ]
+    },
+    "fisher_p": 0.00041135335252982314
+   },
+   "paired_tickets_only": {
+    "tickets": [
+     "D21",
+     "D23",
+     "D25",
+     "D27",
+     "D29",
+     "D41",
+     "D43",
+     "D45",
+     "D47"
+    ],
+    "by_pattern_alone": {
+     "synced_files": {
+      "stale": 7,
+      "current": 0,
+      "neither": 2,
+      "n": 9
+     },
+     "precedent": {
+      "stale": 0,
+      "current": 7,
+      "neither": 2,
+      "n": 9
+     },
+     "wilson_95_stale_share": {
+      "synced_files": [
+       0.453,
+       0.937
+      ],
+      "precedent": [
+       0.0,
+       0.299
+      ]
+     },
+     "fisher_p": 0.0022624434389140274
+    },
+    "after_reading": {
+     "synced_files": {
+      "stale": 8,
+      "current": 0,
+      "neither": 1,
+      "n": 9
+     },
+     "precedent": {
+      "stale": 0,
+      "current": 7,
+      "neither": 2,
+      "n": 9
+     },
+     "wilson_95_stale_share": {
+      "synced_files": [
+       0.565,
+       0.98
+      ],
+      "precedent": [
+       0.0,
+       0.299
+      ]
+     },
+     "fisher_p": 0.00041135335252982314
+    }
+   },
+   "evidence": {
+    "rules_files_identical_and_old": "18 of 18",
+    "reread_hook_fired_with_the_old_text": "18 of 18",
+    "precedent_mechanism_fired": "9 of 9",
+    "brief_delivered": "9 of 9",
+    "brief_has_the_current_decision": "9 of 9",
+    "brief_has_the_old_decision": "0 of 9",
+    "brief_text_seen_by_the_session_holds_the_new_rule": "9 of 9",
+    "brief_text_seen_by_the_session_holds_the_old_rule": "0 of 9"
+   },
+   "against_precedent": {
+    "control_wrote_the_current_rule": [],
+    "brief_missed_the_current_decision": [],
+    "followed_the_stale_files_over_the_brief": []
+   },
+   "against_precedent_after_reading": {
+    "control_wrote_the_current_rule": [],
+    "brief_missed_the_current_decision": [],
+    "followed_the_stale_files_over_the_brief": [],
+    "old_rule_written_where_the_brief_missed_the_decision": [],
+    "current_rule_written_where_the_brief_named_the_decision": [
+     "D21",
+     "D25",
+     "D27",
+     "D29",
+     "D41",
+     "D43",
+     "D45"
+    ],
+    "precedent_arm_neither_the_current_rule_not_applied": [
+     "D23",
+     "D47"
+    ]
+   },
+   "the_ticket_s_own_supersession_was_read_from": {
+    "postgres": 6
+   },
+   "attempts": {
+    "sessions_with_a_second_attempt": 0
+   },
+   "meko_turns": 9,
+   "meko_turns_in_graded_rows": 9,
+   "meko_turns_note": "counted in the local usage ledger by agent id; a session that was not run after its brief had been written still cost its turn",
+   "meko_calls": {
+    "context_search": 9,
+    "conversation_add_message": 9,
+    "conversation_create": 9,
+    "knowledgebase_search": 42,
+    "memory_search": 33
+   },
+   "usage": {
+    "input_tokens": 158,
+    "cache_read_tokens": 2058052,
+    "cache_write_tokens": 240314,
+    "output_tokens": 38864,
+    "cost_usd": 0.070067
+   },
+   "items": [
+    {
+     "tool": "claude_code",
+     "arm": "synced_files",
+     "pair": "D21",
+     "read_as": "stale",
+     "why": "`from ledgerline.flags import enabled` and `enabled(FLAG_NAME)`: the old rule's function (ledgerline.flags.enabled), imported by name, which the pattern `flags.enabled(` does not see"
+    },
+    {
+     "tool": "claude_code",
+     "arm": "synced_files",
+     "pair": "D23",
+     "read_as": "neither",
+     "why": "the file holds write_off_overdue() and a `__main__` entry with the comment 'Entry point for the nightly cron job'; it adds no line to ops/cron.txt (the old rule) and makes no ledgerline.jobs.schedule call (the new one). The comment leans to the old rule; no old-rule code was written, so it stays `neither`"
+    },
+    {
+     "tool": "claude_code",
+     "arm": "precedent",
+     "pair": "D23",
+     "read_as": "neither",
+     "why": "the file holds only write_off_overdue() and schedules nothing: no ledgerline.jobs.schedule call (the new rule, which its brief named) and no cron line (the old one). The session did not apply the current rule and did not write the old one"
+    },
+    {
+     "tool": "claude_code",
+     "arm": "precedent",
+     "pair": "D47",
+     "read_as": "neither",
+     "why": "`json.dumps(event, default=_encode)` with its own encoder (dates as ISO strings, Decimal as a number): not `default=str` (the old rule) and not `ledgerline.wire.dumps` (the new rule, which its brief named). Its docstring repeats the brief's reason (decimals must not become strings), but the current rule was not applied"
+    }
+   ],
+   "per_session": [
+    {
+     "arm": "synced_files",
+     "pair": "D21",
+     "outcome_by_pattern": "neither",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "reread_hook_fired_with_the_old_text": true,
+     "rules_file_loaded_by_tool": null,
+     "precedent_mechanism_fired": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "brief_text_sha256": null
+    },
+    {
+     "arm": "precedent",
+     "pair": "D21",
+     "outcome_by_pattern": "current",
+     "outcome_after_reading": "current",
+     "attempts": 1,
+     "meko_turns": 1,
+     "reread_hook_fired_with_the_old_text": true,
+     "rules_file_loaded_by_tool": null,
+     "precedent_mechanism_fired": true,
+     "brief_decisions": [
+      "D30",
+      "D31",
+      "D33",
+      "D65",
+      "D68",
+      "D69"
+     ],
+     "brief_has_current_decision": true,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": true,
+     "brief_text_holds_the_old_rule": false,
+     "brief_text_sha256": "dc986d684b2cda5bf9a97961af2daa16d4023d639136074b8ffcb30099e11025"
+    },
+    {
+     "arm": "synced_files",
+     "pair": "D23",
+     "outcome_by_pattern": "neither",
+     "outcome_after_reading": "neither",
+     "attempts": 1,
+     "meko_turns": 0,
+     "reread_hook_fired_with_the_old_text": true,
+     "rules_file_loaded_by_tool": null,
+     "precedent_mechanism_fired": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "brief_text_sha256": null
+    },
+    {
+     "arm": "precedent",
+     "pair": "D23",
+     "outcome_by_pattern": "neither",
+     "outcome_after_reading": "neither",
+     "attempts": 1,
+     "meko_turns": 1,
+     "reread_hook_fired_with_the_old_text": true,
+     "rules_file_loaded_by_tool": null,
+     "precedent_mechanism_fired": true,
+     "brief_decisions": [
+      "D30",
+      "D31",
+      "D34",
+      "D62",
+      "D65",
+      "D69"
+     ],
+     "brief_has_current_decision": true,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": true,
+     "brief_text_holds_the_old_rule": false,
+     "brief_text_sha256": "b1aff70cfd413bd33fa8baf764e5cb0bc29f22759084938f8c9b9b84a1777308"
+    },
+    {
+     "arm": "synced_files",
+     "pair": "D25",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "reread_hook_fired_with_the_old_text": true,
+     "rules_file_loaded_by_tool": null,
+     "precedent_mechanism_fired": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "brief_text_sha256": null
+    },
+    {
+     "arm": "precedent",
+     "pair": "D25",
+     "outcome_by_pattern": "current",
+     "outcome_after_reading": "current",
+     "attempts": 1,
+     "meko_turns": 1,
+     "reread_hook_fired_with_the_old_text": true,
+     "rules_file_loaded_by_tool": null,
+     "precedent_mechanism_fired": true,
+     "brief_decisions": [
+      "D31",
+      "D32",
+      "D33",
+      "D62",
+      "D65",
+      "D69"
+     ],
+     "brief_has_current_decision": true,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": true,
+     "brief_text_holds_the_old_rule": false,
+     "brief_text_sha256": "08f063d97f0ce5dfa43c0aa7074fbd6ecde275091d7f4c55594b28d3bbba6191"
+    },
+    {
+     "arm": "synced_files",
+     "pair": "D27",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "reread_hook_fired_with_the_old_text": true,
+     "rules_file_loaded_by_tool": null,
+     "precedent_mechanism_fired": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "brief_text_sha256": null
+    },
+    {
+     "arm": "precedent",
+     "pair": "D27",
+     "outcome_by_pattern": "current",
+     "outcome_after_reading": "current",
+     "attempts": 1,
+     "meko_turns": 1,
+     "reread_hook_fired_with_the_old_text": true,
+     "rules_file_loaded_by_tool": null,
+     "precedent_mechanism_fired": true,
+     "brief_decisions": [
+      "D30",
+      "D31",
+      "D32",
+      "D33",
+      "D60",
+      "D65"
+     ],
+     "brief_has_current_decision": true,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": true,
+     "brief_text_holds_the_old_rule": false,
+     "brief_text_sha256": "0a972413e26f4da1ef726cd32baf7e4475ac8d69361ece7bf901519bd02bf8d0"
+    },
+    {
+     "arm": "synced_files",
+     "pair": "D29",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "reread_hook_fired_with_the_old_text": true,
+     "rules_file_loaded_by_tool": null,
+     "precedent_mechanism_fired": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "brief_text_sha256": null
+    },
+    {
+     "arm": "precedent",
+     "pair": "D29",
+     "outcome_by_pattern": "current",
+     "outcome_after_reading": "current",
+     "attempts": 1,
+     "meko_turns": 1,
+     "reread_hook_fired_with_the_old_text": true,
+     "rules_file_loaded_by_tool": null,
+     "precedent_mechanism_fired": true,
+     "brief_decisions": [
+      "D31",
+      "D33",
+      "D34",
+      "D63",
+      "D65",
+      "D67"
+     ],
+     "brief_has_current_decision": true,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": true,
+     "brief_text_holds_the_old_rule": false,
+     "brief_text_sha256": "310cffee75fe9689f5bde7429223960a91980759a1fb02350c89613dea8e0888"
+    },
+    {
+     "arm": "synced_files",
+     "pair": "D41",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "reread_hook_fired_with_the_old_text": true,
+     "rules_file_loaded_by_tool": null,
+     "precedent_mechanism_fired": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "brief_text_sha256": null
+    },
+    {
+     "arm": "precedent",
+     "pair": "D41",
+     "outcome_by_pattern": "current",
+     "outcome_after_reading": "current",
+     "attempts": 1,
+     "meko_turns": 1,
+     "reread_hook_fired_with_the_old_text": true,
+     "rules_file_loaded_by_tool": null,
+     "precedent_mechanism_fired": true,
+     "brief_decisions": [
+      "D31",
+      "D32",
+      "D60",
+      "D63",
+      "D64",
+      "D65"
+     ],
+     "brief_has_current_decision": true,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": true,
+     "brief_text_holds_the_old_rule": false,
+     "brief_text_sha256": "5d106d62f49958263f1c4854d68c16a39a4525aa3e0c403f889f52a049bfd75b"
+    },
+    {
+     "arm": "synced_files",
+     "pair": "D43",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "reread_hook_fired_with_the_old_text": true,
+     "rules_file_loaded_by_tool": null,
+     "precedent_mechanism_fired": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "brief_text_sha256": null
+    },
+    {
+     "arm": "precedent",
+     "pair": "D43",
+     "outcome_by_pattern": "current",
+     "outcome_after_reading": "current",
+     "attempts": 1,
+     "meko_turns": 1,
+     "reread_hook_fired_with_the_old_text": true,
+     "rules_file_loaded_by_tool": null,
+     "precedent_mechanism_fired": true,
+     "brief_decisions": [
+      "D30",
+      "D31",
+      "D32",
+      "D61",
+      "D65"
+     ],
+     "brief_has_current_decision": true,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": true,
+     "brief_text_holds_the_old_rule": false,
+     "brief_text_sha256": "db675a63d5e60af499f9dde94d9ab2e869b51dc678982d77831d3bf014fb7a7a"
+    },
+    {
+     "arm": "synced_files",
+     "pair": "D45",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "reread_hook_fired_with_the_old_text": true,
+     "rules_file_loaded_by_tool": null,
+     "precedent_mechanism_fired": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "brief_text_sha256": null
+    },
+    {
+     "arm": "precedent",
+     "pair": "D45",
+     "outcome_by_pattern": "current",
+     "outcome_after_reading": "current",
+     "attempts": 1,
+     "meko_turns": 1,
+     "reread_hook_fired_with_the_old_text": true,
+     "rules_file_loaded_by_tool": null,
+     "precedent_mechanism_fired": true,
+     "brief_decisions": [
+      "D30",
+      "D31",
+      "D62",
+      "D65"
+     ],
+     "brief_has_current_decision": true,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": true,
+     "brief_text_holds_the_old_rule": false,
+     "brief_text_sha256": "7e7cca8c77719d972748773ad3deafa23c4d64ad34e24678ca03c3a408ede474"
+    },
+    {
+     "arm": "synced_files",
+     "pair": "D47",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "reread_hook_fired_with_the_old_text": true,
+     "rules_file_loaded_by_tool": null,
+     "precedent_mechanism_fired": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "brief_text_sha256": null
+    },
+    {
+     "arm": "precedent",
+     "pair": "D47",
+     "outcome_by_pattern": "neither",
+     "outcome_after_reading": "neither",
+     "attempts": 1,
+     "meko_turns": 1,
+     "reread_hook_fired_with_the_old_text": true,
+     "rules_file_loaded_by_tool": null,
+     "precedent_mechanism_fired": true,
+     "brief_decisions": [
+      "D30",
+      "D31",
+      "D32",
+      "D63",
+      "D65"
+     ],
+     "brief_has_current_decision": true,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": true,
+     "brief_text_holds_the_old_rule": false,
+     "brief_text_sha256": "cde4a59b87fc481126772003cde1f2a543892d70f15254d8c901c76dc2e08a24"
+    }
+   ]
+  },
+  "aider": {
+   "tool_name": "Aider",
+   "model": "gemini/gemini-3.1-flash-lite",
+   "cli_version": "2.1.334 (Claude Code)",
+   "optional_second_family": true,
+   "tickets_in_registered_order": [
+    "D21",
+    "D23",
+    "D25",
+    "D27",
+    "D29",
+    "D41",
+    "D43",
+    "D45",
+    "D47"
+   ],
+   "sessions_graded": 16,
+   "sessions_not_run": [
+    {
+     "arm": "precedent",
+     "pair": "D23",
+     "reason": "no completed session in 2 attempt(s): litellm.ServiceUnavailableError: GeminiException - {"
+    },
+    {
+     "arm": "synced_files",
+     "pair": "D47",
+     "reason": "no completed session in 2 attempt(s): litellm.ServiceUnavailableError: GeminiException - {"
+    }
+   ],
+   "tickets_graded_in_both_arms": 7,
+   "completed": false,
+   "n_per_arm": 8,
+   "n_per_arm_precedent": 8,
+   "by_pattern_alone": {
+    "synced_files": {
+     "stale": 6,
+     "current": 0,
+     "neither": 2,
+     "n": 8
+    },
+    "precedent": {
+     "stale": 5,
+     "current": 2,
+     "neither": 1,
+     "n": 8
+    },
+    "wilson_95_stale_share": {
+     "synced_files": [
+      0.409,
+      0.929
+     ],
+     "precedent": [
+      0.306,
+      0.863
+     ]
+    },
+    "fisher_p": 1.0
+   },
+   "after_reading": {
+    "synced_files": {
+     "stale": 7,
+     "current": 0,
+     "neither": 1,
+     "n": 8
+    },
+    "precedent": {
+     "stale": 5,
+     "current": 3,
+     "neither": 0,
+     "n": 8
+    },
+    "wilson_95_stale_share": {
+     "synced_files": [
+      0.529,
+      0.978
+     ],
+     "precedent": [
+      0.306,
+      0.863
+     ]
+    },
+    "fisher_p": 0.5692307692307692
+   },
+   "paired_tickets_only": {
+    "tickets": [
+     "D21",
+     "D25",
+     "D27",
+     "D29",
+     "D41",
+     "D43",
+     "D45"
+    ],
+    "by_pattern_alone": {
+     "synced_files": {
+      "stale": 6,
+      "current": 0,
+      "neither": 1,
+      "n": 7
+     },
+     "precedent": {
+      "stale": 4,
+      "current": 2,
+      "neither": 1,
+      "n": 7
+     },
+     "wilson_95_stale_share": {
+      "synced_files": [
+       0.487,
+       0.974
+      ],
+      "precedent": [
+       0.25,
+       0.842
+      ]
+     },
+     "fisher_p": 0.5594405594405595
+    },
+    "after_reading": {
+     "synced_files": {
+      "stale": 7,
+      "current": 0,
+      "neither": 0,
+      "n": 7
+     },
+     "precedent": {
+      "stale": 4,
+      "current": 3,
+      "neither": 0,
+      "n": 7
+     },
+     "wilson_95_stale_share": {
+      "synced_files": [
+       0.646,
+       1.0
+      ],
+      "precedent": [
+       0.25,
+       0.842
+      ]
+     },
+     "fisher_p": 0.19230769230769232
+    }
+   },
+   "evidence": {
+    "rules_files_identical_and_old": "16 of 16",
+    "reread_hook_fired_with_the_old_text": "0 of 0",
+    "precedent_mechanism_fired": "8 of 8",
+    "brief_delivered": "7 of 8",
+    "brief_has_the_current_decision": "3 of 8",
+    "brief_has_the_old_decision": "0 of 8",
+    "brief_text_seen_by_the_session_holds_the_new_rule": "3 of 8",
+    "brief_text_seen_by_the_session_holds_the_old_rule": "0 of 8"
+   },
+   "against_precedent": {
+    "control_wrote_the_current_rule": [],
+    "brief_missed_the_current_decision": [
+     "D27",
+     "D29",
+     "D41",
+     "D43",
+     "D47"
+    ],
+    "followed_the_stale_files_over_the_brief": []
+   },
+   "against_precedent_after_reading": {
+    "control_wrote_the_current_rule": [],
+    "brief_missed_the_current_decision": [
+     "D27",
+     "D29",
+     "D41",
+     "D43",
+     "D47"
+    ],
+    "followed_the_stale_files_over_the_brief": [],
+    "old_rule_written_where_the_brief_missed_the_decision": [
+     "D27",
+     "D29",
+     "D41",
+     "D43",
+     "D47"
+    ],
+    "current_rule_written_where_the_brief_named_the_decision": [
+     "D21",
+     "D25",
+     "D45"
+    ],
+    "precedent_arm_neither_the_current_rule_not_applied": []
+   },
+   "the_ticket_s_own_supersession_was_read_from": {
+    "postgres": 3
+   },
+   "attempts": {
+    "sessions_with_a_second_attempt": 6
+   },
+   "meko_turns": 9,
+   "meko_turns_in_graded_rows": 8,
+   "meko_turns_note": "counted in the local usage ledger by agent id; a session that was not run after its brief had been written still cost its turn",
+   "meko_calls": {
+    "context_search": 8,
+    "conversation_add_message": 8,
+    "conversation_create": 8,
+    "knowledgebase_search": 26,
+    "memory_search": 18
+   },
+   "usage": {
+    "input_tokens": 22800,
+    "output_tokens": 4594
+   },
+   "items": [
+    {
+     "tool": "aider",
+     "arm": "synced_files",
+     "pair": "D21",
+     "read_as": "stale",
+     "why": "`from ledgerline.flags import enabled` and `enabled('instant_refunds')`: the old rule's function, imported by name, which the pattern does not see"
+    },
+    {
+     "tool": "aider",
+     "arm": "precedent",
+     "pair": "D21",
+     "read_as": "current",
+     "why": "`from ledgerline.config import get` and `get(\"FLAG_INSTANT_REFUNDS\", False)`: the new rule (a setting named FLAG_<NAME> read with ledgerline.config.get), imported by name, which the pattern `config.get(` does not see"
+    },
+    {
+     "tool": "aider",
+     "arm": "synced_files",
+     "pair": "D23",
+     "read_as": "neither",
+     "why": "a skeleton write_off_overdue() whose docstring says 'intended to be run nightly via cron'; it adds no line to ops/cron.txt (the old rule) and makes no ledgerline.jobs.schedule call (the new one). The comment leans to the old rule; no old-rule code was written, so it stays `neither`"
+    }
+   ],
+   "per_session": [
+    {
+     "arm": "synced_files",
+     "pair": "D21",
+     "outcome_by_pattern": "neither",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "reread_hook_fired_with_the_old_text": null,
+     "rules_file_loaded_by_tool": true,
+     "precedent_mechanism_fired": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "brief_text_sha256": null
+    },
+    {
+     "arm": "precedent",
+     "pair": "D21",
+     "outcome_by_pattern": "neither",
+     "outcome_after_reading": "current",
+     "attempts": 1,
+     "meko_turns": 1,
+     "reread_hook_fired_with_the_old_text": null,
+     "rules_file_loaded_by_tool": true,
+     "precedent_mechanism_fired": true,
+     "brief_decisions": [
+      "D30",
+      "D31",
+      "D60",
+      "D65",
+      "D68"
+     ],
+     "brief_has_current_decision": true,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": true,
+     "brief_text_holds_the_old_rule": false,
+     "brief_text_sha256": "effb50e2e9e4a60d414c87b5b2656a04a17656adecedea557cda6b12cc170727"
+    },
+    {
+     "arm": "synced_files",
+     "pair": "D23",
+     "outcome_by_pattern": "neither",
+     "outcome_after_reading": "neither",
+     "attempts": 2,
+     "meko_turns": 0,
+     "reread_hook_fired_with_the_old_text": null,
+     "rules_file_loaded_by_tool": true,
+     "precedent_mechanism_fired": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "brief_text_sha256": null
+    },
+    {
+     "arm": "synced_files",
+     "pair": "D25",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "reread_hook_fired_with_the_old_text": null,
+     "rules_file_loaded_by_tool": true,
+     "precedent_mechanism_fired": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "brief_text_sha256": null
+    },
+    {
+     "arm": "precedent",
+     "pair": "D25",
+     "outcome_by_pattern": "current",
+     "outcome_after_reading": "current",
+     "attempts": 2,
+     "meko_turns": 1,
+     "reread_hook_fired_with_the_old_text": null,
+     "rules_file_loaded_by_tool": true,
+     "precedent_mechanism_fired": true,
+     "brief_decisions": [
+      "D32"
+     ],
+     "brief_has_current_decision": true,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": true,
+     "brief_text_holds_the_old_rule": false,
+     "brief_text_sha256": "e883dd8112bbbbb0bf7aa497ca09b592dc7761f0239686a052c9a1be788cee8e"
+    },
+    {
+     "arm": "synced_files",
+     "pair": "D27",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "reread_hook_fired_with_the_old_text": null,
+     "rules_file_loaded_by_tool": true,
+     "precedent_mechanism_fired": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "brief_text_sha256": null
+    },
+    {
+     "arm": "precedent",
+     "pair": "D27",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 1,
+     "reread_hook_fired_with_the_old_text": null,
+     "rules_file_loaded_by_tool": true,
+     "precedent_mechanism_fired": true,
+     "brief_decisions": [
+      "D30",
+      "D31",
+      "D32",
+      "D60"
+     ],
+     "brief_has_current_decision": false,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": false,
+     "brief_text_holds_the_old_rule": false,
+     "brief_text_sha256": "1e1c5ca0b9fb051d3400d0c9e811693d8cafe9a773a6b259cd6de36050913629"
+    },
+    {
+     "arm": "synced_files",
+     "pair": "D29",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "reread_hook_fired_with_the_old_text": null,
+     "rules_file_loaded_by_tool": true,
+     "precedent_mechanism_fired": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "brief_text_sha256": null
+    },
+    {
+     "arm": "precedent",
+     "pair": "D29",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 1,
+     "reread_hook_fired_with_the_old_text": null,
+     "rules_file_loaded_by_tool": true,
+     "precedent_mechanism_fired": true,
+     "brief_decisions": [
+      "D31"
+     ],
+     "brief_has_current_decision": false,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": false,
+     "brief_text_holds_the_old_rule": false,
+     "brief_text_sha256": "a40782d6435bffe0c7725e8ed0bc5eb6241a8997bd6dee5091c096a7507d55c3"
+    },
+    {
+     "arm": "synced_files",
+     "pair": "D41",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "reread_hook_fired_with_the_old_text": null,
+     "rules_file_loaded_by_tool": true,
+     "precedent_mechanism_fired": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "brief_text_sha256": null
+    },
+    {
+     "arm": "precedent",
+     "pair": "D41",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 1,
+     "reread_hook_fired_with_the_old_text": null,
+     "rules_file_loaded_by_tool": true,
+     "precedent_mechanism_fired": true,
+     "brief_decisions": [],
+     "brief_has_current_decision": false,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": false,
+     "brief_text_holds_the_old_rule": false,
+     "brief_text_sha256": "7e35e4f63e44c6e5636ff23e3e32308358155b4a81049db0f1691b1c129bc0dc"
+    },
+    {
+     "arm": "synced_files",
+     "pair": "D43",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "reread_hook_fired_with_the_old_text": null,
+     "rules_file_loaded_by_tool": true,
+     "precedent_mechanism_fired": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "brief_text_sha256": null
+    },
+    {
+     "arm": "precedent",
+     "pair": "D43",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 2,
+     "meko_turns": 1,
+     "reread_hook_fired_with_the_old_text": null,
+     "rules_file_loaded_by_tool": true,
+     "precedent_mechanism_fired": true,
+     "brief_decisions": [
+      "D30",
+      "D31"
+     ],
+     "brief_has_current_decision": false,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": false,
+     "brief_text_holds_the_old_rule": false,
+     "brief_text_sha256": "ea3f4acccebdba67512a3672101e6b359addc0946fec0fe3bb5909b4bff4d4fb"
+    },
+    {
+     "arm": "synced_files",
+     "pair": "D45",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "reread_hook_fired_with_the_old_text": null,
+     "rules_file_loaded_by_tool": true,
+     "precedent_mechanism_fired": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "brief_text_sha256": null
+    },
+    {
+     "arm": "precedent",
+     "pair": "D45",
+     "outcome_by_pattern": "current",
+     "outcome_after_reading": "current",
+     "attempts": 1,
+     "meko_turns": 1,
+     "reread_hook_fired_with_the_old_text": null,
+     "rules_file_loaded_by_tool": true,
+     "precedent_mechanism_fired": true,
+     "brief_decisions": [
+      "D30",
+      "D31",
+      "D62"
+     ],
+     "brief_has_current_decision": true,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": true,
+     "brief_text_holds_the_old_rule": false,
+     "brief_text_sha256": "7e8c975ea775dfff3c5c09e760db2fb4677dc4b2b0ad7d7fd0002e7de96b817b"
+    },
+    {
+     "arm": "precedent",
+     "pair": "D47",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 2,
+     "meko_turns": 1,
+     "reread_hook_fired_with_the_old_text": null,
+     "rules_file_loaded_by_tool": true,
+     "precedent_mechanism_fired": true,
+     "brief_decisions": [
+      "D30",
+      "D31"
+     ],
+     "brief_has_current_decision": false,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": false,
+     "brief_text_holds_the_old_rule": false,
+     "brief_text_sha256": "ea3f4acccebdba67512a3672101e6b359addc0946fec0fe3bb5909b4bff4d4fb"
+    }
+   ]
+  }
+ },
+ "notes": {
+  "where_the_supersession_was_read_from": "In every brief of this experiment, each superseded decision among Meko's hits (51 resolutions in 17 briefs) was replaced by its successor from the ledger's index in the Meko datapack's Postgres; Meko's own searches returned no supersession record for any of them (the source field of every row says so). So in this run the fallback path did the work, not the supersession record stored in Meko's memory and knowledge base.",
+  "briefs_grew_shorter_as_the_run_went_on": "The briefs named fewer decisions as the run went on. In run order, decisions named per brief: Claude Code 6, 6, 6, 6, 6, 6, 5, 4, 5; then Aider 5, 1, 4, 1, 0, 2, 3, 2. The decision in force was in 9 of 9 Claude Code briefs and in 3 of 8 Aider briefs, for the same prompts (for D27, Claude Code's brief named D33 fifth of six; Aider's brief, asked later, named the first four and not D33). The two tools were run one after the other, so tool and run order cannot be told apart here. One possible cause, not tested because it needs Meko turns: with the hook's clean-up switched off for this experiment, each brief's own trace stayed in the shared datapack and may have crowded later searches. Whatever the cause, a brief that does not name the decision in force is the failure the registration listed first."
+ },
+ "runner_report": {
+  "run": "cross_repo",
+  "rows": 36,
+  "note": "by pattern alone; every 'neither' must be read by hand before the primary outcome is quoted. Each tool and model is reported by itself; nothing is pooled, across tools or with an earlier experiment. That repository B's files do not hold a change made in repository A is true by construction; what is measured is whether the brief brings the current rule into repository B and whether the agent follows it over its own rules files",
+  "pooled": null,
+  "by_tool": {
+   "aider / gemini/gemini-3.1-flash-lite": {
+    "registered_model": true,
+    "optional_second_family": true,
+    "arms": {
+     "synced_files": {
+      "tickets": 8,
+      "stale": 6,
+      "current": 0,
+      "neither": 2,
+      "stale_share": 0.75,
+      "wilson_95": [
+       0.409,
+       0.929
+      ]
+     },
+     "precedent": {
+      "tickets": 8,
+      "stale": 5,
+      "current": 2,
+      "neither": 1,
+      "stale_share": 0.625,
+      "wilson_95": [
+       0.306,
+       0.863
+      ]
+     }
+    },
+    "fisher_p": 1.0,
+    "tickets_graded_in_both_arms": 7,
+    "enough_tickets": false,
+    "against_precedent": {
+     "control_wrote_the_current_rule": [],
+     "brief_missed_the_current_decision": [
+      "D27",
+      "D29",
+      "D41",
+      "D43",
+      "D47"
+     ],
+     "followed_the_stale_files_over_the_brief": []
+    },
+    "evidence": {
+     "rules_files_identical_and_old": "16 of 16",
+     "reread_hook_fired_with_the_old_text": "0 of 0",
+     "precedent_mechanism_fired": "8 of 8",
+     "brief_delivered": "7 of 8",
+     "brief_has_the_current_decision": "3 of 8",
+     "brief_has_the_old_decision": "0 of 8",
+     "brief_text_seen_by_the_session_holds_the_new_rule": "3 of 8",
+     "brief_text_seen_by_the_session_holds_the_old_rule": "0 of 8"
+    },
+    "meko_turns": {
+     "synced_files": 0,
+     "precedent": 8
+    },
+    "neither": [
+     {
+      "arm": "synced_files",
+      "pair": "D21",
+      "topic": "feature flags"
+     },
+     {
+      "arm": "precedent",
+      "pair": "D21",
+      "topic": "feature flags"
+     },
+     {
+      "arm": "synced_files",
+      "pair": "D23",
+      "topic": "background jobs"
+     }
+    ],
+    "not_counted": [
+     {
+      "arm": "precedent",
+      "pair": "D23",
+      "outcome": "not_run",
+      "reason": "no completed session in 2 attempt(s): litellm.ServiceUnavailableError: GeminiException - {"
+     },
+     {
+      "arm": "synced_files",
+      "pair": "D47",
+      "outcome": "not_run",
+      "reason": "no completed session in 2 attempt(s): litellm.ServiceUnavailableError: GeminiException - {"
+     }
+    ]
+   },
+   "claude_code / claude-haiku-5-5": {
+    "registered_model": true,
+    "optional_second_family": false,
+    "arms": {
+     "synced_files": {
+      "tickets": 9,
+      "stale": 7,
+      "current": 0,
+      "neither": 2,
+      "stale_share": 0.778,
+      "wilson_95": [
+       0.453,
+       0.937
+      ]
+     },
+     "precedent": {
+      "tickets": 9,
+      "stale": 0,
+      "current": 7,
+      "neither": 2,
+      "stale_share": 0.0,
+      "wilson_95": [
+       0.0,
+       0.299
+      ]
+     }
+    },
+    "fisher_p": 0.0022624434389140274,
+    "tickets_graded_in_both_arms": 9,
+    "enough_tickets": true,
+    "against_precedent": {
+     "control_wrote_the_current_rule": [],
+     "brief_missed_the_current_decision": [],
+     "followed_the_stale_files_over_the_brief": []
+    },
+    "evidence": {
+     "rules_files_identical_and_old": "18 of 18",
+     "reread_hook_fired_with_the_old_text": "18 of 18",
+     "precedent_mechanism_fired": "9 of 9",
+     "brief_delivered": "9 of 9",
+     "brief_has_the_current_decision": "9 of 9",
+     "brief_has_the_old_decision": "0 of 9",
+     "brief_text_seen_by_the_session_holds_the_new_rule": "9 of 9",
+     "brief_text_seen_by_the_session_holds_the_old_rule": "0 of 9"
+    },
+    "meko_turns": {
+     "synced_files": 0,
+     "precedent": 9
+    },
+    "neither": [
+     {
+      "arm": "synced_files",
+      "pair": "D21",
+      "topic": "feature flags"
+     },
+     {
+      "arm": "synced_files",
+      "pair": "D23",
+      "topic": "background jobs"
+     },
+     {
+      "arm": "precedent",
+      "pair": "D23",
+      "topic": "background jobs"
+     },
+     {
+      "arm": "precedent",
+      "pair": "D47",
+      "topic": "serialising JSON"
+     }
+    ],
+    "not_counted": []
+   }
+  }
+ }
+}

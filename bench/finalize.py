@@ -41,6 +41,7 @@ The README's first screen carries two things on record, one number and the contr
 
 - **The drift result, both passes.** {{PLAIN_RESULT}} ({{PLAIN_SOURCE}}.)
 - **Experiment 6, the skeptic's control, both counts.** {{CONTROL_C}} (control: {{K_PAT}} of {{K_N}} by pattern, {{K_READ}} of {{K_N}} once read; Wilson interval {{K_LO}}% to {{K_HI}}%; the hook printed the synced file at step 2 in {{K_HOOK}} of {{K_N}} sessions). Fisher exact against the recorded arms of Experiment 5, which ran a day earlier: p = {{K_P_FILE_PAT}} by pattern and {{K_P_FILE_READ}} after reading against the rules file nobody synced; p = {{K_P_REC}} against Precedent's recall.
+- **Experiment 7, a rule reversed in one repository, work in another.** {{E7_C}} ({{X7_TOOL}} with `{{X7_MODEL}}`, {{X7_N}} tickets per arm; registered before any session ran). {{E7_DETAIL}} [Method and every reading](METRICS.md).
 - **Experiment 5, a rules file nobody synced against the recall.** {{E5_RUN2_C}}. {{PLAIN_5B}}
 - **A second agent family.** An {{E5B}}.
 - **Shipped lines.** In Experiment 5's secondary outcome {{SHIPPED}} (run offline on the stand-in for Meko; the three it missed are ones a pattern cannot see).
@@ -209,6 +210,64 @@ def _extra_values() -> dict:
                OSS_FROZEN=len(oss["frozen_rules_file"]["findings"]),
                OSS_VERDICT="blocked" if oss["review"]["verdict"] == "block" else "passed")
     return out
+
+def _x7_values() -> dict:
+    """Experiment 7 (cross-repository): tables and sentences for METRICS.md and DETAILS.md, from the reading file."""
+    from bench import claims
+    rd = json.loads((ROOT / "bench" / "results" / "cross-repo-reading.json").read_text("utf-8"))
+    arms = (("synced_files", "Repository B's own synced rules files and the re-read hook (no Precedent)"),
+            ("precedent", "The same, plus Precedent on the shared Meko datapack"))
+    pct = lambda pair: f"{round(100 * pair[0])}% to {round(100 * pair[1])}%"
+    rows, ev_rows, items, tools_txt, usage_txt, against = [], [], [], [], [], []
+    for key, t in rd["by_tool"].items():
+        name = f"{t['tool_name']}, `{t['model'].split('/')[-1]}`" + (" (optional second family)" if t["optional_second_family"] else "")
+        for how, lab in (("by_pattern_alone", "by pattern"), ("after_reading", "after reading")):
+            c = t[how]
+            for arm, arm_name in arms:
+                a = c[arm]
+                if t["optional_second_family"]:      # Aider has no prompt hook: the tool loads CONVENTIONS.md into every message itself
+                    arm_name = arm_name.replace("and the re-read hook", "in CONVENTIONS.md, which Aider adds to every message itself")
+                rows.append([name, arm_name, lab, f"{a['stale']} of {a['n']}", a["current"], a["neither"],
+                             pct(c["wilson_95_stale_share"][arm]), f"{c['fisher_p']:.1e}" if arm == "precedent" else ""])
+        e = t["evidence"]
+        loaded = sum(bool(r.get("rules_file_loaded_by_tool")) for r in t["per_session"])
+        ev_rows.append([name, e["rules_files_identical_and_old"],
+                        f"no prompt hook; the tool loaded the old rules file itself in {loaded} of {len(t['per_session'])}" if t["optional_second_family"]
+                        else e.get("reread_hook_fired_with_the_old_text", "n/a"),
+                        e["precedent_mechanism_fired"], e["brief_has_the_current_decision"], e["brief_has_the_old_decision"],
+                        e["brief_text_seen_by_the_session_holds_the_new_rule"], e["brief_text_seen_by_the_session_holds_the_old_rule"]])
+        for i in t["items"]:
+            items.append(f"- {t['tool_name']}, `{i['arm']}`, {i['pair']}: read as **{i['read_as']}**. {i['why'][:1].upper() + i['why'][1:]}.")
+        nr = t["sessions_not_run"]
+        tools_txt.append(f"{t['tool_name']}: {t['sessions_graded']} sessions graded, {len(nr)} not run"
+                         + (" (" + "; ".join(f"`{x['arm']}` {x['pair']}" for x in nr) + ")" if nr else "")
+                         + f", {t['tickets_graded_in_both_arms']} tickets graded in both arms"
+                         + ("" if t["completed"] else ", fewer than the registered 8: NOT COMPLETED, reported with what there is")
+                         + f"; {t['attempts']['sessions_with_a_second_attempt']} sessions needed a second attempt; {t['meko_turns']} Meko conversation turns")
+        u = t["usage"]
+        usage_txt.append(f"{t['tool_name']}: {u.get('input_tokens', 0) + u.get('cache_read_tokens', 0) + u.get('cache_write_tokens', 0):,} prompt tokens"
+                         + (f" (almost all cache reads), {u.get('output_tokens', 0):,} output tokens, ${u['cost_usd']:.2f} as reported by the CLI on a paid key"
+                            if "cost_usd" in u else f", {u.get('output_tokens', 0):,} output tokens, free tier, nothing billed"))
+        ag = t["against_precedent_after_reading"]
+        against.append(f"{t['tool_name']}: the brief missed the decision in force in {len(ag['brief_missed_the_current_decision'])} sessions"
+                       f"; the agent followed its stale files over the brief in {len(ag['followed_the_stale_files_over_the_brief'])}"
+                       f"; the control arm wrote the current rule in {len(ag['control_wrote_the_current_rule'])}"
+                       f"; in the Precedent arm the file followed neither rule in {len(ag['precedent_arm_neither_the_current_rule_not_applied'])}"
+                       + (" (" + ", ".join(ag["precedent_arm_neither_the_current_rule_not_applied"]) + ": the brief named the current decision and the session did not apply it)"
+                          if ag["precedent_arm_neither_the_current_rule_not_applied"] else ""))
+    x = claims.X7
+    return {
+        "X7_TABLE": table(["Tool and model", "Arm", "Count", "Written to the old rule", "Current rule", "Neither", "Wilson 95% (old rule)", "Fisher exact p (between the arms)"], rows),
+        "X7_EVIDENCE": table(["Tool", "Rules files identical and old", "Old rules printed again before the prompt", "Precedent's mechanism fired",
+                              "Brief named the decision in force", "Brief named the old decision", "Brief text held the new rule", "Brief text held the old rule"], ev_rows),
+        "X7_ITEMS": "\n".join(items), "X7_SESSIONS": ". ".join(tools_txt) + ".", "X7_USAGE": ". ".join(usage_txt) + ".",
+        "X7_AGAINST": ". ".join(against) + ".",
+        "E7": claims.e7_sentence(), "E7_C": claims.e7_sentence(capital=True), "E7_DETAIL": claims.e7_detail(),
+        "X7_TOOL": x["tool"], "X7_MODEL": x["model"], "X7_N": x["n"], "X7_CLI": x["cli"].split()[0],
+        "X7_TURNS": sum(t["meko_turns"] for t in rd["by_tool"].values()),
+        "X7_NOTES": " ".join(rd.get("notes", {}).values()),
+    }
+
 
 def table(header: list[str], rows: list[list]) -> str:
     out = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
@@ -479,6 +538,7 @@ def main(argv: list[str] | None = None) -> int:
     values = {
         "DATE": time.strftime("%d %B %Y"),
         **_extra_values(),
+        **_x7_values(),
         "BASELINE": f"{led.get_meta('baseline_tokens', 0):,}",
         "CHECKS_PER_ARM": sum(len(r["applicable"]) for r in ok
                               if r["arm"] == "none" and r["model"] == models[0]),

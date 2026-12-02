@@ -31,6 +31,8 @@ SRC = {
     "shipped": "bench/results/recall5-shipped.json",
     "pr6": "bench/results/pr6-evidence.json",
     "pr7": "bench/results/pr7-evidence.json",
+    "x7": "bench/results/cross-repo-reading.json",
+    "x7rows": "bench/results/cross-repo.jsonl",
     "story": "demo/transcripts/freshness.json",
     "suite": "pytest --collect-only -q",
     "ledgerline": "demo/ledgerline/tests (def test_ count)",
@@ -275,6 +277,35 @@ def ledgerline_tests() -> int:
                for p in (ROOT / "demo" / "ledgerline" / "tests").rglob("*.py"))
 
 
+def e7_numbers(tool: str = "claude_code") -> dict:
+    """Experiment 7 (a rule reversed in one repository, work in another) for one tool, from the reading file.
+
+    s / p: files written to the old rule in the `synced_files` arm and in the `precedent` arm, after every "neither"
+    was read; sp / pp: the same by pattern alone. Nothing is pooled across tools."""
+    t = _json(SRC["x7"])["by_tool"][tool]
+    read, pat, ev = t["after_reading"], t["by_pattern_alone"], t["evidence"]
+    pct = lambda pair: tuple(round(100 * x) for x in pair)
+    return dict(
+        tool=t["tool_name"], model=t["model"].split("/")[-1], n=t["n_per_arm"], completed=t["completed"],
+        s=read["synced_files"]["stale"], p=read["precedent"]["stale"],
+        sp=pat["synced_files"]["stale"], pp=pat["precedent"]["stale"],
+        s_cur=read["synced_files"]["current"], s_nei=read["synced_files"]["neither"],
+        p_cur=read["precedent"]["current"], p_nei=read["precedent"]["neither"],
+        sp_nei=pat["synced_files"]["neither"], pp_nei=pat["precedent"]["neither"], pp_cur=pat["precedent"]["current"],
+        ci_s=pct(read["wilson_95_stale_share"]["synced_files"]), ci_p=pct(read["wilson_95_stale_share"]["precedent"]),
+        ci_sp=pct(pat["wilson_95_stale_share"]["synced_files"]), ci_pp=pct(pat["wilson_95_stale_share"]["precedent"]),
+        fisher_read=f'{read["fisher_p"]:.1e}', fisher_pat=f'{pat["fisher_p"]:.1e}',
+        brief=ev["brief_has_the_current_decision"], brief_text=ev["brief_text_seen_by_the_session_holds_the_new_rule"],
+        brief_old=ev["brief_text_seen_by_the_session_holds_the_old_rule"],
+        fired=ev["precedent_mechanism_fired"], reread=ev.get("reread_hook_fired_with_the_old_text"),
+        files_old=ev["rules_files_identical_and_old"], sessions=t["sessions_graded"],
+        turns=t["meko_turns"], cost=t["usage"].get("cost_usd"), usage=t["usage"], cli=t.get("cli_version", ""),
+        against=t["against_precedent"], against_read=t["against_precedent_after_reading"],
+        n_p=t["n_per_arm_precedent"], both=t["tickets_graded_in_both_arms"])
+
+
+X7 = e7_numbers()
+X7B = e7_numbers("aider") if "aider" in _json(SRC["x7"])["by_tool"] else None
 N = numbers()
 D = r"(\d+)"
 P = rf"{D} of {D}"
@@ -348,6 +379,50 @@ PLAIN_E5 = ("With rules files, agents already mid-task shipped the old rule in {
 SHIPPED = "the recall listed {f} of {n} files already shipped under the old rule"
 # Experiment 5b in plain words, for docs/DETAILS.md (it was on the README's first screen until cc12).
 PLAIN_5B = "An exploratory repeat with a second vendor's agent gave {bf} of {bn} against {br} of {bn}."
+
+
+# Experiment 7 (cross-repository) is said in one wording wherever it is said, always with its tool and its n nearby.
+# What is true by construction (the control arm's files hold only old rules) is never called a finding.
+E7 = ("a rule was reversed in one repository, and the work was in another: with that repository's own rules files, "
+      "{s} of {n} files followed the old rule; with Precedent, {p} of {n}")
+E7_RX = r"own rules files, (\d+|[a-z]+) of (\d+|[a-z]+) files followed the old rule; with Precedent, (\d+|[a-z]+) of (\d+|[a-z]+)"
+E7_CARD = "{s} of {n} files followed the old rule with the repository's own synced rules files; {p} of {n} with Precedent"
+E7_PAT = "counted by the registered patterns before any file was read, {sp} of {n} against {pp} of {n}"
+E7_BRIEF = "the brief named the decision in force today in {b} of {n} Precedent sessions"
+E7_REST = "with Precedent, {c} of {n} files were written to the current rule and {x} of {n} to neither rule"
+E7_B = ("second agent family, pooled with nothing and not completed ({both} tickets graded in both arms where the registration asks for 8; "
+        "Aider on a Gemini model, {n} files graded per arm): {s} of {n} against {p} of {n}, and its brief missed the decision in force in {m} of {n} sessions, "
+        "each of which wrote the old rule")
+E7_B_DONE = ("second agent family, reported separately and pooled with nothing (Aider on a Gemini model, {n} tickets per arm): "
+             "{s} of {n} against {p} of {n}; its brief missed the decision in force in {m} of {n} sessions")
+E7_B_SAID = "That is {tool}. A second tool's brief missed the rule in {m} of {n} sessions"
+E7_B_CARD = ("Second tool, run after it and not completed (Aider on a Gemini model, {n} files graded per arm): {s} of {n} against {p} of {n};",
+             "its brief missed the decision in force in {m} of {n} sessions, and each of those wrote the old rule")
+E7_CAVEAT = ("An organisation-wide shared rules repository that every repository pulls in was not tested; "
+             "the control arm's files were old by construction, because nobody copied the change")
+
+
+def e7_sentence(capital: bool = False) -> str:
+    text = E7.format(s=X7["s"], n=X7["n"], p=X7["p"])
+    return cap(text) if capital else text
+
+
+def e7_card() -> str:
+    return E7_CARD.format(s=X7["s"], n=X7["n"], p=X7["p"])
+
+
+def e7_detail() -> str:
+    """The by-pattern count, the brief evidence, the second family and the registered caveat, in fixed wordings."""
+    b, n = X7["brief"].split(" of ")
+    text = (cap(E7_PAT.format(sp=X7["sp"], n=X7["n"], pp=X7["pp"])) + "; " + E7_BRIEF.format(b=b, n=n) + "; "
+            + E7_REST.format(c=X7["p_cur"], x=X7["p_nei"], n=X7["n"]) + ". ")
+    if X7B:
+        missed = len(X7B["against"]["brief_missed_the_current_decision"])
+        assert X7B["n"] == X7B["n_p"], "one n is said for both arms"
+        if not X7B["completed"]:      # the wording says "each of which wrote the old rule": true only while the two lists are the same
+            assert sorted(X7B["against_read"]["old_rule_written_where_the_brief_missed_the_decision"]) == sorted(X7B["against"]["brief_missed_the_current_decision"])
+        text += cap((E7_B_DONE if X7B["completed"] else E7_B).format(n=X7B["n"], s=X7B["s"], p=X7B["p"], m=missed, both=X7B["both"])) + ". "
+    return text + E7_CAVEAT + "."
 
 
 def plain_result() -> str:
@@ -493,6 +568,20 @@ def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
         ("self-learning high", r"replay gave (0\.\d+)", (n["sl_high"],), "meko"),
         ("live clip line", rf"S02 at line {D}", (n["live_line"],), "live"),
         ("story line", rf"line {D} of keys\.py", (n["k_line"],), "story"),
+        # --- Experiment 7: a rule reversed in one repository, work in another (per tool, nothing pooled)
+        ("e7 cross-repository", rf"own rules files, {P} files followed the old rule; with Precedent, {P}",
+         (X7["s"], X7["n"], X7["p"], X7["n"]), "x7"),
+        ("e7 cross-repository (card)", rf"{P} files followed the old rule with the repository's own synced rules files; {P} with Precedent",
+         (X7["s"], X7["n"], X7["p"], X7["n"]), "x7"),
+        ("e7 by pattern", rf"[Cc]ounted by the registered patterns before any file was read, {P} against {P}",
+         (X7["sp"], X7["n"], X7["pp"], X7["n"]), "x7rows"),
+        ("e7 precedent arm, the rest", rf"with Precedent, {P} files were written to the current rule and {P} to neither rule",
+         (X7["p_cur"], X7["n"], X7["p_nei"], X7["n"]), "x7"),
+        ("e7 brief", rf"brief named the decision in force today in {P} Precedent sessions", tuple(X7["brief"].split(" of ")), "x7rows"),
+        *([("e7 second family", rf"Aider on a Gemini model, {D} (?:tickets|files graded) per arm\): {P} against {P}(?:;|, and) its brief missed the decision in force in {P} sessions",
+            (X7B["n"], X7B["s"], X7B["n"], X7B["p"], X7B["n"], len(X7B["against"]["brief_missed_the_current_decision"]), X7B["n"]), "x7")] if X7B else []),
+        *([("e7 second family (said)", rf"second tool's brief missed the rule in {P} sessions",
+            (len(X7B["against"]["brief_missed_the_current_decision"]), X7B["n"]), "x7")] if X7B else []),
         # --- pull request #6: one commit, two statuses
         ("pr6 green then red", PR6_RX, (n["pr6"]["green"], n["pr6"]["red"]), "pr6"),
     ]
