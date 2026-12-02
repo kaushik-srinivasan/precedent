@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # proofs inline, then this block: the cross-repository result for BOTH tools as measured (Experiment 7). The picture
 # follows, then README_MORE: the per-criterion table, whose rows carry the evidence on record (pull request #6, the
 # block across two vendors' tools, the open-source catch), and ONE line of limits that links docs/DETAILS.md.
-README_BLOCK = """**Across repositories** (Experiment 7, pre-registered). {{E7_BOTH_SHORT}} ([method](docs/METRICS.md) · [other numbers](docs/DETAILS.md#the-other-numbers))
+README_BLOCK = """**Across repositories** (Experiments 7 and 7b, pre-registered). {{E7_BOTH_SHORT}} ([method](docs/METRICS.md) · [other numbers](docs/DETAILS.md#the-other-numbers))
 """
 
 README_MORE = """| Judging criterion | Where to look |
@@ -41,13 +41,13 @@ README_MORE = """| Judging criterion | Where to look |
 DETAILS_LEAD = """**{{LEAD_CLAIM}}** Old rules stop reaching your agents, and code written to an old rule is stopped in
 review, with the reason.
 
-**Measured across repositories** (Experiment 7, pre-registered; [METRICS.md](METRICS.md)). {{E7_BOTH}}
+**Measured across repositories** (Experiments 7 and 7b, pre-registered; [METRICS.md](METRICS.md)). {{E7_BOTH}}
 
 **On record, below:** a block across two vendors' tools, and [pull request #6]({{PR6_URL}}), which turned red with no new
 commit. **On Meko:** one datapack serves every agent, through its knowledge base, memory, collective memory, traced
 conversations, artifacts, self-learning ({{SL_LOW}} to {{SL_HIGH}} on a replayed search) and the ledger in its Postgres
 ([how each part is used](#how-precedent-uses-each-part-of-meko)). **Limits:** every one is under
-[Honest limits](#honest-limits), with our own control (Experiment 6) and the second tool's result in full.
+[Honest limits](#honest-limits), with our own control (Experiment 6) and both runs of the second tool in full.
 """
 
 # What the README's first screen carried until cc12 and no longer does: every other number, with its label.
@@ -226,6 +226,74 @@ def _extra_values() -> dict:
                OSS_FROZEN=len(oss["frozen_rules_file"]["findings"]),
                OSS_VERDICT="blocked" if oss["review"]["verdict"] == "block" else "passed")
     return out
+
+def _x7b_values() -> dict:
+    """Experiment 7b (the Aider part of Experiment 7, run again by itself): tables for METRICS.md, from its reading file,
+    with the first run's counts from Experiment 7's reading file beside them. Nothing is pooled."""
+    from bench import claims
+    rd = json.loads((ROOT / "bench" / "results" / "cross-repo-7b-reading.json").read_text("utf-8"))
+    first = json.loads((ROOT / "bench" / "results" / "cross-repo-reading.json").read_text("utf-8"))["by_tool"]["aider"]
+    t = rd["by_tool"]["aider"]
+    pct = lambda pair: f"{round(100 * pair[0])}% to {round(100 * pair[1])}%"
+    p_txt = lambda p: f"{p:.4f}" if p < 0.1 else f"{p:.2f}"
+    arms = (("synced_files", "Repository B's own synced rules files (no Precedent)"), ("precedent", "The same, plus Precedent on the shared Meko datapack"))
+    rows = []
+    for label, tool in ((f"Experiment 7b ({t['n_per_arm']} tickets per arm, seeded random order)", t),
+                        (f"Experiment 7, the first run ({first['n_per_arm']} files graded per arm, after Claude Code's block; not completed)", first)):
+        for how, lab in (("by_pattern_alone", "by pattern"), ("after_reading", "after reading")):
+            c = tool[how]
+            for arm, arm_name in arms:
+                a = c[arm]
+                rows.append([label, arm_name, lab, f"{a['stale']} of {a['n']}", a["current"], a["neither"], pct(c["wilson_95_stale_share"][arm]),
+                             p_txt(c["fisher_p"]) if arm == "precedent" else ""])
+    e = t["evidence"]
+    ev = [["Rules files identical to each other and old", e["rules_files_identical_and_old"]],
+          ["Aider announced the rules file (`CONVENTIONS.md`) as read-only", e["rules_file_loaded_by_the_tool"]],
+          ["`PRECEDENT.md` written by the Precedent command (its log)", e["precedent_mechanism_fired"]],
+          ["Aider announced `PRECEDENT.md` as read-only", e["precedent_file_announced_read_only_by_the_tool"]],
+          ["Brief named the decision in force", e["brief_has_the_current_decision"]],
+          ["Brief named the old decision", e["brief_has_the_old_decision"]],
+          ["Brief text held the new rule", e["brief_text_seen_by_the_session_holds_the_new_rule"]],
+          ["Brief text held the old rule", e["brief_text_seen_by_the_session_holds_the_old_rule"]],
+          ["Decision in force among what Meko returned, before the ledger join", e["current_decision_among_meko_raw_hits"]]]
+    echoes = {b["order_index"]: b for b in t["briefs_in_run_order"]}
+    sess = []
+    for s in t["per_session"]:
+        pre = s["arm"] == "precedent"
+        b = echoes.get(s["order_index"]) if pre else None
+        sess.append([s["order_index"] + 1, s["pair"], f"`{s['arm']}`", s["outcome_by_pattern"], s["outcome_after_reading"], s["attempts"],
+                     len(s["brief_decisions"]) if pre else "", ("yes" if s["brief_has_current_decision"] else "NO") if pre else "",
+                     f"{s['resolved_from']['meko']} / {s['resolved_from']['postgres_fallback']}" if pre else "",
+                     ("yes" if s["precedent_file_loaded_by_tool"] else "NO") if pre else ("yes" if s["rules_file_loaded_by_tool"] else "NO"),
+                     f"{b['of_which_echoes_of_saved_turns']} of {b['memory_candidates']}" if pre else ""])
+    items = [f"- `{i['arm']}`, {i['pair']}: read as **{i['read_as']}**. {i['why'][:1].upper() + i['why'][1:]}." for i in t["items"]]
+    ag = t["against_precedent_after_reading"]
+    res = t["supersession_resolution"]
+    against = (f"Briefs that missed the decision in force: {len(ag['brief_missed_the_current_decision'])} of {t['n_per_arm_precedent']}. "
+               f"Files written to the old rule in the `precedent` arm: {t['after_reading']['precedent']['stale']} of {t['n_per_arm_precedent']} "
+               f"({', '.join(ag['followed_the_stale_files_over_the_brief'])}: the brief named the current decision and the agent followed its repository's files). "
+               f"Superseded hits resolved from the Postgres fallback: {res['resolved_from_postgres_fallback']} of {res['superseded_hits_in_the_nine_briefs']}. "
+               f"Control sessions that wrote the current rule: {len(ag['control_wrote_the_current_rule'])}; files read as `neither`: "
+               f"{t['after_reading']['synced_files']['neither']} in the control arm, {t['after_reading']['precedent']['neither']} in the `precedent` arm.")
+    u, m, before = t["usage"], rd["meko"], rd["before_the_block"]
+    return {
+        "X7B_TABLE": table(["Run", "Arm", "Count", "Written to the old rule", "Current rule", "Neither", "Wilson 95% (old rule)", "Fisher exact p, two-sided (between the arms)"], rows),
+        "X7B_EVIDENCE": table(["From the tools' own records", "Sessions"], ev),
+        "X7B_SESSIONS": table(["Order", "Ticket", "Arm", "By pattern", "After reading", "Attempts", "Decisions in the brief", "Decision in force in the brief",
+                               "Superseded hits resolved from Meko's record / from the ledger fallback", "File announced as read-only by Aider",
+                               "Echoes among Meko's memory candidates"], sess),
+        "X7B_ITEMS": "\n".join(items), "X7B_AGAINST": against,
+        "X7B_RESULT": claims.e7_rerun(claims.E7_FRONT_R) + ". " + claims.e7_rerun(claims.E7_FRONT_R_BRIEF) + ".",
+        "X7B_RESOLUTION": claims.e7_resolution(capital=True),
+        "X7B_NOTES": " ".join(rd["notes"].values()),
+        "X7B_DEVIATIONS": " ".join(rd["deviations"]),
+        "X7B_TIDY": f"{before['tidy_dry_run']['seen']} memories seen, {before['tidy_dry_run']['kept']} kept, {before['tidy_dry_run']['echoes']} echoes; `--write` removed {before['tidy_write']['removed']}; a dry run after it found {before['tidy_dry_run_after']['echoes']}",
+        "X7B_COST": (f"Aider {t['cli_version']} with `{t['model']}` on the free tier, nothing billed ({u['input_tokens']:,} prompt tokens and {u['output_tokens']:,} output tokens as Aider printed them). "
+                     f"Meko: {t['meko_turns']} conversation turns, one per brief, inside the registered cap of {m['registered_cap_for_this_experiment']}; the account's count went from "
+                     f"{m['conversation_turns_before']} to {m['conversation_turns_after']} of 1,000, under the hard stop at {m['hard_stop_at_account_turns']}. "
+                     f"{t['attempts']['sessions_with_a_second_attempt']} session needed a second attempt (`{t['attempts']['which'][0][0]}`, {t['attempts']['which'][0][1]}: the Gemini API answered 503 once); none was left not run."),
+    }
+
 
 def _x7_values() -> dict:
     """Experiment 7 (cross-repository): tables and sentences for METRICS.md and DETAILS.md, from the reading file."""
@@ -555,6 +623,7 @@ def main(argv: list[str] | None = None) -> int:
         "DATE": time.strftime("%d %B %Y"),
         **_extra_values(),
         **_x7_values(),
+        **_x7b_values(),
         "BASELINE": f"{led.get_meta('baseline_tokens', 0):,}",
         "CHECKS_PER_ARM": sum(len(r["applicable"]) for r in ok
                               if r["arm"] == "none" and r["model"] == models[0]),

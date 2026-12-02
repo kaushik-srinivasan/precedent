@@ -45,7 +45,10 @@ reversals of the datapack `precedent-supersession` were backfilled with
 15 memories, 8 promotions; no conversation turn), and a read-only check then resolved 15 of 15
 from Meko and 0 from the fallback
 ([supersession-backfill-check.json](../bench/results/supersession-backfill-check.json)).
-Experiment 7 ran before the backfill and was resolved from the fallback throughout. Reversals
+Experiment 7 ran before the backfill and was resolved from the fallback throughout. Experiment
+7b ran after it, with a second vendor's tool (Aider) in another repository: in Experiment 7b's nine briefs, 25 of 25 superseded hits were resolved from Meko's own record and 0 from the ledger fallback
+(10 from a knowledge hit of the brief's own search, 8 from a memory hit of it, 7 by the lookup of the record's id line;
+[cross-repo-7b-reading.json](../bench/results/cross-repo-7b-reading.json)). Reversals
 in the other experiment and demo datapacks made before the record existed still have none
 (`precedent-recall5`, `precedent-writeback`, `precedent-story`, `precedent-backstage`, and
 part of `precedent-live-demo`); the list, read from the ledgers with no Meko call, what
@@ -78,7 +81,9 @@ Meko for beyond that, each true of this build and no wider:
    added that day) unless it was backfilled, so the fallback answers for it: in Experiment 7 it answered
    for every supersession, because that datapack's fifteen reversals date from 30 November. They were
    backfilled on 2 December 2026, after the experiment (`precedent backfill-supersessions --write`), and a
-   read-only check then resolved 15 of 15 from Meko. Other datapacks still hold older reversals without a
+   read-only check then resolved 15 of 15 from Meko. In the agent sessions that followed,
+   in Experiment 7b's nine briefs, 25 of 25 superseded hits were resolved from Meko's own record and 0 from the ledger fallback.
+   Other datapacks still hold older reversals without a
    record ([list](DETAILS.md#meko-owns-the-supersession-record)).
 
 Which parts of the repository call Meko and which do not (the replay does not):
@@ -227,9 +232,9 @@ benchmark and every experiment:
 <!-- quota:start -->
 | Meter | Used | Free allowance |
 |---|---|---|
-| context_searches | 559 | 1,000 |
-| kb_searches | 636 | 1,000 |
+| context_searches | 568 | 1,000 |
+| kb_searches | 652 | 1,000 |
 | memory_searches | 55 | 1,000 |
-| conversation_turns | 958 | 1,000 |
+| conversation_turns | 967 | 1,000 |
 | memory_adds | 520 | 10,000 |
 <!-- quota:end -->

@@ -34,6 +34,8 @@ SRC = {
     "pr7": "bench/results/pr7-evidence.json",
     "x7": "bench/results/cross-repo-reading.json",
     "x7rows": "bench/results/cross-repo.jsonl",
+    "x7b": "bench/results/cross-repo-7b-reading.json",
+    "x7brows": "bench/results/cross-repo-7b.jsonl",
     "story": "demo/transcripts/freshness.json",
     "suite": "pytest --collect-only -q",
     "ledgerline": "demo/ledgerline/tests (def test_ count)",
@@ -278,12 +280,13 @@ def ledgerline_tests() -> int:
                for p in (ROOT / "demo" / "ledgerline" / "tests").rglob("*.py"))
 
 
-def e7_numbers(tool: str = "claude_code") -> dict:
+def e7_numbers(tool: str = "claude_code", src: str = "x7") -> dict:
     """Experiment 7 (a rule reversed in one repository, work in another) for one tool, from the reading file.
 
     s / p: files written to the old rule in the `synced_files` arm and in the `precedent` arm, after every "neither"
-    was read; sp / pp: the same by pattern alone. Nothing is pooled across tools."""
-    t = _json(SRC["x7"])["by_tool"][tool]
+    was read; sp / pp: the same by pattern alone. Nothing is pooled across tools. `src="x7b"`: Experiment 7b, the
+    Aider part run again by itself (its own reading file; pooled with nothing, and never said without the first run)."""
+    t = _json(SRC[src])["by_tool"][tool]
     read, pat, ev = t["after_reading"], t["by_pattern_alone"], t["evidence"]
     pct = lambda pair: tuple(round(100 * x) for x in pair)
     return dict(
@@ -302,7 +305,9 @@ def e7_numbers(tool: str = "claude_code") -> dict:
         files_old=ev["rules_files_identical_and_old"], sessions=t["sessions_graded"],
         turns=t["meko_turns"], cost=t["usage"].get("cost_usd"), usage=t["usage"], cli=t.get("cli_version", ""),
         against=t["against_precedent"], against_read=t["against_precedent_after_reading"],
-        n_p=t["n_per_arm_precedent"], both=t["tickets_graded_in_both_arms"])
+        n_p=t["n_per_arm_precedent"], both=t["tickets_graded_in_both_arms"],
+        retries=t["attempts"]["sessions_with_a_second_attempt"],
+        res=t.get("supersession_resolution"), briefs=t.get("briefs_in_run_order"))
 
 
 def backfill_numbers() -> dict:
@@ -321,6 +326,7 @@ def backfill_numbers() -> dict:
 BF = backfill_numbers()
 X7 = e7_numbers()
 X7B = e7_numbers("aider") if "aider" in _json(SRC["x7"])["by_tool"] else None
+X7R = e7_numbers("aider", "x7b")      # Experiment 7b: the Aider part run again by itself, in a seeded random order
 N = numbers()
 D = r"(\d+)"
 P = rf"{D} of {D}"
@@ -427,20 +433,53 @@ def e7_sentence(capital: bool = False) -> str:
 # when its part is completed (Experiment 7b is registered and not run), so the function refuses to guess.
 E7_FRONT_B = ("Second tool, run after it and not completed (Aider on a Gemini model, {n} files graded per arm): "
               "{s} of {n} against {p} of {n}; its brief missed the decision in force in {m} of {n} sessions")
-E7_RERUN = "a rerun in random order is registered as Experiment 7b and has not been run"
+# Experiment 7b (run on 2 December 2026): the registration says that wherever one of the two Aider results is quoted, the
+# other is quoted with it. So every wording of the rerun carries the first run's counts, and nothing is pooled.
+E7_FRONT_R = ("Second vendor's tool, rerun in random order (Aider on a Gemini model, {n} tickets per arm): "
+              "{s} of {n} against {p} of {n}; its first run, not completed, gave {s0} of {n0} against {p0} of {n0}")
+E7_FRONT_R_BRIEF = "In the rerun the brief named the decision in force in {b} of {n} sessions; in the first run it missed it in {m0} of {n0}"
+E7_R = ("Experiment 7b, the same tool run again by itself in a seeded random order, after one tidy of the datapack and with the supersession "
+        "records in Meko (registered before it ran, pooled with nothing; {n} tickets per arm): {s} of {n} against {p} of {n} "
+        "(by pattern, before the reading: {sp} of {n} against {pp} of {n}); the brief named the decision in force in {b} of {n} sessions; "
+        "{f} file was still written to the old rule although its brief named the current one")
+E7_R_SAID = "A second vendor's tool, Aider: {s} of {n} against {p} of {n}; in its first run, {s0} of {n0} against {p0} of {n0}"
+E7_R_CARD = ("Second vendor's tool (Experiment 7b; Aider on a Gemini model, {n} tickets per arm): {s} of {n} against {p} of {n}",
+             "Its first run, after Claude Code's and not completed: {s0} of {n0} against {p0} of {n0}")
+E7_RES = "{m} of {t} superseded hits were resolved from Meko's own record and {f} from the ledger fallback"
+E7_RES_SAID = "In Experiment 7b's nine briefs, " + E7_RES
+MEKO_RECORD_SAID = "Meko returns that record itself: {m} of {n} in a read-only check, and {r} of {t} in the second tool's nine briefs"
+
+
+def e7_resolution(capital: bool = False) -> str:
+    """'in Experiment 7b's nine briefs, 25 of 25 superseded hits were resolved from Meko's own record and 0 from the ledger fallback'."""
+    r = X7R["res"]
+    assert X7R["n_p"] == 9 and r["resolved_from_meko_record"] + r["resolved_from_postgres_fallback"] == r["superseded_hits_in_the_nine_briefs"]
+    text = E7_RES_SAID.format(m=r["resolved_from_meko_record"], t=r["superseded_hits_in_the_nine_briefs"], f=r["resolved_from_postgres_fallback"])
+    return text if capital else text[0].lower() + text[1:]
+
+
+def e7_rerun(template: str, **more) -> str:
+    """One of the Experiment 7b wordings, filled from the two reading files (the rerun's and the first run's)."""
+    x, o = X7R, X7B
+    assert x["completed"] and x["n"] == x["n_p"] and not o["completed"] and o["n"] == o["n_p"], "the wordings say 'not completed' of the first run only"
+    b, n = x["brief"].split(" of ")
+    assert int(n) == x["n"]
+    stale_briefed = len(x["against_read"]["followed_the_stale_files_over_the_brief"])
+    assert stale_briefed == x["p"] == 1 and not x["against_read"]["brief_missed_the_current_decision"], "the wording says one file, briefed"
+    kw = dict(n=x["n"], s=x["s"], p=x["p"], sp=x["sp"], pp=x["pp"], b=b, f="one", s0=o["s"], p0=o["p"], n0=o["n"],
+              m0=len(o["against"]["brief_missed_the_current_decision"]))
+    return template.format(**(kw | more))
 LEAD_CLAIM = "When your team reverses a rule, the work already under way finds out, in your other repositories too."
 LEAD_PROOFS = ("turned red with no new commit", "one tool's reversal blocks the other's unchanged file", "names who was told")
 LIMITS_LINE = "small samples; within one repository a hook re-reading a synced file does as well"
 
 
 def e7_both_tools(capital: bool = True, rerun: bool = True) -> str:
-    """'A rule was reversed in one repository ... 8 of 9 ...; with Precedent, 0 of 9 (Claude Code). Second tool ...'."""
-    text = f"{e7_sentence(capital)} ({X7['tool']})."
-    if X7B:
-        assert not X7B["completed"] and X7B["n"] == X7B["n_p"], "the second tool's wording is for a part that is not completed"
-        missed = len(X7B["against"]["brief_missed_the_current_decision"])
-        text += " " + E7_FRONT_B.format(n=X7B["n"], s=X7B["s"], p=X7B["p"], m=missed) + ("; " + E7_RERUN if rerun else "") + "."
-    return text
+    """'A rule was reversed in one repository ... 8 of 9 ...; with Precedent, 0 of 9 (Claude Code). Second vendor's tool,
+    rerun in random order (...): 8 of 9 against 1 of 9; its first run, not completed, gave 7 of 8 against 5 of 8.' With `rerun`
+    (the long form, for DETAILS, the submission sheet and the demo page) the briefs of both runs are said too."""
+    text = f"{e7_sentence(capital)} ({X7['tool']}). " + e7_rerun(E7_FRONT_R) + "."
+    return text + (" " + e7_rerun(E7_FRONT_R_BRIEF) + "." if rerun else "")
 
 
 def e7_card() -> str:
@@ -458,6 +497,7 @@ def e7_detail() -> str:
         if not X7B["completed"]:      # the wording says "each of which wrote the old rule": true only while the two lists are the same
             assert sorted(X7B["against_read"]["old_rule_written_where_the_brief_missed_the_decision"]) == sorted(X7B["against"]["brief_missed_the_current_decision"])
         text += cap((E7_B_DONE if X7B["completed"] else E7_B).format(n=X7B["n"], s=X7B["s"], p=X7B["p"], m=missed, both=X7B["both"])) + ". "
+        text += e7_rerun(E7_R) + ". "
     return text + E7_CAVEAT + "."
 
 
@@ -618,8 +658,24 @@ def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
             (X7B["n"], X7B["s"], X7B["n"], X7B["p"], X7B["n"], len(X7B["against"]["brief_missed_the_current_decision"]), X7B["n"]), "x7")] if X7B else []),
         *([("e7 second family (said)", rf"second tool's brief missed the rule in {P} sessions",
             (len(X7B["against"]["brief_missed_the_current_decision"]), X7B["n"]), "x7")] if X7B else []),
+        # --- Experiment 7b: the Aider part run again by itself; always said with the first run's counts
+        ("e7 rerun with the first run", rf"Aider on a Gemini model, {D} tickets per arm\): {P} against {P}; its first run, not completed, gave {P} against {P}",
+         (X7R["n"], X7R["s"], X7R["n"], X7R["p"], X7R["n"], X7B["s"], X7B["n"], X7B["p"], X7B["n"]), "x7b"),
+        ("e7 rerun, briefs of both runs", rf"rerun the brief named the decision in force in {P} sessions; in the first run it missed it in {P}",
+         (*X7R["brief"].split(" of "), len(X7B["against"]["brief_missed_the_current_decision"]), X7B["n"]), "x7brows"),
+        ("e7 rerun, detail", rf"pooled with nothing; {D} tickets per arm\): {P} against {P} \(by pattern, before the reading: {P} against {P}\); the brief named the decision in force in {P} sessions",
+         (X7R["n"], X7R["s"], X7R["n"], X7R["p"], X7R["n"], X7R["sp"], X7R["n"], X7R["pp"], X7R["n"], *X7R["brief"].split(" of ")), "x7b"),
+        ("e7 rerun, said", rf"second vendor's tool, Aider: {P} against {P}; in its first run, {P} against {P}",
+         (X7R["s"], X7R["n"], X7R["p"], X7R["n"], X7B["s"], X7B["n"], X7B["p"], X7B["n"]), "x7b"),
+        ("e7 rerun card", rf"Aider on a Gemini model, {D} tickets per arm\): {P} against {P}(?![;\d])",
+         (X7R["n"], X7R["s"], X7R["n"], X7R["p"], X7R["n"]), "x7b"),
+        ("e7 rerun card, first run", rf"Its first run, after Claude Code's and not completed: {P} against {P}", (X7B["s"], X7B["n"], X7B["p"], X7B["n"]), "x7"),
+        ("e7 rerun, resolution", rf"{P} superseded hits were resolved from Meko's own record and {D} from the ledger fallback",
+         (X7R["res"]["resolved_from_meko_record"], X7R["res"]["superseded_hits_in_the_nine_briefs"], X7R["res"]["resolved_from_postgres_fallback"]), "x7brows"),
         # --- the supersession records backfilled into Meko, and the read-only check after it
         ("backfill check", rf"resolved {P} from Meko", (BF["m"], BF["n"]), "backfill"),
+        ("meko record (said)", rf"returns that record itself: {P} in a read-only check, and {P} in the second tool's nine briefs",
+         (BF["m"], BF["n"], X7R["res"]["resolved_from_meko_record"], X7R["res"]["superseded_hits_in_the_nine_briefs"]), "x7brows"),
         ("backfill calls", rf"{D} Meko calls(?: \(15 conversations|: 15 conversations|, no conversation turn)", (BF["calls"],), "backfill"),
         # --- pull request #6: one commit, two statuses
         ("pr6 green then red", PR6_RX, (n["pr6"]["green"], n["pr6"]["red"]), "pr6"),
@@ -774,6 +830,7 @@ def other_of15() -> list[tuple[str, str, set]]:
         ("write-back, old documents deleted", rf"After also deleting the old documents \| {P} \| {P}(?: \| {P})?", row("after_retire")),
         ("write-back, memory edits", rf"Meko accepted {P} memory edits", S(n["wb_edits"])),
         ("backfill check", rf"resolved {P} from Meko", S((BF["m"], BF["n"]))),
+        ("backfill check (said)", rf"returns that record itself: {P} in a read-only check", S((BF["m"], BF["n"]))),
         ("reversals with no record in Meko", rf"(precedent-[a-z0-9-]+) {P}", S(*[x for x in BF["none"] if x[2] == 15])),
     ]
 

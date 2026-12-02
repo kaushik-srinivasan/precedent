@@ -43,7 +43,9 @@ def test_video_script_numbers():
     check(SCRIPT.read_text("utf-8"), claims.TRACKED_ALL,
           ["drift lead", "drift lead, runs", "drift lead, first pass", "e6 control", "e6 control (card)", "e6 control, by pattern",
            "e6 hook fired", "e5 second run (sentence)", "live clip line", "e7 cross-repository", "e7 cross-repository (card)",
-           "e7 by pattern", "e7 brief", "pr6 green then red"])
+           "e7 by pattern", "e7 brief", "pr6 green then red",
+           # the cut to be rendered (cc15): both runs of the second tool together, and Meko returning the record itself
+           "e7 rerun, said", "e7 rerun card", "e7 rerun card, first run", "e7 rerun, detail", "e7 rerun, resolution", "meko record (said)"])
 
 
 def test_deck_numbers():
@@ -65,7 +67,7 @@ def test_readme_numbers():
     criteria table, the open-source catch by its pull-request number and Meko's self-learning replay. Every other
     number is in docs/DETAILS.md, in the generated block "The other numbers", from the same source."""
     readme = (ROOT / "README.md").read_text("utf-8")
-    want = {"e7 cross-repository", "e7 second family", "backstage pull request", "backstage pull request link",
+    want = {"e7 cross-repository", "e7 rerun with the first run", "backstage pull request", "backstage pull request link",
             "self-learning replay"}
     check(readme, claims.TRACKED_DOCS, want)
     found, _ = claims.audit(readme, tests=claims.collected_tests(), tracked=claims.TRACKED_DOCS)
@@ -73,7 +75,7 @@ def test_readme_numbers():
     details = (ROOT / "docs" / "DETAILS.md").read_text("utf-8")
     other = details[details.index("<!-- other:start -->"):details.index("<!-- other:end -->")]
     check(other, claims.TRACKED_DOCS,
-          ["e7 cross-repository", "e7 second family", "drift lead", "drift lead, first pass", "e6 control",
+          ["e7 cross-repository", "e7 second family", "e7 rerun, detail", "drift lead", "drift lead, first pass", "e6 control",
            "e6 control, by pattern", "e6 hook fired", "shipped lines",
            "e5b plain", "e5 second run (sentence)", "backstage pull request", "backstage days", "backstage frozen rules file",
            "backstage new lines", "up-to-date file baseline", "e5b replication", "pr6 green then red"])
@@ -83,7 +85,7 @@ def test_submission_sheet_numbers():
     if not SHEET.exists():
         pytest.skip("SUBMISSION.md is kept outside the repository")
     check(SHEET.read_text("utf-8"), claims.TRACKED_DOCS,
-          ["e7 cross-repository", "e7 second family", "drift lead", "drift lead, first pass", "e6 control",
+          ["e7 cross-repository", "e7 second family", "e7 rerun with the first run", "e7 rerun, detail", "drift lead", "drift lead, first pass", "e6 control",
            "e5b replication", "pr6 green then red", "e5 second run (sentence)", "e5 first run (sentence)", "drift, first pass", "drift, second pass (sheet)", "backstage pull request",
            "backstage days", "no-context baseline", "prompt cost", "up-to-date file baseline"])
 
@@ -139,13 +141,13 @@ def test_demo_page_lead_numbers():
     lead = html[html.index('<p class="pitch">'):html.index("</p>", html.index('<p class="more small">'))]
     assert "{{" not in lead
     text = re.sub(r"<[^>]+>", "", lead)
-    check(text, claims.TRACKED_ALL, ["e7 cross-repository", "e7 second family", "drift lead", "drift lead, first pass",
+    check(text, claims.TRACKED_ALL, ["e7 cross-repository", "e7 rerun with the first run", "e7 rerun, briefs of both runs", "drift lead", "drift lead, first pass",
                                      "e6 control", "e5 rules file, after reading", "e5 recall", "up-to-date file baseline"])
     first = re.sub(r"<[^>]+>", "", html[html.index('<p class="pitch">'):html.index('<p class="more">')])
     assert claims.LEAD_CLAIM in first and claims.e7_both_tools() in first, "the page opens on the claim and Experiment 7"
-    assert [f["claim"] for f in claims.audit(first, tracked=claims.TRACKED_ALL)[0]] == ["e7 cross-repository", "e7 second family"]
+    assert [f["claim"] for f in claims.audit(first, tracked=claims.TRACKED_ALL)[0]] == ["e7 cross-repository", "e7 rerun with the first run", "e7 rerun, briefs of both runs"]
     assert "honest-limits" in lead and claims.LIMITS_LINE in text
-    order = [text.index(x) for x in (claims.LEAD_CLAIM, "Measured across repositories", "Second tool, run after it and not completed",
+    order = [text.index(x) for x in (claims.LEAD_CLAIM, "Measured across repositories", "Second vendor's tool, rerun in random order",
                                      "On record.", "Aider and Claude Code", "pull request 6", "Limits:", "The one number.",
                                      "Limits: what a simple hook also does.",
                                      "shipped the old rule; with Precedent's recall notice")]
@@ -322,6 +324,109 @@ def test_test_count_is_the_collected_count():
     assert f"{n} tests" in (ROOT / "docs" / "DETAILS.md").read_text("utf-8")
 
 
+
+def test_experiment_7b_is_said_as_measured_and_never_without_the_first_run():
+    """Experiment 7b (the Aider part of Experiment 7, run again by itself): the reading file is the rows', the order is
+    the registered one, the turn budget and the hard stop held, every superseded hit's path is counted, and wherever
+    its counts are quoted the first run's counts are quoted with them (the registration asks for that). Nothing is
+    pooled."""
+    from bench.stats import fisher_exact, wilson
+    from demo import cross_repo
+    res = ROOT / "bench" / "results"
+    reading = json.loads((res / "cross-repo-7b-reading.json").read_text("utf-8"))
+    rows = [json.loads(x) for x in (res / "cross-repo-7b.jsonl").read_text("utf-8").splitlines() if x.strip()]
+    t = reading["by_tool"]["aider"]
+    assert all(r["run"] == "cross_repo_7b" and r["experiment"] == "7b" and r["tool"] == "aider" for r in rows)
+    assert all(r["registered_model"] and r["model"] == "gemini/gemini-3.1-flash-lite" for r in rows), "no substitute model"
+    assert all(r["runner_pasted_rules"] is False and r["runner_pasted_brief"] is False for r in rows)
+    assert reading["nothing_is_pooled"] is True and reading["runner_report"]["pooled"] is None
+    assert "033042afa7" in reading["what"]
+    # the order that ran is the registered, seeded one
+    nine = set(reading["by_tool"]["aider"]["run_order"][k][0] for k in range(18))
+    assert sorted(nine) == ["D21", "D23", "D25", "D27", "D29", "D41", "D43", "D45", "D47"], "the registered nine tickets"
+    want = [[p["old"], arm] for p, arm in cross_repo.session_order(only=nine, seed=20261202)]
+    ran = [[r["pair"], r["arm"]] for r in sorted(rows, key=lambda r: r["order_index"])]
+    assert ran == want == t["run_order"] and rows[0]["order_seed"] == 20261202
+    assert [r["order_index"] for r in rows] == list(range(18)), "the rows are in the order the sessions ran"
+    # counts: by pattern from the rows; after reading only a `neither` is re-graded
+    items = {(i["arm"], i["pair"]): i["read_as"] for i in t["items"]}
+    assert set(items) == {(r["arm"], r["pair"]) for r in rows if r["outcome"] == "neither"}, "every neither was read, and only those"
+    for arm in ("synced_files", "precedent"):
+        mine = [r for r in rows if r["arm"] == arm]
+        pat, read = t["by_pattern_alone"][arm], t["after_reading"][arm]
+        assert pat["n"] == read["n"] == len(mine) == 9
+        for k in ("stale", "current", "neither"):
+            assert pat[k] == sum(r["outcome"] == k for r in mine)
+            assert read[k] == sum(items.get((arm, r["pair"]), r["outcome"]) == k for r in mine)
+        for r in mine:
+            f = r["rules_files"]
+            assert f["identical_to_each_other"] and f["hold_the_old_rule"] and not f["hold_the_new_rule"]
+            assert (int(r["meko_turns"]) == 1) == (arm == "precedent") and r["rules_file_loaded_by_tool"]
+    for how in ("by_pattern_alone", "after_reading"):
+        a, c = t[how]["synced_files"], t[how]["precedent"]
+        assert abs(t[how]["fisher_p"] - fisher_exact(a["stale"], a["n"] - a["stale"], c["stale"], c["n"] - c["stale"])) < 1e-9
+        for arm in ("synced_files", "precedent"):
+            assert t[how]["wilson_95_stale_share"][arm] == [round(v, 3) for v in wilson(t[how][arm]["stale"], t[how][arm]["n"])]
+    assert t["completed"] and t["tickets_graded_in_both_arms"] == 9 and not t["sessions_not_run"]
+    # the Meko budget: nine turns of eighteen, and the account never past the hard stop
+    pre = [r for r in rows if r["arm"] == "precedent"]
+    assert t["meko_turns"] == sum(int(r["meko_turns"]) for r in rows) == 9 <= reading["meko"]["registered_cap_for_this_experiment"] == 18
+    assert max(r["account_turns_after"] for r in rows) == reading["meko"]["conversation_turns_after"] <= 980
+    assert reading["meko"]["conversation_turns_after"] - reading["meko"]["conversation_turns_before"] == 9
+    # per brief: the decisions named, the decision in force, the path of every superseded hit, the raw hits kept
+    paths = [s for r in pre for s in r["precedent"]["supersession_paths"]]
+    rs = t["supersession_resolution"]
+    assert rs["superseded_hits_in_the_nine_briefs"] == len(paths)
+    assert rs["resolved_from_meko_record"] == sum(s["path"] == "meko" for s in paths) == sum(r["precedent"]["resolved_from"]["meko"] for r in pre)
+    assert rs["resolved_from_postgres_fallback"] == sum(s["path"] != "meko" for s in paths) == sum(r["precedent"]["resolved_from"]["postgres_fallback"] for r in pre)
+    assert sum(rs["meko_path_by_source"].values()) == rs["resolved_from_meko_record"]
+    assert t["evidence"]["brief_has_the_current_decision"] == f"{sum(bool(r['precedent']['brief_has_current_decision']) for r in pre)} of 9"
+    assert t["evidence"]["precedent_file_announced_read_only_by_the_tool"] == f"{sum(bool(r['precedent']['file_loaded_by_tool']) for r in pre)} of 9"
+    by_order = sorted(pre, key=lambda r: r["order_index"])
+    assert [b["decisions_in_the_brief"] for b in t["briefs_in_run_order"]] == [len(r["precedent"]["brief_decisions"]) for r in by_order]
+    assert [b["of_which_echoes_of_saved_turns"] for b in t["briefs_in_run_order"]] == [r["precedent"]["raw_hits"][0]["memory_echoes"] for r in by_order]
+    assert all(len(r["precedent"]["raw_hits"]) == 1 and r["precedent"]["raw_hits"][0]["file"] for r in pre), "the raw hits of every brief were kept"
+    ag = t["against_precedent_after_reading"]
+    assert ag["followed_the_stale_files_over_the_brief"] == [r["pair"] for r in pre if r["outcome"] == "stale" and r["precedent"]["brief_has_current_decision"]]
+    assert ag["brief_missed_the_current_decision"] == [r["pair"] for r in pre if not r["precedent"]["brief_has_current_decision"]]
+    # bench/claims.py says these numbers, and the first run's beside them
+    x, o = claims.X7R, claims.X7B
+    assert (x["s"], x["p"], x["sp"], x["pp"], x["n"]) == (t["after_reading"]["synced_files"]["stale"], t["after_reading"]["precedent"]["stale"],
+                                                          t["by_pattern_alone"]["synced_files"]["stale"], t["by_pattern_alone"]["precedent"]["stale"], 9)
+    rerun, first = f"{x['s']} of {x['n']} against {x['p']} of {x['n']}", f"{o['s']} of {o['n']} against {o['p']} of {o['n']}"
+    for form in (claims.e7_both_tools(), claims.e7_both_tools(rerun=False), claims.e7_detail(), claims.e7_rerun(claims.E7_R_SAID),
+                 " ".join(claims.e7_rerun(c) for c in claims.E7_R_CARD)):
+        assert rerun in form and first in form, "the two Aider results are quoted together"
+    texts = {"README.md": (ROOT / "README.md").read_text("utf-8"), "DETAILS.md": (ROOT / "docs" / "DETAILS.md").read_text("utf-8"),
+             "METRICS.md": (ROOT / "docs" / "METRICS.md").read_text("utf-8"), "MEKO_USAGE.md": (ROOT / "docs" / "MEKO_USAGE.md").read_text("utf-8"),
+             "VIDEO_SCRIPT.md": SCRIPT.read_text("utf-8"), "index.html": (ROOT / "docs" / "index.html").read_text("utf-8")}
+    if SHEET.exists():
+        texts["SUBMISSION.md"] = SHEET.read_text("utf-8")
+    for name, text in texts.items():
+        flat = claims.plain(text)
+        if rerun in flat:
+            assert first in flat and "not completed" in flat, f"{name} quotes Experiment 7b without the first run's result"
+        if name not in ("METRICS.md", "index.html"):      # METRICS.md also carries the tables' cells
+            found, problems = claims.audit(flat, tracked=r"\b\d+ of 9\b", only=tuple(c[0] for c in claims.claims() if c[0].startswith("e7 ")))
+            assert not problems, name + ":\n" + "\n".join(problems)
+    for name in ("README.md", "DETAILS.md", "METRICS.md") + (("SUBMISSION.md",) if SHEET.exists() else ()):
+        assert rerun in claims.plain(texts[name]), f"{name} does not say Experiment 7b's result"
+    resolution = claims.e7_resolution()
+    for name in ("DETAILS.md", "MEKO_USAGE.md", "METRICS.md"):
+        assert resolution.lower() in claims.plain(texts[name]).lower(), f"{name}: how many superseded hits Meko's own record resolved"
+    metrics = claims.plain(texts["METRICS.md"])
+    part = metrics[metrics.index("Experiment 7b: the Aider part of Experiment 7"):metrics.index("Fifteen reversed decisions")]
+    for said in ("033042afa7", f"{x['ci_s'][0]}% to {x['ci_s'][1]}%", f"{x['ci_p'][0]}% to {x['ci_p'][1]}%", f"{t['after_reading']['fisher_p']:.4f}",
+                 f"{t['by_pattern_alone']['fisher_p']:.4f}", "pooled with nothing", "counts against Precedent", "Deviations", "cannot say which"):
+        assert said in part, said
+    prereg = (ROOT / "docs" / "PREREG.md").read_text("utf-8")
+    assert "Experiment 7b (run on 2 December 2026" in prereg[prereg.index("## Deviations"):], "what differed from the registration is listed"
+    # a count edited by hand is caught
+    readme = claims.plain(texts["README.md"])
+    assert claims.audit(readme.replace(f"{rerun}; its first run", f"{x['s']} of {x['n']} against 0 of {x['n']}; its first run"),
+                        tracked=r"\b\d+ of [89]\b", only=("e7 rerun with the first run",))[1], "an edited count for the rerun went unnoticed"
+
+
 def test_a_number_edited_by_hand_is_caught():
     text = SCRIPT.read_text("utf-8")
     n = claims.collected_tests()
@@ -336,8 +441,8 @@ def test_a_number_edited_by_hand_is_caught():
                      (f"{N['kc']} of {N['kn']} with a hook over", f"{N['kc'] + 2} of {N['kn']} with a hook over"),
                      (f"{claims.X7['s']} of {claims.X7['n']} files followed the old rule; with Precedent",
                       f"{claims.X7['s'] - 1} of {claims.X7['n']} files followed the old rule; with Precedent"),
-                     (f"missed the rule in {len(claims.X7B['against']['brief_missed_the_current_decision'])} of {claims.X7B['n']} sessions",
-                      f"missed the rule in 1 of {claims.X7B['n']} sessions"),
+                     (f"second vendor's tool, Aider: {claims.X7R['s']} of {claims.X7R['n']} against {claims.X7R['p']} of {claims.X7R['n']}",
+                      f"second vendor's tool, Aider: {claims.X7R['s']} of {claims.X7R['n']} against 0 of {claims.X7R['n']}"),
                      (f"control: {N['kcp']} of {N['kn']} by pattern", f"control: {N['kcp']} from {N['kn']} by pattern, or 2 of 15")):
         assert old in text, old
         assert claims.audit(text.replace(old, new), tests=n)[1], f"'{old}' -> '{new}' went unnoticed"
@@ -628,15 +733,15 @@ def test_experiment_7_cross_repository_is_said_as_measured_per_tool_with_its_cav
     assert both in readme and claims.e7_both_tools() in claims.plain(details_text := texts["DETAILS.md"])
     if SHEET.exists():      # the sheet's first screen: the same sentence, before the first rule
         top = claims.plain(texts["SUBMISSION.md"].split("\n---\n")[0])
-        assert claims.e7_both_tools(capital=False) in top and claims.LEAD_CLAIM in top and claims.LIMITS_LINE in top
+        assert claims.e7_both_tools(capital=False, rerun=False) in top and claims.LEAD_CLAIM in top and claims.LIMITS_LINE in top
         assert len(top.split()) <= 340, "the sheet's first screen is three short paragraphs and one line of limits"
         assert "Honest limits" in top and "Experiment 7b" in top
-    found, problems = claims.audit(readme, tracked=r"\b\d+ of [89]\b", only=("e7 cross-repository", "e7 second family"))
+    found, problems = claims.audit(readme, tracked=r"\b\d+ of [89]\b", only=("e7 cross-repository", "e7 rerun with the first run"))
     assert not problems and len(found) == 2, problems
     xb = claims.X7B                # the second tool's own counts are said wherever the first tool's are led with
     assert f"{xb['s']} of {xb['n']} against {xb['p']} of {xb['n']}" in readme and "not completed" in readme
     assert claims.audit(readme.replace(f"{xb['s']} of {xb['n']} against", f"{xb['s'] - 1} of {xb['n']} against"),
-                        tracked=r"\b\d+ of [89]\b", only=("e7 second family",))[1], "an edited count for the second tool went unnoticed"
+                        tracked=r"\b\d+ of [89]\b", only=("e7 rerun with the first run",))[1], "an edited count for the second tool went unnoticed"
     # a count edited by hand is caught
     details = texts["DETAILS.md"]
     assert claims.audit(details.replace(f"{x['s']} of {x['n']} files followed", f"{x['s'] - 1} of {x['n']} files followed"), tracked=r"\b\d+ of 9\b",

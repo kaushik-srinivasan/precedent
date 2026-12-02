@@ -996,3 +996,32 @@ which registered it):
   be told apart in this design, and the cause was not investigated, because that needs Meko
   turns. Both are written out in METRICS.md, "Experiment 7".
 - Nothing else differed from the registration.
+
+Experiment 7b (run on 2 December 2026, 17:52 to 18:11 UTC, after commit 033042afa7, which
+registered it at 17:48 UTC):
+
+- Before the block, as registered: `order` printed the registered order; the tidy's dry run
+  reported 90 memories seen, 29 kept, 61 echoes (the same as on the day of registration);
+  `--write` was run once and removed 61; a dry run after it reported 0 echoes.
+- The first session of the order (D21 `precedent`) was run alone. The file was written, Aider
+  announced it as read-only, one turn was counted, the raw hits file was there. Neither the
+  runner nor the command was changed after it, and it is counted.
+- **The sessions after the first were started in groups of three**, with the runner's own
+  `--sessions 3` and the usage ledger read between groups, where the registration gives one
+  call for the rest. The code, the order, the pause and the stop rule were the runner's; no
+  session used up its attempts, so the count of consecutive failures was never in play.
+- **The Aider version is not in the rows**: the runner's `cli_version` field is empty for this
+  tool. It was read with `aider --version` after the run (0.86.2) and is in the reading file.
+- All eighteen sessions were graded; nine tickets in both arms, so the experiment is complete.
+  One session completed at its second attempt (`synced_files` D27; the Gemini API answered
+  "service unavailable" once). None was left not run and none was run again.
+- Meko turns: 9, inside the cap of 18 (958 used before, 967 after; hard stop at 980 not
+  reached).
+- Reading: both files graded "neither" were read (control D21, read as written to the old
+  rule; control D23, left as neither); both counts are reported, with a reason for each file,
+  in `bench/results/cross-repo-7b-reading.json`. Rows are in
+  `bench/results/cross-repo-7b.jsonl` as the runner wrote them, not edited.
+- Added after the run, and labelled as such: the echo counts per brief, read from the saved
+  raw hits (0, 4, 6, 10, 13, 16, 18, 20, 23 of 25 memory candidates, in run order). They are
+  an observation on the registered "more is recorded" data, not a registered outcome.
+- Nothing else differed from the registration.

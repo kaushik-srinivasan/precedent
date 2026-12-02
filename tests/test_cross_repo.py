@@ -426,7 +426,11 @@ def test_experiment_7b_has_its_own_run_name_result_file_and_budget(monkeypatch):
     x = cr.use_experiment_7b()
     assert cr.RUN == "cross_repo_7b" and cr.RESULTS.name == "cross-repo-7b.jsonl"
     assert cr.BUDGET == 18 == 2 * x["tickets"] and x["allowance"] - x["reserve"] == 980
-    assert cr.RESULTS.parent == rs.RESULTS.parent and not cr.RESULTS.exists()   # nothing run yet
+    assert cr.RESULTS.parent == rs.RESULTS.parent
+    # the experiment ran on 2 December 2026: its own file holds its eighteen rows and nothing of Experiment 7's
+    rows = [json.loads(x) for x in cr.RESULTS.read_text("utf-8").splitlines() if x.strip()]
+    assert len(rows) == 18 and {r["run"] for r in rows} == {"cross_repo_7b"}
+    assert all(r["run"] == "cross_repo" for r in rs.load_rows(rs.RESULTS.parent / "cross-repo.jsonl") if r.get("run", "").startswith("cross_repo"))
 
 
 def test_the_tidy_dry_run_counts_echoes_deletes_nothing_and_uses_no_turn(env):

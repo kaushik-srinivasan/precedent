@@ -48,7 +48,7 @@ def test_readme_is_one_screen_and_keeps_its_parts():
     # the order a newcomer reads (cc15a, after the comparison with the best-scoring pack): ONE claim sentence with its
     # three proofs inline, the cross-repository result for both tools as measured, the picture, the per-criterion
     # table whose rows carry the evidence on record, ONE line of limits, how to try it, what Meko does
-    marks = ["# Precedent", "**When your team reverses a rule, ", "<!-- measured:start -->", "**Across repositories** (Experiment 7",
+    marks = ["# Precedent", "**When your team reverses a rule, ", "<!-- measured:start -->", "**Across repositories** (Experiments 7 and 7b",
              "<!-- measured:end -->", "docs/precedent.gif", "<!-- numbers:start -->", "| Judging criterion | Where to look |",
              "| Use of Meko (30%) |", "| Impact and usefulness (25%) |", "| Technical execution (20%) |", "| Innovation (15%) |",
              "| Presentation (10%) |", "**Limits:**", "<!-- numbers:end -->", "**Try it.**", "**Built on Meko"]
@@ -69,20 +69,21 @@ def test_readme_is_one_screen_and_keeps_its_parts():
     a, b = text.index("<!-- measured:start -->"), text.index("<!-- measured:end -->")
     block = text[a:b]
     (result,) = [x for x in block.strip().splitlines()[1:] if x.strip()]
-    assert result.startswith("**Across repositories** (Experiment 7, pre-registered). ")
+    assert result.startswith("**Across repositories** (Experiments 7 and 7b, pre-registered). ")
     assert claims.e7_both_tools(rerun=False) in result and "docs/METRICS.md" in result
     x, xb = claims.X7, claims.X7B
     missed = len(xb["against"]["brief_missed_the_current_decision"])
     for part in (f"{x['s']} of {x['n']} files followed the old rule; with Precedent, {x['p']} of {x['n']} (Claude Code)",
-                 "Second tool, run after it and not completed", "Aider on a Gemini model",
-                 f"{xb['s']} of {xb['n']} against {xb['p']} of {xb['n']}",
-                 f"its brief missed the decision in force in {missed} of {xb['n']} sessions"):
+                 "Second vendor's tool, rerun in random order (Aider on a Gemini model",
+                 f"{claims.X7R['s']} of {claims.X7R['n']} against {claims.X7R['p']} of {claims.X7R['n']}",
+                 f"its first run, not completed, gave {xb['s']} of {xb['n']} against {xb['p']} of {xb['n']}"):
         assert part in result, part
     assert "{{E7_BOTH_SHORT}}" in finalize.README_BLOCK and "{{LIMITS_LINE}}" in finalize.README_MORE
     assert "{{PR6_URL}}" in finalize.README_MORE and "{{SL_LOW}}" in finalize.README_MORE
     # every "N of M" on the first screen is Experiment 7's, for the two tools; nothing else
-    want = [f"{x['s']} of {x['n']}", f"{x['p']} of {x['n']}", f"{xb['s']} of {xb['n']}", f"{xb['p']} of {xb['n']}",
-            f"{missed} of {xb['n']}"]
+    xr = claims.X7R
+    want = [f"{x['s']} of {x['n']}", f"{x['p']} of {x['n']}", f"{xr['s']} of {xr['n']}", f"{xr['p']} of {xr['n']}",
+            f"{xb['s']} of {xb['n']}", f"{xb['p']} of {xb['n']}"]
     assert re.findall(r"\d+ of \d+", visible(text)) == want, "another number is on the README"
     assert not re.search(r"\d\d:\d\d UTC|\d+ full days|\d+ offline tests|\d+ tests\b", text) and "by pattern" not in text
     assert "|" not in text[:text.index("docs/precedent.gif")], "no table above the picture"
@@ -131,8 +132,8 @@ def test_readme_is_one_screen_and_keeps_its_parts():
     e, f = details.index("<!-- lead:start -->"), details.index("<!-- lead:end -->")
     lead = details[e:f]
     assert f"**{claims.LEAD_CLAIM}**" in lead and claims.e7_both_tools() in lead and "{{" not in lead
-    for part in ("Experiment 7, pre-registered", "a block across two vendors' tools", "/pull/6)", "self-learning",
-                 "collective memory", "#honest-limits", "our own control (Experiment 6)", "the second tool's result"):
+    for part in ("Experiments 7 and 7b, pre-registered", "a block across two vendors' tools", "/pull/6)", "self-learning",
+                 "collective memory", "#honest-limits", "our own control (Experiment 6)", "both runs of the second tool"):
         assert part in lead, part
     heads = ["<!-- lead:start -->", "\n## Two things a synced rules file does not do\n",
              "\n## What the data shows Precedent on Meko adds\n", "\n## Limits: what a simple hook also does\n",
@@ -168,7 +169,7 @@ def test_readme_is_one_screen_and_keeps_its_parts():
     limits = " ".join(details[details.index("\n## Honest limits\n"):details.index("\n## Licence")].split())
     for kept in ("caveats-for-the-three-readme-results", "one agent family", "does as well for sessions in flight", "SQLite", "pre-registered",
                  "one case found by search", "synthetic", "one real take", "recorded cases", "mostly a null",
-                 "Experiment 6", "the second tool's part is incomplete and its briefs missed the rule",
+                 "Experiment 6", "the second tool's first run did not show the effect, and its rerun changed three things at once",
                  f"{xb['s']} of {xb['n']} against {xb['p']} of {xb['n']}", "confounded with run order", "Experiment 7b",
                  "resolved from the ledger's fallback", "closed early"):
         assert kept in limits, f"a caveat cut from the README or the video is not under Honest limits: {kept}"

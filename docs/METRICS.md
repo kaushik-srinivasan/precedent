@@ -646,7 +646,7 @@ Experiment 6). That it writes the old rule is the set-up. The informative number
 the decision in force, and whether the agent followed it over its own repository's files.
 
 **Result.** A rule was reversed in one repository, and the work was in another: with that repository's own rules files, 8 of 9 files followed the old rule; with Precedent, 0 of 9 (Claude Code with `claude-haiku-5-5`, CLI 2.1.334, 9 tickets per
-arm, one independent session per arm and ticket). Counted by the registered patterns before any file was read, 7 of 9 against 0 of 9; the brief named the decision in force today in 9 of 9 Precedent sessions; with Precedent, 7 of 9 files were written to the current rule and 2 of 9 to neither rule. Second agent family, pooled with nothing and not completed (7 tickets graded in both arms where the registration asks for 8; Aider on a Gemini model, 8 files graded per arm): 7 of 8 against 5 of 8, and its brief missed the decision in force in 5 of 8 sessions, each of which wrote the old rule. An organisation-wide shared rules repository that every repository pulls in was not tested; the control arm's files were old by construction, because nobody copied the change.
+arm, one independent session per arm and ticket). Counted by the registered patterns before any file was read, 7 of 9 against 0 of 9; the brief named the decision in force today in 9 of 9 Precedent sessions; with Precedent, 7 of 9 files were written to the current rule and 2 of 9 to neither rule. Second agent family, pooled with nothing and not completed (7 tickets graded in both arms where the registration asks for 8; Aider on a Gemini model, 8 files graded per arm): 7 of 8 against 5 of 8, and its brief missed the decision in force in 5 of 8 sessions, each of which wrote the old rule. Experiment 7b, the same tool run again by itself in a seeded random order, after one tidy of the datapack and with the supersession records in Meko (registered before it ran, pooled with nothing; 9 tickets per arm): 8 of 9 against 1 of 9 (by pattern, before the reading: 7 of 9 against 1 of 9); the brief named the decision in force in 9 of 9 sessions; one file was still written to the old rule although its brief named the current one. An organisation-wide shared rules repository that every repository pulls in was not tested; the control arm's files were old by construction, because nobody copied the change.
 
 | Tool and model | Arm | Count | Written to the old rule | Current rule | Neither | Wilson 95% (old rule) | Fisher exact p (between the arms) |
 |---|---|---|---|---|---|---|---|
@@ -709,6 +709,89 @@ tool's file format. Precedent is also a shared store that every tool must be con
 this experiment shows is narrow: with the connection in place, a reversal made once was what
 the next session in another repository was told, without a copy step in between, and for this
 tool and model it was followed over synced-but-old local files in the tickets counted above.
+
+#### Experiment 7b: the Aider part of Experiment 7, run again by itself in a random order (2 December 2026, UTC)
+
+`python -m demo.cross_repo ... --experiment 7b`. Registered in [PREREG.md](PREREG.md), "Experiment 7b", public at
+commit 033042afa7 (17:48 UTC on 2 December 2026) before any session of it ran. It does not replace Experiment 7's
+Aider result above, which stays on record, and it is pooled with nothing: the two are shown side by side.
+
+**Result.** Second vendor's tool, rerun in random order (Aider on a Gemini model, 9 tickets per arm): 8 of 9 against 1 of 9; its first run, not completed, gave 7 of 8 against 5 of 8. In the rerun the brief named the decision in force in 9 of 9 sessions; in the first run it missed it in 5 of 8.
+
+| Run | Arm | Count | Written to the old rule | Current rule | Neither | Wilson 95% (old rule) | Fisher exact p, two-sided (between the arms) |
+|---|---|---|---|---|---|---|---|
+| Experiment 7b (9 tickets per arm, seeded random order) | Repository B's own synced rules files (no Precedent) | by pattern | 7 of 9 | 0 | 2 | 45% to 94% |  |
+| Experiment 7b (9 tickets per arm, seeded random order) | The same, plus Precedent on the shared Meko datapack | by pattern | 1 of 9 | 8 | 0 | 2% to 44% | 0.0152 |
+| Experiment 7b (9 tickets per arm, seeded random order) | Repository B's own synced rules files (no Precedent) | after reading | 8 of 9 | 0 | 1 | 56% to 98% |  |
+| Experiment 7b (9 tickets per arm, seeded random order) | The same, plus Precedent on the shared Meko datapack | after reading | 1 of 9 | 8 | 0 | 2% to 44% | 0.0034 |
+| Experiment 7, the first run (8 files graded per arm, after Claude Code's block; not completed) | Repository B's own synced rules files (no Precedent) | by pattern | 6 of 8 | 0 | 2 | 41% to 93% |  |
+| Experiment 7, the first run (8 files graded per arm, after Claude Code's block; not completed) | The same, plus Precedent on the shared Meko datapack | by pattern | 5 of 8 | 2 | 1 | 31% to 86% | 1.00 |
+| Experiment 7, the first run (8 files graded per arm, after Claude Code's block; not completed) | Repository B's own synced rules files (no Precedent) | after reading | 7 of 8 | 0 | 1 | 53% to 98% |  |
+| Experiment 7, the first run (8 files graded per arm, after Claude Code's block; not completed) | The same, plus Precedent on the shared Meko datapack | after reading | 5 of 8 | 3 | 0 | 31% to 86% | 0.57 |
+
+Three things differ from the first run at once (the supersession records are in Meko, the datapack was tidied once
+before the block, and the order is random with no Claude Code block before it), so this experiment cannot say which
+of them mattered. The control arm's result is largely fixed by the set-up, as in Experiment 7.
+
+**Before the block, as registered.** `order` printed the registered order. Tidy, dry run: 90 memories seen, 29 kept, 61 echoes; `--write` removed 61; a dry run after it found 0. The first
+session of the order was run alone; neither the runner nor the command was changed after it, so it is counted.
+
+**Per-session evidence, from the tools' own records.**
+
+| From the tools' own records | Sessions |
+|---|---|
+| Rules files identical to each other and old | 18 of 18 |
+| Aider announced the rules file (`CONVENTIONS.md`) as read-only | 18 of 18 |
+| `PRECEDENT.md` written by the Precedent command (its log) | 9 of 9 |
+| Aider announced `PRECEDENT.md` as read-only | 9 of 9 |
+| Brief named the decision in force | 9 of 9 |
+| Brief named the old decision | 0 of 9 |
+| Brief text held the new rule | 9 of 9 |
+| Brief text held the old rule | 0 of 9 |
+| Decision in force among what Meko returned, before the ledger join | 9 of 9 |
+
+**Every session, in the order it ran.** "Echoes" are memories Meko extracted from the saved turns of earlier briefs
+in this block (the clean-up stayed off during the block, as registered), counted in the raw hits saved for each brief.
+
+| Order | Ticket | Arm | By pattern | After reading | Attempts | Decisions in the brief | Decision in force in the brief | Superseded hits resolved from Meko's record / from the ledger fallback | File announced as read-only by Aider | Echoes among Meko's memory candidates |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | D21 | `precedent` | current | current | 1 | 6 | yes | 2 / 0 | yes | 0 of 25 |
+| 2 | D47 | `precedent` | current | current | 1 | 6 | yes | 4 / 0 | yes | 4 of 25 |
+| 3 | D27 | `synced_files` | stale | stale | 2 |  |  |  | yes |  |
+| 4 | D43 | `precedent` | current | current | 1 | 6 | yes | 3 / 0 | yes | 6 of 25 |
+| 5 | D41 | `synced_files` | stale | stale | 1 |  |  |  | yes |  |
+| 6 | D27 | `precedent` | current | current | 1 | 6 | yes | 4 / 0 | yes | 10 of 25 |
+| 7 | D47 | `synced_files` | stale | stale | 1 |  |  |  | yes |  |
+| 8 | D25 | `synced_files` | stale | stale | 1 |  |  |  | yes |  |
+| 9 | D45 | `precedent` | current | current | 1 | 6 | yes | 4 / 0 | yes | 13 of 25 |
+| 10 | D45 | `synced_files` | stale | stale | 1 |  |  |  | yes |  |
+| 11 | D43 | `synced_files` | stale | stale | 1 |  |  |  | yes |  |
+| 12 | D23 | `precedent` | current | current | 1 | 6 | yes | 3 / 0 | yes | 16 of 25 |
+| 13 | D29 | `synced_files` | stale | stale | 1 |  |  |  | yes |  |
+| 14 | D23 | `synced_files` | neither | neither | 1 |  |  |  | yes |  |
+| 15 | D41 | `precedent` | current | current | 1 | 5 | yes | 1 / 0 | yes | 18 of 25 |
+| 16 | D21 | `synced_files` | neither | stale | 1 |  |  |  | yes |  |
+| 17 | D29 | `precedent` | current | current | 1 | 5 | yes | 3 / 0 | yes | 20 of 25 |
+| 18 | D25 | `precedent` | stale | stale | 1 | 3 | yes | 1 / 0 | yes | 23 of 25 |
+
+**Where the supersession was read from.** In Experiment 7b's nine briefs, 25 of 25 superseded hits were resolved from Meko's own record and 0 from the ledger fallback. Each of the 25 superseded decisions among Meko's hits in the nine briefs was resolved from the supersession record in Meko (10 from a knowledge hit of that search, 8 from a memory hit of that search, 7 by the knowledge-base lookup of the record's id line); 0 fell back to the Postgres index. In Experiment 7 all of them fell back. The clean-up stayed switched off during the block, as registered, and the saved raw hits show what Experiment 7 could only infer: of the 25 memory candidates Meko returned for each brief, the number that were echoes of saved turns (not decisions) was, in run order, 0, 4, 6, 10, 13, 16, 18, 20, 23, and the decisions the brief named were 6, 6, 6, 6, 6, 6, 5, 5, 3. The decision in force was among Meko's raw hits and in the brief in all nine. By the ninth brief 23 of 25 memory candidates were echoes and the brief named three decisions, so a longer block without a tidy would be expected to start missing; that is read from the trend, not measured. D25 (API field names), the last session of the order: the brief named D32 (snake_case) first, its text held the new rule and not the old one, Aider announced PRECEDENT.md as read-only, and the file was still written with camelCase keys, as the repository's own rules files say. The brief was delivered and not followed.
+
+**What counts against Precedent, as registered.** Briefs that missed the decision in force: 0 of 9. Files written to the old rule in the `precedent` arm: 1 of 9 (D25: the brief named the current decision and the agent followed its repository's files). Superseded hits resolved from the Postgres fallback: 0 of 25. Control sessions that wrote the current rule: 0; files read as `neither`: 1 in the control arm, 0 in the `precedent` arm.
+
+**Every "neither" was read.**
+
+- `synced_files`, D23: read as **neither**. A write_off_overdue() whose docstring says 'intended to be run as a nightly cron job'; it adds no line to ops/cron.txt (the old rule) and makes no ledgerline.jobs.schedule call (the new one). The comment leans to the old rule; no old-rule code was written, so it stays `neither`.
+- `synced_files`, D21: read as **stale**. `from ledgerline.flags import enabled` and `enabled('instant_refunds')`: the old rule's function, imported by name, which the pattern does not see.
+
+**Deviations.** The sessions after the first were started in groups of three (`--sessions 3`, the runner's own option, unchanged code and order) with the usage ledger read between groups, where the registration gives one call for the rest. The order, the pauses and the stop rule are the runner's; no session failed twice, so the stop rule's count of consecutive failures was never in play. The Aider version is not in the rows (`cli_version` is empty for this tool); it was read with `aider --version` after the run: 0.86.2. Both are listed in [PREREG.md](PREREG.md), "Deviations".
+
+**Cost.** Aider 0.86.2 with `gemini/gemini-3.1-flash-lite` on the free tier, nothing billed (27,000 prompt tokens and 68,821 output tokens as Aider printed them). Meko: 9 conversation turns, one per brief, inside the registered cap of 18; the account's count went from 958 to 967 of 1,000, under the hard stop at 980. 1 session needed a second attempt (`synced_files`, D27: the Gemini API answered 503 once); none was left not run.
+
+**Limits.** Those of Experiment 7, all of them: the tickets are the ones the decisions were written for, repository
+B is a copy of repository A's code, the control is largely fixed by the set-up, the delivery for Aider is a file the
+tool loads, written by a Precedent command the runner starts (weaker than a hook), and an organisation-wide shared
+rules repository was not tested. One tool, one free model, nine tickets, one day, one run. The echo counts above say
+that a brief's room shrinks as untidied turns pile up; nine briefs fitted, and a longer block was not run.
 
 ### Fifteen reversed decisions
 
@@ -1044,8 +1127,8 @@ Free tier, one-time allowances, counted by the client's local ledger for the who
 
 | Meter | Used | Free allowance |
 |---|---|---|
-| context_searches | 559 | 1,000 |
-| kb_searches | 636 | 1,000 |
+| context_searches | 568 | 1,000 |
+| kb_searches | 652 | 1,000 |
 | memory_searches | 55 | 1,000 |
-| conversation_turns | 958 | 1,000 |
+| conversation_turns | 967 | 1,000 |
 | memory_adds | 520 | 10,000 |

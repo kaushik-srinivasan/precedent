@@ -634,6 +634,50 @@ this experiment shows is narrow: with the connection in place, a reversal made o
 the next session in another repository was told, without a copy step in between, and for this
 tool and model it was followed over synced-but-old local files in the tickets counted above.
 
+#### Experiment 7b: the Aider part of Experiment 7, run again by itself in a random order (2 December 2026, UTC)
+
+`python -m demo.cross_repo ... --experiment 7b`. Registered in [PREREG.md](PREREG.md), "Experiment 7b", public at
+commit 033042afa7 (17:48 UTC on 2 December 2026) before any session of it ran. It does not replace Experiment 7's
+Aider result above, which stays on record, and it is pooled with nothing: the two are shown side by side.
+
+**Result.** {{X7B_RESULT}}
+
+{{X7B_TABLE}}
+
+Three things differ from the first run at once (the supersession records are in Meko, the datapack was tidied once
+before the block, and the order is random with no Claude Code block before it), so this experiment cannot say which
+of them mattered. The control arm's result is largely fixed by the set-up, as in Experiment 7.
+
+**Before the block, as registered.** `order` printed the registered order. Tidy, dry run: {{X7B_TIDY}}. The first
+session of the order was run alone; neither the runner nor the command was changed after it, so it is counted.
+
+**Per-session evidence, from the tools' own records.**
+
+{{X7B_EVIDENCE}}
+
+**Every session, in the order it ran.** "Echoes" are memories Meko extracted from the saved turns of earlier briefs
+in this block (the clean-up stayed off during the block, as registered), counted in the raw hits saved for each brief.
+
+{{X7B_SESSIONS}}
+
+**Where the supersession was read from.** {{X7B_RESOLUTION}}. {{X7B_NOTES}}
+
+**What counts against Precedent, as registered.** {{X7B_AGAINST}}
+
+**Every "neither" was read.**
+
+{{X7B_ITEMS}}
+
+**Deviations.** {{X7B_DEVIATIONS}} Both are listed in [PREREG.md](PREREG.md), "Deviations".
+
+**Cost.** {{X7B_COST}}
+
+**Limits.** Those of Experiment 7, all of them: the tickets are the ones the decisions were written for, repository
+B is a copy of repository A's code, the control is largely fixed by the set-up, the delivery for Aider is a file the
+tool loads, written by a Precedent command the runner starts (weaker than a hook), and an organisation-wide shared
+rules repository was not tested. One tool, one free model, nine tickets, one day, one run. The echo counts above say
+that a brief's room shrinks as untidied turns pile up; nine briefs fitted, and a longer block was not run.
+
 ### Fifteen reversed decisions
 
 `python -m bench.stale_contexts` repeats the count on the fifteen reversed decisions of the
