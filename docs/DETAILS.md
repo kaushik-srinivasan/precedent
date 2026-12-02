@@ -109,11 +109,16 @@ came back null is listed under [Honest limits](#honest-limits).
   (the hook was installed in each workspace; the by-pattern count is the registered one, the
   other is after every unclear file was read).
   First run, notice prepended by the runner: 13 of 15 after reading, 11 of 15 by pattern, against 0 of 15
-  (no hook was installed). One tool and one model. OpenCode over MCP got through only
+  (no hook was installed). Both runs: one tool and one model.
+  Exploratory replication with Aider on a Gemini model, 8 sessions per arm: the old rule shipped in 7 of 8 with a rules file, 0 of 8 with the recall notice
+  (Experiment 5b, registered before it ran: Aider 0.86.2 with Google's `gemini-3.1-flash-lite` on the free
+  tier; the notice is in a file Aider loads by its own configuration, refreshed by a Precedent
+  command that the runner starts, so this is not a hook; counts and Wilson intervals only
+  (53% to 98% against 0% to 32%), no test, pooled with nothing). OpenCode over MCP got through only
   3 sessions per arm on capped free models: counts, not evidence.
   The store was an existing datapack because the account could not create another, and
   global instructions and hooks were kept out of every arm. Deviations:
-  [PREREG](PREREG.md), "Experiment 5, second pass".
+  [PREREG](PREREG.md), "Experiment 5, second pass" and "Experiment 5b".
 - **Row 2, the Backstage catch.** One case, found by searching the pull requests merged after
   the reversal. It is not pre-registered and it is outside Experiment 3's sample and window,
   so that experiment's count does not change. `precedent review` ran offline on the in-process
@@ -227,7 +232,7 @@ shaped the design.
 |---|---|
 | Use of Meko (30%) | The table above; [docs/MEKO_USAGE.md](MEKO_USAGE.md); the Postgres ledger joined into retrieval ([docs/ARCHITECTURE.md](ARCHITECTURE.md)) |
 | Impact and usefulness (25%) | With four drifting rules files, agents wrote to a reversed rule on 45 of 60 tickets and 0 of 15 with Precedent (pre-registered; a second pass of independent runs gave 37 of 60 and 1 of 15). Reversed rules reaching the agent: 15 of 15 with a rules file, 0 of 15 with Precedent, and 3 of 3 against 0 of 3 on what agents then wrote. The review step on real pull requests ([#1](https://github.com/kaushik-srinivasan/precedent/pull/1), [#2](https://github.com/kaushik-srinivasan/precedent/pull/2)); 14 of 145 decision checks failed with no shared context; 0 of 145 with Precedent; Django's 60 latest commits reviewed against rules quoted from its own style guide; 694 Backstage pull requests replayed against its own ADRs |
-| Technical execution (20%) | 191 tests with no network; an offline mode; a GitHub Action; five pre-registered experiments, one of them a null reported as a null; generated [METRICS.md](METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
+| Technical execution (20%) | 193 tests with no network; an offline mode; a GitHub Action; five pre-registered experiments, one of them a null reported as a null; generated [METRICS.md](METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
 | Innovation (15%) | A decision ledger beside vector memory, so reversed decisions stop reaching agents: supersession chains, a model judge that can only waive with a reason, checks stored with the decision, `explain`, and review findings that feed back into briefs |
 | Presentation (10%) | A [guided demo](https://kaushik-srinivasan.github.io/precedent/) with nothing to install, the [video script](../VIDEO_SCRIPT.md), a [dashboard](https://kaushik-srinivasan.github.io/precedent/dashboard.html), a [clickable trace page](https://kaushik-srinivasan.github.io/precedent/trace.html) for every blocked change, [slides](presentation.pdf), [pre-registration](PREREG.md) of the experiments still running |
 
@@ -334,7 +339,7 @@ the style guide was a good one. Full output: [bench/results/bootstrap-django.txt
 
 ```bash
 pip install -e ".[dev]"
-python -m pytest                                              # 191 tests, no network
+python -m pytest                                              # 193 tests, no network
 export OPENCODE_BIN=/path/to/opencode                         # free models, no key needed
 python -m demo.story --model-a opencode/<model> --model-b opencode/<model>
 python -m demo.teach D08:claude_code:ledgerline D11:opencode:ledgerline D15:opencode:ledgerline
@@ -358,7 +363,7 @@ demo/story.py     the live cross-agent run; demo/transcripts/story.json is what 
 demo/freshness_story.py   the reversed-decision story the guided demo and video replay
 bench/            10 tickets, 3 context arms, grader, report, dashboard, raw results;
                   stale.py, scale.py, history.py (the pre-registered experiments), tracepage.py
-tests/            191 tests against the in-process fake and SQLite
+tests/            193 tests against the in-process fake and SQLite
 docs/             ARCHITECTURE, MEKO_USAGE, METRICS, PREREG, index.html (guided demo), dashboard.html, trace.html
 ```
 
@@ -482,10 +487,12 @@ What did not work or did not differ, in one place. Nothing here is left out of
   Precedent's advantages over a rules file are the two in the table above: it stays current,
   and it costs less context. The other baseline is a different comparison (an agent given
   nothing): 14 of 145 decision checks failed with no shared context; 0 of 145 with Precedent.
-- **Experiment 5 has one agent family.** Both runs used headless Claude Code with
-  `claude-haiku-5-5`, 15 sessions per arm, on a paid key. A second tool (OpenCode on free
-  models, over MCP) got through only 3 sessions per arm: counts, not evidence. A re-run
-  with a second agent family has not been done. Each run's numbers, and what differed from the
+- **Experiment 5 has one agent family; the second is a small exploratory repeat.** Both runs
+  used headless Claude Code with `claude-haiku-5-5`, 15 sessions per arm, on a paid key. A
+  second tool (OpenCode on free models, over MCP) got through only 3 sessions per arm:
+  counts, not evidence. The repeat with a second agent family (Experiment 5b: Aider with a
+  Google Gemini model) has 8 sessions per arm, no test and wide intervals, and there the
+  notice sits in a file that a command the runner starts refreshes, not in a hook. Each run's numbers, and what differed from the
   registration, are under [Caveats for the three README results](#caveats-for-the-three-readme-results).
 - **Which README rows were registered.** Rows 1 and 4 (Experiment 5 and drift) were
   pre-registered ([PREREG.md](PREREG.md)). Row 3, the Backstage catch, is one case found by

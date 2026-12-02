@@ -3,8 +3,7 @@
  "what": "One page per scene of the demo video (a frame of that scene). `caption` is the scene's narration as captioned; `on_screen` is the text drawn on the scene when the video was encoded (screen captures and the live clip carry more text than is listed: see `description`); `numbers` lists every number-bearing phrase in those texts with the result file it is read from.",
  "checked_by": "tests/test_numbers_match.py",
  "numbers_from": "bench/claims.py",
- "video_seconds": 166.93,
- "tests": 177,
+ "video_seconds": 174.6,
  "pages": 11,
  "slides": [
   {
@@ -315,11 +314,11 @@
    "kind": "number",
    "video_seconds": [
     106.93,
-    136.0
+    147.5
    ],
-   "frame_at_seconds": 121.46,
-   "caption": "The claim, in numbers. 15 agent sessions wrote a plan, then the team reversed the rule. In the second run, with the notice delivered by Claude Code's own prompt hook: with only a rules file, 14 of 15 shipped the old rule. With Precedent's recall notice, 0 of 15. And with no reversal, against a complete, up-to-date rules file: 0 of 145 in both arms (a tie).",
-   "description": "Card drawn at encode time. The claim: a reversal reaches work already under way. Experiment 5, second run, notice delivered by Claude Code's own prompt hook: with a rules file 14 of 15 shipped the old rule after reading (11 of 15 by pattern alone); 0 of 15 with Precedent's recall notice; the hook fired in 15 of 15 sessions. Beside it the baseline with no reversal, against a complete, up-to-date rules file: 0 of 145 in both arms (a tie). The evidence for the claim is named: the live clip, pull request 6, the recall receipt.",
+   "frame_at_seconds": 127.21,
+   "caption": "The claim, in numbers. 15 agent sessions wrote a plan, then the team reversed the rule. In the second run, with the notice delivered by Claude Code's own prompt hook: with only a rules file, 14 of 15 shipped the old rule. With Precedent's recall notice, 0 of 15. An exploratory replication with Aider on a Gemini model, 8 sessions per arm: the old rule shipped in 7 of 8 with a rules file, 0 of 8 with the recall notice. And with no reversal, against a complete, up-to-date rules file: 0 of 145 in both arms (a tie).",
+   "description": "Card drawn at encode time. The claim: a reversal reaches work already under way. Experiment 5, second run, notice delivered by Claude Code's own prompt hook: with a rules file 14 of 15 shipped the old rule after reading (11 of 15 by pattern alone); 0 of 15 with Precedent's recall notice; the hook fired in 15 of 15 sessions. The caption adds one sentence that is not on the card, the second agent family: exploratory replication with Aider on a Gemini model, 8 sessions per arm: the old rule shipped in 7 of 8 with a rules file, 0 of 8 with the recall notice (Experiment 5b; counts only, no test, not pooled). Beside it the baseline with no reversal, against a complete, up-to-date rules file: 0 of 145 in both arms (a tie). The evidence for the claim is named: the live clip, pull request 6, the recall receipt.",
    "on_screen": [
     "THE CLAIM",
     "A reversal reaches work already under way",
@@ -377,6 +376,30 @@
      "values": [
       "0",
       "15"
+     ],
+     "source": "bench/results/recall5-reading.json"
+    },
+    {
+     "claim": "e5b replication",
+     "text": "exploratory replication with Aider on a Gemini model, 8 sessions per arm: the old rule shipped in 7 of 8 with a rules file, 0 of 8 with the recall notice",
+     "values": [
+      "8",
+      "7",
+      "8",
+      "0",
+      "8"
+     ],
+     "source": "bench/results/recall5-reading.json"
+    },
+    {
+     "claim": "e5b replication",
+     "text": "exploratory replication with Aider on a Gemini model, 8 sessions per arm: the old rule shipped in 7 of 8 with a rules file, 0 of 8 with the recall notice",
+     "values": [
+      "8",
+      "7",
+      "8",
+      "0",
+      "8"
      ],
      "source": "bench/results/recall5-reading.json"
     },
@@ -468,12 +491,12 @@
    "scene": "s6",
    "kind": "try",
    "video_seconds": [
-    136.0,
-    153.9
+    147.5,
+    161.57
    ],
-   "frame_at_seconds": 148.53,
-   "caption": "Try it. Replay a recorded review with no key, or run the story live on your own Meko datapack. The code has 177 offline tests. Precedent. When your team changes a rule, your AI coding agents find out.",
-   "description": "The guided demo page, then a card drawn at encode time: the replay demo (`precedent replay --case backstage`, no key), the live demo (`python -m demo.live`, your own Meko key), the pages, and the repository with its 177 offline tests.",
+   "frame_at_seconds": 157.35,
+   "caption": "Try it. Replay a recorded review with no key, or run the story live on your own Meko datapack. Precedent. When your team changes a rule, your AI coding agents find out.",
+   "description": "The guided demo page, then a card drawn at encode time: the replay demo (`precedent replay --case backstage`, no key), the live demo (`python -m demo.live`, your own Meko key), the pages, and the repository.",
    "on_screen": [
     "TRY IT",
     "Run it yourself",
@@ -485,45 +508,20 @@
     "kaushik-srinivasan.github.io/precedent/",
     "Code",
     "github.com/kaushik-srinivasan/precedent",
-    "177 offline tests  ·  Apache-2.0",
+    "Apache-2.0  ·  offline test suite",
     "Narration: synthetic voice"
    ],
-   "numbers": [
-    {
-     "claim": "test count",
-     "text": "177 offline tests",
-     "values": [
-      "177"
-     ],
-     "source": "pytest --collect-only -q"
-    },
-    {
-     "claim": "test count",
-     "text": "177 offline tests",
-     "values": [
-      "177"
-     ],
-     "source": "pytest --collect-only -q"
-    },
-    {
-     "claim": "test count",
-     "text": "177 offline tests",
-     "values": [
-      "177"
-     ],
-     "source": "pytest --collect-only -q"
-    }
-   ]
+   "numbers": []
   },
   {
    "slide": 11,
    "scene": "e1",
    "kind": "caveats",
    "video_seconds": [
-    153.9,
-    166.93
+    161.57,
+    174.6
    ],
-   "frame_at_seconds": 160.42,
+   "frame_at_seconds": 168.09,
    "caption": "Keep in mind. Experiment 5 used one agent family. The opening clip starts mid-run, with one cut. Backstage is a replay. This voice is synthetic.",
    "description": "The one card of caveats, drawn at encode time, at half the words of the previous cut: Experiment 5 ran on one agent family; what is live and what is replay; the synthetic voice; and where every caveat is kept (docs/DETAILS.md, Honest limits).",
    "on_screen": [

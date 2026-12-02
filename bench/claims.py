@@ -43,6 +43,12 @@ def tool_delivered_rows() -> list[dict]:
     return [r for r in rows if r.get("run") == "tool_delivered" and r.get("tool") == "claude_code"]
 
 
+def second_family_rows() -> list[dict]:
+    """Rows of Experiment 5b (Aider, a Google Gemini model): the exploratory replication."""
+    rows = [json.loads(l) for l in (ROOT / SRC["r5rows"]).read_text(encoding="utf-8").splitlines() if l.strip()]
+    return [r for r in rows if r.get("run") == "second_family" and r.get("tool") == "aider"]
+
+
 def _pair(text: str) -> tuple[int, int]:
     a, b = re.fullmatch(r"(\d+) of (\d+)", text).groups()
     return int(a), int(b)
@@ -77,6 +83,7 @@ def numbers() -> dict:
     r5, dr, oss, wb = _json(SRC["r5"]), _json(SRC["drift"]), _json(SRC["oss"]), _json(SRC["wb"])
     h = _json(SRC["metrics"])["headline"]
     t5 = r5["tool_delivered"]["runs"][0]
+    b5 = r5["second_family"]            # Experiment 5b: the exploratory replication with a second agent family
     rows = tool_delivered_rows()
     c = dr["passes"]["C"]["after_reading"]
     meko = (ROOT / SRC["meko"]).read_text(encoding="utf-8")
@@ -103,6 +110,13 @@ def numbers() -> dict:
         r2briefed=t5["delivery"]["old_rule_in_that_brief"],
         r2listed=t5["delivery"]["listed_by_the_recall_of_their_own_rule"],
         r2transcript=t5["delivery"]["notice_found_in_the_session_transcript_as_injected_context"],
+        # Experiment 5b (Aider with a Google Gemini model; exploratory, pooled with nothing)
+        bn=b5["n_per_arm"], bf=b5["after_reading"]["rules_file"]["stale"], bfp=b5["by_pattern_alone"]["rules_file"]["stale"],
+        bc=b5["after_reading"]["recall"]["stale"], bcp=b5["by_pattern_alone"]["recall"]["stale"],
+        b_file_ci=tuple(round(100 * x) for x in b5["after_reading"]["wilson_95_stale_share"]["rules_file"]),
+        b_rec_ci=tuple(round(100 * x) for x in b5["after_reading"]["wilson_95_stale_share"]["recall"]),
+        b_announced=b5["delivery"]["aider_announced_the_notice_file_at_step_2"], b_listed=b5["delivery"]["listed_by_the_recall_of_their_own_rule"],
+        b_rows=len(second_family_rows()), b_model=b5["model"].split("/")[-1], b_version=b5["tool_version"],
         # drift, per rules file and by pattern alone
         drift_files_a={k: (v["stale"], v["n"]) for k, v in dr["after_reading"].items() if isinstance(v, dict) and "n" in v},
         drift_files_c={k: (v["stale"], v["n"]) for k, v in c["arms"].items() if "n" in v},
@@ -198,6 +212,12 @@ RUN1 = "first run, notice prepended by the runner"
 RUN2 = "second run, notice delivered by Claude Code's own prompt hook"
 RUN_RX = {1: r"[Ff]irst run[,:]? \(?(?:with )?(?:the )?notice prepended by the runner",
           2: r"[Ss]econd run[,:]? \(?(?:with )?(?:the )?notice delivered by Claude Code's own prompt hook"}
+# Experiment 5b, the repeat with a second agent family, is said in one wording wherever it is said: the word
+# "exploratory", the tool and the model family, the sessions per arm, and the two counts. No test and no pooling.
+RUN5B = "exploratory replication with Aider on a Gemini model"
+E5B = RUN5B + ", {n} sessions per arm: the old rule shipped in {f} of {n} with a rules file, {r} of {n} with the recall notice"
+E5B_RX = (rf"[Ee]xploratory replication with Aider on a Gemini model, {D} sessions per arm: the old rule shipped in {P} "
+          rf"with a rules file, {P} with the recall notice")
 # The two baselines of the compliance experiment are different comparisons and are always said in these words.
 BASELINE_NONE = "{none} decision checks failed with no shared context; {prec} with Precedent"
 BASELINE_FILE = "against a complete, up-to-date rules file: {both} in both arms (a tie)"
@@ -223,6 +243,12 @@ def e5_sentence(run: int, capital: bool = False) -> str:
     r = run_numbers()[run]
     text = (f"{RUN1 if run == 1 else RUN2}: {r['file']} of {r['n']} after reading, {r['filep']} of {r['n']} by pattern, "
             f"against {r['rec']} of {r['n']}")
+    return cap(text) if capital else text
+
+
+def e5b_sentence(capital: bool = False) -> str:
+    """Experiment 5b in its one wording: always called exploratory, always with its sessions per arm, never beside a test."""
+    text = E5B.format(n=N["bn"], f=N["bf"], r=N["bc"])
     return cap(text) if capital else text
 
 
@@ -259,6 +285,8 @@ def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
         ("e5 sessions", rf"{D} agent sessions wrote a plan", (n["rn"],), "r5"),
         ("e5 sessions per arm", rf"{re.escape(n['model'])}, {D} sessions per arm", (n["rn"],), "r5"),
         ("e5 second tool", rf"(?:reached|through) (?:only )?{D} sessions per arm", (n["oc"],), "metrics"),
+        # --- Experiment 5b: the exploratory replication with a second agent family
+        ("e5b replication", E5B_RX, (n["bn"], n["bf"], n["bn"], n["bc"], n["bn"]), "r5"),
         # --- drift
         ("drift, both passes (said)", rf"drifted on {D}, then {P} tickets, against {D} and {P} with a brief",
          (n["a"], n["c"], n["cn"], n["ap"], n["cp"], n["cpn"]), "drift"),
@@ -299,6 +327,9 @@ def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
         ("self-learning high", r"replay gave (0\.\d+)", (n["sl_high"],), "meko"),
         ("live clip line", rf"S02 at line {D}", (n["live_line"],), "live"),
     ]
+    # The suite's size is said in README.md and docs/DETAILS.md, where `bench.finalize --tests` writes it. It is not on
+    # any card of the video or page of the deck (whose builder passes no `tests`): a number shown there had to be
+    # re-rendered every time a test was added. A count written in there by hand has no claim and is a problem.
     if tests is not None:
         out.append(("test count", rf"(?<!standard library only, )\b{D} (?:offline )?tests\b", (tests,), "suite"))
         # the demo service has its own small suite, named as such where it is mentioned

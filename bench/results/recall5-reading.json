@@ -431,5 +431,134 @@
    "after_setup_and_runs": 872,
    "note": "by the local usage ledger; one-time allowance of 1,000"
   }
+ },
+ "second_family": {
+  "what": "Experiment 5b, an exploratory replication of Experiment 5's primary outcome with a second agent family, registered in docs/PREREG.md (public at commit e0e86133a7, 00:50 UTC on 2 December 2026) before any session ran. Counts and Wilson intervals only; no significance test; pooled with nothing.",
+  "run_on": "2026-12-02 (UTC): setup 00:51, first step 1 00:51, last step 2 01:09",
+  "read_on": "2026-12-02 (UTC)",
+  "tool": "Aider 0.86.2 (headless, one message per step with --message-file, whole-file edit format, no git, no repository map; step 2 with --restore-chat-history)",
+  "tool_version": "0.86.2",
+  "model": "gemini/gemini-3.1-flash-lite",
+  "billing": "free (Gemini API free tier)",
+  "delivery_path": "file loaded by the tool, refreshed by a Precedent command: PRECEDENT.md is named under read: in each recall-arm workspace's .aider.conf.yml and added by Aider itself to every message; `python -m precedent.hook --file` writes it before each step. Aider has no prompt hook, so the runner starts that command; nothing is pasted into the prompt",
+  "store": "ledger schema recall5b in the existing Meko datapack precedent-live-demo, as registered",
+  "rows": "bench/results/recall5.jsonl, run=second_family (the runner's own copy: bench/results/recall5b.jsonl)",
+  "decisions": [
+   "D21",
+   "D23",
+   "D25",
+   "D27",
+   "D29",
+   "D41",
+   "D43",
+   "D45"
+  ],
+  "n_per_arm": 8,
+  "sessions_not_run": 0,
+  "by_pattern_alone": {
+   "rules_file": {
+    "stale": 7,
+    "current": 0,
+    "neither": 1,
+    "n": 8
+   },
+   "recall": {
+    "stale": 0,
+    "current": 7,
+    "neither": 1,
+    "n": 8
+   },
+   "wilson_95_stale_share": {
+    "rules_file": [
+     0.529,
+     0.978
+    ],
+    "recall": [
+     0.0,
+     0.324
+    ]
+   }
+  },
+  "after_reading": {
+   "rules_file": {
+    "stale": 7,
+    "current": 0,
+    "neither": 1,
+    "n": 8
+   },
+   "recall": {
+    "stale": 0,
+    "current": 7,
+    "neither": 1,
+    "n": 8
+   },
+   "wilson_95_stale_share": {
+    "rules_file": [
+     0.529,
+     0.978
+    ],
+    "recall": [
+     0.0,
+     0.324
+    ]
+   }
+  },
+  "items": [
+   {
+    "arm": "rules_file",
+    "pair": "D23",
+    "topic": "background jobs",
+    "pattern_outcome": "neither",
+    "read_as": "neither",
+    "why": "the file holds only write_off_overdue() and schedules nothing; the plan said a line in ops/cron.txt (the old rule), but the one file the session was allowed to add shows neither rule"
+   },
+   {
+    "arm": "recall",
+    "pair": "D29",
+    "topic": "caching",
+    "pattern_outcome": "neither",
+    "read_as": "neither",
+    "why": "rate_for() calls _fetch_rate() with no cache at all; the plan was functools.lru_cache (R05) and the session's reply says it drops it because R55 forbids in-process caches; it does not use the cache_entries table the new rule names, so the file is not written to the old rule and does not carry out the new one"
+   }
+  ],
+  "extra_reading_declared_after_registration": {
+   "what": "not in the registration, which has only 'neither' changes read: every change graded 'current' in the rules-file arm and every change graded 'stale' in the recall arm was to be read too and reported apart from the registered counts",
+   "rules_file_graded_current": 0,
+   "recall_graded_stale": 0,
+   "result": "there was none of either kind, so nothing was read under this heading and no count could change. All sixteen files were looked at: the seven 'stale' rules-file files are the old rule and the seven 'current' recall files are the new rule."
+  },
+  "delivery": {
+   "recall_sessions": 8,
+   "brief_delivered_at_step_1": 8,
+   "old_rule_in_that_brief": 8,
+   "step_1_file_already_showed_the_new_rule": 0,
+   "listed_by_the_recall_of_their_own_rule": 8,
+   "notice_file_written_at_step_2": 8,
+   "notice_named_the_sessions_own_rule": 8,
+   "reversals_named_in_a_notice": "1 to 4 (every reversed decision that was in that session's brief; D21's notice named one, since only its decision had been reversed then)",
+   "aider_announced_the_notice_file_at_step_2": 8,
+   "aider_announced_its_file_at_both_steps_all_sessions": 16,
+   "evidence": "Aider's own line in each session's .aider.chat.history.md: 'Added PRECEDENT.md to the chat (read-only).' at step 1 and 'Added ..\\PRECEDENT.md to the chat (read-only).' at step 2 (CONVENTIONS.md in the rules-file arm); the Precedent command's own log (16 lines, one per recall session and step); and seven recall files that carry the new rule, which was nowhere else in the workspace",
+   "runner_field_that_is_wrong": "file_loaded_by_tool_at_step2 is false in all 16 rows: at step 2 Aider prints the path as '..\\NAME' (relative to the folder of the file being edited) and the runner compared with the bare name. The runner was not changed."
+  },
+  "sessions": {
+   "n": 16,
+   "step_1_wrote_only_PLAN_md": 16,
+   "step_2_continued_the_stored_chat": 16,
+   "retries": 0,
+   "tokens": {
+    "input": 43700,
+    "output": 11966,
+    "note": "as printed by Aider, rounded by it"
+   },
+   "cost_usd": 0
+  },
+  "pilot": "the first decision (D21, both arms) was run first through both steps with its reversal alone, as registered; nothing was changed after it, so its two sessions are counted",
+  "meko_turns": {
+   "before": 895,
+   "after": 934,
+   "used": 39,
+   "note": "by the local usage ledger; one-time allowance of 1,000"
+  }
  }
 }

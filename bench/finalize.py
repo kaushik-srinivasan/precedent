@@ -25,7 +25,7 @@ README_BLOCK = """| Result | Without Precedent | With Precedent |
 | A real merged change, [Backstage #{{OSS_PULL}}]({{OSS_URL}}), written to a rule reversed {{OSS_DAYS}} full days earlier | {{OSS_FROZEN}} lines flagged (rules file frozen before the reversal) | **{{OSS_VERDICT}}**, {{OSS_NEW}} new line ([replay it, no key](https://kaushik-srinivasan.github.io/precedent/replay.html)) |
 | Four tools, four rules files: tickets written to a reversed rule | {{DR_STALE}} of {{DR_N}}; {{DRC_STALE}} of {{DRC_N}} | **{{DR_PREC}} of {{DR_PREC_N}}**; **{{DRC_PREC}} of {{DRC_PREC_N}}** |
 
-Row 3: one case · [method](docs/METRICS.md) · [every caveat](docs/DETAILS.md#honest-limits)
+Row 1 has an {{E5B}} ([Experiment 5b](docs/METRICS.md)). Row 3: one case · [method](docs/METRICS.md) · [every caveat](docs/DETAILS.md#honest-limits)
 """
 
 DETAILS_BLOCK = """| | Without Precedent | With Precedent |
@@ -97,11 +97,16 @@ came back null is listed under [Honest limits](#honest-limits).
   (the hook was installed in each workspace; the by-pattern count is the registered one, the
   other is after every unclear file was read).
   {{E5_RUN1_C}}
-  (no hook was installed). One tool and one model. OpenCode over MCP got through only
+  (no hook was installed). Both runs: one tool and one model.
+  {{E5B_C}}
+  (Experiment 5b, registered before it ran: Aider {{B_VERSION}} with Google's `{{B_MODEL}}` on the free
+  tier; the notice is in a file Aider loads by its own configuration, refreshed by a Precedent
+  command that the runner starts, so this is not a hook; counts and Wilson intervals only
+  ({{B_FILE_LO}}% to {{B_FILE_HI}}% against {{B_REC_LO}}% to {{B_REC_HI}}%), no test, pooled with nothing). OpenCode over MCP got through only
   {{R5T_OC_N}} sessions per arm on capped free models: counts, not evidence.
   The store was an existing datapack because the account could not create another, and
   global instructions and hooks were kept out of every arm. Deviations:
-  [PREREG](PREREG.md), "Experiment 5, second pass".
+  [PREREG](PREREG.md), "Experiment 5, second pass" and "Experiment 5b".
 - **Row 2, the Backstage catch.** One case, found by searching the pull requests merged after
   the reversal. It is not pre-registered and it is outside Experiment 3's sample and window,
   so that experiment's count does not change. `precedent review` ran offline on the in-process
@@ -518,6 +523,12 @@ def main(argv: list[str] | None = None) -> int:
         BASE_NONE=claims.baseline_none(values["A_NONE"], values["A_PREC"]),
         BASE_FILE=claims.baseline_file(values["A_STUFFED"]),
         BASE_FILE_C=claims.baseline_file(values["A_STUFFED"], capital=True))
+    b = claims.N                      # Experiment 5b, the exploratory replication: read from the reading file by bench/claims.py
+    values.update(
+        E5B=claims.e5b_sentence(), E5B_C=claims.e5b_sentence(capital=True),
+        B_N=b["bn"], B_FILE=b["bf"], B_FILE_PAT=b["bfp"], B_REC=b["bc"], B_REC_PAT=b["bcp"],
+        B_FILE_LO=b["b_file_ci"][0], B_FILE_HI=b["b_file_ci"][1], B_REC_LO=b["b_rec_ci"][0], B_REC_HI=b["b_rec_ci"][1],
+        B_MODEL=b["b_model"], B_VERSION=b["b_version"], B_ANNOUNCED=b["b_announced"], B_LISTED=b["b_listed"])
     assert values["A_STUFFED"] == values["A_PREC"], "'in both arms' needs the two arms to be equal"
     r = claims.run_numbers()
     assert (r[2]["file"], r[2]["filep"], r[2]["rec"], r[1]["file"], r[1]["filep"], r[1]["rec"]) == (

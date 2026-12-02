@@ -42,8 +42,8 @@ def test_result_files_agree_with_each_other():
 def test_video_script_numbers():
     check(SCRIPT.read_text("utf-8"), claims.TRACKED_ALL,
           ["e5 rules file, after reading", "e5 recall", "e5 by pattern", "e5 against", "backstage pull request",
-           "backstage days", "backstage frozen rules file", "test count", "up-to-date file baseline",
-           "backstage calendar days"])
+           "backstage days", "backstage frozen rules file", "up-to-date file baseline",
+           "backstage calendar days", "e5b replication"])
 
 
 def test_deck_numbers():
@@ -55,15 +55,15 @@ def test_deck_numbers():
         assert s["numbers"] == found, f"slide {s['slide']}: the listed numbers are not the ones in its text"
         seen |= {f["claim"] for f in found}
     assert {"e5 rules file, after reading", "e5 recall (card)", "e5 by pattern", "e5 hook fired",
-            "backstage pull request", "backstage days", "test count", "up-to-date file baseline"} <= seen
-    assert deck["tests"] == claims.collected_tests()
+            "backstage pull request", "backstage days", "up-to-date file baseline"} <= seen
+    assert "tests" not in deck, "the deck carries no suite size: adding a test must not force a rebuild"
     assert len(deck["slides"]) == deck["pages"] and (ROOT / "docs" / "presentation.pdf").exists()
 
 
 def test_readme_numbers():
     check((ROOT / "README.md").read_text("utf-8"), claims.TRACKED_DOCS,
           ["e5 README row", "e5 recall (README)", "drift README row", "backstage pull request", "backstage days",
-           "backstage frozen rules file", "test count", "up-to-date file baseline"])
+           "backstage frozen rules file", "test count", "up-to-date file baseline", "e5b replication"])
 
 
 def test_submission_sheet_numbers():
@@ -79,7 +79,8 @@ COUNT_FILES = ("README.md", "docs/DETAILS.md", "docs/METRICS.md", "VIDEO_SCRIPT.
 
 
 def test_every_mention_of_the_suite_size_and_of_the_day_count():
-    """Every "N tests" and every "6xx days" in the six documents is the collected count or the computed day count."""
+    """Every "N tests" and every "6xx days" in the six documents is the collected count or the computed day count.
+    The video script and the deck carry the day count and no suite size."""
     n = claims.collected_tests()
     files = [ROOT / f for f in COUNT_FILES] + ([SHEET] if SHEET.exists() else [])
     said = {}
@@ -89,7 +90,9 @@ def test_every_mention_of_the_suite_size_and_of_the_day_count():
         assert not problems, path.name + ":\n" + "\n".join(problems)
         said[path.name] = {f["claim"] for f in found}
     for name in ("README.md", "DETAILS.md", "VIDEO_SCRIPT.md", "presentation.json"):
-        assert {"test count", "backstage days"} <= said[name], (name, said[name])
+        assert "backstage days" in said[name], (name, said[name])
+    for name in ("README.md", "DETAILS.md"):      # where bench.finalize writes the count
+        assert "test count" in said[name], (name, said[name])
     # a stale count in any of them is caught
     details = (ROOT / "docs" / "DETAILS.md").read_text("utf-8")
     assert f"{n} tests" in details
@@ -144,6 +147,58 @@ def test_what_is_said_about_the_live_clip_is_what_its_transcript_says():
         assert "SQLite" in text and "Postgres" in text, f"{path.name}: says where the ledger runs in both cases"
 
 
+def test_experiment_5b_is_said_as_measured_and_always_called_exploratory():
+    """Experiment 5b (Aider, a Gemini model): the numbers are the rows' and the reading's, the one sentence that
+    states them says "exploratory" and its sessions per arm, and it is in the README, DETAILS, METRICS, the video
+    script and the deck. No significance is claimed for it anywhere."""
+    import re
+    reading = json.loads((ROOT / "bench" / "results" / "recall5-reading.json").read_text("utf-8"))["second_family"]
+    rows = claims.second_family_rows()
+    assert len(rows) == 2 * N["bn"] == N["b_rows"] and reading["n_per_arm"] == N["bn"] >= 5
+    for arm, pat, read in (("rules_file", N["bfp"], N["bf"]), ("recall", N["bcp"], N["bc"])):
+        mine = [r for r in rows if r["arm"] == arm]
+        assert len(mine) == N["bn"] and len({r["pair"] for r in mine}) == N["bn"]
+        assert sum(r["outcome"] == "stale" for r in mine) == pat == reading["by_pattern_alone"][arm]["stale"]
+        assert sum(r["read_as"] == "stale" for r in mine) == read == reading["after_reading"][arm]["stale"]
+        # only a change the pattern grades "neither" is read, as registered
+        assert all(r["read_as"] == r["outcome"] or r["outcome"] == "neither" for r in mine)
+    for r in rows:      # every row says what ran and how the notice arrived
+        assert r["tool"] == "aider" and r["tool_version"] == N["b_version"] and r["model"].endswith(N["b_model"])
+        assert r["delivery_path"] and r["runner_prepended_notice"] is False and r["exploratory"] is True
+    assert {(i["arm"], i["pair"]) for i in reading["items"]} == {(r["arm"], r["pair"]) for r in rows if r["outcome"] == "neither"}
+    assert "fisher_p" not in json.dumps(reading), "no test is reported for the exploratory replication"
+    sentence = claims.e5b_sentence()
+    assert sentence.startswith("exploratory replication") and f"{N['bn']} sessions per arm" in sentence
+    deck = " ".join(" ".join([x["caption"], x["description"]]) for x in json.loads(DECK.read_text("utf-8"))["slides"])
+    texts = {"README.md": (ROOT / "README.md").read_text("utf-8"), "DETAILS.md": (ROOT / "docs" / "DETAILS.md").read_text("utf-8"),
+             "VIDEO_SCRIPT.md": SCRIPT.read_text("utf-8"), "presentation.json": deck}
+    for name, text in texts.items():
+        assert sentence.lower() in claims.plain(text).lower(), f"{name} does not carry the Experiment 5b sentence"
+    metrics = claims.plain((ROOT / "docs" / "METRICS.md").read_text("utf-8"))
+    part = metrics[metrics.index("Experiment 5b: exploratory replication with a second agent family"):metrics.index("Fifteen reversed decisions")]
+    assert "no significance test" in part and not re.search(r"Fisher|p [<=] 0", part)
+    assert f"| {N['bn']} | {N['bfp']} | {N['bf']} | {N['b_file_ci'][0]}% to {N['b_file_ci'][1]}% |" in part
+    assert f"| {N['bn']} | {N['bcp']} | {N['bc']} | {N['b_rec_ci'][0]}% to {N['b_rec_ci'][1]}% |" in part
+    # a count edited by hand is caught
+    script = SCRIPT.read_text("utf-8")
+    old = f"shipped in {N['bf']} of {N['bn']} with a rules file"
+    assert old in script and claims.audit(script.replace(old, f"shipped in {N['bf'] + 1} of {N['bn']} with a rules file"))[1]
+
+
+def test_the_video_and_the_deck_carry_no_suite_size():
+    """The suite's size is in README.md and DETAILS.md, where `bench.finalize --tests` writes it, and nowhere on
+    screen: a card that showed it had to be re-rendered every time a test was added."""
+    import re
+    deck = json.loads(DECK.read_text("utf-8"))
+    texts = {"VIDEO_SCRIPT.md": SCRIPT.read_text("utf-8"),
+             "presentation.json": " ".join(" ".join([s["caption"], s["description"], *s["on_screen"]]) for s in deck["slides"])}
+    for name, text in texts.items():
+        said = re.findall(claims.TRACKED_COUNTS.split("|")[0], claims.plain(text))
+        assert not said, f"{name} states a suite size: {said}"
+    # and one written in by hand has no source there
+    assert claims.audit(texts["VIDEO_SCRIPT.md"] + " The code has 177 offline tests.")[1]
+
+
 def test_test_count_is_the_collected_count():
     n = claims.collected_tests()
     h = json.loads((ROOT / "docs" / "metrics.json").read_text("utf-8"))["headline"]
@@ -154,11 +209,14 @@ def test_test_count_is_the_collected_count():
 def test_a_number_edited_by_hand_is_caught():
     text = SCRIPT.read_text("utf-8")
     n = claims.collected_tests()
+    readme = (ROOT / "README.md").read_text("utf-8")
+    assert f"{n} offline tests" in readme
+    assert claims.audit(readme.replace(f"{n} offline tests", f"{n - 7} offline tests"), tests=n,
+                        tracked=claims.TRACKED_DOCS)[1], "a suite size edited by hand in the README went unnoticed"
     for old, new in ((f"{N['rf']} of {N['rn']} shipped", f"{N['rf'] - 1} of {N['rn']} shipped"),
                      (f"{N['days']} full days", f"{N['days'] + 1} full days"),
                      (f"{N['days']} full days", f"{N['days']} days"),
                      (f"#{N['pr']}", f"#{N['pr'] + 1}"),
-                     (f"{n} offline tests", f"{n - 7} offline tests"),
                      (f"{N['stuffed']} of {N['applicable']} in both arms", f"{N['stuffed'] + 1} of {N['applicable']} in both arms"),
                      (f"{N['rfp']} of {N['rn']} by pattern alone", f"{N['rfp']} from {N['rn']} by pattern alone, or 12 of 15")):
         assert old in text, old

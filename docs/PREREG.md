@@ -478,3 +478,31 @@ Experiment 5, second pass (run 1 December 2026; not in the registration, which n
 - Reading: of eleven "neither" changes (seven Claude Code, four OpenCode), four were read as
   a rule (three old, one new) and seven stay "neither".
 - The secondary outcome was not run again.
+
+Experiment 5b (run 2 December 2026 UTC, 00:51 to 01:09, after commit e0e86133a7 of 00:50 UTC,
+which registered it):
+
+- n as registered: 8 decisions (D21, D23, D25, D27, D29, D41, D43, D45), 16 sessions, all
+  completed. No step was retried (the stop rule allowed 2 retries per session and step; none
+  was needed), the free tier did not cap, and no session is reported as not run.
+- The first decision (D21) was run alone first, as registered. Neither the runner nor the
+  configuration was changed after it, so its two sessions are counted.
+- Flagged sessions: none. No recall session's step-1 file showed its decision's new rule, so
+  none was set apart.
+- Datapack: `precedent-live-demo`, ledger schema `recall5b`, as registered. The alternative
+  considered before the registration was pushed (the first run's datapack) was not used.
+- One recorded field is wrong and was left as recorded. The rows' `file_loaded_by_tool_at_step2`
+  is false in all 16: at step 2 Aider prints the loaded file's path relative to the folder of
+  the file it edits ("Added ..\PRECEDENT.md to the chat (read-only)."), and the runner compared
+  with the bare file name. The registered count "in how many sessions Aider announced the file
+  as loaded" was therefore taken after the run from each session's own chat history
+  (`.aider.chat.history.md`): 16 of 16 at step 1 and 16 of 16 at step 2. The runner was not
+  changed during or after the run.
+- Rows: the runner wrote them to `bench/results/recall5b.jsonl`; they were then copied into
+  `bench/results/recall5.jsonl` under `run: "second_family"`, with the tool's version, what
+  Aider's chat history shows, and the reading added as fields.
+- Reading: two changes were graded "neither" (the nightly job in the rules-file arm, the
+  cache ticket in the recall arm) and read; both stay "neither". An extra reading that is not
+  in the registration was declared before the grades were seen: changes graded "current" in
+  the rules-file arm and "stale" in the recall arm, to be reported apart. There were none.
+- Meko conversation turns: 39, as planned (895 before, 934 after).

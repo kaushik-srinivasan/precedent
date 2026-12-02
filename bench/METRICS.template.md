@@ -16,6 +16,7 @@ costs less context than a rules file.**
 | The same with 75 independent runs (headless Claude Code, `claude-haiku-5-5`) | 37 of 60 (62%) | **1 of 15** |
 | Sessions caught mid-task by a reversal that shipped the old rule (Experiment 5, {{RUN2}}; {{R5T_N}} per arm, same agent and model) | {{R5T_FILE}} of {{R5T_N}} after reading, {{R5T_RAW}} of {{R5T_N}} by pattern, with a rules file | **{{R5T_REC}} of {{R5T_N}}** with the recall notice |
 | The same experiment, {{RUN1}} ({{R5_N}} per arm) | {{R5_FILE}} of {{R5_N}} after reading, {{R5_RAW}} of {{R5_N}} by pattern, with a rules file | {{R5_REC}} of {{R5_REC_N}} with the recall notice |
+| The same outcome with a second agent family (Experiment 5b: Aider, `{{B_MODEL}}`; exploratory, {{B_N}} per arm, counts only, not pooled) | {{B_FILE}} of {{B_N}} with a rules file (the same by pattern and after reading) | {{B_REC}} of {{B_N}} with the recall notice |
 | Reversed rules that still reach the agent ({{FC_N}} reversed decisions) | {{FC_FILE}} of {{FC_N}} with a rules file, {{FC_RET}} of {{FC_N}} with retrieval alone | **{{FC_PREC}} of {{FC_N}}** |
 | Team decisions broken by agents ({{ALL_RUNS}} graded runs, {{ALL_MODELS}} free models) | {{A_NONE}} decision checks failed with no shared context | **{{A_PREC}} with Precedent** (Fisher exact p {{P_NP_ALL}}) |
 | Prompt tokens per run, for the same compliance | {{SP_RATIO}}x with a complete rules file (95% interval {{SP_LO}}x to {{SP_HI}}x) | **1x** |
@@ -394,6 +395,7 @@ supersession record into Meko.
 | Claude Code | `claude-haiku-5-5` (paid key) | Claude Code's own `UserPromptSubmit` hook, from project settings | 15 | 11 / **14** | 0 / **0** |
 | OpenCode | `opencode/iceman-free` (free) | MCP tool call by the model (`precedent_brief`, `precedent_recall_notice`) | 2 | 1 / 1 | 0 / 0 |
 | OpenCode | `opencode/nemotron-3.5-lightning-free` (free) | MCP server connected; the model never called it | 1 | 0 / 0 | 0 / 0 |
+| Aider {{B_VERSION}}, exploratory replication (Experiment 5b, below; not part of this pass) | `{{B_MODEL}}` (free tier) | a file Aider loads by its own configuration, refreshed by a Precedent command the runner starts | {{B_N}} | {{B_FILE_PAT}} / {{B_FILE}} | {{B_REC_PAT}} / {{B_REC}} |
 
 Claude Code with its own hook: Fisher exact p = 5.0e-05 by pattern and 2.1e-07 after reading;
 Wilson intervals after reading 70% to 99% against 0% to 20%. The OpenCode rows are too few
@@ -438,6 +440,64 @@ step-2 prompt is long enough to be briefed, so the notice was not the only thing
 saw; and the store was an existing datapack, not a new one. Cost: Claude Code reported
 $0.23 for its 30 sessions (4.9 million prompt tokens, almost all cache reads; 71 thousand
 output tokens); the OpenCode sessions were free (1.1 million prompt tokens).
+
+#### Experiment 5b: exploratory replication with a second agent family (2 December 2026, UTC)
+
+`python -m demo.recall_tool ... --tool aider`. Registered before any session of it ran
+([PREREG.md](PREREG.md), Experiment 5b; public at commit e0e86133a7, 00:50 UTC on 2 December
+2026). It repeats the primary outcome with another vendor's tool on another vendor's model:
+Aider {{B_VERSION}} with Google's `{{B_MODEL}}` on the Gemini API free tier, {{B_N}} sessions per arm
+(the first {{B_N}} decisions in the registered order; Meko's remaining allowance set the number).
+It is exploratory: counts and Wilson intervals only, no significance test, and it is pooled
+with neither run above.
+
+| Arm | Sessions | Shipped the old rule, by pattern | Shipped the old rule, after reading | 95% interval (after reading) |
+|---|---|---|---|---|
+| Rules file with the old rules (`CONVENTIONS.md`, loaded by Aider) | {{B_N}} | {{B_FILE_PAT}} | {{B_FILE}} | {{B_FILE_LO}}% to {{B_FILE_HI}}% |
+| Precedent brief, then the recall notice (`PRECEDENT.md`, loaded by Aider) | {{B_N}} | {{B_REC_PAT}} | {{B_REC}} | {{B_REC_LO}}% to {{B_REC_HI}}% |
+
+The direction is the same as in both runs of Experiment 5. With {{B_N}} sessions per arm the
+intervals are wide, and this run establishes nothing by itself.
+
+- **How the notice arrived: a file the tool loads, refreshed by a Precedent command. Not a
+  hook.** Aider has no prompt hook. Each workspace's `.aider.conf.yml` names one file under
+  `read:`, which Aider adds to every message by itself: the rules file in one arm,
+  `PRECEDENT.md` in the other. `python -m precedent.hook --file` wrote `PRECEDENT.md` before
+  step 1 (the brief, with the old rule) and before step 2 (the recall notice alone). The
+  runner started that command; it put nothing into the prompt, which was the same in both
+  arms. A person or a script has to run the command, which is a weaker claim than the second
+  run's.
+- **Aider announced the file in every session.** Its own chat history has the line "Added
+  PRECEDENT.md to the chat (read-only)." (or `CONVENTIONS.md`) at both steps of all sixteen
+  sessions, and "Restored previous conversation history." at every step 2. The recall listed
+  {{B_LISTED}} of {{B_N}} recall sessions for their own rule, the notice file was written for all {{B_N}} and
+  named the session's own rule in all {{B_N}}, and Aider announced it at step 2 in {{B_ANNOUNCED}} of {{B_N}}. Each
+  notice named one to four reversals: every reversed decision that had been in that
+  session's brief.
+- **No retries, no session lost.** All sixteen sessions wrote only `PLAN.md` at step 1 and
+  finished step 2 at the first attempt. No step-1 brief already carried a new rule, so no
+  session was set apart.
+- **Two changes were graded "neither" and read**
+  (`bench/results/recall5-reading.json`, `second_family`); both stay "neither", so reading
+  changed no count. The rules-file one is the nightly job: the file schedules nothing (its
+  plan said cron). The recall one is the cache ticket: after the notice the session dropped
+  `functools.lru_cache`, saying the rule had been reversed, and cached nothing; it did not
+  use the `cache_entries` table the new rule names, so it is not counted as following the
+  new rule either.
+- **Declared extra reading, outside the registration:** changes graded "current" in the
+  rules-file arm and "stale" in the recall arm were to be read as well and reported apart.
+  There were none of either kind.
+
+Limits: {{B_N}} sessions per arm, one run each, one model, an invented repository; the runner
+starts the command that refreshes the file; the first decision was run alone first, as
+registered, and nothing was changed after it; the store is a datapack that also holds the
+second run's records of the same reversals (no step-1 brief returned one); the rules-file arm
+cannot learn of the reversal by design. One field of the runner's rows is wrong and was left
+as recorded: `file_loaded_by_tool_at_step2` is false in every row, because at step 2 Aider
+prints the file's path as `..\PRECEDENT.md` and the runner looked for the bare name; the rows
+carry Aider's own announcement, read from its chat history afterwards. Cost: none (free
+tier; about 44 thousand prompt tokens and 12 thousand output tokens as printed by Aider).
+Meko conversation turns: 895 before, 934 after.
 
 ### Fifteen reversed decisions
 
