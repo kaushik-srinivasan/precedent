@@ -20,7 +20,9 @@ from .report import ARM_NAME, ARM_ORDER, load, markdown, summarise
 ROOT = Path(__file__).resolve().parent.parent
 # The README's first screen: the one result in plain words (first block), then, under the try-it steps and the
 # picture, the evidence on a real pull request and the same numbers with their labels (second block).
-README_BLOCK = """**The one result.** {{HOOK}} {{PLAIN_RESULT}} (Experiment 5, pre-registered, {{RUN2}}: [method](docs/METRICS.md) · [every other number and every caveat](docs/DETAILS.md#the-other-numbers).)
+README_BLOCK = """**Said first.** For an agent already mid-task when a rule is reversed, {{CONTROL}}, the same as with Precedent's recall ([Experiment 6](docs/DETAILS.md#said-first-what-a-simpler-tool-also-does), our own pre-registered control).
+
+**The one result.** {{HOOK}} {{PLAIN_RESULT}} ({{PLAIN_SOURCE_SHORT}}: [method](docs/METRICS.md) · [every other number and every caveat](docs/DETAILS.md#the-other-numbers).)
 """
 
 README_MORE = """**On a real pull request.** [PR #6]({{PR6_URL}}): the same commit went from green to red after the rule changed on main, with no new commit ([the run that posted the red status]({{PR6_RUN}}) · [checks tab]({{PR6_CHECKS}}) · [evidence](bench/results/pr6-evidence.json)). Blocked with red checks: [PR #7]({{PR7_CHECKS}}) ([evidence](bench/results/pr7-evidence.json)).
@@ -29,10 +31,13 @@ README_MORE = """**On a real pull request.** [PR #6]({{PR6_URL}}): the same comm
 # What the README's first screen carried until cc12 and no longer does: every other number, with its label.
 DETAILS_OTHER = """## The other numbers
 
-The README's first screen carries one result. These are the others, each with its label.
+The README's first screen carries the control and one result. These are the others, each with its label.
 
-- **Experiment 5, both counts.** {{E5_RUN2_C}}. {{PLAIN_5B}}
+- **The drift result, both passes.** {{PLAIN_RESULT}} ({{PLAIN_SOURCE}}.)
+- **Experiment 6, the skeptic's control, both counts.** {{CONTROL_C}} (control: {{K_PAT}} of {{K_N}} by pattern, {{K_READ}} of {{K_N}} once read; Wilson interval {{K_LO}}% to {{K_HI}}%; the hook printed the synced file at step 2 in {{K_HOOK}} of {{K_N}} sessions). Fisher exact against the recorded arms of Experiment 5, which ran a day earlier: p = {{K_P_FILE_PAT}} by pattern and {{K_P_FILE_READ}} after reading against the rules file nobody synced; p = {{K_P_REC}} against Precedent's recall.
+- **Experiment 5, a rules file nobody synced against the recall.** {{E5_RUN2_C}}. {{PLAIN_5B}}
 - **A second agent family.** An {{E5B}}.
+- **Shipped lines.** In Experiment 5's secondary outcome {{SHIPPED}} (run offline on the stand-in for Meko; the three it missed are ones a pattern cannot see).
 - **With no reversal,** {{BASE_FILE}}.
 - **One real open-source catch.** [Backstage #{{OSS_PULL}}]({{OSS_URL}}), a real merged change written to a rule reversed {{OSS_DAYS}} full days earlier: {{OSS_VERDICT}}, {{OSS_NEW}} new line; a rules file frozen before the reversal: {{OSS_FROZEN}} lines flagged.
 - **Pull request #6:** {{PR6}}, with no new commit.
@@ -544,7 +549,13 @@ def main(argv: list[str] | None = None) -> int:
         BASE_NONE=claims.baseline_none(values["A_NONE"], values["A_PREC"]),
         BASE_FILE=claims.baseline_file(values["A_STUFFED"]),
         BASE_FILE_C=claims.baseline_file(values["A_STUFFED"], capital=True),
-        PLAIN_RESULT=claims.plain_result(), HOOK=claims.HOOK, PLAIN_5B=claims.plain_5b(), PR6=claims.pr6_sentence(), PR6_C=claims.pr6_sentence(capital=True),
+        PLAIN_RESULT=claims.plain_result(), HOOK=claims.HOOK, PLAIN_SOURCE=claims.plain_source(),
+        PLAIN_SOURCE_SHORT=claims.plain_source().split(';')[0], CONTROL=claims.control_sentence(),
+        CONTROL_C=claims.control_sentence(capital=True), SHIPPED=claims.shipped_sentence(), PLAIN_E5=claims.plain_e5(),
+        K_N=claims.N['kn'], K_PAT=claims.N['kcp'], K_READ=claims.N['kc'], K_LO=claims.N['k_ci'][0], K_HI=claims.N['k_ci'][1],
+        K_HOOK=claims.N['k_hook'], K_P_FILE_PAT=claims.N['k_p_file_pat'], K_P_FILE_READ=claims.N['k_p_file_read'],
+        K_P_REC=claims.N['k_p_rec_read'], K_CUR=claims.N['k_cur'], K_NEI=claims.N['k_nei'], K_CURP=claims.N['k_curp'],
+        K_NEIP=claims.N['k_neip'], K_COST=claims.N['k_cost'], K_CLI=claims.N['k_cli'], PLAIN_5B=claims.plain_5b(), PR6=claims.pr6_sentence(), PR6_C=claims.pr6_sentence(capital=True),
         PR6_URL=claims.N["pr6"]["url"], PR6_RUN=claims.N["pr6"]["run"], PR6_CHECKS=claims.N["pr6"]["checks"],
         PR6_DAY=claims.N["pr6"]["day"], PR6_SHA=claims.N["pr6"]["sha"][:10], PR6_MAIN_SHA=claims.N["pr6"]["main_sha"][:10],
         PR7=claims.pr7_sentence(), PR7_URL=claims.N["pr7"]["url"], PR7_CHECKS=claims.N["pr7"]["checks"])

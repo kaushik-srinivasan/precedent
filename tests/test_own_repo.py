@@ -1,5 +1,5 @@
-"""The README's "60 seconds on your own repository" commands exist and do what the README says: they are read from
-the README and run here, offline, in an empty folder (no key, no network)."""
+"""The "60 seconds on your own repository" commands exist and do what the documents say: they are read from
+docs/DETAILS.md (the README links that section) and run here, offline, in an empty folder (no key, no network)."""
 import json
 import re
 import shlex
@@ -12,10 +12,11 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def readme_commands() -> list[str]:
-    text = (ROOT / "README.md").read_text("utf-8")
-    own = text[text.index("**60 seconds on your own repository**"):text.index("docs/precedent.gif")]
+    text = (ROOT / "docs" / "DETAILS.md").read_text("utf-8")
+    own = text[text.index("\n## 60 seconds on your own repository\n"):text.index("\n## Review a change\n")]
     code = re.search(r"```bash\n(.*?)```", own, re.S).group(1).splitlines()
-    return [re.sub(r"\s+#.*$", "", line).strip() for line in code]
+    assert "#60-seconds-on-your-own-repository" in (ROOT / "README.md").read_text("utf-8")
+    return [c for c in (re.sub(r"\s+#.*$", "", line).strip() for line in code) if not c.startswith("cd ")]
 
 
 def run(command: str, cwd: Path) -> subprocess.CompletedProcess:

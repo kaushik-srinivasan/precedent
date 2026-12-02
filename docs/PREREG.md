@@ -624,3 +624,28 @@ which registered it):
   in the registration was declared before the grades were seen: changes graded "current" in
   the rules-file arm and "stale" in the recall arm, to be reported apart. There were none.
 - Meko conversation turns: 39, as planned (895 before, 934 after).
+
+Experiment 6 (run 2 December 2026 UTC, 14:50 to 14:54, after commit 8fbeb20d31 of 14:47 UTC,
+which registered it):
+
+- CLI version: the sessions ran on Claude Code 2.1.334; the recorded comparison arms ran on
+  2.1.333 on 1 December. The registration names both versions. It is listed here because the
+  comparison is across one patch version as well as across days.
+- Retries: none. Every session completed each step at its first attempt; no session is
+  reported as not run; the run was not paused.
+- The first decision (D21) was run alone first, as registered. Neither the runner
+  (`demo/control_hook.py`) nor the hook was changed after it, so its session is counted.
+- Added after the run, and labelled as such: a second check of the hook evidence made outside
+  the runner (`bench/results/recall6-hook-check.json`): the hook log's second line for each
+  session against the hash of the workspace's synced `CLAUDE.md`, and each transcript searched
+  for the hook's heading with the session's new rule in an entry the model did not write. It
+  agrees with the runner's own evidence in all fifteen sessions.
+- Reading: three files were graded "neither" and read; one is the new rule behind a named
+  constant (read as current), two stay "neither". The extra reading declared in the
+  registration (all fifteen files) found no file whose reading differs from a "stale" or
+  "current" pattern grade.
+- Rows: written by the runner to `bench/results/recall5.jsonl` under `run: "skeptic_control"`
+  and not edited; the reading is in `bench/results/recall5-reading.json` under
+  `skeptic_control`.
+- Meko: no call; the local usage ledger has the same number of lines before and after.
+- Nothing else differed from the registration.

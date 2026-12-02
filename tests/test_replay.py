@@ -83,7 +83,12 @@ def test_page_embeds_what_the_code_prints_and_loads_nothing():
     assert replaypage.LABEL in page and page.index(replaypage.LABEL) < page.index("<h1>")
     assert "<script" not in page.lower() and "<link" not in page.lower()
     assert not re.search(r"""(?i)\b(src|srcset)\s*=|url\(|@import|<iframe|<form""", page)
-    assert "One line:" in page and re.search(r"One number:</b> \d+ of \d+", page)
+    assert "One line:" in page and re.search(r"One number:</b> [^<]*?\d+ of \d+ tickets", page)
+    # the page says which parts call Meko, and the one block of real Meko-run output is labelled as recorded
+    assert "No Meko call on this page." in page and "What does use Meko." in page and replaypage.LIVE_RUN in page
+    live = replaypage.recorded_live("keys")
+    assert replaypage.recorded_live("backstage") is None and "Recorded from Meko on " + live["day"] in page
+    assert live["text"].startswith("# K02 ") and "cloud.mekodata.ai" in live["text"]
     assert page.count("Run the review</label>") == 2
     for href in ('href="./"', 'href="trace.html"', 'href="explain.html"', 'href="recall.html"',
                  'href="dashboard.html"', "python -m demo.live"):

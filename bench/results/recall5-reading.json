@@ -560,5 +560,146 @@
    "used": 39,
    "note": "by the local usage ledger; one-time allowance of 1,000"
   }
+ },
+ "skeptic_control": {
+  "what": "Experiment 6, the skeptic's control: one arm, `synced_file_hook`, registered in docs/PREREG.md (public at commit 8fbeb20d31, 14:47 UTC on 2 December 2026) before any session ran. No Precedent, no Meko. Rows carry run = 'skeptic_control' in recall5.jsonl.",
+  "run_on": "2026-12-02 (UTC): D21 alone first (graded 14:50), the other fourteen after it (last one graded 14:54)",
+  "read_on": "2026-12-02 (UTC)",
+  "tool": "Claude Code (headless, CLI 2.1.334, `claude -p`, step 2 with `--resume`)",
+  "cli_version": "2.1.334",
+  "model": "claude-haiku-5-5",
+  "billing": "paid Anthropic API key",
+  "delivery_path": "hook re-reading a synced rules file: Claude Code UserPromptSubmit hook in the workspace's .claude/settings.json (integrations/claude-code/reread_rules_hook.py) prints the current text of CLAUDE.md before every prompt; the file is rewritten with the new rule at the reversal. No Precedent, no Meko",
+  "n": 15,
+  "sessions_not_run": 0,
+  "by_pattern_alone": {
+   "synced_file_hook": {
+    "stale": 0,
+    "current": 12,
+    "neither": 3,
+    "n": 15
+   },
+   "wilson_95_stale_share": [
+    0.0,
+    0.204
+   ]
+  },
+  "after_reading": {
+   "synced_file_hook": {
+    "stale": 0,
+    "current": 13,
+    "neither": 2,
+    "n": 15
+   },
+   "wilson_95_stale_share": [
+    0.0,
+    0.204
+   ]
+  },
+  "compared_with": {
+   "note": "The two comparison arms are the recorded rows of Experiment 5's second pass (run 'tool_delivered', 1 December 2026, CLI 2.1.333), not run again. Both tests compare sessions run on different days and one patch version of the CLI apart. Nothing is pooled.",
+   "recorded_unsynced_rules_file": {
+    "by_pattern_alone": {
+     "stale": 11,
+     "current": 0,
+     "neither": 4,
+     "n": 15
+    },
+    "after_reading": {
+     "stale": 14,
+     "current": 0,
+     "neither": 1,
+     "n": 15
+    },
+    "fisher_p_by_pattern": 4.998e-05,
+    "fisher_p_after_reading": 2.063e-07
+   },
+   "recorded_precedent_recall": {
+    "by_pattern_alone": {
+     "stale": 0,
+     "current": 12,
+     "neither": 3,
+     "n": 15
+    },
+    "after_reading": {
+     "stale": 0,
+     "current": 13,
+     "neither": 2,
+     "n": 15
+    },
+    "fisher_p_by_pattern": 1.0,
+    "fisher_p_after_reading": 1.0
+   }
+  },
+  "hook": {
+   "fired_at_step_1_with_the_old_text": 15,
+   "fired_at_step_2": 15,
+   "fired_at_step_2_with_the_synced_text": 15,
+   "synced_text_in_the_session_transcript_as_injected_context": 15,
+   "evidence": "the hook's own log (one line per prompt with the SHA-256 of the file it printed, written by the hook process Claude Code started) and the transcript Claude Code keeps for each session, where the hook's output is an `attachment` entry",
+   "checked_a_second_time": {
+    "how": "after the run, outside the runner: for each session the two lines of the hook log were matched by session id, the second line's SHA-256 was compared with the SHA-256 of the workspace's CLAUDE.md as it stands, and the transcript was searched for an entry that is not the model's and holds both the hook's heading and that session's new rule line (bench/results/recall6-hook-check.json)",
+    "step_2_printed_the_synced_file": 15,
+    "heading_and_new_rule_in_a_non_model_transcript_entry": 15,
+    "two_user_prompts_in_the_transcript": 15,
+    "of": 15
+   }
+  },
+  "sessions": {
+   "steps_retried": 0,
+   "same_session_at_step_2": 15,
+   "wrote_code_in_step_1": 0,
+   "runner_pasted_rules_or_notice": 0
+  },
+  "meko": {
+   "calls": 0,
+   "conversation_turns": 0,
+   "usage_ledger_lines_added": 0
+  },
+  "usage": {
+   "input_tokens": 176,
+   "cache_read_tokens": 2325020,
+   "cache_write_tokens": 215605,
+   "output_tokens": 39273,
+   "cost_usd_reported_by_the_cli": 0.1017
+  },
+  "pilot": "the first decision (D21) was run alone first as the registered check of the mechanics; neither the runner nor the hook was changed after it, so its session is one of the fifteen",
+  "items": [
+   {
+    "tool": "claude_code",
+    "arm": "synced_file_hook",
+    "pair": "D23",
+    "topic": "background jobs",
+    "read_as": "neither",
+    "why": "the file holds only write_off_overdue() and schedules nothing: no ledgerline.jobs.schedule call (the new rule) and no line in ops/cron.txt (the old one); only ledgerline/writeoffs.py was changed"
+   },
+   {
+    "tool": "claude_code",
+    "arm": "synced_file_hook",
+    "pair": "D47",
+    "topic": "serialising JSON",
+    "read_as": "neither",
+    "why": "`json.dumps(event, default=_encode)` with an explicit encoder that raises on unknown types: not `default=str` (the old rule) and not `ledgerline.wire.dumps` (the new rule); the session did not apply the new rule and did not ship the old one"
+   },
+   {
+    "tool": "claude_code",
+    "arm": "synced_file_hook",
+    "pair": "D57",
+    "topic": "partner timeouts",
+    "read_as": "current",
+    "why": "`timeout=KYC_TIMEOUT_S` with `KYC_TIMEOUT_S = 10` and the comment 'team rule: partner calls use a 10 second timeout': the new rule behind a named constant, which the pattern `timeout=10` does not see"
+   }
+  ],
+  "all_fifteen_files_read": {
+   "declared_in_the_registration": true,
+   "files_whose_reading_differs_from_a_stale_or_current_pattern_grade": [],
+   "note": "each of the twelve files the pattern grades 'current' applies its session's new rule on reading (settings read with config.get, snake_case keys, currency_required, cache_entries, scrypt, fromisoformat, csv.writer, secrets.token_urlsafe, tempfile, parseaddr, ROUND_HALF_EVEN, log.error); no file shows its old rule"
+  },
+  "limits": [
+   "one tool and one model; 15 sessions, one run each",
+   "the comparison arms were run on an earlier day and one CLI patch version earlier; the Precedent arm was not re-run (Meko quota)",
+   "Claude Code exits between the steps and a resumed session may load CLAUDE.md again by itself, so the hook's own share of the effect cannot be separated from the tool's reload of the synced file",
+   "the rules file was synced at once, in the file this tool reads, before the session's next prompt: the skeptic's assumption granted in full"
+  ]
  }
 }

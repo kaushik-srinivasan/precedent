@@ -16,6 +16,7 @@ costs less context than a rules file.**
 | The same with 75 independent runs (headless Claude Code, `claude-haiku-5-5`) | 37 of 60 (62%) | **1 of 15** |
 | Sessions caught mid-task by a reversal that shipped the old rule (Experiment 5, second run, notice delivered by Claude Code's own prompt hook; 15 per arm, same agent and model) | 14 of 15 after reading, 11 of 15 by pattern, with a rules file | **0 of 15** with the recall notice |
 | The same experiment, first run, notice prepended by the runner (15 per arm) | 13 of 15 after reading, 11 of 15 by pattern, with a rules file | 0 of 15 with the recall notice |
+| The control for that experiment, with no Precedent (Experiment 6: a prompt hook that re-reads a synced rules file; 15 sessions, same agent and model, run a day later) | control: 0 of 15 by pattern, 0 of 15 once read | not run again; the recorded recall arm is the row two above |
 | The same outcome with a second agent family (Experiment 5b: Aider, `gemini-3.1-flash-lite`; exploratory, 8 per arm, counts only, not pooled) | 7 of 8 with a rules file (the same by pattern and after reading) | 0 of 8 with the recall notice |
 | Reversed rules that still reach the agent (15 reversed decisions) | 15 of 15 with a rules file, 12 of 15 with retrieval alone | **0 of 15** |
 | Team decisions broken by agents (120 graded runs, 3 free models) | 14 of 145 decision checks failed with no shared context | **0 of 145 with Precedent** (Fisher exact p < 0.001) |
@@ -454,6 +455,7 @@ supersession record into Meko.
 | OpenCode | `opencode/iceman-free` (free) | MCP tool call by the model (`precedent_brief`, `precedent_recall_notice`) | 2 | 1 / 1 | 0 / 0 |
 | OpenCode | `opencode/nemotron-3.5-lightning-free` (free) | MCP server connected; the model never called it | 1 | 0 / 0 | 0 / 0 |
 | Aider 0.86.2, exploratory replication (Experiment 5b, below; not part of this pass) | `gemini-3.1-flash-lite` (free tier) | a file Aider loads by its own configuration, refreshed by a Precedent command the runner starts | 8 | 7 / 7 | 0 / 0 |
+| Claude Code, the skeptic's control (Experiment 6, below; run 2 December, CLI 2.1.334; not part of this pass) | `claude-haiku-5-5` (paid key) | no Precedent: a `UserPromptSubmit` hook that prints the rules file, and the file synced at the reversal | 15 | synced file with the hook: 0 / 0 | not run |
 
 Claude Code with its own hook: Fisher exact p = 5.0e-05 by pattern and 2.1e-07 after reading;
 Wilson intervals after reading 70% to 99% against 0% to 20%. The OpenCode rows are too few
@@ -556,6 +558,78 @@ prints the file's path as `..\PRECEDENT.md` and the runner looked for the bare n
 carry Aider's own announcement, read from its chat history afterwards. Cost: none (free
 tier; about 44 thousand prompt tokens and 12 thousand output tokens as printed by Aider).
 Meko conversation turns: 895 before, 934 after.
+
+#### Experiment 6: the skeptic's control, a hook that re-reads a synced rules file (2 December 2026, UTC)
+
+`python -m demo.control_hook`. Registered in [PREREG.md](PREREG.md), "Experiment 6", public at
+commit `8fbeb20d31` (14:47 UTC) before any session ran (the first session was graded at 14:50
+UTC). Experiment 5's rules-file arm never received the reversal. A skeptic's fair question is:
+why not sync the file and read it again before every prompt? This arm does that, with no
+Precedent and no Meko. `CLAUDE.md` (and `AGENTS.md`, same text) holds the fifteen old rules at
+step 1; a real `UserPromptSubmit` hook in the workspace's `.claude/settings.json` runs
+`integrations/claude-code/reread_rules_hook.py`, about ten lines, which prints the file before
+every prompt; at the reversal the file is rewritten so that the session's decision carries the
+new rule; step 2 is "Implement your plan now" in the same session, and the runner pastes
+nothing. Tool, model, tickets, prompts and grader are those of the second run above; one
+session per decision. The comparison arms are that run's recorded rows and were not run again:
+a fresh Precedent arm needs 45 Meko conversation turns and the quota left for experiments did
+not allow it.
+
+| Arm | Run on | Sessions | Shipped the old rule, by pattern | After reading | Wilson 95%, after reading |
+|---|---|---|---|---|---|
+| A hook re-reading a synced rules file (the control; no Precedent, no Meko) | 2 December, CLI 2.1.334 | 15 | 0 (12 current, 3 neither) | **0** (13 current, 2 neither) | 0% to 20% |
+| A rules file nobody synced (recorded, not run again) | 1 December, CLI 2.1.333 | 15 | 11 | 14 | 70% to 99% |
+| Precedent's recall, delivered by its own hook (recorded, not run again) | 1 December, CLI 2.1.333 | 15 | 0 | 0 | 0% to 20% |
+
+**The control matched the recall.** A hook that re-reads a synced rules file does this too: 0 of 15 sessions shipped the old rule
+(control: 0 of 15 by pattern, 0 of 15 once read). Fisher's exact test, control against
+the recorded rules file nobody synced: p = 5.0e-05 by pattern and 2.1e-07 after reading. Control
+against the recorded recall: p = 1.0 both ways. Both tests compare with sessions run a day
+earlier and one patch version of the CLI apart, and nothing is pooled. Fifteen sessions against
+fifteen cannot show that two arms are equal: each arm's interval runs from 0% to 20%.
+
+- **The hook fired with the new text.** The hook printed the synced file at step 2 in 15 of 15 sessions,
+  and the old file at step 1 in every session. The evidence is the hook's own log (one line
+  per prompt with the SHA-256 of the file it printed, written by the hook process Claude Code
+  started) and the transcript Claude Code keeps, where the hook's output is an `attachment`
+  entry in every session. Checked a second time after the run, outside the runner
+  (`bench/results/recall6-hook-check.json`): each session's second log line carries the hash of
+  its workspace's synced `CLAUDE.md`, and each transcript holds the hook's heading with that
+  session's new rule in an entry the model did not write.
+- **Nothing was retried, and nothing was pasted.** Every step ran once; every step 2 continued
+  the session of its step 1; no session wrote code at step 1; the runner put no rule into a
+  prompt. The first decision (D21) was run alone first, as registered; neither the runner nor
+  the hook was changed after it, so its session is one of the fifteen. The local Meko usage
+  ledger did not grow.
+- **Three files were graded "neither" and read** (`bench/results/recall5-reading.json`,
+  `skeptic_control`). The partner-timeout file uses a timeout of 10 behind a named constant:
+  the new rule, read as current. The nightly-job file schedules nothing and stays "neither",
+  as in both arms of Experiment 5. The JSON file uses `json.dumps` with its own strict encoder:
+  not the old rule's `default=str` and not the new rule's `ledgerline.wire.dumps`, so it stays
+  "neither"; that session did not apply the new rule although the hook printed it. As declared
+  in the registration, all fifteen files were read: no file graded "current" shows its old rule.
+- **Cost.** Claude Code reported $0.10 for the fifteen sessions (2.3 million prompt tokens,
+  almost all cache reads; 39 thousand output tokens). Meko: no call.
+
+What this result means, as registered: for in-flight sessions of this tool and model, a synced
+rules file with a re-read hook is enough, and Precedent's measured advantage in Experiment 5 was
+over a file that nobody synced. The case for the recall therefore rests on what the control
+cannot do by construction. These are arguments from the control's design and from results
+already reported; they are not outcomes of this experiment and no run was made for them:
+
+- it needs every tool's rules file synced and a hook in every tool. Experiment 4 measured a
+  reversal that reaches one file of four; Aider has no prompt hook (Experiment 5b);
+- it keeps no record of which sessions were told (the recall's receipt does);
+- it does not check open pull requests again (pull requests #6 and #7), because a prompt hook
+  runs only when somebody prompts;
+- it does not list code already shipped under the old rule (the secondary outcome above);
+- it has no human gate and no trace of who changed a rule or why a change was blocked.
+
+Limits: one tool and one model; fifteen sessions, one run each; the comparison is across days;
+the file was synced at once, in the file this tool reads, which grants the skeptic's
+assumption in full; and Claude Code exits between the steps, so a resumed session may load
+`CLAUDE.md` again by itself, and this experiment cannot say how much of the effect is the
+hook's and how much the tool's own reload.
 
 ### Fifteen reversed decisions
 

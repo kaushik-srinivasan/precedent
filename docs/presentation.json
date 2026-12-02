@@ -3,41 +3,127 @@
  "what": "One page per scene of the demo video (a frame of that scene). `caption` is the scene's narration as captioned; `on_screen` is the text drawn on the scene when the video was encoded (screen captures and the live clip carry more text than is listed: see `description`); `numbers` lists every number-bearing phrase in those texts with the result file it is read from.",
  "checked_by": "tests/test_numbers_match.py",
  "numbers_from": "bench/claims.py",
- "video_seconds": 177.27,
- "pages": 12,
+ "video_seconds": 157.73,
+ "pages": 9,
  "slides": [
   {
    "slide": 1,
-   "scene": "z0",
-   "kind": "zoom",
+   "scene": "n1",
+   "kind": "number",
    "video_seconds": [
     0.0,
-    3.73
+    12.73
    ],
-   "frame_at_seconds": 1.87,
-   "caption": "Blocked. Nobody edited this file.",
-   "description": "A crop of one frame of the live recording that follows (the frame 27.6 s into the clip, just after the review turned red), enlarged, with a label saying so: Tool A's window from the verdict down. An outline marks the three lines that name the decision (S02 Temporary files come from tempfile), the file and line (ledgerline/statements.py:4) and the code. No new recording. The label also names the pull request to open on GitHub to see a blocked change with red checks: pull request #7 ( https://github.com/kaushik-srinivasan/precedent/pull/7/checks ).",
+   "frame_at_seconds": 6.37,
+   "caption": "When a team reverses a rule, the rules files of its coding tools fall out of sync. Agents followed a reversed rule in 37 of 60 tickets; with a Precedent brief, 1 of 15.",
+   "description": "Card drawn at encode time, on screen from the first frame: one claim and one number. Four coding tools, four rules files, each reversal written into one of them: agents followed a reversed rule in 37 of 60 tickets; with a Precedent brief, 1 of 15. (Experiment 4, pre-registered, second pass of 75 independent runs; first pass, one session per arm: 45 of 60 against 0 of 15.) Nothing else is on the card except where the rest is: docs/DETAILS.md.",
    "on_screen": [
-    "FROM THE LIVE RECORDING THAT FOLLOWS  ·  on GitHub: pull request #7, blocked, red checks",
+    "WHEN A TEAM REVERSES A RULE",
+    "Rules files fall out of sync. Agents follow the old rule.",
+    "37 of 60",
+    "followed a reversed rule",
+    "from their own tool's rules file",
+    "1 of 15",
+    "with a Precedent brief",
+    "Four coding tools, four rules files, each reversal written into one",
+    "Experiment 4, pre-registered, second pass of 75 independent runs",
+    "Every other number and every caveat: docs/DETAILS.md",
     "Narration: synthetic voice"
    ],
-   "numbers": []
+   "numbers": [
+    {
+     "claim": "drift lead",
+     "text": "followed a reversed rule in 37 of 60 tickets; with a Precedent brief, 1 of 15",
+     "values": [
+      "37",
+      "60",
+      "1",
+      "15"
+     ],
+     "source": "bench/results/drift-reading.json"
+    },
+    {
+     "claim": "drift lead",
+     "text": "followed a reversed rule in 37 of 60 tickets; with a Precedent brief, 1 of 15",
+     "values": [
+      "37",
+      "60",
+      "1",
+      "15"
+     ],
+     "source": "bench/results/drift-reading.json"
+    },
+    {
+     "claim": "drift lead, runs (short)",
+     "text": "pre-registered, second pass of 75 independent runs",
+     "values": [
+      "75"
+     ],
+     "source": "bench/results/drift-reading.json"
+    },
+    {
+     "claim": "drift lead, runs (short)",
+     "text": "pre-registered, second pass of 75 independent runs",
+     "values": [
+      "75"
+     ],
+     "source": "bench/results/drift-reading.json"
+    },
+    {
+     "claim": "drift lead, runs",
+     "text": "second pass of 75 independent runs; first pass",
+     "values": [
+      "75"
+     ],
+     "source": "bench/results/drift-reading.json"
+    },
+    {
+     "claim": "drift lead, first pass",
+     "text": "first pass, one session per arm: 45 of 60 against 0 of 15",
+     "values": [
+      "45",
+      "60",
+      "0",
+      "15"
+     ],
+     "source": "bench/results/drift-reading.json"
+    },
+    {
+     "claim": "drift lead (card, files)",
+     "text": "37 of 60 followed a reversed rule",
+     "values": [
+      "37",
+      "60"
+     ],
+     "source": "bench/results/drift-reading.json"
+    },
+    {
+     "claim": "drift lead (card)",
+     "text": "1 of 15 with a Precedent brief",
+     "values": [
+      "1",
+      "15"
+     ],
+     "source": "bench/results/drift-reading.json"
+    }
+   ]
   },
   {
    "slide": 2,
    "scene": "s0",
    "kind": "live",
    "video_seconds": [
-    3.73,
-    38.96
+    12.73,
+    47.96
    ],
-   "frame_at_seconds": 34.33,
+   "frame_at_seconds": 40.33,
    "caption": "This is a live recording. Two A I coding tools, from two different companies, share one team memory in Meko. Left: Aider, on a Google Gemini model, writes a file the way the team's rule says. The check passes. Right: Claude Code records the security lead's decision: that rule is replaced. Left again: the same check on the same, untouched file. Blocked. It names the new rule, the line, and the reason. Then it names the session that was given the old rule.",
-   "description": "Real screen recording of two console windows on one machine (35 s; it starts 16.9 s into the take, and one 20.2 s wait is cut and marked on screen). Left, Tool A: Aider (gemini-3.1-flash-lite, Google's free tier) is given the Precedent brief and writes `ledgerline/statements.py` under rule S01; `precedent review` passes. Right, Tool B: Claude Code (claude-haiku-5-5) runs `precedent supersede S01`; a read-only query shows the ledger in Meko's Postgres. Left again: the same review of the same file (same sha256) turns red, BLOCK on S02 at line 4, then `precedent recall S01` names Tool A's session. From 26.7 s to 29.6 s of the clip, while nothing moves, the picture is the same enlarged crop of Tool A's window as in row 1 (the running clip, cropped), labelled as a zoom.",
+   "description": "Real screen recording of two console windows on one machine (35 s; it starts 16.9 s into the take, and one 20.2 s wait is cut; nothing is sped up). After the first 1.5 s the picture shows ONE window at a time, cropped from the recording and enlarged 1.8 times so the text can be read, with a label naming the window; the label on Tool B's window marks the cut. Left, Tool A: Aider (gemini-3.1-flash-lite, Google's free tier) is given the Precedent brief and writes `ledgerline/statements.py` under rule S01; `precedent review` passes. Right, Tool B: Claude Code (claude-haiku-5-5) runs `precedent supersede S01`; a read-only query shows the ledger rows in Meko's Postgres. Left again: the same review of the same file returns BLOCK on S02 at line 4, and `precedent recall S01` prints the receipt naming the session that was given the old rule. An outline marks the three lines that name the decision, the file and line, and the code.",
    "on_screen": [
     "LIVE  ·  starts 16.9 s into the take  ·  one 20.2 s wait cut",
     "Aider (Google Gemini)  ·  Claude Code  ·  ledger: Meko's Postgres",
-    "LIVE  ·  zoomed on Tool A's window",
+    "LIVE  ·  Tool A: Aider (Google Gemini)  ·  this window enlarged  ·  the clip starts 16.9 s into the take",
+    "LIVE  ·  Tool B: Claude Code  ·  enlarged  ·  CUT just before this: 20.2 s of waiting removed, nothing sped up",
     "Narration: synthetic voice"
    ],
    "numbers": [
@@ -53,133 +139,52 @@
   },
   {
    "slide": 3,
-   "scene": "b1",
-   "kind": "catch",
-   "video_seconds": [
-    38.97,
-    55.1
-   ],
-   "frame_at_seconds": 47.04,
-   "caption": "It happens in real projects. In Backstage, a change merged 627 full days after a rule was replaced still followed the old one. Precedent blocks that line. An old rules file flags nothing.",
-   "description": "Card drawn at encode time: backstage/backstage pull request #34294, the added line `import fetch from 'node-fetch';` (KubernetesWatcher.ts, line 27), the two merge times in UTC (29 November 2024, 21:09 UTC and 19 August 2026, 18:37 UTC: 627 full days elapsed), review BLOCK, and 0 lines flagged by a rules file frozen at the old rule.",
-   "on_screen": [
-    "ONE REAL OPEN-SOURCE CATCH",
-    "A merged change broke a reversed rule",
-    "import fetch from 'node-fetch';",
-    "backstage/backstage#34294  ·  KubernetesWatcher.ts:27",
-    "ADR014 replaced ADR013: merged 29 November 2024, 21:09 UTC",
-    "The pull request: merged 19 August 2026, 18:37 UTC",
-    "627 full days elapsed",
-    "precedent review",
-    "BLOCK on ADR014",
-    "Frozen rules file: 0 lines flagged",
-    "bench/results/oss-catch.json",
-    "Narration: synthetic voice"
-   ],
-   "numbers": [
-    {
-     "claim": "backstage days",
-     "text": "627 full days",
-     "values": [
-      "627"
-     ],
-     "source": "bench/results/oss-catch.json"
-    },
-    {
-     "claim": "backstage days",
-     "text": "627 full days",
-     "values": [
-      "627"
-     ],
-     "source": "bench/results/oss-catch.json"
-    },
-    {
-     "claim": "backstage days",
-     "text": "627 full days",
-     "values": [
-      "627"
-     ],
-     "source": "bench/results/oss-catch.json"
-    },
-    {
-     "claim": "backstage pull request",
-     "text": "pull request #34294",
-     "values": [
-      "34294"
-     ],
-     "source": "bench/results/oss-catch.json"
-    },
-    {
-     "claim": "backstage line",
-     "text": "KubernetesWatcher.ts, line 27",
-     "values": [
-      "27"
-     ],
-     "source": "bench/results/oss-catch.json"
-    },
-    {
-     "claim": "backstage frozen rules file",
-     "text": "0 lines flagged",
-     "values": [
-      "0"
-     ],
-     "source": "bench/results/oss-catch.json"
-    },
-    {
-     "claim": "backstage frozen rules file",
-     "text": "0 lines flagged",
-     "values": [
-      "0"
-     ],
-     "source": "bench/results/oss-catch.json"
-    },
-    {
-     "claim": "backstage pull request",
-     "text": "backstage/backstage#34294",
-     "values": [
-      "34294"
-     ],
-     "source": "bench/results/oss-catch.json"
-    },
-    {
-     "claim": "backstage line",
-     "text": "KubernetesWatcher.ts:27",
-     "values": [
-      "27"
-     ],
-     "source": "bench/results/oss-catch.json"
-    }
-   ]
-  },
-  {
-   "slide": 4,
    "scene": "m1",
    "kind": "live2",
    "video_seconds": [
-    55.1,
-    72.87
+    47.97,
+    65.74
    ],
-   "frame_at_seconds": 71.57,
+   "frame_at_seconds": 64.44,
    "caption": "Shared memory, live. Left: Claude Code writes down a new rule: sign every webhook. Right: Aider, on Gemini, asks what applies to a new ticket. The rule is already there. Its code signs the webhook, and the check passes.",
-   "description": "LIVE: a real screen recording of two console windows on one machine, made on 2 December 2026 (17.7 s; it starts about 15 s into the take, and one 46.7 s wait for Agent A's model is cut and marked on screen; nothing is sped up). Left, Agent B: Claude Code CLI, headless (claude -p) (claude-haiku-5-5) is given a payments-review note and runs `precedent learn`, which records decision W01, \"Webhooks are HMAC-signed\" (status proposed). Right, Agent A: Aider 0.86.2 (aider.chat), run once with --message-file with Google's `gemini-3.1-flash-lite` (free tier), which was not given the note, runs `precedent brief` for a new ticket (6.0 s) and the brief lists W01; after the cut, the file it wrote is on screen (`sig = hmac.new(secret, body, hashlib.sha256).hexdigest()`) and `precedent review` passes. Both used the Meko datapack `precedent-live-demo` and the ledger in Meko's Postgres (schema `shared_memory2`). Commands, timings, the cut and what is not shown: demo/transcripts/shared_memory_live.json.",
+   "description": "LIVE: a second real screen recording of two console windows, made on 2 December 2026 (17.7 s; it starts about 15 s into the take, and one 46.7 s wait for Agent A's model is cut; nothing is sped up). One window is shown at a time, cropped and enlarged 1.8 times, with a label naming it; the last label marks the cut. Agent B, Claude Code CLI, headless (claude -p) (claude-haiku-5-5), runs `precedent learn`, which records decision W01, \"Webhooks are HMAC-signed\". Agent A, Aider 0.86.2 (aider.chat), run once with --message-file with Google's gemini-3.1-flash-lite, was not given that note; its `precedent brief` for a new ticket lists W01, the file it wrote signs the webhook with `hmac.new(`, and `precedent review` returns PASS.",
    "on_screen": [
     "LIVE RECORDING  ·  starts about 15 s into the take  ·  one 46.7 s wait cut",
     "Claude Code  ·  Aider (Google Gemini)  ·  one Meko memory  ·  ledger: Meko's Postgres",
+    "LIVE  ·  Agent B: Claude Code  ·  this window enlarged  ·  the clip starts about 15 s into the take",
+    "LIVE  ·  Agent A: Aider (Google Gemini)  ·  this window enlarged  ·  it was not given Agent B's note",
+    "LIVE  ·  Agent A: Aider  ·  enlarged  ·  CUT just before this: 46.7 s of waiting for its model removed",
+    "Narration: synthetic voice"
+   ],
+   "numbers": []
+  },
+  {
+   "slide": 4,
+   "scene": "p1",
+   "kind": "portal",
+   "video_seconds": [
+    65.73,
+    80.96
+   ],
+   "frame_at_seconds": 73.35,
+   "caption": "This is Meko's portal, on the live demo's own datapack. Here is the rule Claude Code wrote down in that recording, stored as a memory, with the agent's name and the time. Both tools share this one datapack.",
+   "description": "A capture of the Meko portal taken on 2 December 2026 from the live clips' own datapack, `precedent-live-demo`, with the account details masked before the capture and the portal's sidebar (which lists other datapacks) cropped away; shown with a slow zoom. Memory Summary: the first memory is \"Decision W01 (proposed): Webhooks are HMAC-signed\", agent `claude_code:payments`, written at 14:03 UTC on 2 December 2026 (the take of the clip before it); under it, memories Meko kept of Aider's ticket and of the review.",
+   "on_screen": [
     "Narration: synthetic voice"
    ],
    "numbers": []
   },
   {
    "slide": 5,
-   "scene": "p3",
+   "scene": "p2",
    "kind": "portal",
    "video_seconds": [
-    72.87,
-    82.94
+    80.97,
+    95.97
    ],
-   "frame_at_seconds": 77.9,
-   "caption": "One agent learned it; the next agent already knew it. In Meko, a person approves what agents learn before it becomes a team rule.",
-   "description": "Meko portal, datapack `precedent-ledgerline` (an earlier, recorded run of the same beat (demo/transcripts/story.json)), Learnings Summary: memories written by agents (`claude_code:ledgerline`, `opencode:deepseek-v4.1-flash-free`) while they worked on the webhook ticket, each with a Promote to Knowledge button for a person.",
+   "frame_at_seconds": 88.47,
+   "caption": "Meko keeps the check as well. This is the review of Aider's change from the same recording, stored as a conversation. Its decision trace is open: the memories it gathered, the plan, and the answer, step by step.",
+   "description": "A capture of the Meko portal taken on 2 December 2026 from the live clips' own datapack, `precedent-live-demo`, with the account details masked before the capture and the portal's sidebar (which lists other datapacks) cropped away; shown with a slow zoom. Conversations: the stored conversation \"review: PR-9\" by `aider:tool-a`, started at 14:04 UTC on 2 December 2026, with Meko's decision trace open (preprocess: memories and chunks gathered; plan; execute) and the start of the stored report \"Precedent review: PR-9\".",
    "on_screen": [
     "Narration: synthetic voice"
    ],
@@ -187,15 +192,15 @@
   },
   {
    "slide": 6,
-   "scene": "p2",
+   "scene": "p3",
    "kind": "portal",
    "video_seconds": [
-    82.93,
-    89.26
+    95.97,
+    109.14
    ],
-   "frame_at_seconds": 86.1,
-   "caption": "The same rule later blocked another change. Meko keeps each check with its trace.",
-   "description": "Meko portal, datapack `precedent-ledgerline`, Conversations: the stored review of a later change (PR-2, by `opencode:ledgerline`), verdict BLOCK on D12 Webhooks are HMAC-signed, with Meko's decision trace open above it (preprocess: memories and chunks gathered; plan; execute).",
+   "frame_at_seconds": 102.55,
+   "caption": "And a reversal is a record too. In Meko's collective memory, this entry says which rule replaced which, why, and who reversed it. More memories wait here for a person to review.",
+   "description": "A capture of the Meko portal taken on 2 December 2026 from the live clips' own datapack, `precedent-live-demo`, with the account details masked before the capture and the portal's sidebar (which lists other datapacks) cropped away; shown with a slow zoom. Collective Memory Summary: a shared knowledge entry, \"Supersession record: P01 -> P51\" (retry counts: the old rule, the new rule, the reason, reversed by `security-lead` on 1 December 2026), written by `precedent supersede` in an earlier live run on this datapack; and the portal's count of further memories awaiting a person's review.",
    "on_screen": [
     "Narration: synthetic voice"
    ],
@@ -203,154 +208,32 @@
   },
   {
    "slide": 7,
-   "scene": "k1",
-   "kind": "portal",
+   "scene": "c1",
+   "kind": "control",
    "video_seconds": [
-    89.27,
-    109.37
+    109.13,
+    125.73
    ],
-   "frame_at_seconds": 105.35,
-   "caption": "One decision, as Meko stored it. K02: store API keys with scrypt. A maintainer recorded it after a security review, replacing K01. An agent on an old rules file used the old method, and the check blocked line 10 of keys.py.",
-   "description": "Meko portal, Conversations, datapack `precedent-story`: the stored review `keys-rules-file` with its decision trace bar (steps, memories, chunks), shown with a slow zoom onto the review. On the page: author agent claude_code:rules-file, verdict BLOCK, decision K02 API keys are stored with scrypt, ledgerline/keys.py:10, the blocked line of code, the rule, and why it exists (security review after the partner penetration test; reverses K01). Who recorded K02 (maintainer) is from `precedent explain K02`, in demo/transcripts/freshness.json. The same decision is the one pull request #7 breaks.",
+   "frame_at_seconds": 117.43,
+   "caption": "The honest control. We tested the simple alternative ourselves. For a session already mid-task, a hook that re-reads a synced rules file does this too: 0 of 15 sessions shipped the old rule, the same as Precedent's recall.",
+   "description": "Card drawn at encode time: the skeptic's control, run by us and registered before it ran (Experiment 6). A hook that re-reads a synced rules file does this too: 0 of 15 sessions shipped the old rule. Beside it, Precedent's recall from Experiment 5, second run, notice delivered by Claude Code's own prompt hook. The two were run a day apart, with one tool and one model; the comparison with a rules file nobody synced is in docs/DETAILS.md.",
    "on_screen": [
-    "Narration: synthetic voice"
-   ],
-   "numbers": [
-    {
-     "claim": "story line",
-     "text": "line 10 of keys.py",
-     "values": [
-      "10"
-     ],
-     "source": "demo/transcripts/freshness.json"
-    }
-   ]
-  },
-  {
-   "slide": 8,
-   "scene": "p6",
-   "kind": "portal",
-   "video_seconds": [
-    109.37,
-    120.17
-   ],
-   "frame_at_seconds": 114.77,
-   "caption": "Meko grades its own searches. One search scored 0.21. With the rule written down, Meko's replay gave 0.83.",
-   "description": "Meko portal, datapack `precedent-ledgerline`, Self-learning, Improve: the same search (\"Send a webhook to the merchant when an invoice is paid\") replayed by Meko, 0.21 to 0.83.",
-   "on_screen": [
-    "Narration: synthetic voice"
-   ],
-   "numbers": [
-    {
-     "claim": "self-learning low",
-     "text": "scored 0.21",
-     "values": [
-      "0.21"
-     ],
-     "source": "docs/MEKO_USAGE.md"
-    },
-    {
-     "claim": "self-learning high",
-     "text": "replay gave 0.83",
-     "values": [
-      "0.83"
-     ],
-     "source": "docs/MEKO_USAGE.md"
-    },
-    {
-     "claim": "self-learning replay",
-     "text": "0.21 to 0.83",
-     "values": [
-      "0.21",
-      "0.83"
-     ],
-     "source": "docs/MEKO_USAGE.md"
-    }
-   ]
-  },
-  {
-   "slide": 9,
-   "scene": "w1",
-   "kind": "why",
-   "video_seconds": [
-    120.17,
-    138.3
-   ],
-   "frame_at_seconds": 129.24,
-   "caption": "Why not just sync the rules file? It reaches the next session, not one already running. Meko adds one memory across vendors, traces, and a person's approval. Its Postgres holds the decisions and their checks: the block is read from there.",
-   "description": "Card drawn at encode time, \"Why not just sync the rules file? And what Meko does here\", three blocks, each a heading with small lines under it: (1) A synced rules file cannot reach work already under way. It reaches the next session: not the session already running, not the pull request already open. Experiment 5; pull requests #6 and #7. (2) Meko's memory: one memory across vendors, a trace, a human gate. One memory that tools from different vendors read and write. Run here: Claude Code, Aider, OpenCode. (Codex and Cursor: setup files only, not run.)  A trace is stored for every brief and every review. Collective memory is the human gate: a person approves what every agent gets. (3) Meko's Postgres: the enforcement ledger the block reads from. The decision ledger lives in the datapack's own Postgres (SQLite where a machine is off its allow-list, as in CI). A review's block is decided by checks stored there. Recalls, findings, appeals, the audit trail: rows there. Which rule replaced which: read from Meko's memory and knowledge first; the ledger is the fallback. Where each is in the code and the documents: the first, Experiment 5 and pull requests #6 and #7; the second, docs/MEKO_USAGE.md (agent connections, decision traces, collective memory; `integrations/` holds setup files for Codex and Cursor, which were not run); the third, precedent/ledger.py (the tables, in Postgres or SQLite), `review` in precedent/core.py (it runs the check of every decision in the ledger), and `_resolve_hit` there (the supersession record in Meko first, the ledger's column as the fallback). The same three statements are in docs/MEKO_USAGE.md.",
-   "on_screen": [
-    "WHY NOT",
-    "Why not just sync the rules file? And what Meko does here",
-    "A synced rules file cannot reach work already under way.",
-    "It reaches the next session: not the session already running, not the pull request already open.",
-    "Experiment 5; pull requests #6 and #7.",
-    "Meko's memory: one memory across vendors, a trace, a human gate.",
-    "One memory that tools from different vendors read and write. Run here: Claude Code, Aider, OpenCode.",
-    "(Codex and Cursor: setup files only, not run.)  A trace is stored for every brief and every review.",
-    "Collective memory is the human gate: a person approves what every agent gets.",
-    "Meko's Postgres: the enforcement ledger the block reads from.",
-    "The decision ledger lives in the datapack's own Postgres (SQLite where a machine is off its allow-list, as in CI).",
-    "A review's block is decided by checks stored there. Recalls, findings, appeals, the audit trail: rows there.",
-    "Which rule replaced which: read from Meko's memory and knowledge first; the ledger is the fallback.",
-    "Narration: synthetic voice"
-   ],
-   "numbers": []
-  },
-  {
-   "slide": 10,
-   "scene": "n1",
-   "kind": "number",
-   "video_seconds": [
-    138.3,
-    153.47
-   ],
-   "frame_at_seconds": 145.88,
-   "caption": "One number. 15 agent sessions wrote a plan, then the team reversed the rule. With only a rules file, 14 of 15 shipped the old rule. With Precedent's recall notice, 0 of 15.",
-   "description": "Card drawn at encode time: one hook and one number. The hook: a reversed rule reaches work already under way. The number is from Experiment 5, pre-registered, second run, notice delivered by Claude Code's own prompt hook. With rules files, agents already mid-task shipped the old rule in 14 of 15 sessions; with Precedent's recall, 0 of 15. Nothing else is on the card except where the rest is: the last card of the video and docs/DETAILS.md.",
-   "on_screen": [
-    "THE CLAIM",
-    "A reversed rule reaches work already under way",
-    "14 of 15",
-    "shipped the old rule",
-    "with rules files",
+    "OUR OWN CONTROL, REGISTERED BEFORE IT RAN",
+    "A simpler tool also stops a session mid-task",
+    "0 of 15",
+    "with a hook over a synced rules file",
+    "no Precedent, no Meko",
     "0 of 15",
     "with Precedent's recall notice",
-    "Agent sessions already mid-task when the team reversed the rule",
-    "Experiment 5, pre-registered  ·  second run, notice delivered by Claude Code's own prompt hook",
-    "Every other number and every caveat: the last card, and docs/DETAILS.md",
+    "Sessions already mid-task that shipped the old rule",
+    "Experiment 6, the control  ·  Experiment 5, second run, notice delivered by Claude Code's own prompt hook",
+    "Run a day apart, one tool and one model  ·  docs/DETAILS.md",
     "Narration: synthetic voice"
    ],
    "numbers": [
     {
-     "claim": "e5 sessions",
-     "text": "15 agent sessions wrote a plan",
-     "values": [
-      "15"
-     ],
-     "source": "bench/results/recall5-reading.json"
-    },
-    {
-     "claim": "e5 rules file, after reading",
-     "text": "14 of 15 shipped the old rule",
-     "values": [
-      "14",
-      "15"
-     ],
-     "source": "bench/results/recall5-reading.json"
-    },
-    {
-     "claim": "e5 rules file, after reading",
-     "text": "14 of 15 shipped the old rule",
-     "values": [
-      "14",
-      "15"
-     ],
-     "source": "bench/results/recall5-reading.json"
-    },
-    {
-     "claim": "e5 recall",
-     "text": "recall notice, 0 of 15",
+     "claim": "e6 control",
+     "text": "synced rules file does this too: 0 of 15 sessions shipped the old rule",
      "values": [
       "0",
       "15"
@@ -358,17 +241,17 @@
      "source": "bench/results/recall5-reading.json"
     },
     {
-     "claim": "e5 plain, rules files",
-     "text": "shipped the old rule in 14 of 15 sessions",
+     "claim": "e6 control",
+     "text": "synced rules file does this too: 0 of 15 sessions shipped the old rule",
      "values": [
-      "14",
+      "0",
       "15"
      ],
      "source": "bench/results/recall5-reading.json"
     },
     {
-     "claim": "e5 plain, recall",
-     "text": "with Precedent's recall, 0 of 15",
+     "claim": "e6 control (card)",
+     "text": "0 of 15 with a hook over a synced rules file",
      "values": [
       "0",
       "15"
@@ -387,162 +270,55 @@
    ]
   },
   {
-   "slide": 11,
-   "scene": "s6",
-   "kind": "try",
+   "slide": 8,
+   "scene": "w1",
+   "kind": "adds",
    "video_seconds": [
-    153.47,
-    159.9
+    125.73,
+    142.93
    ],
-   "frame_at_seconds": 156.69,
-   "caption": "Try it. Replay a recorded check with no key, or connect your own agent.",
-   "description": "Terminal-style card drawn at encode time, three steps; its heading names the challenge theme, \"Coding agents and ADLC\". 1: `precedent replay --case backstage` (no key, no network). 2: `pip install -e .` and the offline demo (`precedent --offline seed demo/standards`). 3: connect an agent to Meko with Meko's own command `meko agent connect claude` (quoted from Meko's documentation at docs.mekodata.ai/reference/meko/: it adds the local Meko to that agent, and takes claude, codex, kiro, opencode or cursor; the Meko Cloud installer is `npx @yugabytedb/meko-mcp@latest --client claude-code`), add Precedent's MCP server to the same agent (the `precedent` entry with the command `precedent-mcp`, as in integrations/claude-code/mcp.json), and run `python -m demo.live`. The card says that `meko agent connect` is quoted from Meko's documentation and was not run for this video. Then the pages and the repository.",
+   "frame_at_seconds": 134.33,
+   "caption": "So what does Precedent on Meko add? It works when rules files are out of sync. One notice reaches every vendor's tool, with no hook to write for each. It records who was told. And open pull requests are checked again.",
+   "description": "Card drawn at encode time, \"What Precedent on Meko adds\", four short lines: It works when rules files are out of sync; One notice across vendors, no hook per tool; A record of who was told, and a trace; Open pull requests are checked again. A line under them says that only the first is measured against rules files (Experiment 4) and that the others are shown, not measured against the control; the evidence for each is in docs/DETAILS.md.",
    "on_screen": [
-    "TRY IT  ·  three steps  ·  ContextCon theme: Coding agents and ADLC",
-    "1   Replay a recorded review: no key, no network",
-    "PS> precedent replay --case backstage",
-    "2   Install it, then the one-minute offline demo",
-    "PS> pip install -e .",
-    "PS> precedent --offline seed demo/standards",
-    "3   Connect your agent to Meko, add Precedent's MCP server, run it live",
-    "$ meko agent connect claude",
-    "     Meko's own command, quoted from Meko's docs: adds the local Meko to that agent (or codex, kiro, opencode, cursor)",
-    "     Meko Cloud:  npx @yugabytedb/meko-mcp@latest --client claude-code",
-    "\"precedent\": { \"command\": \"precedent-mcp\" }",
-    "     in that agent's MCP config, as in integrations/claude-code/mcp.json",
-    "PS> python -m demo.live",
-    "kaushik-srinivasan.github.io/precedent/   ·   github.com/kaushik-srinivasan/precedent",
-    "Apache-2.0  ·  offline test suite  ·  meko agent connect: quoted from Meko's docs, not run for this video",
+    "WHAT PRECEDENT ON MEKO ADDS",
+    "Beyond a synced rules file",
+    "1",
+    "It works when rules files are out of sync",
+    "2",
+    "One notice across vendors, no hook per tool",
+    "3",
+    "A record of who was told, and a trace",
+    "4",
+    "Open pull requests are checked again",
+    "Only the first is measured against rules files. The others are shown, not measured against the control.",
+    "Evidence for each: docs/DETAILS.md",
     "Narration: synthetic voice"
    ],
    "numbers": []
   },
   {
-   "slide": 12,
+   "slide": 9,
    "scene": "e1",
-   "kind": "caveats",
+   "kind": "cta",
    "video_seconds": [
-    159.9,
-    177.27
+    142.93,
+    157.73
    ],
-   "frame_at_seconds": 168.58,
-   "caption": "The other numbers are on this card. Two agent families; the Aider run is exploratory, its notice a file, not a hook. Both clips start mid-run, with one cut each. Backstage is a replay. This voice is synthetic.",
-   "description": "The last card, drawn at encode time: the numbers that are not on the claim card, then the caveats. Numbers: Experiment 5, second run, notice delivered by Claude Code's own prompt hook: 11 of 15 by pattern alone, and the hook fired in 15 of 15 sessions; the second agent family: exploratory replication with Aider on a Gemini model, 8 sessions per arm: the old rule shipped in 7 of 8 with a rules file, 0 of 8 with the recall notice (Experiment 5b; counts only, no test, not pooled); the baseline with no reversal, against a complete, up-to-date rules file: 0 of 145 in both arms (a tie); pull request 6 (same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main; the run that posted the red status: https://github.com/kaushik-srinivasan/precedent/actions/runs/46522493028 ; the pull request's checks tab, where its own check runs are green: https://github.com/kaushik-srinivasan/precedent/pull/6/checks ); pull request #7, open, blocked with red checks, never merged ( https://github.com/kaushik-srinivasan/precedent/pull/7/checks ). Caveats: the two agent families (in Experiment 5b the notice came through a file the tool loads, not a hook); what is live, what is recorded and what is replay; the portal captures; the synthetic voice. Footer: the theme (Coding agents and ADLC) and where every caveat is kept (docs/DETAILS.md, Honest limits).",
+   "frame_at_seconds": 150.33,
+   "caption": "Try it. Replay a real check in your browser: no key, nothing to install. Or install it on your own repository. Both links are on screen. The caveats are in the details file.",
+   "description": "The closing card, drawn at encode time: a call to action. The replay page's address (kaushik-srinivasan.github.io/precedent/replay.html; no key, nothing to install), one line to install it on your own repository (`pip install -e .`, then `precedent --offline bootstrap . --apply`), and the repository's address (github.com/kaushik-srinivasan/precedent). The heading names the challenge theme, \"Coding agents and ADLC\". One end line names the caveats and points to docs/DETAILS.md.",
    "on_screen": [
-    "The other numbers, and the caveats",
-    "The other numbers",
-    "Experiment 5, second run, notice delivered by Claude Code's own prompt hook:",
-    "11 of 15 by pattern alone  ·  the hook fired in 15 of 15 sessions  ·  Claude Code, 15 per arm",
-    "Exploratory replication with Aider on a Gemini model, 8 sessions per arm: the old rule shipped in 7 of 8 with a rules file, 0 of 8 with the recall notice",
-    "Against a complete, up-to-date rules file: 0 of 145 in both arms (a tie)",
-    "Pull request 6: same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main",
-    "Pull request #7: open, blocked with red checks, never merged",
-    "Caveats",
-    "Two agent families. In the exploratory Aider run the notice came through a file Aider loads, not a hook.",
-    "Opening clip and shared-memory clip: live, each starts mid-run, one cut each.",
-    "Backstage: an offline replay.  Meko portal captures: taken earlier, account name replaced.",
-    "Voice: synthetic.",
-    "ContextCon theme: Coding agents and ADLC  ·  Every caveat: docs/DETAILS.md, Honest limits",
+    "TRY IT  ·  ContextCon theme: Coding agents and ADLC",
+    "Replay a real check: no key, nothing to install",
+    "kaushik-srinivasan.github.io/precedent/replay.html",
+    "Install it on your own repository",
+    "pip install -e .    then    precedent --offline bootstrap . --apply",
+    "github.com/kaushik-srinivasan/precedent",
+    "Caveats (synthetic voice; each clip starts mid-run with one cut; the control is one tool, one model): docs/DETAILS.md",
     "Narration: synthetic voice"
    ],
-   "numbers": [
-    {
-     "claim": "e5 by pattern",
-     "text": "11 of 15 by pattern alone",
-     "values": [
-      "11",
-      "15"
-     ],
-     "source": "bench/results/recall5.jsonl"
-    },
-    {
-     "claim": "e5 by pattern",
-     "text": "11 of 15 by pattern alone",
-     "values": [
-      "11",
-      "15"
-     ],
-     "source": "bench/results/recall5.jsonl"
-    },
-    {
-     "claim": "e5 hook fired",
-     "text": "hook fired in 15 of 15 sessions",
-     "values": [
-      "15",
-      "15"
-     ],
-     "source": "bench/results/recall5-reading.json"
-    },
-    {
-     "claim": "e5 hook fired",
-     "text": "hook fired in 15 of 15 sessions",
-     "values": [
-      "15",
-      "15"
-     ],
-     "source": "bench/results/recall5-reading.json"
-    },
-    {
-     "claim": "e5b replication",
-     "text": "exploratory replication with Aider on a Gemini model, 8 sessions per arm: the old rule shipped in 7 of 8 with a rules file, 0 of 8 with the recall notice",
-     "values": [
-      "8",
-      "7",
-      "8",
-      "0",
-      "8"
-     ],
-     "source": "bench/results/recall5-reading.json"
-    },
-    {
-     "claim": "up-to-date file baseline",
-     "text": "against a complete, up-to-date rules file: 0 of 145 in both arms (a tie)",
-     "values": [
-      "0",
-      "145"
-     ],
-     "source": "docs/metrics.json"
-    },
-    {
-     "claim": "pr6 green then red",
-     "text": "same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main",
-     "values": [
-      "21:57",
-      "22:00"
-     ],
-     "source": "bench/results/pr6-evidence.json"
-    },
-    {
-     "claim": "pr6 green then red",
-     "text": "same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main",
-     "values": [
-      "21:57",
-      "22:00"
-     ],
-     "source": "bench/results/pr6-evidence.json"
-    },
-    {
-     "claim": "e5b replication",
-     "text": "Exploratory replication with Aider on a Gemini model, 8 sessions per arm: the old rule shipped in 7 of 8 with a rules file, 0 of 8 with the recall notice",
-     "values": [
-      "8",
-      "7",
-      "8",
-      "0",
-      "8"
-     ],
-     "source": "bench/results/recall5-reading.json"
-    },
-    {
-     "claim": "up-to-date file baseline",
-     "text": "Against a complete, up-to-date rules file: 0 of 145 in both arms (a tie)",
-     "values": [
-      "0",
-      "145"
-     ],
-     "source": "docs/metrics.json"
-    }
-   ]
+   "numbers": []
   }
  ]
 }

@@ -74,7 +74,9 @@ def main() -> int:
     template = (ROOT / "bench" / "demo.template.html").read_text(encoding="utf-8")
     n = claims.N                      # the lead's numbers come from the result files, like every other page's
     for key, value in (("E5_FILE", n["rf"]), ("E5_REC", n["rc"]), ("E5_N", n["rn"]),
-                       ("RUN2", claims.RUN2), ("BASE_FILE", claims.baseline_file())):
+                       ("RUN2", claims.RUN2), ("BASE_FILE", claims.baseline_file()),
+                       ("PLAIN_RESULT", claims.plain_result()), ("PLAIN_SOURCE", claims.plain_source()),
+                       ("CONTROL", claims.control_sentence())):
         template = template.replace("{{" + key + "}}", str(value))
     assert "{{" not in template[:template.index("/*DATA*/null")], "an unfilled placeholder in the lead"
     (ROOT / "docs" / "index.html").write_text(

@@ -40,10 +40,16 @@ datapack: [DETAILS.md](DETAILS.md#meko-owns-the-supersession-record).
 
 ## Why not a synced rules file, and what Meko's Postgres does here
 
-Three plain statements, each true of this build and no wider (the video's "why not" card says the same):
+We ran that control (Experiment 6, pre-registered; [METRICS.md](METRICS.md)). For a session already
+mid-task, a hook that re-reads a synced rules file does this too: 0 of 15 sessions shipped the old rule.
+No Meko call was made in that arm. So the case for Meko here is not "a synced file cannot reach a
+running session": with a re-read hook, in Claude Code, it can. What follows is what this build uses
+Meko for beyond that, each true of this build and no wider:
 
-1. **What a synced rules file cannot do.** It reaches the next session. It does not reach a session that is
-   already running, or a pull request that is already open (Experiment 5; pull requests #6 and #7).
+1. **One memory when the rules files are not in sync.** A reversal recorded once reaches every tool's
+   brief, whichever file somebody forgot (Experiment 4; [DETAILS.md](DETAILS.md#what-the-data-shows-precedent-on-meko-adds)).
+   A synced file per tool needs every file synced and, for sessions in flight, a hook in every tool;
+   Aider has no prompt hook (Experiment 5b delivered the notice through a file the tool loads).
 2. **What Meko's memory gives.** One memory that tools from different vendors read and write (run for this
    project: Claude Code, Aider and OpenCode; Codex and Cursor have setup files only and were not run); a
    decision trace stored for every brief and every review; and collective memory as the human gate: a person
@@ -51,8 +57,13 @@ Three plain statements, each true of this build and no wider (the video's "why n
 3. **What Meko's Postgres does here.** It holds the enforcement ledger. The decision ledger lives in the Meko
    datapack's own Postgres (in SQLite where the machine is not on the datapack's allow-list, as in CI). A
    review's block is decided by the checks stored in that ledger; recalls, findings, appeals and the audit
-   trail are rows there. Which rule replaced which is read from the supersession record in Meko's memory and
-   knowledge base first, with the ledger's `superseded_by` column as the fallback.
+   trail are rows there, which is how the receipt can name the sessions that were told and how an open pull
+   request is checked again when a rule changes (pull requests #6 and #7). Which rule replaced which is read
+   from the supersession record in Meko's memory and knowledge base first, with the ledger's `superseded_by`
+   column as the fallback.
+
+Which parts of the repository call Meko and which do not (the replay does not):
+[DETAILS.md](DETAILS.md#what-calls-meko-and-what-does-not).
 
 Where each is in the code: `precedent/ledger.py` (the tables; `Ledger.from_env` picks Postgres or SQLite),
 `core.py: review` (it runs `checks.check_decision` for every decision in `ledger.decisions()`),

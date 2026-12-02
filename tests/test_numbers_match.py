@@ -41,9 +41,8 @@ def test_result_files_agree_with_each_other():
 
 def test_video_script_numbers():
     check(SCRIPT.read_text("utf-8"), claims.TRACKED_ALL,
-          ["e5 rules file, after reading", "e5 recall", "e5 by pattern", "e5 against", "backstage pull request",
-           "backstage days", "backstage frozen rules file", "up-to-date file baseline",
-           "backstage calendar days", "e5b replication", "pr6 green then red", "story line", "live clip line"])
+          ["drift lead", "drift lead, runs", "drift lead, first pass", "e6 control", "e6 control (card)", "e6 control, by pattern",
+           "e6 hook fired", "e5 recall (card)", "e5 second run (sentence)", "live clip line"])
 
 
 def test_deck_numbers():
@@ -54,24 +53,26 @@ def test_deck_numbers():
         found = check(text, claims.TRACKED_ALL, [])
         assert s["numbers"] == found, f"slide {s['slide']}: the listed numbers are not the ones in its text"
         seen |= {f["claim"] for f in found}
-    assert {"e5 rules file, after reading", "e5 recall (card)", "e5 by pattern", "e5 hook fired",
-            "backstage pull request", "backstage days", "up-to-date file baseline",
-            "pr6 green then red", "story line", "live clip line"} <= seen
+    assert {"drift lead", "drift lead (card)", "drift lead (card, files)", "drift lead, runs", "e6 control", "e6 control (card)",
+            "e5 recall (card)", "live clip line"} <= seen
     assert "tests" not in deck, "the deck carries no suite size: adding a test must not force a rebuild"
     assert len(deck["slides"]) == deck["pages"] and (ROOT / "docs" / "presentation.pdf").exists()
 
 
 def test_readme_numbers():
-    """The README's first screen carries ONE number (the Experiment 5 comparison, in plain words). Every other number
-    it used to carry is in docs/DETAILS.md, in the generated block "The other numbers", from the same source."""
+    """The README's first screen says the control first (Experiment 6) and carries ONE result (the Experiment 4
+    comparison, second pass, in plain words). Every other number is in docs/DETAILS.md, in the generated block
+    "The other numbers", from the same source."""
     readme = (ROOT / "README.md").read_text("utf-8")
-    check(readme, claims.TRACKED_DOCS, ["e5 plain, rules files", "e5 plain, recall"])
+    want = {"e6 control", "drift lead", "drift lead, runs (short)"}
+    check(readme, claims.TRACKED_DOCS, want)
     found, _ = claims.audit(readme, tests=claims.collected_tests(), tracked=claims.TRACKED_DOCS)
-    assert {f["claim"] for f in found} == {"e5 plain, rules files", "e5 plain, recall"}, sorted({f["claim"] for f in found})
+    assert {f["claim"] for f in found} == want, sorted({f["claim"] for f in found})
     details = (ROOT / "docs" / "DETAILS.md").read_text("utf-8")
     other = details[details.index("<!-- other:start -->"):details.index("<!-- other:end -->")]
     check(other, claims.TRACKED_DOCS,
-          ["e5b plain", "e5 second run (sentence)", "backstage pull request", "backstage days", "backstage frozen rules file",
+          ["drift lead", "drift lead, first pass", "e6 control", "e6 control, by pattern", "e6 hook fired", "shipped lines",
+           "e5b plain", "e5 second run (sentence)", "backstage pull request", "backstage days", "backstage frozen rules file",
            "backstage new lines", "up-to-date file baseline", "e5b replication", "pr6 green then red"])
 
 
@@ -79,8 +80,8 @@ def test_submission_sheet_numbers():
     if not SHEET.exists():
         pytest.skip("SUBMISSION.md is kept outside the repository")
     check(SHEET.read_text("utf-8"), claims.TRACKED_DOCS,
-          ["e5 rules file, after reading", "e5 recall", "e5 by pattern", "e5 second run (sentence)",
-           "e5 first run (sentence)", "drift, first pass", "drift, second pass (sheet)", "backstage pull request",
+          ["drift lead", "drift lead, first pass", "e6 control", "e5b replication", "pr6 green then red",
+           "e5 second run (sentence)", "e5 first run (sentence)", "drift, first pass", "drift, second pass (sheet)", "backstage pull request",
            "backstage days", "no-context baseline", "prompt cost", "up-to-date file baseline"])
 
 
@@ -99,8 +100,9 @@ def test_every_mention_of_the_suite_size_and_of_the_day_count():
                                        only=claims.COUNT_CLAIMS)
         assert not problems, path.name + ":\n" + "\n".join(problems)
         said[path.name] = {f["claim"] for f in found}
-    for name in ("DETAILS.md", "VIDEO_SCRIPT.md", "presentation.json"):
-        assert "backstage days" in said[name], (name, said[name])
+    assert "backstage days" in said["DETAILS.md"], said["DETAILS.md"]
+    for name in ("VIDEO_SCRIPT.md", "presentation.json"):      # the cc13 cut does not show the Backstage catch
+        assert not said[name], (name, said[name])
     for name in ("DETAILS.md", "ARCHITECTURE.md"):      # where bench.finalize writes the count
         assert "test count" in said[name], (name, said[name])
     assert not said["README.md"], "the README's first screen carries no suite size and no day count"
@@ -120,12 +122,9 @@ def test_backstage_days_are_computed_once_from_the_two_timestamps():
     assert N["days"] == claims.full_days(a, b) == N["days_in_file"], "full 24-hour days between the two merges"
     assert N["cal_days"] == claims.calendar_days(a, b) and 0 <= N["cal_days"] - N["days"] <= 1
     details = claims.plain((ROOT / "docs" / "DETAILS.md").read_text("utf-8"))
-    deck = json.loads(DECK.read_text("utf-8"))
-    card = " ".join(t for s in deck["slides"] for t in s["on_screen"])
     for stamp in (N["reversed_utc"], N["merged_utc"]):
         assert stamp in details, f"DETAILS.md does not show {stamp}"
-        assert stamp in card, f"no card of the video shows {stamp}"
-    assert f"{N['days']} full days" in details and f"{N['days']} full days" in card
+    assert f"{N['days']} full days" in details
 
 
 def test_demo_page_lead_numbers():
@@ -135,8 +134,10 @@ def test_demo_page_lead_numbers():
     lead = html[html.index('<p class="pitch">'):html.index("</p>", html.index('<p class="num">'))]
     assert "{{" not in lead
     text = re.sub(r"<[^>]+>", "", lead)
-    check(text, claims.TRACKED_ALL, ["e5 rules file, after reading", "e5 recall", "up-to-date file baseline"])
+    check(text, claims.TRACKED_ALL, ["drift lead", "drift lead, first pass", "e6 control", "e5 rules file, after reading",
+                                     "e5 recall", "up-to-date file baseline"])
     assert "already mid-task" in text and "pull requests already open" in text
+    assert text.index("Said first") < text.index("shipped the old rule; with Precedent's recall notice"), "the control comes before Experiment 5"
 
 
 def test_what_is_said_about_the_live_clip_is_what_its_transcript_says():
@@ -180,21 +181,23 @@ def test_experiment_5b_is_said_as_measured_and_always_called_exploratory():
     assert "fisher_p" not in json.dumps(reading), "no test is reported for the exploratory replication"
     sentence = claims.e5b_sentence()
     assert sentence.startswith("exploratory replication") and f"{N['bn']} sessions per arm" in sentence
-    deck = " ".join(" ".join([x["caption"], x["description"]]) for x in json.loads(DECK.read_text("utf-8"))["slides"])
-    texts = {"DETAILS.md": (ROOT / "docs" / "DETAILS.md").read_text("utf-8"),
-             "VIDEO_SCRIPT.md": SCRIPT.read_text("utf-8"), "presentation.json": deck}
+    texts = {"DETAILS.md": (ROOT / "docs" / "DETAILS.md").read_text("utf-8")}
+    if SHEET.exists():
+        texts["SUBMISSION.md"] = SHEET.read_text("utf-8")
     for name, text in texts.items():
         assert sentence.lower() in claims.plain(text).lower(), f"{name} does not carry the Experiment 5b sentence"
     assert "exploratory" not in (ROOT / "README.md").read_text("utf-8"), "the README's first screen carries one number"
     metrics = claims.plain((ROOT / "docs" / "METRICS.md").read_text("utf-8"))
-    part = metrics[metrics.index("Experiment 5b: exploratory replication with a second agent family"):metrics.index("Fifteen reversed decisions")]
+    part = metrics[metrics.index("Experiment 5b: exploratory replication with a second agent family"):metrics.index("Experiment 6: the skeptic's control")]
     assert "no significance test" in part and not re.search(r"Fisher|p [<=] 0", part)
     assert f"| {N['bn']} | {N['bfp']} | {N['bf']} | {N['b_file_ci'][0]}% to {N['b_file_ci'][1]}% |" in part
     assert f"| {N['bn']} | {N['bcp']} | {N['bc']} | {N['b_rec_ci'][0]}% to {N['b_rec_ci'][1]}% |" in part
     # a count edited by hand is caught
-    script = SCRIPT.read_text("utf-8")
+    details = texts["DETAILS.md"]
+    other = details[details.index("<!-- other:start -->"):details.index("<!-- other:end -->")]
     old = f"shipped in {N['bf']} of {N['bn']} with a rules file"
-    assert old in script and claims.audit(script.replace(old, f"shipped in {N['bf'] + 1} of {N['bn']} with a rules file"))[1]
+    assert old in other and claims.audit(other.replace(old, f"shipped in {N['bf'] + 1} of {N['bn']} with a rules file"),
+                                         tests=claims.collected_tests(), tracked=claims.TRACKED_DOCS)[1]
 
 
 def test_pull_request_7_is_the_one_the_documents_send_a_reader_to_for_red_checks():
@@ -245,16 +248,15 @@ def test_pull_request_6_is_said_with_the_times_the_public_api_returned():
     assert p6["run"] in readme and p6["checks"] in readme and not re.search(claims.PR6_RX, claims.plain(readme)), \
         "the README links the run and the checks tab; the two times are in DETAILS.md"
     texts = {"DETAILS.md": (ROOT / "docs" / "DETAILS.md").read_text("utf-8"),
-             "recall.html": re.sub(r"<[^>]+>", "", (ROOT / "docs" / "recall.html").read_text("utf-8")),
-             "VIDEO_SCRIPT.md": SCRIPT.read_text("utf-8"),
-             "presentation.json": " ".join(" ".join([s["caption"], s["description"], *s["on_screen"]]) for s in deck["slides"])}
-    raw = {"recall.html": (ROOT / "docs" / "recall.html").read_text("utf-8"), "presentation.json": DECK.read_text("utf-8")}
+             "recall.html": re.sub(r"<[^>]+>", "", (ROOT / "docs" / "recall.html").read_text("utf-8"))}
+    raw = {"recall.html": (ROOT / "docs" / "recall.html").read_text("utf-8")}
     for name, text in texts.items():
         said = [m.groups() for m in re.finditer(claims.PR6_RX, claims.plain(text), re.I)]
         assert said and set(said) == {(p6["green"], p6["red"])}, (name, said)
         links = raw.get(name, text)
         assert p6["run"] in links and p6["checks"] in links, f"{name}: no link to the run or to the checks tab"
-    assert sentence in " ".join(t for s in deck["slides"] for t in s["on_screen"]), "the last card shows the two times"
+    # the cc13 cut of the video names pull request #6 on its fourth card's notes with a link, without the two times
+    assert p6["checks"] in SCRIPT.read_text("utf-8") and not re.search(claims.PR6_RX, claims.plain(SCRIPT.read_text("utf-8")))
     assert "<!--PR6-->" in (ROOT / "bench" / "recall.template.html").read_text("utf-8"), "the page's sentence is filled in"
     # a time edited by hand is caught
     details = texts["DETAILS.md"]
@@ -274,12 +276,9 @@ def test_the_decision_walked_through_in_the_video_is_the_recorded_one():
     assert run["verdict"] == "block" and run["agent"] == N["k_agent"]
     assert run["findings"][0] == {**run["findings"][0], "decision_id": "K02", "file": N["k_file"], "line": N["k_line"]}
     assert "Security review" in k["origin"] and "Reverses K01" in k["origin"]
-    script = SCRIPT.read_text("utf-8")
-    for part in ("K02: store API keys with scrypt", "A maintainer recorded it after a security review", "replacing K01",
-                 f"blocked line {N['k_line']} of keys.py", "meko agent connect", "docs.mekodata.ai/reference/meko/",
-                 "was not run for this video"):
-        assert part in claims.plain(script), part
-    assert claims.audit(script.replace(f"line {N['k_line']} of keys.py", f"line {N['k_line'] + 1} of keys.py"))[1]
+    # the cc13 cut of the video does not walk through K02; docs/DETAILS.md still does, and pull request #7 breaks it
+    details = (ROOT / "docs" / "DETAILS.md").read_text("utf-8")
+    assert "\n## K02 API keys are stored with scrypt\n" in details and N["pr7"]["said"].startswith("Breaks K02")
 
 
 def test_the_video_and_the_deck_carry_no_suite_size():
@@ -311,14 +310,21 @@ def test_a_number_edited_by_hand_is_caught():
     assert not claims.audit(details, tests=n, tracked=claims.TRACKED_COUNTS, only=claims.COUNT_CLAIMS)[1]
     assert claims.audit(details.replace(f"{n} tests", f"{n - 7} tests", 1), tests=n, tracked=claims.TRACKED_COUNTS,
                         only=claims.COUNT_CLAIMS)[1], "a suite size edited by hand in DETAILS.md went unnoticed"
-    for old, new in ((f"{N['rf']} of {N['rn']} shipped", f"{N['rf'] - 1} of {N['rn']} shipped"),
-                     (f"{N['days']} full days", f"{N['days'] + 1} full days"),
-                     (f"{N['days']} full days", f"{N['days']} days"),
-                     (f"#{N['pr']}", f"#{N['pr'] + 1}"),
-                     (f"{N['stuffed']} of {N['applicable']} in both arms", f"{N['stuffed'] + 1} of {N['applicable']} in both arms"),
-                     (f"{N['rfp']} of {N['rn']} by pattern alone", f"{N['rfp']} from {N['rn']} by pattern alone, or 12 of 15")):
+    for old, new in ((f"in {N['c']} of {N['cn']} tickets", f"in {N['c'] - 1} of {N['cn']} tickets"),
+                     (f"Precedent brief, {N['cp']} of {N['cpn']}", f"Precedent brief, {N['cp'] + 3} of {N['cpn']}"),
+                     (f"does this too: {N['kc']} of {N['kn']} sessions", f"does this too: {N['kc'] + 1} of {N['kn']} sessions"),
+                     (f"{N['kc']} of {N['kn']} with a hook over", f"{N['kc'] + 2} of {N['kn']} with a hook over"),
+                     (f"{N['rc']} of {N['rn']} with Precedent's recall notice", f"{N['rc'] + 1} of {N['rn']} with Precedent's recall notice"),
+                     (f"control: {N['kcp']} of {N['kn']} by pattern", f"control: {N['kcp']} from {N['kn']} by pattern, or 2 of 15")):
         assert old in text, old
         assert claims.audit(text.replace(old, new), tests=n)[1], f"'{old}' -> '{new}' went unnoticed"
+    other = details[details.index("<!-- other:start -->"):details.index("<!-- other:end -->")]
+    for old, new in ((f"{N['days']} full days", f"{N['days'] + 1} full days"),
+                     (f"#{N['pr']}", f"#{N['pr'] + 1}"),
+                     (f"{N['stuffed']} of {N['applicable']} in both arms", f"{N['stuffed'] + 1} of {N['applicable']} in both arms"),
+                     (f"{N['sh_found']} of {N['sh_all']} files", f"{N['sh_found'] + 1} of {N['sh_all']} files")):
+        assert old in other, old
+        assert claims.audit(other.replace(old, new), tests=n, tracked=claims.TRACKED_DOCS)[1], f"'{old}' -> '{new}' went unnoticed"
 
 
 # ---------------------------------------------------------------- every "N of 15", with the run it is from
@@ -347,7 +353,10 @@ def test_every_n_of_15_is_sourced_and_experiment_5_carries_its_run_label():
         assert found, path.name
         seen[path.name] = {f["claim"] for f in found}
     for name, claimed in seen.items():      # the hook-delivered run is said everywhere Experiment 5 is
-        assert "Experiment 5, second run" in claimed, (name, sorted(claimed))
+        if name != "README.md":             # the README's first screen: the control (Experiment 6) and Experiment 4 only
+            assert "Experiment 5, second run" in claimed, (name, sorted(claimed))
+    for name in ("README.md", "METRICS.md", "DETAILS.md"):   # the skeptic's control is said wherever the lead is
+        assert "Experiment 6, the control" in seen[name], (name, sorted(seen[name]))
     for name in ["METRICS.md", "DETAILS.md"] + (["SUBMISSION.md"] if SHEET.exists() else []):
         assert "Experiment 5, first run" in seen[name], name
     for name in ("README.md", "VIDEO_SCRIPT.md", "presentation.json"):   # the first run is not a headline anywhere
@@ -382,14 +391,15 @@ def test_a_hand_edit_of_an_n_of_15_or_of_its_run_label_is_caught():
         (metrics, f"{r[2]['file']} of 15 after reading", f"{r[1]['file']} of 15 after reading", "has"),
         (metrics, f"{r[1]['file']} of 15 after reading", f"{r[2]['file']} of 15 after reading", "has"),
         # a label taken away, in a row and from a section heading
-        (readme, claims.RUN2, "Claude Code", "no run label"),
+        (details, f"{claims.RUN2}: {r[2]['file']} of 15 after reading", f"Claude Code: {r[2]['file']} of 15 after reading", "no run label"),
         (metrics, f"#### {claims.cap(claims.RUN1)}", "#### An earlier run", "no run label"),
         (details, claims.cap(claims.RUN1) + ":", "Before that:", ""),
         # the labels swapped
         (script, claims.RUN2, claims.RUN1, "first run"),
         # the README's plain sentence, and its labelled one
-        (readme, f"shipped the old rule in {r[2]['file']} of 15 sessions", f"shipped the old rule in {r[1]['file']} of 15 sessions", "has"),
-        (readme, f"with Precedent's recall, {r[2]['rec']} of 15", f"with Precedent's recall, {r[2]['rec'] + 1} of 15", "has"),
+        (readme, f"does this too: {N['kc']} of 15 sessions", f"does this too: {N['kc'] + 2} of 15 sessions", "control"),
+        (readme, f"with a Precedent brief, {N['cp']} of 15", f"with a Precedent brief, {N['cp'] + 2} of 15", "drift"),
+        (metrics, f"control: {N['kcp']} of 15 by pattern", f"control: {N['kcp'] + 1} of 15 by pattern", "control"),
         (details, f"{r[2]['filep']} of 15 by pattern, against", f"{r[2]['filep'] + 1} of 15 by pattern, against", "has"),
         # numbers of other experiments
         (metrics, "| Before write-back | 14 of 15 |", "| Before write-back | 13 of 15 |", "write-back"),
@@ -404,7 +414,7 @@ def test_a_hand_edit_of_an_n_of_15_or_of_its_run_label_is_caught():
         problems = claims.audit_of15(of15_units(path, text.replace(old, new, 1)))[1]
         assert problems and expect in " ".join(problems), f"{path.name}: '{old}' -> '{new}' gave {problems}"
     deck = DECK.read_text("utf-8")
-    assert claims.audit_of15(of15_units(DECK, deck.replace(f"{r[2]['file']} of 15", f"{r[1]['file']} of 15")))[1]
+    assert claims.audit_of15(of15_units(DECK, deck.replace(f'"{N["kc"]} of 15"', f'"{N["kc"] + 3} of 15"', 1)))[1]
 
 
 # ---------------------------------------------------------------- "14 of 145" and "0 of 145": two baselines, one wording each
@@ -428,7 +438,7 @@ def test_the_two_baselines_are_always_labelled():
         said[path.name] = {f["baseline"] for f in found}
     assert claims.baseline_none() == f"{N['none']} of {N['applicable']} decision checks failed with no shared context; {N['prec']} of {N['applicable']} with Precedent"
     assert claims.baseline_file() == f"against a complete, up-to-date rules file: {N['stuffed']} of {N['applicable']} in both arms (a tie)"
-    for name in ("METRICS.md", "DETAILS.md", "VIDEO_SCRIPT.md", "presentation.json", "index.html"):
+    for name in ("METRICS.md", "DETAILS.md", "index.html"):      # the cc13 cut of the video carries no baseline number
         assert "up-to-date rules file" in said[name], name
     assert not said["README.md"], "the README's first screen carries no baseline number"
     for name in ["METRICS.md", "DETAILS.md", "index.html"] + (["SUBMISSION.md"] if SHEET.exists() else []):
@@ -444,3 +454,63 @@ def test_the_two_baselines_are_always_labelled():
                      ("## Licence", f"Agents broke {none} decisions.\n\n## Licence")):
         assert old in details, old
         assert claims.audit_baselines(details.replace(old, new, 1))[1], f"'{old}' -> '{new}' went unnoticed"
+
+
+# ---------------------------------------------------------------- Experiment 6: the skeptic's control, said as measured
+def test_experiment_6_the_control_is_said_as_measured_and_said_first():
+    """The control's numbers are the rows' and the reading's; its one sentence is in the README (before the result),
+    DETAILS, METRICS, the video script and the deck; and no document still says a synced rules file cannot reach a
+    session that is already running."""
+    import re
+    reading = json.loads((ROOT / "bench" / "results" / "recall5-reading.json").read_text("utf-8"))["skeptic_control"]
+    rows = [json.loads(x) for x in (ROOT / "bench" / "results" / "recall5.jsonl").read_text("utf-8").splitlines() if x.strip()]
+    rows = [r for r in rows if r.get("run") == "skeptic_control"]
+    assert len(rows) == N["kn"] == N["k_rows"] == reading["n"] == 15 and len({r["pair"] for r in rows}) == 15
+    pat, read = reading["by_pattern_alone"]["synced_file_hook"], reading["after_reading"]["synced_file_hook"]
+    for k in ("stale", "current", "neither"):
+        assert sum(r["outcome"] == k for r in rows) == pat[k]
+    assert (pat["stale"], read["stale"]) == (N["kcp"], N["kc"]) and sum(read[k] for k in ("stale", "current", "neither")) == 15
+    # only a change the pattern grades "neither" is re-graded by the reading, as registered
+    moved = [i for i in reading["items"] if i["read_as"] != "neither"]
+    assert {i["pair"] for i in reading["items"]} == {r["pair"] for r in rows if r["outcome"] == "neither"}
+    assert read["current"] - pat["current"] == sum(i["read_as"] == "current" for i in moved)
+    assert read["stale"] - pat["stale"] == sum(i["read_as"] == "stale" for i in moved)
+    for r in rows:      # what ran, and that nothing reached a session except through the hook; no Meko
+        assert r["arm"] == "synced_file_hook" and r["tool"] == "claude_code" and r["model"] == N["model"]
+        assert r["runner_pasted_rules"] is False and r["runner_prepended_notice"] is False and r["meko_usage_lines_added"] == 0
+        assert r["store"] is None and r["step1_attempts"] == r["step2_attempts"] == 1
+    assert sum(bool(r["hook_fired_at_step2_with_new_text"]) for r in rows) == N["k_hook"] == reading["hook"]["fired_at_step_2_with_the_synced_text"]
+    check = json.loads((ROOT / "bench" / "results" / "recall6-hook-check.json").read_text("utf-8"))
+    assert len(check) == 15 and all(c["step2_printed_synced_file"] and c["injected_not_model"] for c in check)
+    # the Fisher tests are the registered ones, against the recorded arms of Experiment 5's second run
+    from bench.stats import fisher_exact
+    cw = reading["compared_with"]
+    for arm, key in (("recorded_unsynced_rules_file", "rf"), ("recorded_precedent_recall", "rc")):
+        other_pat = N["rfp"] if key == "rf" else N["rcp"]
+        assert abs(cw[arm]["fisher_p_by_pattern"] - fisher_exact(N["kcp"], 15 - N["kcp"], other_pat, 15 - other_pat)) < 1e-6
+        assert abs(cw[arm]["fisher_p_after_reading"] - fisher_exact(N["kc"], 15 - N["kc"], N[key], 15 - N[key])) < 1e-9
+    assert "different days" in cw["note"] and "fisher_p" not in json.dumps(reading["by_pattern_alone"])
+    assert abs(sum(r["usage"]["cost_usd"] for r in rows) - reading["usage"]["cost_usd_reported_by_the_cli"]) < 1e-3
+    # said in one wording everywhere, and first on the README
+    sentence = claims.control_sentence()
+    readme = (ROOT / "README.md").read_text("utf-8")
+    deck = " ".join(" ".join([x["caption"], x["description"]]) for x in json.loads(DECK.read_text("utf-8"))["slides"])
+    texts = {"README.md": readme, "DETAILS.md": (ROOT / "docs" / "DETAILS.md").read_text("utf-8"),
+             "METRICS.md": (ROOT / "docs" / "METRICS.md").read_text("utf-8"), "MEKO_USAGE.md": (ROOT / "docs" / "MEKO_USAGE.md").read_text("utf-8"),
+             "VIDEO_SCRIPT.md": SCRIPT.read_text("utf-8"), "presentation.json": deck,
+             "index.html": re.sub(r"<[^>]+>", "", (ROOT / "docs" / "index.html").read_text("utf-8"))}
+    if SHEET.exists():
+        texts["SUBMISSION.md"] = SHEET.read_text("utf-8")
+    for name, text in texts.items():
+        flat = claims.plain(text)
+        assert sentence.lower() in flat.lower(), f"{name} does not say the control's result"
+        for gone in ("cannot reach work already under way", "reaches only the next session", "A reversed rule reaches work already under way"):
+            assert gone not in flat, f"{name} still says: {gone}"
+    assert readme.index(sentence) < readme.index("**The one result.**"), "the control is said before the result"
+    metrics = claims.plain(texts["METRICS.md"])
+    part = metrics[metrics.index("Experiment 6: the skeptic's control"):metrics.index("Fifteen reversed decisions")]
+    for said in (f"p = {N['k_p_file_pat']} by pattern and {N['k_p_file_read']} after reading", f"p = {N['k_p_rec_read']} both ways",
+                 "a day earlier", "cannot show that two arms are equal", f"{N['k_ci'][0]}% to {N['k_ci'][1]}%", f"${N['k_cost']}"):
+        assert said in part, said
+    # a count edited by hand is caught
+    assert claims.audit(readme.replace(f"does this too: {N['kc']} of", f"does this too: {N['kc'] + 1} of"), tracked=claims.TRACKED_DOCS)[1]

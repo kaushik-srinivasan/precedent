@@ -27,6 +27,10 @@ OUT = ROOT / "docs" / "replay.html"
 CASES_DIR = ROOT / "demo" / "replay_cases"
 LABEL = "Replay of a recorded run, no key needed"
 REPO = "https://github.com/kaushik-srinivasan/precedent"
+# The latest successful run of the `live-demo` workflow, as the public API listed it on 2 December 2026
+# (unauthenticated read of /actions/workflows/live-demo.yml/runs?status=success: one run, event workflow_dispatch).
+LIVE_RUN = REPO + "/actions/runs/46483511652"
+LIVE_RUN_DAY = "30 November 2026"
 MOVED = ("an older import that the same pull request moved here from KubernetesFetcher.ts; "
          "not a new use")
 LEFT = "what the same pull request left of that older import; not a new use"
@@ -287,17 +291,51 @@ def case_html(out: dict) -> str:
     if out["caveats"]:
         h.append("<h3>Limits of this case</h3><ul class=\"small\">"
                  + "".join(f"<li>{esc(x)}</li>" for x in out["caveats"]) + "</ul>")
+    live = recorded_live(c)
+    if live:
+        h.append(f"<h3>Recorded from Meko on {esc(live['day'])} (not computed by this replay)</h3>"
+                 f'<p class="small mute">{esc(live["what"])}</p>'
+                 f'<pre id="live-{c}">{esc(live["text"])}</pre>')
     h.append(f"<h3>Everything <code>precedent replay --case {c}</code> printed</h3>"
              f'<pre id="out-{c}">{esc(replay.render(out))}</pre>')
     h.append("</div></div></section>")
     return "\n".join(h)
 
 
+MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September",
+          "October", "November", "December")
+
+
+def recorded_live(case: str) -> dict | None:
+    """Output of a real run on Meko, copied from an existing transcript and labelled as recorded.
+
+    Only the `keys` case has one: what `precedent explain K02` printed in the reversal story
+    (demo/transcripts/freshness.json), which ran on a Meko datapack. Nothing is called here."""
+    if case != "keys":
+        return None
+    t = json.loads((ROOT / "demo/transcripts/freshness.json").read_text("utf-8"))
+    y, m, d = t["reversed_at"][:10].split("-")
+    return {"day": f"{int(d)} {MONTHS[int(m) - 1]} {y}",
+            "what": "What `precedent explain K02` printed in the recorded run of this story on the Meko "
+                    f"datapack `{t['datapack']}` (demo/transcripts/freshness.json, key explain.keys.text), "
+                    "copied here unchanged. In that run the review and the briefs were Meko conversations "
+                    "and the ledger was in the datapack's Postgres. The three links are Meko's stored "
+                    "traces of the session that recorded the decision, of the review that blocked the "
+                    "change, and of the last brief; they open in the Meko portal for the account that "
+                    "owns the datapack. Meko's own trace steps are not copied here: the transcript holds "
+                    "the links, not the trace text.",
+            "text": t["explain"]["keys"]["text"]}
+
+
 def numbers() -> dict:
     r5 = json.loads((ROOT / "bench/results/recall5-reading.json").read_text("utf-8"))
     run = r5["tool_delivered"]["runs"][0]
+    c = json.loads((ROOT / "bench/results/drift-reading.json").read_text("utf-8"))["passes"]["C"]["after_reading"]
     return {"file": run["after_reading"]["rules_file"]["stale"],
-            "recall": run["after_reading"]["recall"]["stale"], "n": run["n_per_arm"]}
+            "recall": run["after_reading"]["recall"]["stale"], "n": run["n_per_arm"],
+            "control": r5["skeptic_control"]["after_reading"]["synced_file_hook"]["stale"],
+            "drift": c["tools_pooled_stale"], "drift_n": c["tools_pooled_n"],
+            "brief": c["precedent_stale"], "brief_n": c["precedent_n"]}
 
 
 def render() -> str:
@@ -325,8 +363,9 @@ def render() -> str:
 <header>
   <h1>Run the review on a recorded case</h1>
   <p><b>One line:</b> when a team reverses a rule, Precedent blocks the change that still follows the old one and says which decision replaced it.</p>
-  <p><b>One number:</b> {n['file']} of {n['n']} agent sessions shipped a reversed rule from a rules file; {n['recall']} of {n['n']} with Precedent's recall notice (Experiment 5, second run, notice delivered by Claude Code's own prompt hook; <a href="{REPO}/blob/main/docs/METRICS.md">method</a>, <a href="{REPO}/blob/main/docs/DETAILS.md#honest-limits">limits</a>).</p>
-  <p class="mute small">Everything below was computed when this page was built, by the same code as <code>precedent replay</code>, on fixtures in <code>demo/replay_cases</code>: no model, no Meko account, no network. The same on your machine: <code>python -m demo.replay</code>. The live version, on a real Meko datapack with your own key: <a href="{REPO}/blob/main/docs/DETAILS.md#run-it-on-meko-about-five-minutes">python -m demo.live</a>.</p>
+  <p><b>One number:</b> with four tools' rules files out of sync, agents followed a reversed rule in {n['drift']} of {n['drift_n']} tickets; with a Precedent brief, {n['brief']} of {n['brief_n']} (Experiment 4, second pass; <a href="{REPO}/blob/main/docs/METRICS.md">method</a>, <a href="{REPO}/blob/main/docs/DETAILS.md#honest-limits">limits</a>). Said first: for a session already mid-task, a hook that re-reads a synced rules file stops the old rule as well as Precedent's recall does ({n['control']} of {n['n']} against {n['recall']} of {n['n']}; <a href="{REPO}/blob/main/docs/DETAILS.md#said-first-what-a-simpler-tool-also-does">our own control</a>).</p>
+  <p class="mute small"><b>No Meko call on this page.</b> Everything below was computed when this page was built, by the same code as <code>precedent replay</code>, on fixtures in <code>demo/replay_cases</code>, with an in-process stand-in for Meko and an in-memory SQLite ledger: no model, no Meko account, no network. The one exception is labelled where it stands: a block headed "Recorded from Meko" is output copied from a recorded run on a real Meko datapack. The same on your machine: <code>python -m demo.replay</code>.</p>
+  <p class="mute small"><b>What does use Meko.</b> The <a href="trace.html">trace</a>, <a href="explain.html">explain</a> and <a href="recall.html">recall</a> pages are generated from the decision ledger in a Meko datapack's Postgres and link to stored Meko traces. <a href="{REPO}/blob/main/docs/DETAILS.md#run-it-on-meko-about-five-minutes">python -m demo.live</a> and the weekly <code>live-demo</code> workflow call the real Meko service (<a href="{LIVE_RUN}">latest successful public run</a>, {LIVE_RUN_DAY}, started by hand). The review of pull requests in CI uses a snapshot of the ledger in SQLite, plus Meko for retrieval, traces and the stored report when the repository secret is present.</p>
   <p class="small"><a href="./">Try a ticket</a> · <a href="trace.html">Why was this change blocked?</a> · <a href="explain.html">Explain a decision</a> · <a href="recall.html">What happened when a rule changed (the receipt)</a> · <a href="dashboard.html">Results dashboard</a> · <a href="{REPO}">Repository</a></p>
   <div class="tabs">{tabs}</div>
 </header>

@@ -52,8 +52,8 @@ a{color:var(--accent)}
 <body>
 <div class="wrap">
   <h1>Precedent</h1>
-  <p class="pitch"><b>When your team reverses a rule, the work already under way finds out.</b></p>
-  <p class="num">A synced rules file reaches only the next session. Precedent reaches agent sessions already mid-task and pull requests already open: <a href="https://github.com/kaushik-srinivasan/precedent/pull/6">pull request 6</a> turned red with no new commit, and the <a href="recall.html">recall receipt</a> names who was told. A rule reversed mid-task (second run, notice delivered by Claude Code's own prompt hook): with a rules file, <b>14 of 15</b> shipped the old rule; with Precedent's recall notice, <b>0 of 15</b>. With no reversal, against a complete, up-to-date rules file: 0 of 145 in both arms (a tie).</p>
+  <p class="pitch"><b>When your team reverses a rule, every agent gets the current one, even when the tools' rules files are out of sync.</b></p>
+  <p class="num">Four coding tools, four rules files, each reversal written into one of them: agents followed a reversed rule in 37 of 60 tickets; with a Precedent brief, 1 of 15. (Experiment 4, pre-registered, second pass of 75 independent runs; first pass, one session per arm: 45 of 60 against 0 of 15.) Said first: for a session already mid-task, a hook that re-reads a synced rules file does this too: 0 of 15 sessions shipped the old rule (our own control, Experiment 6), the same as Precedent's recall. That recall was measured against a rules file nobody synced (second run, notice delivered by Claude Code's own prompt hook): with a rules file, <b>14 of 15</b> shipped the old rule; with Precedent's recall notice, <b>0 of 15</b>. What Precedent adds beyond a synced file: one notice across vendors' tools, a <a href="recall.html">receipt</a> naming who was told, and pull requests already open checked again (<a href="https://github.com/kaushik-srinivasan/precedent/pull/6">pull request 6</a> turned red with no new commit). With no reversal, against a complete, up-to-date rules file: 0 of 145 in both arms (a tie).</p>
 
   <div class="step">1 · Pick a task for the agent</div>
   <div class="row" id="tickets"></div>

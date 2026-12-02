@@ -28,6 +28,7 @@ SRC = {
     "metrics": "docs/metrics.json",
     "meko": "docs/MEKO_USAGE.md",
     "live": "demo/transcripts/two_tools_live.json",
+    "shipped": "bench/results/recall5-shipped.json",
     "pr6": "bench/results/pr6-evidence.json",
     "pr7": "bench/results/pr7-evidence.json",
     "story": "demo/transcripts/freshness.json",
@@ -123,6 +124,10 @@ def numbers() -> dict:
     h = _json(SRC["metrics"])["headline"]
     t5 = r5["tool_delivered"]["runs"][0]
     b5 = r5["second_family"]            # Experiment 5b: the exploratory replication with a second agent family
+    k6 = r5["skeptic_control"]          # Experiment 6: the skeptic's control (a hook re-reading a synced rules file)
+    k6rows = [r for r in (json.loads(x) for x in (ROOT / SRC["r5rows"]).read_text(encoding="utf-8").splitlines() if x.strip())
+              if r.get("run") == "skeptic_control"]
+    sh = _json(SRC["shipped"])
     rows = tool_delivered_rows()
     c = dr["passes"]["C"]["after_reading"]
     meko = (ROOT / SRC["meko"]).read_text(encoding="utf-8")
@@ -160,6 +165,24 @@ def numbers() -> dict:
         b_rec_ci=tuple(round(100 * x) for x in b5["after_reading"]["wilson_95_stale_share"]["recall"]),
         b_announced=b5["delivery"]["aider_announced_the_notice_file_at_step_2"], b_listed=b5["delivery"]["listed_by_the_recall_of_their_own_rule"],
         b_rows=len(second_family_rows()), b_model=b5["model"].split("/")[-1], b_version=b5["tool_version"],
+        # Experiment 6, the skeptic's control: Claude Code, a prompt hook that re-reads a synced rules file, no Precedent
+        kn=k6["n"], kc=k6["after_reading"]["synced_file_hook"]["stale"], kcp=k6["by_pattern_alone"]["synced_file_hook"]["stale"],
+        k_cur=k6["after_reading"]["synced_file_hook"]["current"], k_nei=k6["after_reading"]["synced_file_hook"]["neither"],
+        k_curp=k6["by_pattern_alone"]["synced_file_hook"]["current"], k_neip=k6["by_pattern_alone"]["synced_file_hook"]["neither"],
+        k_ci=tuple(round(100 * x) for x in k6["after_reading"]["wilson_95_stale_share"]),
+        k_hook=k6["hook"]["fired_at_step_2_with_the_synced_text"], k_hook1=k6["hook"]["fired_at_step_1_with_the_old_text"],
+        k_transcript=k6["hook"]["synced_text_in_the_session_transcript_as_injected_context"],
+        k_retried=k6["sessions"]["steps_retried"], k_same=k6["sessions"]["same_session_at_step_2"],
+        k_p_file_pat=f'{k6["compared_with"]["recorded_unsynced_rules_file"]["fisher_p_by_pattern"]:.1e}',
+        k_p_file_read=f'{k6["compared_with"]["recorded_unsynced_rules_file"]["fisher_p_after_reading"]:.1e}',
+        k_p_rec_pat=f'{k6["compared_with"]["recorded_precedent_recall"]["fisher_p_by_pattern"]:.1f}',
+        k_p_rec_read=f'{k6["compared_with"]["recorded_precedent_recall"]["fisher_p_after_reading"]:.1f}',
+        k_cost=f'{k6["usage"]["cost_usd_reported_by_the_cli"]:.2f}', k_cli=k6["cli_version"], k_usage=k6["usage"],
+        k_meko=k6["meko"]["usage_ledger_lines_added"],
+        k_rows=len(k6rows), k_rows_stale=sum(r["outcome"] == "stale" for r in k6rows),
+        k_rows_neither=sum(r["outcome"] == "neither" for r in k6rows),
+        # Experiment 5, secondary outcome: files already shipped under an old rule that the recall listed
+        sh_found=sh["found"], sh_all=sh["files_written_to_old_rule"],
         # drift, per rules file and by pattern alone
         drift_files_a={k: (v["stale"], v["n"]) for k, v in dr["after_reading"].items() if isinstance(v, dict) and "n" in v},
         drift_files_c={k: (v["stale"], v["n"]) for k, v in c["arms"].items() if "n" in v},
@@ -308,16 +331,46 @@ def e5b_sentence(capital: bool = False) -> str:
 # The README's first screen and the video's claim card carry ONE hook and ONE number. Every other number
 # (the by-pattern count, Experiment 5b, the baseline, Backstage, the pull request's two times) is in docs/DETAILS.md
 # and on the video's last card.
-HOOK = "A reversed rule reaches work already under way."
-PLAIN = ("With rules files, agents already mid-task shipped the old rule in {f} of {n} sessions; with Precedent's recall, "
-         "{r} of {n}.")
+# Until cc13 the one result was Experiment 5 (a rules file nobody synced against the recall). Experiment 6, the
+# skeptic's control, showed that a prompt hook re-reading a synced rules file stops in-flight sessions as well as the
+# recall does. So the control is said first, in ONE wording (CONTROL), and the one result is now Experiment 4: what
+# happens when the tools' rules files are NOT in sync. Its second pass (75 independent runs) is the headline because
+# it is the stronger design and the less flattering number; the first pass is named beside it.
+HOOK = "It works when the tools' rules files are not in sync."
+PLAIN = ("Four coding tools, four rules files, each reversal written into one of them: agents followed a reversed rule in "
+         "{c} of {cn} tickets; with a Precedent brief, {cp} of {cpn}.")
+PLAIN_SOURCE = ("Experiment 4, pre-registered, second pass of {runs} independent runs; first pass, one session per arm: "
+                "{a} of {an} against {ap} of {apn}")
+CONTROL = "a hook that re-reads a synced rules file does this too: {k} of {n} sessions shipped the old rule"
+# Experiment 5 as the README's first screen said it until cc13; still said in docs/DETAILS.md, with its run label.
+PLAIN_E5 = ("With rules files, agents already mid-task shipped the old rule in {f} of {n} sessions; with Precedent's recall, "
+            "{r} of {n}.")
+SHIPPED = "the recall listed {f} of {n} files already shipped under the old rule"
 # Experiment 5b in plain words, for docs/DETAILS.md (it was on the README's first screen until cc12).
 PLAIN_5B = "An exploratory repeat with a second vendor's agent gave {bf} of {bn} against {br} of {bn}."
 
 
 def plain_result() -> str:
-    """The one result as the README's first screen says it (Experiment 5, second run): one number."""
-    return PLAIN.format(f=N["rf"], n=N["rn"], r=N["rc"])
+    """The one result as the README's first screen says it (Experiment 4, second pass): one number."""
+    return PLAIN.format(c=N["c"], cn=N["cn"], cp=N["cp"], cpn=N["cpn"])
+
+
+def plain_source() -> str:
+    return PLAIN_SOURCE.format(runs=N["cruns"], a=N["a"], an=N["an"], ap=N["ap"], apn=N["apn"])
+
+
+def control_sentence(capital: bool = False) -> str:
+    """Experiment 6 in its one wording: 'a hook that re-reads a synced rules file does this too: 0 of 15 sessions ...'."""
+    text = CONTROL.format(k=N["kc"], n=N["kn"])
+    return cap(text) if capital else text
+
+
+def plain_e5() -> str:
+    return PLAIN_E5.format(f=N["rf"], n=N["rn"], r=N["rc"])
+
+
+def shipped_sentence() -> str:
+    return SHIPPED.format(f=N["sh_found"], n=N["sh_all"])
 
 
 def plain_5b() -> str:
@@ -372,6 +425,22 @@ def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
          (n["r1f"], n["r1n"], n["r1fp"], n["r1n"], n["r1c"], n["r1n"]), "r5"),
         ("e5 plain, rules files", rf"shipped the old rule in {P} sessions", (n["rf"], n["rn"]), "r5"),
         ("e5 plain, recall", rf"with Precedent's recall, {P}", (n["rc"], n["rn"]), "r5"),
+        # --- Experiment 6, the skeptic's control, and the lead that follows from it
+        ("e6 control", rf"synced rules file does this too: {P} sessions shipped the old rule", (n["kc"], n["kn"]), "r5"),
+        ("e6 control (card)", rf"{P} with a hook over a synced rules file", (n["kc"], n["kn"]), "r5"),
+        ("e6 control, by pattern", rf"control: {P} by pattern, {P} once read", (n["kcp"], n["kn"], n["kc"], n["kn"]), "r5"),
+        ("e6 hook fired", rf"printed the synced file at step 2 in {P} sessions", (n["k_hook"], n["kn"]), "r5"),
+        ("drift lead", rf"followed a reversed rule in {P} tickets; with a Precedent brief, {P}",
+         (n["c"], n["cn"], n["cp"], n["cpn"]), "drift"),
+        ("drift lead (card)", rf"{P} with a Precedent brief", (n["cp"], n["cpn"]), "drift"),
+        ("drift lead (card, files)", rf"{P} followed a reversed rule", (n["c"], n["cn"]), "drift"),
+        ("e6 cost", r"control cost \$(0\.\d+)", (n["k_cost"],), "r5"),
+        ("drift lead, runs", rf"second pass of {D} independent runs[;:] first pass", (n["cruns"],), "drift"),
+        ("drift lead, runs (short)", rf"pre-registered, second pass of {D} independent runs", (n["cruns"],), "drift"),
+        ("drift lead, first pass", rf"first pass, one session per arm: {P} against {P}", (n["a"], n["an"], n["ap"], n["apn"]), "drift"),
+        ("drift, both passes (lead)", rf"{P} and {P} tickets against {P} and {P}",
+         (n["a"], n["an"], n["c"], n["cn"], n["ap"], n["apn"], n["cp"], n["cpn"]), "drift"),
+        ("shipped lines", rf"recall listed {P} files already shipped under the old rule", (n["sh_found"], n["sh_all"]), "shipped"),
         ("e5b plain", rf"second vendor's agent gave {P} against {P}", (n["bf"], n["bn"], n["bc"], n["bn"]), "r5"),
         ("e5 README row", rf"{P} after reading, {D} by pattern \(rules file\)", (n["rf"], n["rn"], n["rfp"]), "r5"),
         ("e5 against", rf"{P} against {P} \(Experiment 5", (n["rf"], n["rn"], n["rc"], n["rn"]), "r5"),
@@ -542,6 +611,13 @@ def other_of15() -> list[tuple[str, str, set]]:
         return S(cells, cells[:4])
     return [
         ("drift, pooled and Precedent", rf"{P}(?: \([^)]*\))?(?: tickets)?(?:,? against| and| \|) {P}", S(d1, d2, d1p, d2p)),
+        ("drift lead, both passes", rf"{P} and {P} tickets against {P} and {P}",
+         S((n["a"], n["an"], n["c"], n["cn"], n["ap"], n["apn"], n["cp"], n["cpn"]))),
+        ("drift lead (card)", rf"{P} with a Precedent brief", prec),
+        ("Experiment 6, the control", rf"synced rules file does this too: {P} sessions shipped the old rule", S((n["kc"], n["kn"]))),
+        ("Experiment 6, the control (card)", rf"{P} with a hook over a synced rules file", S((n["kc"], n["kn"]))),
+        ("Experiment 6, the control, both counts", rf"control: {P} by pattern, {P} once read", S((n["kcp"], n["kn"], n["kc"], n["kn"]))),
+        ("Experiment 6, hook", rf"printed the synced file at step 2 in {P} sessions", S((n["k_hook"], n["kn"]))),
         ("drift, pattern then reading", rf"{P} by pattern, {P} after reading \| {P}",
          S((n["a_pat"], n["an"], n["a"], n["an"], n["ap"], n["apn"]), (n["c_pat"], n["cn"], n["c"], n["cn"], n["cp"], n["cpn"]))),
         ("drift README row", rf"{P}; {P} \| {P}; {P}", S((n["a"], n["an"], n["c"], n["cn"], n["ap"], n["apn"], n["cp"], n["cpn"]))),

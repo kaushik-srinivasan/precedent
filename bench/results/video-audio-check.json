@@ -1,6 +1,6 @@
 {
  "what": "Per-scene measurements of the video's audio and captions. No person listened to this cut: these numbers stand in for a listen and do not replace one.",
- "video": "video/precedent-demo.mp4 (twelfth cut, cc12)",
+ "video": "video/precedent-demo.mp4 (thirteenth cut, cc13)",
  "measured": "2026-12-02, on the render node, from the rendered scene files",
  "voice": "edge-tts en-IN-PrabhatNeural, +14% (a stock synthetic voice)",
  "method": {
@@ -12,64 +12,85 @@
   "flag_rules": "words per minute above 190 or below 120; peak at or above -0.5 dB or any sample at 0 dB (clipping); a caption appearing more than 0.5 s after its first word or leaving more than 0.5 s before its last word ends"
  },
  "whole_file": {
-  "audio_seconds": 177.289333,
-  "mean_db": -20.4,
-  "peak_db": -4.2,
+  "audio_seconds": 157.755333,
+  "mean_db": -20.2,
+  "peak_db": -4.9,
   "samples_at_0db": 0
  },
- "flags": [
-  "z0: slow: 85 words per minute",
-  "p6: slow: 102 words per minute"
- ],
+ "flags": [],
  "scenes": [
   {
-   "scene": "z0",
-   "kind": "zoom",
-   "scene_seconds": 3.733,
-   "narration_seconds": 3.53,
-   "mean_db": -22.3,
-   "peak_db": -5.7,
+   "scene": "n1",
+   "kind": "number",
+   "scene_seconds": 12.733,
+   "narration_seconds": 12.53,
+   "mean_db": -19.9,
+   "peak_db": -5.1,
    "samples_at_0db": 0,
    "silences": [
     {
-     "start": 0.36,
-     "seconds": 0.95,
+     "start": 4.71,
+     "seconds": 0.88,
      "after_narration": false
     },
     {
-     "start": 2.73,
-     "seconds": 1.01,
+     "start": 11.74,
+     "seconds": 1.0,
      "after_narration": true
     }
    ],
    "pauses_inside_narration": 1,
-   "longest_pause_inside_narration": 0.95,
+   "longest_pause_inside_narration": 0.88,
    "pauses_of_1_5_s_or_more": [],
-   "caption_words": 5,
-   "words_per_minute": 85.0,
-   "spoken_words": 5,
-   "spoken_words_per_minute": 85.0,
-   "flag_notes": "five words in two short sentences with one pause of about a second between them; the scene is 3.7 s long",
-   "first_word_to_last_word_seconds": 2.67,
-   "captions": 1,
-   "caption_appears_late_by_max": 0.0,
+   "caption_words": 34,
+   "words_per_minute": 162.8,
+   "spoken_words": 35,
+   "spoken_words_per_minute": 167.6,
+   "flag_notes": "",
+   "first_word_to_last_word_seconds": 11.68,
+   "captions": 3,
+   "caption_appears_late_by_max": 0.21,
    "caption_leaves_early_by_max": 0.0,
-   "flags": [
-    "slow: 85 words per minute"
-   ],
+   "flags": [],
    "caption_rows": [
     {
      "on_screen": [
       0.0,
-      3.73
+      6.15
      ],
      "spoken": [
       0.09,
-      2.76
+      5.93
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
-     "text": "Blocked. Nobody edited this file."
+     "text": "When a team reverses a rule, the rules files of its coding tools fall out of sync."
+    },
+    {
+     "on_screen": [
+      6.15,
+      11.33
+     ],
+     "spoken": [
+      5.94,
+      11.23
+     ],
+     "appears_late_by": 0.21,
+     "leaves_early_by": 0.0,
+     "text": "Agents followed a reversed rule in 37 of 60 tickets; with a Precedent brief,"
+    },
+    {
+     "on_screen": [
+      11.33,
+      12.73
+     ],
+     "spoken": [
+      11.23,
+      11.78
+     ],
+     "appears_late_by": 0.1,
+     "leaves_early_by": 0.0,
+     "text": "1 of 15."
     }
    ]
   },
@@ -249,104 +270,6 @@
    ]
   },
   {
-   "scene": "b1",
-   "kind": "catch",
-   "scene_seconds": 16.133,
-   "narration_seconds": 15.91,
-   "mean_db": -20.2,
-   "peak_db": -4.2,
-   "samples_at_0db": 0,
-   "silences": [
-    {
-     "start": 1.73,
-     "seconds": 0.78,
-     "after_narration": false
-    },
-    {
-     "start": 9.75,
-     "seconds": 0.86,
-     "after_narration": false
-    },
-    {
-     "start": 12.01,
-     "seconds": 0.86,
-     "after_narration": false
-    },
-    {
-     "start": 15.09,
-     "seconds": 1.04,
-     "after_narration": true
-    }
-   ],
-   "pauses_inside_narration": 3,
-   "longest_pause_inside_narration": 0.86,
-   "pauses_of_1_5_s_or_more": [],
-   "caption_words": 33,
-   "words_per_minute": 124.4,
-   "spoken_words": 37,
-   "spoken_words_per_minute": 139.5,
-   "flag_notes": "",
-   "first_word_to_last_word_seconds": 15.02,
-   "captions": 4,
-   "caption_appears_late_by_max": 0.13,
-   "caption_leaves_early_by_max": 0.06,
-   "flags": [],
-   "caption_rows": [
-    {
-     "on_screen": [
-      0.0,
-      2.72
-     ],
-     "spoken": [
-      0.09,
-      2.59
-     ],
-     "appears_late_by": 0.0,
-     "leaves_early_by": 0.0,
-     "text": "It happens in real projects."
-    },
-    {
-     "on_screen": [
-      2.72,
-      8.94
-     ],
-     "spoken": [
-      2.59,
-      9.0
-     ],
-     "appears_late_by": 0.13,
-     "leaves_early_by": 0.06,
-     "text": "In Backstage, a change merged 627 full days after a rule was replaced still followed the old"
-    },
-    {
-     "on_screen": [
-      8.94,
-      11.78
-     ],
-     "spoken": [
-      9.0,
-      11.68
-     ],
-     "appears_late_by": 0.0,
-     "leaves_early_by": 0.0,
-     "text": "one. Precedent blocks that line."
-    },
-    {
-     "on_screen": [
-      11.78,
-      16.13
-     ],
-     "spoken": [
-      11.68,
-      15.11
-     ],
-     "appears_late_by": 0.1,
-     "leaves_early_by": 0.0,
-     "text": "An old rules file flags nothing."
-    }
-   ]
-  },
-  {
    "scene": "m1",
    "kind": "live2",
    "scene_seconds": 17.767,
@@ -450,35 +373,40 @@
    ]
   },
   {
-   "scene": "p3",
+   "scene": "p1",
    "kind": "portal",
-   "scene_seconds": 10.067,
-   "narration_seconds": 9.86,
-   "mean_db": -19.4,
+   "scene_seconds": 15.233,
+   "narration_seconds": 15.02,
+   "mean_db": -19.7,
    "peak_db": -5.0,
    "samples_at_0db": 0,
    "silences": [
     {
-     "start": 3.28,
-     "seconds": 0.9,
+     "start": 3.57,
+     "seconds": 0.99,
      "after_narration": false
     },
     {
-     "start": 9.08,
-     "seconds": 0.98,
-     "after_narration": true
+     "start": 11.18,
+     "seconds": 0.85,
+     "after_narration": false
+    },
+    {
+     "start": 14.14,
+     "seconds": 1.1,
+     "after_narration": false
     }
    ],
-   "pauses_inside_narration": 1,
-   "longest_pause_inside_narration": 0.9,
+   "pauses_inside_narration": 3,
+   "longest_pause_inside_narration": 1.1,
    "pauses_of_1_5_s_or_more": [],
-   "caption_words": 24,
-   "words_per_minute": 146.0,
-   "spoken_words": 24,
-   "spoken_words_per_minute": 146.0,
+   "caption_words": 38,
+   "words_per_minute": 151.8,
+   "spoken_words": 38,
+   "spoken_words_per_minute": 151.8,
    "flag_notes": "",
-   "first_word_to_last_word_seconds": 9.03,
-   "captions": 2,
+   "first_word_to_last_word_seconds": 14.13,
+   "captions": 4,
    "caption_appears_late_by_max": 0.0,
    "caption_leaves_early_by_max": 0.0,
    "flags": [],
@@ -486,300 +414,381 @@
     {
      "on_screen": [
       0.0,
-      4.13
+      4.23
      ],
      "spoken": [
       0.09,
-      3.35
+      3.64
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
-     "text": "One agent learned it; the next agent already knew it."
+     "text": "This is Meko's portal, on the live demo's own datapack."
     },
     {
      "on_screen": [
-      4.13,
-      10.07
+      4.23,
+      7.84
      ],
      "spoken": [
-      4.13,
-      9.12
+      4.44,
+      7.53
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
-     "text": "In Meko, a person approves what agents learn before it becomes a team rule."
+     "text": "Here is the rule Claude Code wrote down in that recording,"
+    },
+    {
+     "on_screen": [
+      7.84,
+      11.82
+     ],
+     "spoken": [
+      7.87,
+      11.22
+     ],
+     "appears_late_by": 0.0,
+     "leaves_early_by": 0.0,
+     "text": "stored as a memory, with the agent's name and the time."
+    },
+    {
+     "on_screen": [
+      11.82,
+      15.23
+     ],
+     "spoken": [
+      11.97,
+      14.22
+     ],
+     "appears_late_by": 0.0,
+     "leaves_early_by": 0.0,
+     "text": "Both tools share this one datapack."
     }
    ]
   },
   {
    "scene": "p2",
    "kind": "portal",
-   "scene_seconds": 6.333,
-   "narration_seconds": 6.12,
-   "mean_db": -20.6,
-   "peak_db": -5.1,
+   "scene_seconds": 15.0,
+   "narration_seconds": 14.78,
+   "mean_db": -20.1,
+   "peak_db": -5.0,
    "samples_at_0db": 0,
    "silences": [
     {
-     "start": 2.47,
-     "seconds": 0.79,
+     "start": 1.7,
+     "seconds": 0.82,
      "after_narration": false
     },
     {
-     "start": 5.38,
-     "seconds": 0.96,
-     "after_narration": true
+     "start": 7.39,
+     "seconds": 0.82,
+     "after_narration": false
+    },
+    {
+     "start": 13.91,
+     "seconds": 1.09,
+     "after_narration": false
     }
    ],
-   "pauses_inside_narration": 1,
-   "longest_pause_inside_narration": 0.79,
+   "pauses_inside_narration": 3,
+   "longest_pause_inside_narration": 1.09,
    "pauses_of_1_5_s_or_more": [],
-   "caption_words": 14,
-   "words_per_minute": 137.3,
-   "spoken_words": 14,
-   "spoken_words_per_minute": 137.3,
+   "caption_words": 38,
+   "words_per_minute": 154.2,
+   "spoken_words": 38,
+   "spoken_words_per_minute": 154.2,
    "flag_notes": "",
-   "first_word_to_last_word_seconds": 5.22,
-   "captions": 2,
-   "caption_appears_late_by_max": 0.0,
+   "first_word_to_last_word_seconds": 13.9,
+   "captions": 5,
+   "caption_appears_late_by_max": 0.01,
    "caption_leaves_early_by_max": 0.0,
    "flags": [],
    "caption_rows": [
     {
      "on_screen": [
       0.0,
-      3.21
+      2.48
      ],
      "spoken": [
       0.09,
-      2.41
+      1.74
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
-     "text": "The same rule later blocked another change."
+     "text": "Meko keeps the check as well."
     },
     {
      "on_screen": [
-      3.21,
-      6.33
+      2.48,
+      5.89
      ],
      "spoken": [
-      3.21,
-      5.32
+      2.47,
+      5.6
+     ],
+     "appears_late_by": 0.01,
+     "leaves_early_by": 0.0,
+     "text": "This is the review of Aider's change from the same recording,"
+    },
+    {
+     "on_screen": [
+      5.89,
+      8.11
+     ],
+     "spoken": [
+      5.94,
+      7.39
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
-     "text": "Meko keeps each check with its trace."
+     "text": "stored as a conversation."
+    },
+    {
+     "on_screen": [
+      8.11,
+      12.14
+     ],
+     "spoken": [
+      8.17,
+      11.98
+     ],
+     "appears_late_by": 0.0,
+     "leaves_early_by": 0.0,
+     "text": "Its decision trace is open: the memories it gathered, the plan,"
+    },
+    {
+     "on_screen": [
+      12.14,
+      15.0
+     ],
+     "spoken": [
+      12.16,
+      13.99
+     ],
+     "appears_late_by": 0.0,
+     "leaves_early_by": 0.0,
+     "text": "and the answer, step by step."
     }
    ]
   },
   {
-   "scene": "k1",
+   "scene": "p3",
    "kind": "portal",
-   "scene_seconds": 20.1,
-   "narration_seconds": 19.9,
-   "mean_db": -19.7,
-   "peak_db": -4.8,
+   "scene_seconds": 13.167,
+   "narration_seconds": 12.96,
+   "mean_db": -19.2,
+   "peak_db": -5.3,
    "samples_at_0db": 0,
    "silences": [
     {
-     "start": 2.14,
-     "seconds": 0.92,
+     "start": 2.1,
+     "seconds": 0.76,
      "after_narration": false
     },
     {
-     "start": 6.57,
-     "seconds": 0.78,
+     "start": 8.79,
+     "seconds": 0.77,
      "after_narration": false
     },
     {
-     "start": 11.51,
-     "seconds": 0.86,
-     "after_narration": false
-    },
-    {
-     "start": 19.11,
+     "start": 12.17,
      "seconds": 0.99,
      "after_narration": true
     }
    ],
-   "pauses_inside_narration": 3,
-   "longest_pause_inside_narration": 0.92,
+   "pauses_inside_narration": 2,
+   "longest_pause_inside_narration": 0.77,
    "pauses_of_1_5_s_or_more": [],
-   "caption_words": 41,
-   "words_per_minute": 123.6,
-   "spoken_words": 48,
-   "spoken_words_per_minute": 144.8,
+   "caption_words": 32,
+   "words_per_minute": 148.1,
+   "spoken_words": 32,
+   "spoken_words_per_minute": 148.1,
    "flag_notes": "",
-   "first_word_to_last_word_seconds": 19.04,
+   "first_word_to_last_word_seconds": 12.06,
    "captions": 4,
-   "caption_appears_late_by_max": 0.47,
+   "caption_appears_late_by_max": 0.01,
    "caption_leaves_early_by_max": 0.0,
    "flags": [],
    "caption_rows": [
     {
      "on_screen": [
       0.0,
-      3.23
+      2.83
      ],
      "spoken": [
       0.09,
-      3.12
+      2.0
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
-     "text": "One decision, as Meko stored it."
+     "text": "And a reversal is a record too."
     },
     {
      "on_screen": [
-      3.23,
-      7.0
+      2.83,
+      7.21
      ],
      "spoken": [
-      3.14,
-      6.54
+      2.82,
+      7.02
      ],
-     "appears_late_by": 0.09,
+     "appears_late_by": 0.01,
      "leaves_early_by": 0.0,
-     "text": "K02: store API keys with scrypt."
+     "text": "In Meko's collective memory, this entry says which rule replaced which,"
     },
     {
      "on_screen": [
-      7.0,
-      11.69
+      7.21,
+      9.38
      ],
      "spoken": [
-      7.3,
-      11.22
+      7.26,
+      8.73
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
-     "text": "A maintainer recorded it after a security review, replacing K01."
+     "text": "why, and who reversed it."
     },
     {
      "on_screen": [
-      11.69,
-      20.1
+      9.38,
+      13.17
      ],
      "spoken": [
-      11.22,
-      19.13
+      9.52,
+      12.15
      ],
-     "appears_late_by": 0.47,
+     "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
-     "text": "An agent on an old rules file used the old method, and the check blocked line 10 of keys.py."
+     "text": "More memories wait here for a person to review."
     }
    ]
   },
   {
-   "scene": "p6",
-   "kind": "portal",
-   "scene_seconds": 10.8,
-   "narration_seconds": 10.58,
+   "scene": "c1",
+   "kind": "control",
+   "scene_seconds": 16.6,
+   "narration_seconds": 16.39,
    "mean_db": -20.2,
-   "peak_db": -5.4,
+   "peak_db": -4.9,
    "samples_at_0db": 0,
    "silences": [
     {
-     "start": 1.88,
-     "seconds": 0.78,
+     "start": 1.21,
+     "seconds": 0.82,
      "after_narration": false
     },
     {
-     "start": 4.91,
-     "seconds": 0.83,
+     "start": 4.47,
+     "seconds": 0.81,
      "after_narration": false
     },
     {
-     "start": 9.8,
-     "seconds": 1.0,
+     "start": 15.59,
+     "seconds": 1.01,
      "after_narration": true
     }
    ],
    "pauses_inside_narration": 2,
-   "longest_pause_inside_narration": 0.83,
+   "longest_pause_inside_narration": 0.82,
    "pauses_of_1_5_s_or_more": [],
-   "caption_words": 18,
-   "words_per_minute": 102.0,
-   "spoken_words": 24,
-   "spoken_words_per_minute": 136.1,
-   "flag_notes": "the caption writes the two scores as figures (one word each) while the voice spells them out digit by digit; counted as spoken it is within the range (see spoken_words_per_minute)",
-   "first_word_to_last_word_seconds": 9.71,
-   "captions": 2,
+   "caption_words": 38,
+   "words_per_minute": 139.1,
+   "spoken_words": 39,
+   "spoken_words_per_minute": 142.8,
+   "flag_notes": "",
+   "first_word_to_last_word_seconds": 15.54,
+   "captions": 3,
    "caption_appears_late_by_max": 0.0,
-   "caption_leaves_early_by_max": 0.0,
-   "flags": [
-    "slow: 102 words per minute"
-   ],
+   "caption_leaves_early_by_max": 0.01,
+   "flags": [],
    "caption_rows": [
     {
      "on_screen": [
       0.0,
-      3.27
+      5.52
      ],
      "spoken": [
       0.09,
-      3.27
+      5.44
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
-     "text": "Meko grades its own searches."
+     "text": "The honest control. We tested the simple alternative ourselves."
     },
     {
      "on_screen": [
-      3.27,
-      10.8
+      5.52,
+      11.44
      ],
      "spoken": [
-      3.31,
-      9.8
+      5.52,
+      11.45
+     ],
+     "appears_late_by": 0.0,
+     "leaves_early_by": 0.01,
+     "text": "For a session already mid-task, a hook that re-reads a synced rules file does this too:"
+    },
+    {
+     "on_screen": [
+      11.44,
+      16.6
+     ],
+     "spoken": [
+      11.46,
+      15.64
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
-     "text": "One search scored 0.21. With the rule written down, Meko's replay gave 0.83."
+     "text": "0 of 15 sessions shipped the old rule, the same as Precedent's recall."
     }
    ]
   },
   {
    "scene": "w1",
-   "kind": "why",
-   "scene_seconds": 18.133,
-   "narration_seconds": 17.9,
-   "mean_db": -20.5,
+   "kind": "adds",
+   "scene_seconds": 17.2,
+   "narration_seconds": 16.99,
+   "mean_db": -20.7,
    "peak_db": -5.2,
    "samples_at_0db": 0,
    "silences": [
     {
-     "start": 2.04,
-     "seconds": 0.81,
+     "start": 2.14,
+     "seconds": 0.83,
      "after_narration": false
     },
     {
-     "start": 6.07,
-     "seconds": 0.87,
+     "start": 5.54,
+     "seconds": 0.89,
      "after_narration": false
     },
     {
-     "start": 11.6,
-     "seconds": 0.82,
+     "start": 10.82,
+     "seconds": 0.79,
      "after_narration": false
     },
     {
-     "start": 17.14,
-     "seconds": 0.99,
-     "after_narration": true
+     "start": 13.01,
+     "seconds": 0.88,
+     "after_narration": false
+    },
+    {
+     "start": 16.16,
+     "seconds": 1.04,
+     "after_narration": false
     }
    ],
-   "pauses_inside_narration": 3,
-   "longest_pause_inside_narration": 0.87,
+   "pauses_inside_narration": 5,
+   "longest_pause_inside_narration": 1.04,
    "pauses_of_1_5_s_or_more": [],
    "caption_words": 41,
-   "words_per_minute": 137.4,
+   "words_per_minute": 144.8,
    "spoken_words": 41,
-   "spoken_words_per_minute": 137.4,
+   "spoken_words_per_minute": 144.8,
    "flag_notes": "",
-   "first_word_to_last_word_seconds": 17.01,
-   "captions": 4,
+   "first_word_to_last_word_seconds": 16.11,
+   "captions": 5,
    "caption_appears_late_by_max": 0.03,
    "caption_leaves_early_by_max": 0.0,
    "flags": [],
@@ -787,148 +796,76 @@
     {
      "on_screen": [
       0.0,
-      2.81
+      2.93
      ],
      "spoken": [
       0.09,
-      2.07
+      2.13
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
-     "text": "Why not just sync the rules file?"
+     "text": "So what does Precedent on Meko add?"
     },
     {
      "on_screen": [
-      2.81,
-      6.93
+      2.93,
+      6.41
      ],
      "spoken": [
-      2.8,
-      6.11
+      2.92,
+      5.59
      ],
      "appears_late_by": 0.01,
      "leaves_early_by": 0.0,
-     "text": "It reaches the next session, not one already running."
+     "text": "It works when rules files are out of sync."
     },
     {
      "on_screen": [
-      6.93,
-      12.33
+      6.41,
+      11.47
      ],
      "spoken": [
-      6.9,
-      11.64
+      6.38,
+      10.78
      ],
      "appears_late_by": 0.03,
      "leaves_early_by": 0.0,
-     "text": "Meko adds one memory across vendors, traces, and a person's approval."
+     "text": "One notice reaches every vendor's tool, with no hook to write for each."
     },
     {
      "on_screen": [
-      12.33,
-      18.13
+      11.47,
+      13.78
      ],
      "spoken": [
-      12.38,
-      17.11
+      11.56,
+      13.06
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
-     "text": "Its Postgres holds the decisions and their checks: the block is read from there."
+     "text": "It records who was told."
+    },
+    {
+     "on_screen": [
+      13.78,
+      17.2
+     ],
+     "spoken": [
+      13.84,
+      16.21
+     ],
+     "appears_late_by": 0.0,
+     "leaves_early_by": 0.0,
+     "text": "And open pull requests are checked again."
     }
    ]
   },
   {
-   "scene": "n1",
-   "kind": "number",
-   "scene_seconds": 15.167,
-   "narration_seconds": 14.95,
-   "mean_db": -20.2,
-   "peak_db": -5.1,
-   "samples_at_0db": 0,
-   "silences": [
-    {
-     "start": 0.87,
-     "seconds": 0.85,
-     "after_narration": false
-    },
-    {
-     "start": 5.5,
-     "seconds": 0.8,
-     "after_narration": false
-    },
-    {
-     "start": 10.44,
-     "seconds": 0.82,
-     "after_narration": false
-    },
-    {
-     "start": 14.16,
-     "seconds": 1.0,
-     "after_narration": true
-    }
-   ],
-   "pauses_inside_narration": 3,
-   "longest_pause_inside_narration": 0.85,
-   "pauses_of_1_5_s_or_more": [],
-   "caption_words": 33,
-   "words_per_minute": 132.4,
-   "spoken_words": 33,
-   "spoken_words_per_minute": 132.4,
-   "flag_notes": "",
-   "first_word_to_last_word_seconds": 14.09,
-   "captions": 3,
-   "caption_appears_late_by_max": 0.25,
-   "caption_leaves_early_by_max": 0.03,
-   "flags": [],
-   "caption_rows": [
-    {
-     "on_screen": [
-      0.0,
-      6.77
-     ],
-     "spoken": [
-      0.09,
-      6.44
-     ],
-     "appears_late_by": 0.0,
-     "leaves_early_by": 0.0,
-     "text": "One number. 15 agent sessions wrote a plan, then the team reversed the rule."
-    },
-    {
-     "on_screen": [
-      6.77,
-      11.37
-     ],
-     "spoken": [
-      6.52,
-      11.4
-     ],
-     "appears_late_by": 0.25,
-     "leaves_early_by": 0.03,
-     "text": "With only a rules file, 14 of 15 shipped the old rule."
-    },
-    {
-     "on_screen": [
-      11.37,
-      15.17
-     ],
-     "spoken": [
-      11.41,
-      14.19
-     ],
-     "appears_late_by": 0.0,
-     "leaves_early_by": 0.0,
-     "text": "With Precedent's recall notice, 0 of 15."
-    }
-   ]
-  },
-  {
-   "scene": "s6",
-   "kind": "try",
-   "scene_seconds": 6.433,
-   "narration_seconds": 6.22,
-   "mean_db": -21.0,
+   "scene": "e1",
+   "kind": "cta",
+   "scene_seconds": 14.8,
+   "narration_seconds": 14.57,
+   "mean_db": -19.8,
    "peak_db": -5.2,
    "samples_at_0db": 0,
    "silences": [
@@ -938,84 +875,35 @@
      "after_narration": false
     },
     {
-     "start": 5.37,
-     "seconds": 1.06,
-     "after_narration": false
-    }
-   ],
-   "pauses_inside_narration": 2,
-   "longest_pause_inside_narration": 1.06,
-   "pauses_of_1_5_s_or_more": [],
-   "caption_words": 14,
-   "words_per_minute": 135.1,
-   "spoken_words": 14,
-   "spoken_words_per_minute": 135.1,
-   "flag_notes": "",
-   "first_word_to_last_word_seconds": 5.33,
-   "captions": 1,
-   "caption_appears_late_by_max": 0.0,
-   "caption_leaves_early_by_max": 0.0,
-   "flags": [],
-   "caption_rows": [
-    {
-     "on_screen": [
-      0.0,
-      6.43
-     ],
-     "spoken": [
-      0.09,
-      5.43
-     ],
-     "appears_late_by": 0.0,
-     "leaves_early_by": 0.0,
-     "text": "Try it. Replay a recorded check with no key, or connect your own agent."
-    }
-   ]
-  },
-  {
-   "scene": "e1",
-   "kind": "caveats",
-   "scene_seconds": 17.367,
-   "narration_seconds": 17.16,
-   "mean_db": -20.6,
-   "peak_db": -5.0,
-   "samples_at_0db": 0,
-   "silences": [
-    {
-     "start": 2.11,
-     "seconds": 0.92,
+     "start": 5.41,
+     "seconds": 0.83,
      "after_narration": false
     },
     {
-     "start": 8.42,
-     "seconds": 0.77,
-     "after_narration": false
-    },
-    {
-     "start": 12.07,
+     "start": 8.52,
      "seconds": 0.8,
      "after_narration": false
     },
     {
-     "start": 14.16,
-     "seconds": 0.79,
+     "start": 11.01,
+     "seconds": 0.86,
      "after_narration": false
     },
     {
-     "start": 16.42,
-     "seconds": 0.94,
+     "start": 13.8,
+     "seconds": 1.0,
      "after_narration": true
     }
    ],
    "pauses_inside_narration": 4,
-   "longest_pause_inside_narration": 0.92,
+   "longest_pause_inside_narration": 0.86,
    "pauses_of_1_5_s_or_more": [],
-   "caption_words": 38,
-   "words_per_minute": 132.9,
-   "spoken_words": 39,
-   "spoken_words_per_minute": 136.4,
+   "caption_words": 33,
+   "words_per_minute": 135.9,
+   "spoken_words": 33,
+   "spoken_words_per_minute": 135.9,
    "flag_notes": "",
-   "first_word_to_last_word_seconds": 16.27,
+   "first_word_to_last_word_seconds": 13.74,
    "captions": 4,
    "caption_appears_late_by_max": 0.0,
    "caption_leaves_early_by_max": 0.0,
@@ -1024,54 +912,54 @@
     {
      "on_screen": [
       0.0,
-      2.94
+      6.18
      ],
      "spoken": [
       0.09,
-      2.16
+      5.46
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
-     "text": "The other numbers are on this card."
+     "text": "Try it. Replay a real check in your browser: no key, nothing to install."
     },
     {
      "on_screen": [
-      2.94,
-      7.69
+      6.18,
+      9.27
      ],
      "spoken": [
-      2.94,
-      7.58
+      6.18,
+      8.49
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
-     "text": "Two agent families; the Aider run is exploratory, its notice a file,"
+     "text": "Or install it on your own repository."
     },
     {
      "on_screen": [
-      7.69,
-      12.82
+      9.27,
+      11.81
      ],
      "spoken": [
-      7.69,
-      12.03
+      9.27,
+      11.05
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
-     "text": "not a hook. Both clips start mid-run, with one cut each."
+     "text": "Both links are on screen."
     },
     {
      "on_screen": [
-      12.82,
-      17.37
+      11.81,
+      14.8
      ],
      "spoken": [
-      12.82,
-      16.36
+      11.81,
+      13.84
      ],
      "appears_late_by": 0.0,
      "leaves_early_by": 0.0,
-     "text": "Backstage is a replay. This voice is synthetic."
+     "text": "The caveats are in the details file."
     }
    ]
   }

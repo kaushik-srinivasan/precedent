@@ -4,20 +4,86 @@ Everything that used to be on the front page of the repository, kept whole: the 
 verb, how each part of Meko is used, how to run it, the write-back table and the
 [honest limits](#honest-limits). The one-screen summary is the [README](../README.md).
 
-**When your team changes a rule, your AI coding agents find out.** Old rules stop reaching
-them, and code written to an old rule is stopped in review, with the reason.
-
-**Two passes of the drift experiment, both shown.** When four coding tools each read their own
-rules file, agents wrote code to a rule the team had already reversed on 45 of 60 tickets, and
-on 0 of 15 with Precedent (first pass, one session per tool). A second pass of 75 independent
-runs gave 37 of 60 against 1 of 15: one run with a brief followed the stale file. Both are
-pre-registered; details and caveats below.
+**When your team changes a rule, your AI coding agents find out, whichever tool they run in.**
+Old rules stop reaching them, and code written to an old rule is stopped in review, with the reason.
 
 Teams keep a rules file for each coding tool: `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, Copilot
 instructions. A rule changes, one file gets updated, and agents on the other tools keep following
 the old rule. Precedent keeps the team's decisions in one shared memory on
 [Meko](https://mekodata.ai) with a ledger that knows which decision replaced which, briefs every
 agent from it, and reviews every change against it.
+
+## Said first: what a simpler tool also does
+
+We ran the skeptic's control ourselves, registered before it ran (Experiment 6, 2 December 2026).
+For an agent session already mid-task when a rule is reversed, a hook that re-reads a synced rules file does this too: 0 of 15 sessions shipped the old rule.
+The control is Claude Code with `claude-haiku-5-5`, a `UserPromptSubmit` hook of about ten lines
+that prints the rules file before every prompt, and a rules file that is rewritten with the new
+rule the moment the rule changes; no Precedent and no Meko. That is the same count as Precedent's
+recall in Experiment 5 (second run, notice delivered by Claude Code's own prompt hook: 14 of 15 after reading, 11 of 15 by pattern, against 0 of 15).
+So Experiment 5's gain was over a rules file nobody synced, not over a synced one, and for
+in-flight sessions of this tool and model a synced file with a re-read hook is enough. The two
+experiments ran a day apart and the Precedent arm was not run again (Meko quota), so this is a
+comparison across days; 15 sessions per arm cannot show that two arms are equal. Method, the
+hook evidence and the limits: [docs/METRICS.md](METRICS.md), "Experiment 6".
+
+## What the data shows Precedent on Meko adds
+
+Each point is tied to evidence already in this repository, and says what was not run. Only the
+first is a measured outcome against rules files; the others are differences of design shown by
+earlier results, and none of them was measured against the control.
+
+1. **It works when the tools' rules files are not in sync.** Four coding tools, four rules files, each reversal written into one of them: agents followed a reversed rule in 37 of 60 tickets; with a Precedent brief, 1 of 15.
+   (Experiment 4, pre-registered, second pass of 75 independent runs; first pass, one session per arm: 45 of 60 against 0 of 15.)
+   The control above grants that every tool's file is updated at once. This experiment
+   measures what happens when a reversal reaches one file of four, as it does when whoever
+   changes a rule updates the file of the tool they use. Claude Code sessions only; in the
+   second pass one briefed run followed the stale `AGENTS.md`.
+2. **One notice across vendors, with no hook written per tool.** An exploratory replication with Aider on a Gemini model, 8 sessions per arm: the old rule shipped in 7 of 8 with a rules file, 0 of 8 with the recall notice
+   (Experiment 5b; counts only, no test, not pooled). Aider has no prompt hook: the notice
+   reached it through a file the tool loads, written by a Precedent command that the runner
+   started. Run with Precedent: Claude Code (its own hook), Aider (a file), OpenCode over MCP
+   (a handful of sessions on capped free models: counts, not evidence). Not run: Codex and
+   Cursor (setup files only). The control was run for Claude Code only; no re-read mechanism
+   was built or run for Aider, so this point is not a measured difference from the control.
+3. **A record of who was told, a trace, and a human gate.** `precedent recall` prints a receipt
+   that lists the sessions briefed with the old rule and whether each was handed the notice
+   ([recall receipt](https://kaushik-srinivasan.github.io/precedent/recall.html)); every brief
+   and every review is a stored Meko conversation with its decision trace
+   ([trace page](https://kaushik-srinivasan.github.io/precedent/trace.html)); and Meko's
+   collective memory is the human gate: a person promotes what every agent gets. The control's
+   hook log shows that a file was printed, not who had planned under the old rule. These are
+   features shown, not outcomes measured.
+4. **Open pull requests are checked again, and shipped lines are listed.**
+   [Pull request #6](https://github.com/kaushik-srinivasan/precedent/pull/6) went from green to
+   red on one unchanged commit when the rule changed on main, and
+   [pull request #7](https://github.com/kaushik-srinivasan/precedent/pull/7/checks) is blocked.
+   In Experiment 5's secondary outcome the recall listed 8 of 11 files already shipped under the old rule
+   (run offline on the stand-in for Meko; the three it missed are ones a pattern cannot see).
+   A prompt hook runs only when somebody prompts.
+
+## What calls Meko and what does not
+
+- **The replay makes no Meko call.** `precedent replay`, `python -m demo.replay` and
+  [docs/replay.html](https://kaushik-srinivasan.github.io/precedent/replay.html) run the real
+  review code on recorded fixtures with an in-process stand-in for Meko and SQLite: no key, no
+  network. One block on that page is labelled "Recorded from Meko on 30 November 2026": the
+  output of `precedent explain K02` copied from the recorded run on a Meko datapack
+  (`demo/transcripts/freshness.json`), with the links to Meko's stored traces. Meko's own trace
+  text is not in the transcripts and is not shown.
+- **The public trace, explain and recall pages come from Meko's Postgres.** They are generated
+  from the decision ledger in the Meko datapack's Postgres and link to stored Meko traces
+  (the links open in the Meko portal for an account with access to the datapack).
+- **`python -m demo.live` and the weekly `live-demo` workflow call the real Meko service.**
+  The latest successful public run, by the public API on 2 December 2026:
+  [run 46483511652](https://github.com/kaushik-srinivasan/precedent/actions/runs/46483511652) of
+  30 November 2026, started by hand. It is the only run so far; the weekly schedule
+  (Mondays, 06:17 UTC) has not yet produced one.
+- **CI's review of pull requests** uses a snapshot of the ledger (`precedent-ledger.json`)
+  loaded into SQLite, plus Meko for retrieval, the decision trace and the stored report when
+  the repository secret is present. A pull request from a fork gets no secrets from GitHub.
+
+## Where to look
 
 - **Try it, nothing to install:** https://kaushik-srinivasan.github.io/precedent/
 - **A real pull request, blocked for following a reversed rule, then fixed and merged:**
@@ -34,7 +100,8 @@ agent from it, and reviews every change against it.
   every check run failed; [what the public API returned](../bench/results/pr7-evidence.json)). On pull request #6 the red
   mark is a commit status and its check runs are green.
 - **Run it live on your own Meko datapack, about a minute:** `python -m demo.live`
-  ([a live run on GitHub Actions](https://github.com/kaushik-srinivasan/precedent/actions/runs/46483511652))
+  ([the latest successful public run on GitHub Actions](https://github.com/kaushik-srinivasan/precedent/actions/runs/46483511652), 30 November 2026;
+  [what calls Meko and what does not](#what-calls-meko-and-what-does-not))
 - **Any decision explained in plain words:** https://kaushik-srinivasan.github.io/precedent/explain.html
 - **Every blocked change with its whole trail:** https://kaushik-srinivasan.github.io/precedent/trace.html
 - **Results dashboard:** https://kaushik-srinivasan.github.io/precedent/dashboard.html
@@ -154,10 +221,13 @@ came back null is listed under [Honest limits](#honest-limits).
 <!-- other:start -->
 ## The other numbers
 
-The README's first screen carries one result. These are the others, each with its label.
+The README's first screen carries the control and one result. These are the others, each with its label.
 
-- **Experiment 5, both counts.** Second run, notice delivered by Claude Code's own prompt hook: 14 of 15 after reading, 11 of 15 by pattern, against 0 of 15. An exploratory repeat with a second vendor's agent gave 7 of 8 against 0 of 8.
+- **The drift result, both passes.** Four coding tools, four rules files, each reversal written into one of them: agents followed a reversed rule in 37 of 60 tickets; with a Precedent brief, 1 of 15. (Experiment 4, pre-registered, second pass of 75 independent runs; first pass, one session per arm: 45 of 60 against 0 of 15.)
+- **Experiment 6, the skeptic's control, both counts.** A hook that re-reads a synced rules file does this too: 0 of 15 sessions shipped the old rule (control: 0 of 15 by pattern, 0 of 15 once read; Wilson interval 0% to 20%; the hook printed the synced file at step 2 in 15 of 15 sessions). Fisher exact against the recorded arms of Experiment 5, which ran a day earlier: p = 5.0e-05 by pattern and 2.1e-07 after reading against the rules file nobody synced; p = 1.0 against Precedent's recall.
+- **Experiment 5, a rules file nobody synced against the recall.** Second run, notice delivered by Claude Code's own prompt hook: 14 of 15 after reading, 11 of 15 by pattern, against 0 of 15. An exploratory repeat with a second vendor's agent gave 7 of 8 against 0 of 8.
 - **A second agent family.** An exploratory replication with Aider on a Gemini model, 8 sessions per arm: the old rule shipped in 7 of 8 with a rules file, 0 of 8 with the recall notice.
+- **Shipped lines.** In Experiment 5's secondary outcome the recall listed 8 of 11 files already shipped under the old rule (run offline on the stand-in for Meko; the three it missed are ones a pattern cannot see).
 - **With no reversal,** against a complete, up-to-date rules file: 0 of 145 in both arms (a tie).
 - **One real open-source catch.** [Backstage #34294](https://github.com/backstage/backstage/pull/34294), a real merged change written to a rule reversed 627 full days earlier: blocked, 1 new line; a rules file frozen before the reversal: 0 lines flagged.
 - **Pull request #6:** same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main, with no new commit.
@@ -261,7 +331,7 @@ shaped the design.
 |---|---|
 | Use of Meko (30%) | The table above; [docs/MEKO_USAGE.md](MEKO_USAGE.md); the Postgres ledger joined into retrieval ([docs/ARCHITECTURE.md](ARCHITECTURE.md)) |
 | Impact and usefulness (25%) | With four drifting rules files, agents wrote to a reversed rule on 45 of 60 tickets and 0 of 15 with Precedent (pre-registered; a second pass of independent runs gave 37 of 60 and 1 of 15). Reversed rules reaching the agent: 15 of 15 with a rules file, 0 of 15 with Precedent, and 3 of 3 against 0 of 3 on what agents then wrote. The review step on real pull requests ([#1](https://github.com/kaushik-srinivasan/precedent/pull/1), [#2](https://github.com/kaushik-srinivasan/precedent/pull/2)); 14 of 145 decision checks failed with no shared context; 0 of 145 with Precedent; Django's 60 latest commits reviewed against rules quoted from its own style guide; 694 Backstage pull requests replayed against its own ADRs |
-| Technical execution (20%) | 208 tests with no network; an offline mode; a GitHub Action; five pre-registered experiments, one of them a null reported as a null; generated [METRICS.md](METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
+| Technical execution (20%) | 209 tests with no network; an offline mode; a GitHub Action; five pre-registered experiments, one of them a null reported as a null; generated [METRICS.md](METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
 | Innovation (15%) | A decision ledger beside vector memory, so reversed decisions stop reaching agents: supersession chains, a model judge that can only waive with a reason, checks stored with the decision, `explain`, and review findings that feed back into briefs |
 | Presentation (10%) | A [guided demo](https://kaushik-srinivasan.github.io/precedent/) with nothing to install, the [video script](../VIDEO_SCRIPT.md), a [dashboard](https://kaushik-srinivasan.github.io/precedent/dashboard.html), a [clickable trace page](https://kaushik-srinivasan.github.io/precedent/trace.html) for every blocked change, [slides](presentation.pdf), [pre-registration](PREREG.md) of the experiments still running |
 
@@ -351,7 +421,7 @@ Free-tier quotas on Meko are one-time, so the client logs every metered call to
 
 ## 60 seconds on your own repository
 
-Offline, with no account: `--offline` uses the in-process stand-in for Meko and a SQLite ledger, both kept under
+Offline, with no account and no Meko call: `--offline` uses the in-process stand-in for Meko and a SQLite ledger, both kept under
 `.precedent/` in the folder you run from.
 
 ```bash
@@ -432,7 +502,7 @@ the style guide was a good one. Full output: [bench/results/bootstrap-django.txt
 
 ```bash
 pip install -e ".[dev]"
-python -m pytest                                              # 208 tests, no network
+python -m pytest                                              # 209 tests, no network
 export OPENCODE_BIN=/path/to/opencode                         # free models, no key needed
 python -m demo.story --model-a opencode/<model> --model-b opencode/<model>
 python -m demo.teach D08:claude_code:ledgerline D11:opencode:ledgerline D15:opencode:ledgerline
@@ -456,7 +526,7 @@ demo/story.py     the live cross-agent run; demo/transcripts/story.json is what 
 demo/freshness_story.py   the reversed-decision story the guided demo and video replay
 bench/            10 tickets, 3 context arms, grader, report, dashboard, raw results;
                   stale.py, scale.py, history.py (the pre-registered experiments), tracepage.py
-tests/            208 tests against the in-process fake and SQLite
+tests/            209 tests against the in-process fake and SQLite
 docs/             ARCHITECTURE, MEKO_USAGE, METRICS, PREREG, index.html (guided demo), dashboard.html, trace.html
 ```
 
@@ -613,6 +683,11 @@ What did not work or did not differ, in one place. Nothing here is left out of
   Precedent's advantages over a rules file are the two in the table above: it stays current,
   and it costs less context. The other baseline is a different comparison (an agent given
   nothing): 14 of 145 decision checks failed with no shared context; 0 of 145 with Precedent.
+- **A hook that re-reads a synced rules file does as well for sessions in flight.** Our own control
+  (Experiment 6) matched the recall on Experiment 5's outcome; see
+  [Said first](#said-first-what-a-simpler-tool-also-does). Experiment 5's gain is over a file nobody
+  synced. What Precedent adds beyond the control rests on Experiment 4 and on differences of design
+  that were not measured against the control.
 - **Experiment 5 has one agent family; the second is a small exploratory repeat.** Both runs
   used headless Claude Code with `claude-haiku-5-5`, 15 sessions per arm, on a paid key. A
   second tool (OpenCode on free models, over MCP) got through only 3 sessions per arm:
