@@ -222,7 +222,8 @@ def numbers() -> dict:
         merged=_day(oss["change"]["merged_at"]), reversed=_day(oss["reversal"]["merged_at"]),
         # compliance and prompt cost (first experiments)
         none=none, applicable=_pair(h["A_NONE"])[1], stuffed=_pair(h["A_STUFFED"])[0], prec=_pair(h["A_PREC"])[0],
-        ratio=h["PT_RATIO"],
+        ratio=h["PT_RATIO"], ratio_paired=h["SP_RATIO"], ratio_lo=h["SP_LO"], ratio_hi=h["SP_HI"],
+        all_runs=h["ALL_RUNS"], all_models=h["ALL_MODELS"],
         # context only: the old rule reaching the agent
         fc_n=h["FC_N"], fc_file=h["FC_FILE"], fc_ret=h["FC_RET"], fc_prec=h["FC_PREC"],
         # write-back: the old rule in Meko's own hits, before and after
@@ -469,6 +470,32 @@ def e7_rerun(template: str, **more) -> str:
     kw = dict(n=x["n"], s=x["s"], p=x["p"], sp=x["sp"], pp=x["pp"], b=b, f="one", s0=o["s"], p0=o["p"], n0=o["n"],
               m0=len(o["against"]["brief_missed_the_current_decision"]))
     return template.format(**(kw | more))
+# The first sentence a newcomer reads on the README and on the submission sheet (cc16): what it is and for whom, in
+# plain words, with no number and none of the project's own terms.
+OPENER = ("Precedent is a shared memory of team decisions for teams that run AI coding agents: when a rule is reversed, agents are "
+          "briefed on the new one and a change written to the old one is blocked in review.")
+# Experiment 4 on one line, for the video's compact card (cc16): the second pass, the stronger design.
+E4_CARD = "{c} of {cn} followed a reversed rule; {cp} of {cpn} with a Precedent brief"
+E4_SAID = "With rules files out of sync, " + E4_CARD + "."
+# The prompt cost, said as measured: which arms, which benchmark, the paired ratio and its interval.
+PROMPT_COST = ("On the main benchmark ({runs} graded runs of real coding agents on {models} free models), the arm handed a complete, "
+               "up-to-date rules file read {r}x the prompt tokens per run of the arm handed a Precedent brief (95% interval {lo}x to {hi}x, "
+               "runs paired by ticket, model and pass), for the same compliance")
+
+
+def e4_card() -> str:
+    return E4_CARD.format(c=N["c"], cn=N["cn"], cp=N["cp"], cpn=N["cpn"])
+
+
+def prompt_cost_sentence() -> str:
+    """'On the main benchmark (120 graded runs ... 3 free models), the arm handed a complete, up-to-date rules file read
+    2.2x the prompt tokens per run of the arm handed a Precedent brief (95% interval 1.9x to 2.6x, ...), for the same
+    compliance'. The two arms failed the same number of decision checks (asserted here), which is what 'same' means."""
+    h = _json(SRC["metrics"])["headline"]
+    assert h["A_STUFFED"] == h["A_PREC"] and N["ratio"] == N["ratio_paired"], "same compliance; one ratio at one decimal"
+    return PROMPT_COST.format(runs=N["all_runs"], models=N["all_models"], r=N["ratio_paired"], lo=N["ratio_lo"], hi=N["ratio_hi"])
+
+
 LEAD_CLAIM = "When your team reverses a rule, the work already under way finds out, in your other repositories too."
 LEAD_PROOFS = ("turned red with no new commit", "one tool's reversal blocks the other's unchanged file", "names who was told")
 LIMITS_LINE = "small samples; within one repository a hook re-reading a synced file does as well"
@@ -632,6 +659,8 @@ def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
         ("no-context baseline", BASELINE_NONE_RX, (n["none"], n["applicable"], n["prec"], n["applicable"]), "metrics"),
         ("up-to-date file baseline", BASELINE_FILE_RX, (n["stuffed"], n["applicable"]), "metrics"),
         ("prompt cost", r"(\d+(?:\.\d+)?)x the prompt tokens", (n["ratio"],), "metrics"),
+        ("prompt cost, interval", r"95% interval (\d+(?:\.\d+)?)x to (\d+(?:\.\d+)?)x", (n["ratio_lo"], n["ratio_hi"]), "metrics"),
+        ("prompt cost, benchmark", rf"main benchmark \({D} graded runs of real coding agents on {D} free models\)", (n["all_runs"], n["all_models"]), "metrics"),
         ("context only", rf"{P} times with a rules file, {P} with retrieval alone, and {P} with Precedent",
          (n["fc_file"], n["fc_n"], n["fc_ret"], n["fc_n"], n["fc_prec"], n["fc_n"]), "metrics"),
         ("write-back, before", rf"[Bb]efore write-back(?: \||:) {P}(?: \||,) {P}",

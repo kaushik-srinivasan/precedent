@@ -45,24 +45,46 @@ def test_readme_is_one_screen_and_keeps_its_parts():
     assert links.count("](") >= 5 and "docs/DETAILS.md" in links and "replay.html" in links
     assert rendered_lines(above) <= MOST, rendered_lines(above)
     assert len(text.splitlines()) <= 34 and "{{" not in text
-    # the order a newcomer reads (cc15a, after the comparison with the best-scoring pack): ONE claim sentence with its
-    # three proofs inline, the cross-repository result for both tools as measured, the picture, the per-criterion
-    # table whose rows carry the evidence on record, ONE line of limits, how to try it, what Meko does
-    marks = ["# Precedent", "**When your team reverses a rule, ", "<!-- measured:start -->", "**Across repositories** (Experiments 7 and 7b",
-             "<!-- measured:end -->", "docs/precedent.gif", "<!-- numbers:start -->", "| Judging criterion | Where to look |",
+    # the order a newcomer reads (cc16, a product page): ONE plain sentence saying what it is and for whom, ONE picture
+    # (the cross-vendor block, a frame of the live two-tool recording) with a one-line caption, the cross-repository
+    # result for both tools as measured, ONE command to try with no key; then ONE line of limits, the per-criterion
+    # table whose rows carry the evidence on record, where it stands next to a shared rules repository, the other ways
+    # to run it, what Meko does
+    marks = ["# Precedent", "**Precedent is a shared memory of team decisions for teams that run AI coding agents", "docs/two-tools-block.jpg", "<!-- measured:start -->",
+             "**Across repositories** (Experiments 7 and 7b", "<!-- measured:end -->", "**Try it, no key:**", "<!-- numbers:start -->",
+             "**Limits:**", "| Judging criterion | Where to look |",
              "| Use of Meko (30%) |", "| Impact and usefulness (25%) |", "| Technical execution (20%) |", "| Innovation (15%) |",
-             "| Presentation (10%) |", "**Limits:**", "<!-- numbers:end -->", "**Try it.**", "**Built on Meko"]
+             "| Presentation (10%) |", "<!-- numbers:end -->", "**Already sync a rules file", "**More ways to run it.**", "**Built on Meko"]
     at = [text.index(m) for m in marks]
     assert at == sorted(at), [m for m, x, y in zip(marks, at, at[1:]) if x > y]
     from bench import claims, finalize
-    # the claim: a sentence, not a product definition; no number; the three proofs inline, each linked
+    # the opener: what it is and for whom, for a reader who has never heard of it. One sentence, no number, and none
+    # of the project's own words ("supersede", "ledger", "datapack") without a gloss; then who it is built on
     what = blocks[1]
-    assert what.startswith(f"**{claims.LEAD_CLAIM}** Precedent is a shared memory of team decisions for AI coding agents")
-    assert len(re.findall(r"[.!?](?:\*\*)?(?:\s|$)", visible(what))) == 2, what
-    assert not re.search(r"\d(?! turned red)", visible(what).replace("PR #6", "PR"))
-    for proof in claims.LEAD_PROOFS:
-        assert proof in what, proof
-    assert "/pull/6)" in what and "recall.html" in what and "mekodata.ai" in what
+    assert what == f"**{claims.OPENER}** Built on [Meko](https://mekodata.ai)."
+    assert claims.OPENER.startswith("Precedent is a shared memory of team decisions for teams that run AI coding agents") and claims.OPENER.count(".") == 1
+    assert not re.search(r"\d", claims.OPENER) and len(visible(what)) <= 2 * WIDTH
+    first = text[:text.index("<!-- numbers:start -->")]
+    for word in ("supersed", "ledger", "datapack", "Datapack"):
+        assert word not in visible(first), f"the first screen uses '{word}' without saying what it is"
+    # lower down, the word's first use says what it is
+    assert "datapack](docs/DETAILS.md#run-it-on-meko-about-five-minutes) (Meko's name for one team's store)" in text
+    # ONE picture, and it is the cross-vendor block: a real frame of the live two-tool recording, small enough to load
+    assert len(re.findall(r"<img ", text)) == 1 and text.count("![") == 0, "one picture"
+    picture = ROOT / "docs" / "two-tools-block.jpg"
+    assert picture.is_file() and picture.stat().st_size <= 300_000, "the picture is under about 300 KB"
+    alt = re.search(r'<img src="docs/two-tools-block.jpg" width="\d+" alt="([^"]+)"', text).group(1)
+    for part in ("live recording", "Aider", "Claude Code", "BLOCK", "reversed"):
+        assert part in alt, part
+    caption = blocks[3]
+    assert caption.startswith("Live recording, two vendors' tools:") and len(visible(caption)) <= WIDTH and not re.search(r"\d", caption)
+    assert (ROOT / "demo" / "transcripts" / "two_tools_live.json").is_file()
+    # the first screen is the opener, the picture with its caption, the measured result and one command: few lines of text
+    assert rendered_lines(first) <= 9, rendered_lines(first)
+    (try_it,) = [b for b in blocks if b.startswith("**Try it, no key:**")]
+    for part in ("`pip install -e .`", "`precedent replay --case backstage`", "replay.html"):
+        assert part in try_it, part
+    assert len(visible(try_it)) <= WIDTH and try_it.count("`") == 4, "one command after the install"
     for gone in ("reaches only the next session", "cannot match", "Not just rules sync"):   # the control contradicts these
         assert gone not in text, gone
     # the measured block, generated from bench/claims.py: Experiment 7 for BOTH tools, the second one's shortfall said
@@ -86,7 +108,7 @@ def test_readme_is_one_screen_and_keeps_its_parts():
             f"{xb['s']} of {xb['n']}", f"{xb['p']} of {xb['n']}"]
     assert re.findall(r"\d+ of \d+", visible(text)) == want, "another number is on the README"
     assert not re.search(r"\d\d:\d\d UTC|\d+ full days|\d+ offline tests|\d+ tests\b", text) and "by pattern" not in text
-    assert "|" not in text[:text.index("docs/precedent.gif")], "no table above the picture"
+    assert "|" not in visible(text[:text.index("<!-- numbers:start -->")]), "no table on the first screen"
     # the table: one row per judging criterion, each carrying evidence a reader can open
     c, d = text.index("<!-- numbers:start -->"), text.index("<!-- numbers:end -->")
     table = {r.split("|")[1].strip(): r for r in text[c:d].splitlines() if r.startswith("| ") and "%)" in r}
@@ -119,8 +141,13 @@ def test_readme_is_one_screen_and_keeps_its_parts():
     assert len(visible(limits)) <= WIDTH, "the limits are one rendered line on the front page; the section says the rest"
     assert "a hook re-reading a synced file does as well" in limits and not re.search(r"\d", visible(limits))
     assert text.count("#honest-limits") == 1 and "Limits: what a simple hook also does" not in text
+    # next to a shared rules repository: one line, no number, linking the section that says what was and was not tested
+    (beside,) = [b for b in blocks if b.startswith("**Already sync a rules file")]
+    assert "docs/DETAILS.md#works-with-a-shared-rules-repository-covers-what-it-cannot" in beside and not re.search(r"\d", visible(beside))
+    assert "what we did not test" in beside and len(visible(beside)) <= WIDTH
+    assert "\n## Works with a shared rules repository; covers what it cannot\n" in details
     # how to try it: the replay with no key and no Meko call, the offline minute, the live run on Meko
-    steps = next(b for b in blocks if b.startswith("**Try it.**"))
+    steps = try_it + " " + next(b for b in blocks if b.startswith("**More ways to run it.**"))
     for part in ("replay.html", "`precedent replay --case backstage`", "no key", "no Meko call", "`pip install -e .`",
                  "--offline", "#try-it-in-one-minute-no-account", "#60-seconds-on-your-own-repository", "Meko datapack",
                  "`python -m demo.live`", "#run-it-on-meko-about-five-minutes", "/actions/runs/"):
@@ -157,7 +184,7 @@ def test_readme_is_one_screen_and_keeps_its_parts():
                  "backstage/backstage/pull/34294", f"{claims.N['days']} full days", claims.pr6_sentence(),
                  claims.e7_sentence(capital=True)):
         assert part in other, part
-    for part in ("docs/precedent.gif", "award: best use of shared memory", "**Meko owns the record:**",
+    for part in ("docs/two-tools-block.jpg", "award: best use of shared memory", "**Meko owns the record:**",
                  "stored in Meko as a supersession record", "read back from Meko first",
                  "#meko-owns-the-supersession-record", "docs/MEKO_USAGE.md", "docs/ARCHITECTURE.md", "python -m demo.replay",
                  "whose checks decide a block is in the datapack's own Postgres (SQLite in CI)",

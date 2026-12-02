@@ -232,9 +232,9 @@ benchmark and every experiment:
 <!-- quota:start -->
 | Meter | Used | Free allowance |
 |---|---|---|
-| context_searches | 568 | 1,000 |
-| kb_searches | 652 | 1,000 |
+| context_searches | 569 | 1,000 |
+| kb_searches | 653 | 1,000 |
 | memory_searches | 55 | 1,000 |
-| conversation_turns | 967 | 1,000 |
+| conversation_turns | 968 | 1,000 |
 | memory_adds | 520 | 10,000 |
 <!-- quota:end -->

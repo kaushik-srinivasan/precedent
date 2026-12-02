@@ -25,15 +25,15 @@ ROOT = Path(__file__).resolve().parent.parent
 README_BLOCK = """**Across repositories** (Experiments 7 and 7b, pre-registered). {{E7_BOTH_SHORT}} ([method](docs/METRICS.md) · [other numbers](docs/DETAILS.md#the-other-numbers))
 """
 
-README_MORE = """| Judging criterion | Where to look |
+README_MORE = """**Limits:** {{LIMITS_LINE}}. [Honest limits](docs/DETAILS.md#honest-limits).
+
+| Judging criterion | Where to look |
 |---|---|
 | Use of Meko (30%) | [One datapack for every agent](docs/MEKO_USAGE.md): knowledge base, memory, collective memory, traced conversations, artifacts, self-learning ({{SL_LOW}} to {{SL_HIGH}} on a replayed search), the ledger in its Postgres ([diagram](docs/meko-brain.svg)) |
 | Impact and usefulness (25%) | [PR #6]({{PR6_URL}}) went from green to red with no new commit ([red status run]({{PR6_RUN}}) · [checks]({{PR6_CHECKS}}) · [evidence](bench/results/pr6-evidence.json); red check runs: [PR #7]({{PR7_CHECKS}})). A real merged change, [Backstage #{{OSS_PULL}}]({{OSS_URL}}), is {{OSS_VERDICT}} ([replay, no key](https://kaushik-srinivasan.github.io/precedent/replay.html)) |
 | Technical execution (20%) | Aider and Claude Code on one Meko memory: the file Aider wrote, untouched, is blocked by Claude Code's reversal ([transcript](demo/transcripts/two_tools_live.json) · [Experiment 5b](docs/DETAILS.md#the-other-numbers), exploratory); offline tests, [registered experiments](docs/PREREG.md) |
 | Innovation (15%) | A [decision ledger](docs/ARCHITECTURE.md) beside vector memory: what replaced what, recalls, [who was told](docs/DETAILS.md#what-the-data-shows-precedent-on-meko-adds) |
 | Presentation (10%) | [Replay, no key](https://kaushik-srinivasan.github.io/precedent/replay.html) · [guided demo](https://kaushik-srinivasan.github.io/precedent/) · [trace page](https://kaushik-srinivasan.github.io/precedent/trace.html) · [video script](VIDEO_SCRIPT.md) |
-
-**Limits:** {{LIMITS_LINE}}. [Honest limits](docs/DETAILS.md#honest-limits).
 """
 
 # DETAILS.md opens the way the README does: the claim, the cross-repository result for both tools as measured, what
@@ -50,6 +50,41 @@ conversations, artifacts, self-learning ({{SL_LOW}} to {{SL_HIGH}} on a replayed
 [Honest limits](#honest-limits), with our own control (Experiment 6) and both runs of the second tool in full.
 """
 
+# Where Precedent stands next to a synced rules file or a shared rules repository (cc16): what that approach does well
+# (our own control), what it did not cover in what we measured, and what was not tested. No claim beyond the experiments.
+DETAILS_BESIDE = """## Works with a shared rules repository; covers what it cannot
+
+Many teams already keep their agents' rules in one synced file or in a shared rules repository, sometimes with a
+hook that re-reads it. Precedent does not ask you to drop that: in Experiments 4 and 7 the agents briefed by
+Precedent worked with the repository's own rules files still in place. This section says what we measured about
+that approach, what it did not cover in what we measured, and what we did not test.
+
+**What it does well (measured).** For an agent session already mid-task when a rule is reversed, {{CONTROL}}
+(Experiment 6, our own control, registered before it ran: Claude Code with one model and a prompt hook that re-reads
+a rules file rewritten the moment the rule changes; no Precedent, no Meko). On that outcome it did the same as
+Precedent's recall in Experiment 5 ({{E5_RUN2}}). For in-flight sessions of that tool, a synced file with a re-read
+hook is enough.
+
+**What it did not cover, in what we measured.**
+
+- **Files not in sync across tools (Experiment 4).** {{PLAIN_RESULT}} ({{PLAIN_SOURCE}}.)
+- **A rule changed in another repository (Experiments 7 and 7b, both tools).** {{E7_BOTH}} The control arm's files
+  were old by construction: nobody copied the change into the second repository.
+- **Pull requests already open.** [Pull request #6]({{PR6_URL}}): {{PR6}}, with no new commit. One pull request on
+  record, not an experiment.
+- **Lines already shipped.** In Experiment 5's secondary outcome {{SHIPPED}} (run offline on the stand-in for Meko).
+- **A record of who was told.** The [recall receipt](https://kaushik-srinivasan.github.io/precedent/recall.html) names
+  the sessions that were given the old rule. Shown, not measured against the control.
+- **A human gate.** A decision an agent learns is recorded as a proposal; a person promotes it to Meko's collective
+  memory, and an exception to a rule needs a written reason (`precedent appeal`). Shown, not measured against the control.
+
+**What was NOT tested.** An organisation-wide shared rules repository or package that every repository pulls in, and
+pre-commit hooks as such (the hook in Experiment 6 is a prompt hook inside one coding tool, not a commit hook). Either
+may close some of the gaps above. We have no data on them and make no claim about them; `precedent bootstrap`
+reading such a repository's documents was not tried either. The counts are small and from one or two tools and
+models each: [Honest limits](#honest-limits).
+"""
+
 # What the README's first screen carried until cc12 and no longer does: every other number, with its label.
 DETAILS_OTHER = """## The other numbers
 
@@ -62,6 +97,7 @@ The README's first screen carries the cross-repository result for both tools and
 - **A second agent family.** An {{E5B}}.
 - **Shipped lines.** In Experiment 5's secondary outcome {{SHIPPED}} (run offline on the stand-in for Meko; the three it missed are ones a pattern cannot see).
 - **With no reversal,** {{BASE_FILE}}.
+- **Prompt cost.** {{PROMPT_COST}}: {{BASE_FILE}}.
 - **One real open-source catch.** [Backstage #{{OSS_PULL}}]({{OSS_URL}}), a real merged change written to a rule reversed {{OSS_DAYS}} full days earlier: {{OSS_VERDICT}}, {{OSS_NEW}} new line; a rules file frozen before the reversal: {{OSS_FROZEN}} lines flagged.
 - **Pull request #6:** {{PR6}}, with no new commit.
 
@@ -711,7 +747,7 @@ def main(argv: list[str] | None = None) -> int:
         PR6_DAY=claims.N["pr6"]["day"], PR6_SHA=claims.N["pr6"]["sha"][:10], PR6_MAIN_SHA=claims.N["pr6"]["main_sha"][:10],
         PR7=claims.pr7_sentence(), PR7_URL=claims.N["pr7"]["url"], PR7_CHECKS=claims.N["pr7"]["checks"],
         E7_BOTH=claims.e7_both_tools(), E7_BOTH_SHORT=claims.e7_both_tools(rerun=False), LIMITS_LINE=claims.LIMITS_LINE, LEAD_CLAIM=claims.LEAD_CLAIM,
-        SL_LOW=claims.N["sl_low"], SL_HIGH=claims.N["sl_high"])
+        SL_LOW=claims.N["sl_low"], SL_HIGH=claims.N["sl_high"], PROMPT_COST=claims.prompt_cost_sentence())
     b = claims.N                      # Experiment 5b, the exploratory replication: read from the reading file by bench/claims.py
     values.update(
         E5B=claims.e5b_sentence(), E5B_C=claims.e5b_sentence(capital=True),
@@ -758,6 +794,9 @@ def main(argv: list[str] | None = None) -> int:
         if "<!-- lead:start -->" in dt:       # the opening: the same lead as the README's first screen
             a, b = dt.index("<!-- lead:start -->"), dt.index("<!-- lead:end -->")
             targets[details] = dt = dt[:a] + "<!-- lead:start -->\n" + DETAILS_LEAD + dt[b:]
+        if "<!-- beside:start -->" in dt:     # next to a shared rules repository: measured, not covered, not tested
+            a, b = dt.index("<!-- beside:start -->"), dt.index("<!-- beside:end -->")
+            targets[details] = dt = dt[:a] + "<!-- beside:start -->\n" + DETAILS_BESIDE + dt[b:]
         if "<!-- other:start -->" in dt:      # the numbers that left the README's first screen
             a, b = dt.index("<!-- other:start -->"), dt.index("<!-- other:end -->")
             targets[details] = dt[:a] + "<!-- other:start -->\n" + DETAILS_OTHER + dt[b:]
