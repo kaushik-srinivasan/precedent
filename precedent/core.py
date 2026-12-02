@@ -81,7 +81,9 @@ class Precedent:
         self.meko = meko if agent_id is None else meko.as_agent(agent_id)
         self.ledger = ledger
         self.agent_id = self.meko.agent_id
-        self.auto_tidy = True
+        # PRECEDENT_AUTO_TIDY=0: a brief never cleans the datapack's memory up by itself (for a
+        # datapack other work shares, or an experiment that must leave it as it found it)
+        self.auto_tidy = os.environ.get("PRECEDENT_AUTO_TIDY", "1") != "0"
         self.review_max_files = 4   # changed files that get their own Meko retrieval
         self._chain: dict[str, tuple[str | None, str]] = {}   # old id -> (new id, source), from Meko
         self.last_resolution: list[dict] = []

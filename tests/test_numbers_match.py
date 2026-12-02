@@ -137,7 +137,10 @@ def test_demo_page_lead_numbers():
     check(text, claims.TRACKED_ALL, ["drift lead", "drift lead, first pass", "e6 control", "e5 rules file, after reading",
                                      "e5 recall", "up-to-date file baseline"])
     assert "already mid-task" in text and "pull requests already open" in text
-    assert text.index("Said first") < text.index("shipped the old rule; with Precedent's recall notice"), "the control comes before Experiment 5"
+    order = [text.index(x) for x in ("Two things a synced rules file does not do", "pull request 6", "Aider and Claude Code",
+                                     "The one number.", "Limits: what a simple hook also does.",
+                                     "shipped the old rule; with Precedent's recall notice")]
+    assert order == sorted(order), "the page opens on the two things, then the one number, then the limits"
 
 
 def test_what_is_said_about_the_live_clip_is_what_its_transcript_says():
@@ -186,7 +189,9 @@ def test_experiment_5b_is_said_as_measured_and_always_called_exploratory():
         texts["SUBMISSION.md"] = SHEET.read_text("utf-8")
     for name, text in texts.items():
         assert sentence.lower() in claims.plain(text).lower(), f"{name} does not carry the Experiment 5b sentence"
-    assert "exploratory" not in (ROOT / "README.md").read_text("utf-8"), "the README's first screen carries one number"
+    readme = (ROOT / "README.md").read_text("utf-8")     # named there, called exploratory, with no count
+    assert readme.count("Experiment 5b") == 1 and "#the-other-numbers), exploratory)" in readme
+    assert f"of {N['bn']} " not in readme and f"of {N['bn']})" not in readme, "the README's first screen carries one number"
     metrics = claims.plain((ROOT / "docs" / "METRICS.md").read_text("utf-8"))
     part = metrics[metrics.index("Experiment 5b: exploratory replication with a second agent family"):metrics.index("Experiment 6: the skeptic's control")]
     assert "no significance test" in part and not re.search(r"Fisher|p [<=] 0", part)
@@ -457,7 +462,7 @@ def test_the_two_baselines_are_always_labelled():
 
 
 # ---------------------------------------------------------------- Experiment 6: the skeptic's control, said as measured
-def test_experiment_6_the_control_is_said_as_measured_and_said_first():
+def test_experiment_6_the_control_is_said_as_measured_under_limits_on_the_first_screen():
     """The control's numbers are the rows' and the reading's; its one sentence is in the README (before the result),
     DETAILS, METRICS, the video script and the deck; and no document still says a synced rules file cannot reach a
     session that is already running."""
@@ -491,7 +496,7 @@ def test_experiment_6_the_control_is_said_as_measured_and_said_first():
         assert abs(cw[arm]["fisher_p_after_reading"] - fisher_exact(N["kc"], 15 - N["kc"], N[key], 15 - N[key])) < 1e-9
     assert "different days" in cw["note"] and "fisher_p" not in json.dumps(reading["by_pattern_alone"])
     assert abs(sum(r["usage"]["cost_usd"] for r in rows) - reading["usage"]["cost_usd_reported_by_the_cli"]) < 1e-3
-    # said in one wording everywhere, and first on the README
+    # said in one wording everywhere, and on the README's first screen
     sentence = claims.control_sentence()
     readme = (ROOT / "README.md").read_text("utf-8")
     deck = " ".join(" ".join([x["caption"], x["description"]]) for x in json.loads(DECK.read_text("utf-8"))["slides"])
@@ -506,7 +511,13 @@ def test_experiment_6_the_control_is_said_as_measured_and_said_first():
         assert sentence.lower() in flat.lower(), f"{name} does not say the control's result"
         for gone in ("cannot reach work already under way", "reaches only the next session", "A reversed rule reaches work already under way"):
             assert gone not in flat, f"{name} still says: {gone}"
-    assert readme.index(sentence) < readme.index("**The one result.**"), "the control is said before the result"
+    # on the README's first screen, in one line under its own title, linked to the section that states it in full
+    line = next(x for x in readme.splitlines() if sentence in x)
+    assert line.startswith("[Limits: what a simple hook also does](docs/DETAILS.md#limits-what-a-simple-hook-also-does)")
+    assert readme.index("**The one number.**") < readme.index(sentence) < readme.index("**What else it adds**")
+    details = texts["DETAILS.md"]
+    section = details[details.index("\n## Limits: what a simple hook also does\n"):details.index("\n## What calls Meko and what does not\n")]
+    assert sentence in section and "is enough" in section, "the control's result is stated as plainly as before"
     metrics = claims.plain(texts["METRICS.md"])
     part = metrics[metrics.index("Experiment 6: the skeptic's control"):metrics.index("Fifteen reversed decisions")]
     for said in (f"p = {N['k_p_file_pat']} by pattern and {N['k_p_file_read']} after reading", f"p = {N['k_p_rec_read']} both ways",

@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 790" width="1200" height="790" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title id="t">Meko is the brain: what Precedent keeps in Meko and what reads or writes each part</title>
+  <desc id="d">A Meko datapack in the centre with nine parts: knowledge base, memory, collective memory, conversations with decision traces, artifacts, self-learning, Postgres in the datapack, projects and datapacks, two accounts. Each part lists what Precedent keeps there and which Precedent verbs read or write it. On the left, the coding tools that reach Precedent (Claude Code through a prompt hook, Aider through a file, MCP clients through the MCP server) and Precedent's verbs.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#3b4a5a"/>
+    </marker>
+    <style>
+      .h1 { font-size: 22px; font-weight: 700; fill: #14202b; }
+      .sub { font-size: 13px; fill: #4a5968; }
+      .col { font-size: 13px; font-weight: 700; fill: #3b4a5a; letter-spacing: 0.6px; }
+      .box { fill: #ffffff; stroke: #b9c4cf; stroke-width: 1.2; }
+      .verb { fill: #f3f6f9; stroke: #b9c4cf; stroke-width: 1; }
+      .meko { fill: #eef5ff; stroke: #2f6fd0; stroke-width: 2; }
+      .card { fill: #ffffff; stroke: #9db9e6; stroke-width: 1.2; }
+      .pg { fill: #fff8e8; stroke: #c9962b; stroke-width: 1.6; }
+      .t { font-size: 14px; font-weight: 700; fill: #14202b; }
+      .m { font-size: 10.5px; fill: #5b6b7b; font-family: Consolas, Menlo, monospace; }
+      .b { font-size: 12px; fill: #24323f; }
+      .r { font-size: 12px; fill: #1d5a2e; }
+      .w { font-size: 12px; fill: #8a3a12; }
+      .n { font-size: 12px; fill: #4a5968; }
+      .lbl { font-size: 11.5px; fill: #3b4a5a; }
+      .line { stroke: #3b4a5a; stroke-width: 1.6; fill: none; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="790" fill="#fbfcfd"/>
+  <text x="24" y="36" class="h1">Meko is the brain</text>
+  <text x="24" y="58" class="sub">Everything Precedent knows is kept in one Meko datapack. Each card: what is kept there, what reads it (green), what writes it (brown).</text>
+
+  <!-- left column: coding tools -->
+  <text x="24" y="92" class="col">CODING TOOLS</text>
+  <rect x="24" y="102" width="296" height="62" rx="6" class="box"/>
+  <text x="36" y="124" class="t">Claude Code</text>
+  <text x="36" y="141" class="b">prompt hook: precedent-hook runs before</text>
+  <text x="36" y="156" class="b">every prompt and prints the brief</text>
+
+  <rect x="24" y="172" width="296" height="62" rx="6" class="box"/>
+  <text x="36" y="194" class="t">Aider</text>
+  <text x="36" y="211" class="b">no hook: loads a file (read: PRECEDENT.md)</text>
+  <text x="36" y="226" class="b">that a Precedent command writes</text>
+
+  <rect x="24" y="242" width="296" height="62" rx="6" class="box"/>
+  <text x="36" y="264" class="t">MCP clients</text>
+  <text x="36" y="281" class="b">precedent-mcp server (run with OpenCode;</text>
+  <text x="36" y="296" class="b">Codex and Cursor: set-up files only)</text>
+
+  <path d="M172 306 L172 332" class="line" marker-end="url(#a)"/>
+
+  <!-- left column: Precedent verbs -->
+  <text x="24" y="352" class="col">PRECEDENT</text>
+  <rect x="24" y="362" width="296" height="330" rx="6" class="box"/>
+  <rect x="36" y="374" width="272" height="38" rx="4" class="verb"/>
+  <text x="46" y="390" class="t">brief</text>
+  <text x="46" y="405" class="n">the decisions in force for this task</text>
+  <rect x="36" y="418" width="272" height="38" rx="4" class="verb"/>
+  <text x="46" y="434" class="t">review</text>
+  <text x="46" y="449" class="n">pass or block, with the decision broken</text>
+  <rect x="36" y="462" width="272" height="38" rx="4" class="verb"/>
+  <text x="46" y="478" class="t">learn, promote, supersede</text>
+  <text x="46" y="493" class="n">record, approve, reverse a decision</text>
+  <rect x="36" y="506" width="272" height="38" rx="4" class="verb"/>
+  <text x="46" y="522" class="t">write-back</text>
+  <text x="46" y="537" class="n">the reversal stored in Meko as a record</text>
+  <rect x="36" y="550" width="272" height="38" rx="4" class="verb"/>
+  <text x="46" y="566" class="t">recall</text>
+  <text x="46" y="581" class="n">who was told the old rule; the receipt</text>
+  <rect x="36" y="594" width="272" height="38" rx="4" class="verb"/>
+  <text x="46" y="610" class="t">appeals</text>
+  <text x="46" y="625" class="n">a blocked change argues; a person rules</text>
+  <rect x="36" y="638" width="272" height="42" rx="4" class="verb"/>
+  <text x="46" y="654" class="t">explain, and the public pages</text>
+  <text x="46" y="670" class="n">trace, explain and recall receipt pages</text>
+
+  <!-- link to Meko -->
+  <path d="M322 500 L360 500" class="line" marker-start="url(#a)" marker-end="url(#a)"/>
+
+  <!-- centre: the Meko datapack -->
+  <rect x="362" y="74" width="818" height="618" rx="12" class="meko"/>
+  <text x="380" y="101" class="h1">Meko datapack</text>
+  <text x="566" y="100" class="sub">reached over MCP (HTTPS) with the agent's id on every call; the ledger over SQL</text>
+
+  <!-- row 1 -->
+  <rect x="378" y="114" width="258" height="176" rx="8" class="card"/>
+  <text x="390" y="136" class="t">Knowledge base</text>
+  <text x="390" y="152" class="m">knowledgebase_upload_document</text>
+  <text x="390" y="165" class="m">knowledgebase_search</text>
+  <text x="390" y="186" class="b">ADRs and handbooks, indexed once.</text>
+  <text x="390" y="202" class="b">One supersession record document</text>
+  <text x="390" y="218" class="b">for every reversal.</text>
+  <text x="390" y="246" class="r">read: brief, review</text>
+  <text x="390" y="264" class="w">write: seed, supersede, write-back</text>
+
+  <rect x="648" y="114" width="258" height="176" rx="8" class="card"/>
+  <text x="660" y="136" class="t">Memory</text>
+  <text x="660" y="152" class="m">memory_add, memory_update</text>
+  <text x="660" y="165" class="m">memory_search, context_search</text>
+  <text x="660" y="186" class="b">One memory per decision, with the</text>
+  <text x="660" y="202" class="b">agent that learned it; one memory</text>
+  <text x="660" y="218" class="b">per reversal.</text>
+  <text x="660" y="246" class="r">read: brief, review</text>
+  <text x="660" y="264" class="w">write: learn, supersede, tidy</text>
+
+  <rect x="918" y="114" width="246" height="176" rx="8" class="card"/>
+  <text x="930" y="136" class="t">Collective memory</text>
+  <text x="930" y="152" class="m">memory_promote</text>
+  <text x="930" y="186" class="b">The human gate: a decision one</text>
+  <text x="930" y="202" class="b">agent learned becomes team law</text>
+  <text x="930" y="218" class="b">when the maintainer promotes it.</text>
+  <text x="930" y="246" class="r">read: every agent's brief</text>
+  <text x="930" y="264" class="w">write: promote (a person)</text>
+
+  <!-- row 2 -->
+  <rect x="378" y="302" width="258" height="176" rx="8" class="card"/>
+  <text x="390" y="324" class="t">Conversations, decision traces</text>
+  <text x="390" y="340" class="m">conversation_create</text>
+  <text x="390" y="353" class="m">conversation_add_message</text>
+  <text x="390" y="374" class="b">Every brief, review and decision is</text>
+  <text x="390" y="390" class="b">a stored thread with its reasoning</text>
+  <text x="390" y="406" class="b">and plan: which rule, and why.</text>
+  <text x="390" y="434" class="r">read: explain, the trace page</text>
+  <text x="390" y="452" class="w">write: brief, review, learn, recall</text>
+
+  <rect x="648" y="302" width="258" height="176" rx="8" class="card"/>
+  <text x="660" y="324" class="t">Artifacts</text>
+  <text x="660" y="340" class="m">artifact_put</text>
+  <text x="660" y="374" class="b">Review reports and recall receipts,</text>
+  <text x="660" y="390" class="b">stored by content hash; the hash</text>
+  <text x="660" y="406" class="b">is kept in the ledger.</text>
+  <text x="660" y="434" class="r">read: explain cites the report hash</text>
+  <text x="660" y="452" class="w">write: review, recall</text>
+
+  <rect x="918" y="302" width="246" height="176" rx="8" class="card"/>
+  <text x="930" y="324" class="t">Self-learning</text>
+  <text x="930" y="340" class="m">selflearning_query_log</text>
+  <text x="930" y="353" class="m">selflearning_verify</text>
+  <text x="930" y="374" class="b">Meko's log of searches that fell</text>
+  <text x="930" y="390" class="b">short, and a replay that shows a</text>
+  <text x="930" y="406" class="b">new decision fixed one.</text>
+  <text x="930" y="434" class="r">read: gaps</text>
+  <text x="930" y="452" class="w">replay: gaps --verify</text>
+
+  <!-- row 3 -->
+  <rect x="378" y="490" width="258" height="188" rx="8" class="pg"/>
+  <text x="390" y="512" class="t">Postgres in the datapack</text>
+  <text x="390" y="528" class="m">amp_cluster_*, then SQL (psycopg)</text>
+  <text x="390" y="549" class="b">The decision ledger: which decision</text>
+  <text x="390" y="565" class="b">replaced which, scope, checks,</text>
+  <text x="390" y="581" class="b">findings, briefs, recalls, appeals.</text>
+  <text x="390" y="597" class="b">Its checks decide a block.</text>
+  <text x="390" y="622" class="r">read: brief, review, recall, explain,</text>
+  <text x="390" y="638" class="r">the public pages</text>
+  <text x="390" y="656" class="w">write: learn, supersede, review,</text>
+  <text x="390" y="672" class="w">recall, appeals</text>
+
+  <rect x="648" y="490" width="258" height="188" rx="8" class="card"/>
+  <text x="660" y="512" class="t">Projects and datapacks</text>
+  <text x="660" y="528" class="m">project_create, datapack_create</text>
+  <text x="660" y="541" class="m">project_add_datapack</text>
+  <text x="660" y="565" class="b">One datapack per body of work,</text>
+  <text x="660" y="581" class="b">filed under a project; each ledger</text>
+  <text x="660" y="597" class="b">in a schema of its own.</text>
+  <text x="660" y="622" class="r">read: doctor</text>
+  <text x="660" y="656" class="w">write: init</text>
+
+  <rect x="918" y="490" width="246" height="188" rx="8" class="card"/>
+  <text x="930" y="512" class="t">Two accounts</text>
+  <text x="930" y="528" class="m">a second account, its own key</text>
+  <text x="930" y="549" class="b">A teammate's account does not get</text>
+  <text x="930" y="565" class="b">the owner's private memory. After</text>
+  <text x="930" y="581" class="b">promotion it is in the teammate's</text>
+  <text x="930" y="597" class="b">brief, and the review cites it.</text>
+  <text x="930" y="622" class="r">read: brief, review (teammate)</text>
+  <text x="930" y="656" class="w">write: learn, promote (owner)</text>
+
+  <!-- footer -->
+  <text x="24" y="722" class="lbl">One brief = one context search across memory, knowledge and past conversations, one knowledge-base search, then every hit is resolved</text>
+  <text x="24" y="739" class="lbl">against the ledger, so a reversed decision is replaced by its successor before an agent sees it. Which rule replaced which is read from</text>
+  <text x="24" y="756" class="lbl">the supersession record in Meko first; the ledger's own column is the fallback.</text>
+  <text x="24" y="778" class="lbl">Not Meko: the replay page, the tests and CI run on an in-process stand-in and SQLite and make no Meko call. Sources: docs/MEKO_USAGE.md, precedent/core.py.</text>
+</svg>

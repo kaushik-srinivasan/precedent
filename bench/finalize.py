@@ -18,20 +18,26 @@ from precedent.cli import build
 from .report import ARM_NAME, ARM_ORDER, load, markdown, summarise
 
 ROOT = Path(__file__).resolve().parent.parent
-# The README's first screen: the one result in plain words (first block), then, under the try-it steps and the
-# picture, the evidence on a real pull request and the same numbers with their labels (second block).
-README_BLOCK = """**Said first.** For an agent already mid-task when a rule is reversed, {{CONTROL}}, the same as with Precedent's recall ([Experiment 6](docs/DETAILS.md#said-first-what-a-simpler-tool-also-does), our own pre-registered control).
+# The README's first screen opens on the two things a synced rules file does not do and that are already evidenced
+# (an open pull request that turned red with no new commit; a block across two vendors' tools), then the one number,
+# then one line that links the limits (Experiment 6: what a simple hook also does).
+README_BLOCK = """**Two things a synced rules file does not do.**
 
-**The one result.** {{HOOK}} {{PLAIN_RESULT}} ({{PLAIN_SOURCE_SHORT}}: [method](docs/METRICS.md) · [every other number and every caveat](docs/DETAILS.md#the-other-numbers).)
+1. **A green pull request turned red with no new commit.** [PR #6]({{PR6_URL}}): the same commit went from green to red after the rule changed on main ([red status run]({{PR6_RUN}}) · [checks]({{PR6_CHECKS}}) · [evidence](bench/results/pr6-evidence.json)). Red check runs: [PR #7]({{PR7_CHECKS}}) ([evidence](bench/results/pr7-evidence.json)).
+2. **A block across two vendors' tools.** Aider and Claude Code on one Meko memory: Claude Code records a reversal, and the file Aider wrote, untouched, is blocked ([live recording, its transcript](demo/transcripts/two_tools_live.json) · [Experiment 5b](docs/DETAILS.md#the-other-numbers), exploratory).
+
+**The one number.** {{HOOK}} {{PLAIN_RESULT}} ({{PLAIN_SOURCE_SHORT}}: [method](docs/METRICS.md) · [every other number and every caveat](docs/DETAILS.md#the-other-numbers).)
+
+[Limits: what a simple hook also does](docs/DETAILS.md#limits-what-a-simple-hook-also-does): for an agent already mid-task, {{CONTROL}} (Experiment 6, our own control).
 """
 
-README_MORE = """**On a real pull request.** [PR #6]({{PR6_URL}}): the same commit went from green to red after the rule changed on main, with no new commit ([the run that posted the red status]({{PR6_RUN}}) · [checks tab]({{PR6_CHECKS}}) · [evidence](bench/results/pr6-evidence.json)). Blocked with red checks: [PR #7]({{PR7_CHECKS}}) ([evidence](bench/results/pr7-evidence.json)).
-"""
+# Until cc13 the pull requests stood in a block of their own under the picture; they now open the first block.
+README_MORE = ""
 
 # What the README's first screen carried until cc12 and no longer does: every other number, with its label.
 DETAILS_OTHER = """## The other numbers
 
-The README's first screen carries the control and one result. These are the others, each with its label.
+The README's first screen carries two things on record, one number and the control. These are the others, each with its label.
 
 - **The drift result, both passes.** {{PLAIN_RESULT}} ({{PLAIN_SOURCE}}.)
 - **Experiment 6, the skeptic's control, both counts.** {{CONTROL_C}} (control: {{K_PAT}} of {{K_N}} by pattern, {{K_READ}} of {{K_N}} once read; Wilson interval {{K_LO}}% to {{K_HI}}%; the hook printed the synced file at step 2 in {{K_HOOK}} of {{K_N}} sessions). Fisher exact against the recorded arms of Experiment 5, which ran a day earlier: p = {{K_P_FILE_PAT}} by pattern and {{K_P_FILE_READ}} after reading against the rules file nobody synced; p = {{K_P_REC}} against Precedent's recall.

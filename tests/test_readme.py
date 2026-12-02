@@ -45,11 +45,14 @@ def test_readme_is_one_screen_and_keeps_its_parts():
     assert links.count("](") >= 5 and "docs/DETAILS.md" in links and "replay.html" in links
     assert rendered_lines(above) <= MOST, rendered_lines(above)
     assert len(text.splitlines()) <= 34 and "{{" not in text
-    # the order a newcomer reads: what it is, what a simpler tool also does (said first), the one result, what else
-    # it adds, three steps to try it, the picture, then the real pull request
-    marks = ["# Precedent", "**Precedent is ", "<!-- measured:start -->", "**Said first.**", "**The one result.**",
-             "<!-- measured:end -->", "**What else it adds**", "**Try it in three steps**", "\n1. ", "\n2. ", "\n3. ",
-             "docs/precedent.gif", "<!-- numbers:start -->", "**On a real pull request.**", "<!-- numbers:end -->", "**Built on Meko"]
+    # the order a newcomer reads: what it is, the two things a synced rules file does not do (an open pull request
+    # that turned red with no new commit, a block across two vendors' tools), the one number, one line linking the
+    # limits (what a simple hook also does), what else it adds, three steps to try it, the picture
+    marks = ["# Precedent", "**Precedent is ", "<!-- measured:start -->", "**Two things a synced rules file does not do.**",
+             "\n1. **A green pull request turned red with no new commit.**", "\n2. **A block across two vendors' tools.**",
+             "**The one number.**", "[Limits: what a simple hook also does]", "<!-- measured:end -->", "**What else it adds**",
+             "**Try it in three steps**", "\n1. **Nothing to install", "\n2. **One minute", "\n3. **Live on Meko",
+             "docs/precedent.gif", "**Built on Meko"]
     at = [text.index(m) for m in marks]
     assert at == sorted(at), [m for m, x, y in zip(marks, at, at[1:]) if x > y]
     # what it is: two sentences, no number, no table above the picture
@@ -57,30 +60,43 @@ def test_readme_is_one_screen_and_keeps_its_parts():
     assert what.startswith("**Precedent is ") and len(re.findall(r"[.!?](?:\*\*)?(?:\s|$)", visible(what))) == 2, what
     assert not re.search(r"\d", visible(what)) and "|" not in text[:text.index("docs/precedent.gif")]
     assert "whichever tool it runs in" in what and "pull requests that are already open" in what
-    # the control is said FIRST and plainly (Experiment 6: a hook re-reading a synced rules file matched the recall);
-    # then ONE result with ONE number (Experiment 4, second pass), generated from bench/claims.py
+    # the first block, generated from bench/claims.py: two things on record with no count, then ONE number
+    # (Experiment 4, second pass), then the control in one line under its own title (Experiment 6: a hook re-reading
+    # a synced rules file matched the recall), linked to the section that states it in full
     from bench import claims, finalize
     a, b = text.index("<!-- measured:start -->"), text.index("<!-- measured:end -->")
     block = text[a:b]
-    first, result = [x for x in block.strip().splitlines()[1:] if x.strip()]
-    assert first.startswith("**Said first.**") and claims.control_sentence() in first and "the same as with Precedent's recall" in first
-    assert "Experiment 6" in first and "pre-registered control" in first
-    assert result.startswith("**The one result.**") and claims.HOOK in result and claims.plain_result() in result
+    title, pr, vendors, result, limits = [x for x in block.strip().splitlines()[1:] if x.strip()]
+    assert title == "**Two things a synced rules file does not do.**"
+    p6 = claims.N["pr6"]
+    for part in ("/pull/6)", "the same commit went from green to red after the rule changed on main", p6["run"], p6["checks"],
+                 "bench/results/pr6-evidence.json", "Red check runs", claims.N["pr7"]["checks"], "bench/results/pr7-evidence.json"):
+        assert part in pr, part
+    for part in ("Aider and Claude Code on one Meko memory", "the file Aider wrote, untouched, is blocked",
+                 "demo/transcripts/two_tools_live.json", "Experiment 5b", "exploratory"):
+        assert part in vendors, part
+    assert (ROOT / "demo" / "transcripts" / "two_tools_live.json").is_file()
+    assert not re.search(r"\d+ of \d+", visible(pr + vendors)), "the two things carry no count: the one number comes after"
+    assert result.startswith("**The one number.**") and claims.HOOK in result and claims.plain_result() in result
     assert "Experiment 4, pre-registered, second pass" in result and "docs/DETAILS.md#the-other-numbers" in result
+    assert limits.startswith("[Limits: what a simple hook also does](docs/DETAILS.md#limits-what-a-simple-hook-also-does)")
+    assert claims.control_sentence() in limits and "Experiment 6" in limits and "our own control" in limits
+    assert len(visible(limits)) <= 2 * WIDTH, "the limits are one short line on the front page; the section says the rest"
     n = claims.N
-    assert n["kc"] == n["rc"], "'does this too' and 'the same as' are said only while the control equals the recall"
+    assert n["kc"] == n["rc"], "'does this too' is said only while the control equals the recall"
     control = [f"{n['kc']} of {n['kn']}"]
     one = [f"{n['c']} of {n['cn']}", f"{n['cp']} of {n['cpn']}"]
-    assert re.findall(r"\d+ of \d+", visible(first)) == control and re.findall(r"\d+ of \d+", visible(result)) == one
-    assert "exploratory" not in block and "by pattern" not in block
-    # no other result number on the first screen: the control's count and the one comparison, nothing else
-    assert re.findall(r"\d+ of \d+", visible(text)) == control + one, "another number is back on the README"
+    assert re.findall(r"\d+ of \d+", visible(result)) == one and re.findall(r"\d+ of \d+", visible(limits)) == control
+    assert "by pattern" not in block
+    # no other result number on the first screen: the one comparison and the control's count, nothing else
+    assert re.findall(r"\d+ of \d+", visible(text)) == one + control, "another number is back on the README"
     assert not re.search(r"\d\d:\d\d UTC|\d+ full days|\d+ offline tests", text)
-    assert "{{PLAIN_RESULT}}" in finalize.README_BLOCK and "{{CONTROL}}" in finalize.README_BLOCK and "{{PR6_URL}}" in finalize.README_MORE
+    assert "{{PLAIN_RESULT}}" in finalize.README_BLOCK and "{{CONTROL}}" in finalize.README_BLOCK and "{{PR6_URL}}" in finalize.README_BLOCK
+    assert "<!-- numbers:start -->" not in text and "**Said first.**" not in text
     # what else it adds: named, no number, one link to the evidence
     adds = text[text.index("**What else it adds**"):text.index("**Try it in three steps**")]
     assert "#what-the-data-shows-precedent-on-meko-adds" in adds and not re.search(r"\d", visible(adds))
-    for part in ("across vendors", "no hook written per tool", "which sessions were told", "trace", "a person's approval"):
+    for part in ("no hook written per tool", "which sessions were told", "trace", "a person's approval"):
         assert part in adds, part
     # three steps: the replay with no key and no Meko call, the offline minute, the live run on Meko
     steps = text[text.index("**Try it in three steps**"):text.index("docs/precedent.gif")]
@@ -94,17 +110,18 @@ def test_readme_is_one_screen_and_keeps_its_parts():
     details = (ROOT / "docs" / "DETAILS.md").read_text("utf-8")
     assert "\n## Try it in one minute (no account)\n" in details and "\n## Run it on Meko (about five minutes)\n" in details
     assert "\n## 60 seconds on your own repository\n" in details and ".github/workflows/precedent-review.yml" in details
-    for head in ("\n## Said first: what a simpler tool also does\n", "\n## What the data shows Precedent on Meko adds\n",
-                 "\n## What calls Meko and what does not\n"):
-        assert head in details, head
+    heads = ["\n## Two things a synced rules file does not do\n", "\n## What the data shows Precedent on Meko adds\n",
+             "\n## Limits: what a simple hook also does\n", "\n## What calls Meko and what does not\n"]
+    at = [details.index(h) for h in heads]         # DETAILS.md opens the same way: the two things, then the limits
+    assert at == sorted(at), heads
+    opening = details[at[0]:at[1]]
+    for part in ("pull/6)", "pull/7/checks", "Aider", "Claude Code", "two_tools_live.json", "**Then the one number.**",
+                 claims.plain_result(), "#limits-what-a-simple-hook-also-does", "Experiment 7"):
+        assert part in opening, part
+    control = details[at[2]:at[3]]                 # the control is stated as plainly as before, under its own title
+    assert claims.control_sentence() in control and "is enough" in control and "Experiment 6" in control
+    assert "Said first" not in details and "said-first" not in details
     assert "#what-calls-meko-and-what-does-not" in text
-    # below the picture: pull request #6 with its links and pull request #7; no times, no counts
-    c, d = text.index("<!-- numbers:start -->"), text.index("<!-- numbers:end -->")
-    more = text[c:d]
-    p6 = claims.N["pr6"]
-    for part in ("/pull/6)", "the same commit went from green to red after the rule changed on main", "with no new commit",
-                 p6["run"], p6["checks"], "bench/results/pr6-evidence.json", claims.N["pr7"]["checks"], "bench/results/pr7-evidence.json"):
-        assert part in more, part
     # every number that left the first screen is in DETAILS.md, generated, each with its label
     e, f = details.index("<!-- other:start -->"), details.index("<!-- other:end -->")
     other = details[e:f]
@@ -126,3 +143,22 @@ def test_readme_is_one_screen_and_keeps_its_parts():
                  "one case found by search", "synthetic", "one real take", "recorded cases", "mostly a null"):
         assert kept in limits, f"a caveat cut from the README or the video is not under Honest limits: {kept}"
     assert "## Meko owns the supersession record" in details
+
+
+def test_the_meko_diagram_is_well_formed_names_every_part_and_is_linked():
+    import xml.etree.ElementTree as ET
+    svg = ROOT / "docs" / "meko-brain.svg"
+    root = ET.parse(svg).getroot()
+    assert root.tag.endswith("svg") and root.get("viewBox") == "0 0 1200 790"
+    said = " ".join(e.text or "" for e in root.iter() if e.tag.endswith(("text", "title", "desc")))
+    for part in ("Meko is the brain", "Knowledge base", "Memory", "Collective memory", "Conversations, decision traces",
+                 "Artifacts", "Self-learning", "Postgres in the datapack", "Projects and datapacks", "Two accounts",
+                 "brief", "review", "recall", "explain", "appeals", "write-back", "receipt", "Claude Code", "Aider",
+                 "precedent-mcp", "no Meko call"):
+        assert part in said, part
+    usage = (ROOT / "docs" / "MEKO_USAGE.md").read_text("utf-8")
+    for tool in re.findall(r"\b(?:knowledgebase|memory|conversation|artifact|selflearning|project|datapack|context)_[a-z_]+\b", said):
+        assert tool in usage, f"the diagram names a Meko tool the usage table does not: {tool}"
+    assert all(len(e.text or "") <= 42 for e in root.iter() if e.get("class") in ("b", "r", "w", "n", "m")), "a card line is too long"
+    for doc in ("README.md", "docs/DETAILS.md", "docs/ARCHITECTURE.md"):
+        assert "meko-brain.svg" in (ROOT / doc).read_text("utf-8"), doc

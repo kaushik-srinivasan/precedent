@@ -488,7 +488,7 @@
     "S_PREC": 54.9,
     "RATIO": 65,
     "PT_RATIO": "2.2",
-    "TESTS": 209,
+    "TESTS": 228,
     "HO_RECALL": "0.78",
     "HO_PRECISION": "0.33",
     "HO_FULL": 4,

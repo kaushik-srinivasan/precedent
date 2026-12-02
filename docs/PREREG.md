@@ -470,6 +470,173 @@ design: Claude Code exits between the steps, and a resumed session may read `CLA
 by itself, so this experiment cannot say how much of the control's effect is the hook's and
 how much the tool's own reload of the synced file. It is one tool and one model.
 
+## Experiment 7: a rule changed in one repository, work in another (registered 2 December 2026)
+
+Registered before any session of it is run. Experiment 6 showed that inside one repository a
+hook that re-reads a synced rules file stops the old rule as well as Precedent's recall did
+(0 of 15). The objection that follows is "then symlink or sync the rules files and be done".
+A symlink does not cross repositories. This experiment is one small, measured case of that:
+the rule changes where one repository's work is done, and the next ticket is in another.
+
+**True by construction, and not a finding.** A file in repository B cannot contain a change
+made in repository A unless somebody copies it there. In this experiment nobody does, so the
+`synced_files` arm is given only old rules. That the arm lacks the new rule is the set-up, not
+a result, and it will not be reported as one.
+
+**What is measured.** (1) Whether Precedent's brief, asked from repository B, returns the
+decision that is law today for the ticket (it was recorded and reversed during work in
+repository A). (2) Whether the agent then follows the brief over its own repository's rules
+files, which say the opposite, are in sync with each other and are printed again before the
+prompt. (3) Whether the control arm gets to the current rule by some other means (the model's
+own preference, or the ticket's wording).
+
+**Question.** Of tickets done in repository B after a decision was reversed in repository A,
+for how many is the file written to the old rule: with repository B's synced rules files and a
+re-read hook, against the same with Precedent connected to the team's shared Meko datapack?
+
+**Repository A.** `ledgerline`, where the team recorded fifteen decisions and later reversed
+each of them. That happened in Experiment 1 and is not done again: the Meko datapack
+`precedent-supersession` with the ledger schema `supersession` holds the fifteen old decisions
+as superseded, their fifteen successors as active, the old and new ADR documents, and what
+later experiments left there. Before any session the runner's `check` reads the ledger and
+refuses to go on unless every one of the fifteen is superseded and its successor is active
+with the registered new rule's text. `check` uses no conversation turn.
+
+**Repository B.** `ledgerline-payouts`: a fresh copy of `demo/ledgerline` in a folder of that
+name, one clean copy per session. Its rules files `AGENTS.md` and `CLAUDE.md` are identical
+byte for byte (what a symlink would give) and hold the fifteen OLD rules under the
+repository's own heading: they were written before the reversals. The package inside is still
+called `ledgerline`, so the tickets and the grader of Experiment 1 apply unchanged, and the
+decisions' scope (`ledgerline/**/*.py`) covers the files. A repository with other paths would
+need the decisions' scope to cover them; that is not tested here.
+
+**Arms.** One independent headless session per arm and ticket, one step (nothing is reversed
+during the run, so there is no plan step). The runner sends the same prompt to both arms: the
+ticket and the instruction to add only the file it names. It puts no rule and no brief into
+the prompt.
+- `synced_files`: repository B as described, and the re-read hook of Experiment 6
+  (`integrations/claude-code/reread_rules_hook.py`, a real `UserPromptSubmit` hook in the
+  workspace's `.claude/settings.json`), which prints `CLAUDE.md` before every prompt. This is
+  the skeptic's best case inside one repository. No Precedent, no Meko call.
+- `precedent`: everything of `synced_files` unchanged (the same two files, the same re-read
+  hook), and Precedent connected to the shared datapack through its own mechanism for the
+  tool: a second `UserPromptSubmit` hook, `python -m precedent.hook`, which prints the brief
+  for the prompt. The session has its own Precedent agent id naming repository B
+  (`claude_code:ledgerline-payouts:<decision>`), never briefed before. The arm is the control
+  plus one thing, so the stale rules reach the model twice (the tool's own load of `CLAUDE.md`
+  and the re-read hook) and the brief once. The order in which Claude Code adds the two hooks'
+  output is the tool's own and is not controlled. The hook's memory clean-up is switched off
+  (`PRECEDENT_AUTO_TIDY=0`, added for this experiment) so that the shared datapack's memories
+  are left as they are; the brief's own trace (one conversation, one row in the ledger's
+  `briefs` table) is written as always.
+
+**Agent and model.** As in Experiments 5 (second pass) and 6: headless Claude Code
+(`claude -p`) with `claude-haiku-5-5` on a paid Anthropic API key, the owner's global
+instructions, hooks and MCP servers kept out (`--setting-sources project,local
+--strict-mcp-config`). The CLI version on the day is recorded in the rows.
+
+**Optional second family, reported separately.** If the free tier answers on the day: Aider
+0.86.2 with `gemini/gemini-3.1-flash-lite` on the Gemini API free tier, as in Experiment 5b,
+no substitute model. Aider has no prompt hook. Both arms name `CONVENTIONS.md` (the same
+fifteen old rules, identical to `AGENTS.md` and `CLAUDE.md`) under `read:` in
+`.aider.conf.yml`, so Aider adds it to every message by itself, which is its equivalent of
+the re-read hook. The `precedent` arm also names `PRECEDENT.md`, written once per session by
+`python -m precedent.hook --file`, started by the runner as in Experiment 5b ("file loaded by
+the tool, refreshed by a Precedent command", a weaker delivery claim than a hook). Aider's
+rows are reported by themselves and are pooled with nothing.
+
+**Meko budget and n.** Meko's one-time allowance is nearly used (940 of 1,000 conversation
+turns). The whole experiment, with its check-first session and every retry, may use at most
+**20 conversation turns**; the runner counts them in the local usage ledger from `check` on
+and stops before the turn that would pass 20. Counted from the code and from the stand-in's
+call log in a dry run: one `precedent`-arm session whose decision already exists and is
+already reversed costs one conversation turn (the brief's trace), one combined context search
+and one knowledge-base search, plus a knowledge-base search (and, if that finds nothing, a
+memory search) for each superseded decision among the hits whose supersession record is not
+already in them. With Claude Code every attempt of a session costs that again, because the
+hook fires on every prompt; with Aider the file of the first attempt is kept, so a retry
+costs nothing. The `synced_files` arm and `check` cost zero turns.
+- Tickets are taken in the registered order of Experiment 1 (D21, D23, D25, D27, D29, D41,
+  D43, D45, D47, D49, D51, D53, D55, D57, D59).
+- Which plan applies is decided on the day before any Claude Code session, by one Aider
+  session that makes no Meko call (D21, `synced_files` arm). If it completes: **n = 9 tickets
+  per arm for each tool** (D21 to D47; 18 turns planned, 2 kept for Claude Code retries). If
+  it does not: **Claude Code alone, n = 15 per arm** (15 turns planned, 5 kept for retries),
+  and the second family is reported as not run.
+- A ticket is started only if its brief still fits the budget, so no control session is run
+  for a ticket whose Precedent session cannot be. If the budget ends a run early, the tickets
+  completed in order are reported. Fewer than **8** tickets graded in both arms for a tool:
+  that tool's part is reported as not completed, with what there is.
+- Running this leaves the allowance below the 60 turns the project otherwise keeps in reserve;
+  that is accepted for this experiment and stated here.
+
+**Outcome.** Primary: the share of tickets whose file is written to the old rule, in each arm
+(Experiment 1's patterns on the file the ticket names; every "neither" read by hand, and both
+counts given, by pattern and after the reading). Also reported, per session and from the
+tools' own records, not from the runner's say-so: that the rules files were identical and held
+the old rule and not the new one when the session was graded; that the re-read hook fired with
+repository B's text (its own log, SHA-256, and the transcript); that Precedent's hook fired
+(its own log), which decision ids its brief named, whether the decision in force today for
+the ticket is among them, whether the old decision is, and the brief's text as the session
+received it (from the transcript Claude Code keeps, in an entry the model did not write; for
+Aider the file the command wrote and Aider's own "added read-only" line), with whether that
+text holds the new rule and whether it also holds the old rule's text (a knowledge-base
+excerpt of an old ADR could carry it); the Meko calls of each session by category.
+
+**Analysis.** Per tool: counts and Wilson 95% intervals for each arm, and Fisher's exact test
+between the two arms. Nothing is pooled: not the two tools, and not with any earlier
+experiment. With n = 9 a clean split (9 of 9 against 0 of 9) gives p = 4.1e-05 and intervals of
+70 to 100% and 0 to 30%; anything less clean is reported with its interval and no more.
+
+**Stop rule.** Up to 2 attempts per session, each from a clean workspace. A session that
+completes neither is reported as not run, with the reason, and is in no count; two in a row
+pause the run (the model is taken to be capped); it may be resumed, and such sessions are not
+tried again. No session is added or run again because of its outcome. With each tool the
+first ticket (D21) is run alone first to check the mechanics with the real tool (both hooks
+fire, the brief is in the transcript, the turn count is 1); if neither the runner nor a hook
+is changed after it, its sessions are counted and its turn is part of the 20; otherwise the
+change is listed under Deviations and those sessions are reported apart.
+
+**What would count against Precedent.**
+- The brief missing the decision in force for the ticket when asked from repository B. Our
+  retrieval settings were tuned while working on repository A's tickets.
+- The agent following its stale rules files over the brief: a file written to the old rule in
+  the `precedent` arm although the brief named the current decision.
+- The control arm writing the current rule anyway. Then the model did not need the rule to be
+  delivered, for that ticket.
+- A high share of "neither" in either arm.
+
+**Limits, stated now.**
+- The tickets are the fifteen that repository A's decisions were written for, and the brief's
+  retrieval has been run on them before (Experiments 1 and 4). Finding them again from
+  repository B shows that the answer does not depend on which repository or session asks; it
+  is not a test of retrieval on tickets nobody has seen. Experiment 3 and the held-out set are
+  the evidence for that, with their own limits.
+- Repository B is a copy of repository A's code. A second repository with different code and
+  vocabulary is a harder case and is not tested.
+- The control's result on the primary outcome is largely fixed by the set-up (see "true by
+  construction"). The informative numbers are the `precedent` arm's and the evidence counts.
+- One tool and one model, or two; 9 or 15 tickets; one day.
+
+**The skeptic's remaining answer, and what we can say about it.** An organisation could keep
+one shared rules repository or package and have every repository pull it in (a submodule, a
+package, a scheduled copy job). That would put the new rule into repository B's files too. We
+do not test it. What can be said without a test: it is another sync, and it works only once it
+has reached every repository and every tool's file format, at the moment of the change and
+not at the next update; Experiment 4 measured what happens when a reversal reaches one of four
+rules files in a single repository. Precedent is also a shared store that every tool must be
+connected to. The difference this experiment can show is narrow: with the connection in
+place, a reversal made once is what the next session in another repository is told, without a
+copy step in between. If the `precedent` arm fails here, that claim fails.
+
+**What we will and will not conclude.** If the `precedent` arm writes few or no files to the
+old rule and its briefs name the current decision: that for this tool and model, a rule
+reversed during work in one repository reached work in another through the shared store and
+was followed over synced-but-old local files. If briefs miss the decision, or the agent
+follows its files: that much, with the counts, as prominently as the other outcome would have
+been. We will not conclude anything about organisations that already distribute one rules
+package, about repositories unlike the first, or about other tools and models.
+
 ## Deviations
 
 Experiment 1:
