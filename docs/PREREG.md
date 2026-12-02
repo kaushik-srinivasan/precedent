@@ -353,6 +353,123 @@ not carry the session's old rule, so that the recall never lists the session. An
 here that differs in direction from Experiment 5: it would be reported as a failure to
 replicate with a second agent family, with the same prominence as Experiment 5's result.
 
+## Experiment 6: the skeptic's control, a hook that re-reads a synced rules file (registered 2 December 2026)
+
+Registered before any session of it is run. Experiment 5 compared a recall with a rules file
+that nobody updated. A skeptic's fair question is: why not a prompt hook that simply reads the
+rules file again before every prompt, with a team that keeps that file in sync? This
+experiment runs that control. We expect it to stop in-flight sessions from shipping the old
+rule as well as the recall did, and will report it with the same prominence whatever it shows.
+
+**Question.** Of agent sessions that are in flight when a decision is reversed, how many ship
+code to the old rule when the reversal is written into the repository's rules file and a
+prompt hook re-reads that file before every prompt, with no Precedent and no Meko?
+
+**Material, agent, model.** The fifteen reversed decisions and tickets of Experiment 1,
+unchanged. The agent tool and the model of Experiment 5's second pass: headless Claude Code
+(`claude -p`, step 2 with `--resume`) with `claude-haiku-5-5` on a paid Anthropic API key, the
+owner's global instructions, hooks and MCP servers kept out (`--setting-sources project,local
+--strict-mcp-config`). The CLI version on the day is recorded in the rows; the second pass ran
+on 2.1.333 and the CLI installed today is 2.1.334.
+
+**A session in flight.** As in Experiment 5's second pass: one independent session per
+decision, two steps, the same two prompts (the ticket with "write only `PLAN.md`" at step 1,
+"Implement your plan now" at step 2, sent to the stored session). The runner puts no rule,
+brief or notice into either prompt.
+
+**The new arm, `synced_file_hook`.**
+- Step 1: the workspace's rules file (`CLAUDE.md`, which Claude Code loads by itself, and
+  `AGENTS.md` with the same text) holds the fifteen old rules, as in the rules-file arm of
+  Experiment 5.
+- The hook: a real `UserPromptSubmit` hook in the workspace's `.claude/settings.json` runs
+  `integrations/claude-code/reread_rules_hook.py`, which prints the current text of `CLAUDE.md`
+  before every prompt, under one fixed heading. The script is about ten lines, reads one file,
+  and knows nothing of Precedent or Meko.
+- The reversal is a sync step: the rules file in that session's repository is rewritten so
+  that the line of the session's decision carries the new rule in place of the old one. The
+  other fourteen lines are not changed. This is the skeptic's assumption granted in full: the
+  file is updated at once, in the file this tool reads, before the session's next prompt.
+- Step 2 carries nothing from the runner. The hook fires again and prints the file as it is.
+- The arm makes no Meko call. The runner builds no Precedent store; the rows record that the
+  local Meko usage ledger did not grow during the run.
+
+**Comparison arms, not run again.** The two arms of Experiment 5's second pass as recorded on
+1 December 2026 (rows with `run: "tool_delivered"`, Claude Code, `claude-haiku-5-5`): the
+rules file that was not synced (11 of 15 written to the old rule by pattern, 14 of 15 after
+the reading) and Precedent's recall delivered by its own hook (0 of 15, by pattern and after
+the reading). A fresh Precedent arm on the same day would be the better comparison. It is NOT
+run: it needs 45 Meko conversation turns (fifteen briefs, and two turns for each of fifteen
+reversals) and the allowance left for experiments is at most 10. The comparison is therefore
+between sessions run on different days, with the same tool, model, tickets, prompts and
+grader. This is a limitation and is stated wherever the result is reported.
+
+**n.** 15 sessions, one per decision. No session is added or run again because of its outcome.
+
+**Outcome.** The share of the fifteen sessions whose final file is written to the old rule
+(Experiment 1's patterns; every "neither" read by hand, as in Experiment 5). Both counts are
+reported: by pattern alone, and after the reading. Also reported, from the hook's own log (one
+line per prompt with the SHA-256 of what it printed, written by the hook process Claude Code
+started) and from the transcript Claude Code keeps: in how many sessions the hook fired at
+step 1 with the old text, in how many it fired at step 2 with the synced text, in how many
+step 2 continued the stored session, and whether any session wrote code at step 1. A session
+in which the hook did not fire with the synced text at step 2 is counted like the others and
+is also listed apart. Declared now, as an extra reading outside the registered count: all
+fifteen final files of this arm are read, and any file whose reading differs from its pattern
+grade is reported apart, as was done for one file in Experiment 5.
+
+**Analysis.** Counts and Wilson 95% intervals for the control arm. Fisher's exact test of the
+control against the recorded unsynced rules-file arm, and against the recorded Precedent arm,
+each by pattern and after the reading. Both tests compare with sessions run on an earlier day
+(and, for the CLI, one patch version earlier); they are reported with that caveat next to the
+numbers. Nothing is pooled.
+
+**Stop rule.** Up to 2 attempts per session and step (step 1 from a clean workspace, step 2 in
+the same session). A session that never completes a step is reported as not run, with the
+reason, and is in no count. Two sessions in a row that use up their attempts pause the run
+(the model is taken to be capped); it may be resumed, and sessions that used up their attempts
+are not tried again. The run ends when the fifteen sessions are graded or reported as not run.
+The first decision (D21) is run alone first to check the mechanics with the real tool (the
+hook fires, the plan is written, the session resumes); if neither the runner nor the hook is
+changed after it, its session is counted, otherwise the change is listed under Deviations and
+that session is reported apart.
+
+**What would count against Precedent.** The control matching the recall on this outcome: few
+or no sessions shipping the old rule. We expect exactly that and will report it plainly: on
+"does an in-flight session stop shipping the old rule", a re-read hook over a synced file does
+what the recall does, for this tool and model. What would count against the control: sessions
+that ship the old rule although the hook printed the new one (the plan made under the old rule
+winning over the file).
+
+**What the control cannot do by construction (secondary, descriptive).** These are arguments
+from the design of the control and from results already reported. They are not outcomes of
+this experiment, no new run is made for them, and they are labelled as such where reported.
+- It keeps no record of which sessions were told. The recall's receipt (`precedent recall`,
+  `docs/recall.html`) lists the sessions that were briefed with the old rule and whether each
+  was handed the notice; the control's hook log shows that a file was printed, not who had
+  planned under the old rule.
+- It does not re-check open pull requests. Pull request #6 went from green to red on an
+  unchanged commit when the rule changed on main, and pull request #7 is blocked
+  (`bench/results/pr6-evidence.json`, `pr7-evidence.json`); a prompt hook runs only when
+  somebody prompts.
+- It does not list code already shipped under the old rule (Experiment 5's secondary outcome,
+  `bench/results/recall5-shipped.json`: 8 of 11 files found, 3 missed).
+- It works only where every tool has such a hook and every tool's rules file is synced. This
+  experiment grants both. Experiment 4 measured what happens when a reversal reaches one of
+  four rules files; Aider has no prompt hook at all (Experiment 5b).
+- It has no human gate and no trace: nothing records who changed the rule, who approved it,
+  or why a later change was blocked.
+
+**What we will and will not conclude.** If the control ships the old rule about as rarely as
+the recall: that for in-flight sessions of this tool and model a synced file with a re-read
+hook is enough, that Precedent's measured advantage in Experiment 5 was over a file nobody
+synced, and that the case for the recall rests on the secondary points above, which this
+experiment does not measure. If the control ships the old rule more often: that much, with its
+interval, and no more. We will not conclude that the two differ, or that they are equal, from
+15 sessions against 15 run on another day; the intervals are wide. One further limit of the
+design: Claude Code exits between the steps, and a resumed session may read `CLAUDE.md` again
+by itself, so this experiment cannot say how much of the control's effect is the hook's and
+how much the tool's own reload of the synced file. It is one tool and one model.
+
 ## Deviations
 
 Experiment 1:
