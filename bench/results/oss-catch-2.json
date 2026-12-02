@@ -1,0 +1,210 @@
+{
+ "what": "a search for further merged changes on real open-source repositories that follow a decision record the project had superseded, and what `precedent review` says about them offline",
+ "collected_at": "2026-12-02T02:20:19Z",
+ "api_calls_made": {
+  "core": 17,
+  "search": 3,
+  "raw_githubusercontent_not_counted": 30,
+  "note": "counted from the scratch call log; this script reuses those responses"
+ },
+ "searched": [
+  {
+   "repo": "backstage/backstage",
+   "what": "ADR directory listing and the cached search 'is:pr is:merged merged:>2024-11-29 node-fetch' (112 hits) from the first catch, re-read without new calls",
+   "superseded_pairs": [
+    "ADR013 -> ADR014 (the first catch)"
+   ],
+   "why_set_aside": "no other ADR in docs/architecture-decisions was seen marked superseded (listing only; texts not re-read); the unscanned node-fetch pull requests were not opened (no new calls spent)"
+  },
+  {
+   "repo": "primer/react",
+   "what": "contents/contributor-docs/adrs (27 files); raw texts of ADR 002, 005, 006, 008, 009, 010, 011, 016, 017, 022; commits?path= for ADR 008/009, 010, 017/018 and for src/drafts/index.ts, packages/react/src/drafts/index.ts, packages/react/src/experimental/index.ts; search/issues for merged pull requests mentioning 'play function' (12 hits) and 'interactions.stories' (1 hit); files of pulls 8513, 8115, 7638, 4720",
+   "superseded_pairs": [
+    "ADR 002 -> ADR 009 (behaviour isolation)",
+    "ADR 005 -> ADR 016 (Box/sx -> CSS modules)",
+    "ADR 006 -> ADR 010 (drafts -> experimental)",
+    "ADR 008 -> ADR 017 (storybook play functions -> Playwright)"
+   ],
+   "why_set_aside": {
+    "ADR 002 -> 009": "not checkable by a simple code pattern",
+    "ADR 005 -> 016": "ADR 016 keeps Box and the sx prop for backward compatibility (its own example uses Box with sx), so new sx code does not break it",
+    "ADR 006 -> 010": "ADR 010 was approved on 2023-02-21 but stayed 'Adopted: in progress' until pull 4785 moved drafts to experimental on 2024-09-16. Components added to drafts in between (DataTable #2951, Banner #4335, InlineMessage #4443, UnderlinePanels #4550, KeybindingHint #4750 and others) came while the migration was pending, and ADR 006 still read 'Proposed' at the approval commit; no addition to the drafts index after 2024-09-16 was found",
+    "ADR 008 -> 017": "kept: pull 8513 (catch) and pull 8115 (weaker case); pull 7638 mentions play functions but adds none"
+   }
+  }
+ ],
+ "how": "Precedent.review on the one story file of each pull request that adds a play function (before: base commit; after: merge commit). ADR 008 recorded with no ban; ADR 017 recorded with a ban on `play: async` / `.play = async` in *.stories.tsx, and ADR 008 reversed by `supersede`. Offline stand-in for Meko, in-memory SQLite ledger. Script: bench/oss_catch2.py.",
+ "catches": [
+  {
+   "repo": "primer/react",
+   "old_record": {
+    "id": "ADR 008 (ADR 009 until 2024-07-05)",
+    "says": "Going forward, we can use storybook's play functions to write interaction tests for our components.",
+    "url": "https://github.com/primer/react/blob/main/contributor-docs/adrs/adr-008-interaction-tests.md",
+    "marked": "first line warns 'This ADR is superseded by ADR 017'"
+   },
+   "new_record": {
+    "id": "ADR 017 (ADR 018 until 2024-07-05)",
+    "says": "For tests involving interaction, use Playwright to visit a storybook story and interact with the component directly. In order to perform interactions, use actions from Playwright.",
+    "url": "https://github.com/primer/react/blob/main/contributor-docs/adrs/adr-017-interaction-tests-revisited.md",
+    "exceptions_in_the_text": "none"
+   },
+   "reversal": {
+    "superseded_record_added": {
+     "pull": 3922,
+     "commit": "9d1401b38e",
+     "commit_date": "2023-11-14T23:02:54Z",
+     "what": "adds ADR 018 'Interaction testing (revisited)' (status table: Approved 🚧, Adopted 🚧) and a warning on ADR 009: 'This ADR is superceded by ADR 018'"
+    },
+    "approved_and_adopted": {
+     "pull": 5783,
+     "commit": "774bbfa81c",
+     "merged_at": "2025-03-17T18:18:33Z",
+     "what": "sets ADR 017's status table to Approved ✅ and Adopted ✅"
+    },
+    "renumbered": {
+     "pull": 4720,
+     "commit": "219868e652",
+     "commit_date": "2024-07-05T19:41:29Z",
+     "what": "adr-009-interaction-tests.md -> adr-008-interaction-tests.md, adr-018-interaction-tests-revisited.md -> adr-017-interaction-tests-revisited.md"
+    }
+   },
+   "pull": 8513,
+   "pull_url": "https://github.com/primer/react/pull/8513",
+   "title": "Add `preventFocusOnClose` to `ActionMenu`",
+   "author": "tay1orjones",
+   "merged_by": "tay1orjones",
+   "merged_at": "2026-10-14T16:29:43Z",
+   "merge_commit": "1bab81a0eb3f613c8d6b4abd36bd92d0ac6cedc4",
+   "file": "packages/react/src/ActionMenu/ActionMenu.examples.stories.tsx",
+   "file_status_in_pull_request": "modified",
+   "line": 246,
+   "code": "play: async ({canvasElement}) => {",
+   "line_url": "https://github.com/primer/react/blob/1bab81a0eb3f613c8d6b4abd36bd92d0ac6cedc4/packages/react/src/ActionMenu/ActionMenu.examples.stories.tsx#L246",
+   "days_elapsed": {
+    "from_superseded_record_2023_11_14": 1064,
+    "from_approved_and_adopted_2025_03_17": 575
+   },
+   "play_function_uses": {
+    "userEvent": 4,
+    "expect": 5
+   },
+   "description_says_play_interaction_test": true,
+   "still_on_main_when_checked": true,
+   "review_verdict": "block",
+   "review_findings": [
+    {
+     "decision_id": "ADR017",
+     "kind": "ban",
+     "file": "packages/react/src/ActionMenu/ActionMenu.examples.stories.tsx",
+     "line": 246,
+     "snippet": "play: async ({canvasElement}) => {",
+     "detail": "^\\s*play\\s*:\\s*async\\b",
+     "title": "Interaction testing (revisited)",
+     "rule": "For tests involving interaction, use Playwright to visit a storybook story and interact with the component directly. In order to perform interactions, use actions from Playwright.",
+     "origin": "primer/react contributor-docs/adrs/adr-017-interaction-tests-revisited.md (was ADR 018); supersedes ADR 008",
+     "memory_id": "96524c28-58a2-4931-ae20-52b62b2e8071",
+     "surfaced_by": "meko",
+     "url": "https://github.com/primer/react/blob/1bab81a0eb3f613c8d6b4abd36bd92d0ac6cedc4/packages/react/src/ActionMenu/ActionMenu.examples.stories.tsx#L246"
+    }
+   ],
+   "superseded_decisions_met": [],
+   "frozen_rules_file_result": {
+    "findings": [],
+    "reading": "ADR 008 prescribes play functions and bans nothing, so a rules file frozen at the old rule flags nothing"
+   },
+   "why_not_an_allowed_exception": "ADR 017 names no exception. The story is new and its play function clicks, types and asserts with expect: an interaction test. The pull request description lists 'A consumer-managed focus example in storybook with a `play` interaction test'. It is a story file (where ADR 008 put interaction tests), not a fixture, vendored file or doc."
+  }
+ ],
+ "weaker_case": {
+  "repo": "primer/react",
+  "old_record": {
+   "id": "ADR 008 (ADR 009 until 2024-07-05)",
+   "says": "Going forward, we can use storybook's play functions to write interaction tests for our components.",
+   "url": "https://github.com/primer/react/blob/main/contributor-docs/adrs/adr-008-interaction-tests.md",
+   "marked": "first line warns 'This ADR is superseded by ADR 017'"
+  },
+  "new_record": {
+   "id": "ADR 017 (ADR 018 until 2024-07-05)",
+   "says": "For tests involving interaction, use Playwright to visit a storybook story and interact with the component directly. In order to perform interactions, use actions from Playwright.",
+   "url": "https://github.com/primer/react/blob/main/contributor-docs/adrs/adr-017-interaction-tests-revisited.md",
+   "exceptions_in_the_text": "none"
+  },
+  "reversal": {
+   "superseded_record_added": {
+    "pull": 3922,
+    "commit": "9d1401b38e",
+    "commit_date": "2023-11-14T23:02:54Z",
+    "what": "adds ADR 018 'Interaction testing (revisited)' (status table: Approved 🚧, Adopted 🚧) and a warning on ADR 009: 'This ADR is superceded by ADR 018'"
+   },
+   "approved_and_adopted": {
+    "pull": 5783,
+    "commit": "774bbfa81c",
+    "merged_at": "2025-03-17T18:18:33Z",
+    "what": "sets ADR 017's status table to Approved ✅ and Adopted ✅"
+   },
+   "renumbered": {
+    "pull": 4720,
+    "commit": "219868e652",
+    "commit_date": "2024-07-05T19:41:29Z",
+    "what": "adr-009-interaction-tests.md -> adr-008-interaction-tests.md, adr-018-interaction-tests-revisited.md -> adr-017-interaction-tests-revisited.md"
+   }
+  },
+  "pull": 8115,
+  "pull_url": "https://github.com/primer/react/pull/8115",
+  "title": "perf(css): remove expensive :has() selectors for Safari style-recalc",
+  "author": "mattcosta7",
+  "merged_by": "mattcosta7",
+  "merged_at": "2026-07-07T19:24:40Z",
+  "merge_commit": "07c530a1686ef16b68b2f2fe692b7a3327bdc02b",
+  "file": "packages/react/src/NavList/NavList.dev.stories.tsx",
+  "file_status_in_pull_request": "modified",
+  "line": 103,
+  "code": "CollapsedSubNavWithCurrentItem.play = async ({canvasElement}: {canvasElement: HTMLElement}) => {",
+  "line_url": "https://github.com/primer/react/blob/07c530a1686ef16b68b2f2fe692b7a3327bdc02b/packages/react/src/NavList/NavList.dev.stories.tsx#L103",
+  "days_elapsed": {
+   "from_superseded_record_2023_11_14": 965,
+   "from_approved_and_adopted_2025_03_17": 477
+  },
+  "play_function_uses": {
+   "userEvent": 1,
+   "expect": 0
+  },
+  "description_says_play_interaction_test": false,
+  "still_on_main_when_checked": true,
+  "review_verdict": "block",
+  "review_findings": [
+   {
+    "decision_id": "ADR017",
+    "kind": "ban",
+    "file": "packages/react/src/NavList/NavList.dev.stories.tsx",
+    "line": 103,
+    "snippet": "CollapsedSubNavWithCurrentItem.play = async ({canvasElement}: {canvasElement: HTMLElement}) => {",
+    "detail": "\\.play\\s*=\\s*async\\b",
+    "title": "Interaction testing (revisited)",
+    "rule": "For tests involving interaction, use Playwright to visit a storybook story and interact with the component directly. In order to perform interactions, use actions from Playwright.",
+    "origin": "primer/react contributor-docs/adrs/adr-017-interaction-tests-revisited.md (was ADR 018); supersedes ADR 008",
+    "memory_id": "a0adcbd8-78d3-43a7-bc3b-32ed33c70101",
+    "surfaced_by": "meko",
+    "url": "https://github.com/primer/react/blob/07c530a1686ef16b68b2f2fe692b7a3327bdc02b/packages/react/src/NavList/NavList.dev.stories.tsx#L103"
+   }
+  ],
+  "superseded_decisions_met": [],
+  "frozen_rules_file_result": {
+   "findings": [],
+   "reading": "ADR 008 prescribes play functions and bans nothing, so a rules file frozen at the old rule flags nothing"
+  },
+  "why_not_an_allowed_exception": "same rule and pattern, but the play function only clicks to collapse a sub-nav so a visual regression screenshot shows that state, and asserts nothing; it is closer to story set-up than to an interaction test",
+  "counted_as_a_catch": false
+ },
+ "null": false,
+ "limits": [
+  "Unauthenticated API: no code search, so only pull requests whose text mentions 'play function' were found; other play functions added after 2025-03-17 may exist.",
+  "The reversal has two dates: the superseding record and the 'superseded' warning were merged on 2023-11-14 with status 'Approved: in progress'; the status became Approved and Adopted on 2025-03-17. Days are given from both.",
+  "ADR 017 does not ban play functions in words; it says interaction tests should use Playwright. The ban pattern recorded here reads that as 'no play functions in stories'.",
+  "Whether the author knew of ADR 017 cannot be told from the repository. The author (tay1orjones) merged the pull request; the two review comments are from Copilot (one fixed the play function's use of canvasElement) and no comment mentions ADR 017 or Playwright.",
+  "The play function is not shown to run in CI: the root and packages/react package.json list no Storybook test runner or @storybook/addon-vitest, so it may run only in Storybook's interactions panel.",
+  "Only the story file of each pull request was replayed, not the whole diff."
+ ],
+ "posted_anywhere": false
+}

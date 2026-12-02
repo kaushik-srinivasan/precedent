@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 README_BLOCK = """**The one result.** A team rule was reversed while agents were in the middle of a task. {{PLAIN_RESULT}} (Experiment 5, pre-registered, {{RUN2}}: [method](docs/METRICS.md), [every caveat](docs/DETAILS.md#honest-limits).)
 """
 
-README_MORE = """**On a real pull request.** [PR #6]({{PR6_URL}}): {{PR6}}, with no new commit ([the run that posted the red status]({{PR6_RUN}}) · [checks tab]({{PR6_CHECKS}}) · [evidence](bench/results/pr6-evidence.json)).
+README_MORE = """**On a real pull request.** [PR #6]({{PR6_URL}}): {{PR6}}, with no new commit ([the run that posted the red status]({{PR6_RUN}}) · [checks tab]({{PR6_CHECKS}}) · [evidence](bench/results/pr6-evidence.json)). Blocked with red checks: [PR #7]({{PR7_CHECKS}}) ([evidence](bench/results/pr7-evidence.json)).
 
 **The numbers, with their labels.** {{E5_RUN2_C}}. An {{E5B}}. With no reversal, {{BASE_FILE}}. [Backstage #{{OSS_PULL}}]({{OSS_URL}}), a real merged change written to a rule reversed {{OSS_DAYS}} full days earlier: {{OSS_VERDICT}}, {{OSS_NEW}} new line; a rules file frozen before the reversal: {{OSS_FROZEN}} lines flagged. Tables, drift, judging criteria: [docs/DETAILS.md](docs/DETAILS.md).
 """
@@ -83,6 +83,9 @@ DETAILS_BLOCK = """| | Without Precedent | With Precedent |
   commit status posted by [the run that re-reviewed the open pull requests]({{PR6_RUN}}); the
   pull request's own two check runs stay green on its [checks tab]({{PR6_CHECKS}}). Every time
   and link, as the public API returned them: [pr6-evidence.json](../bench/results/pr6-evidence.json).
+- **See a blocked pull request with red checks:** [pull request #7]({{PR7_CHECKS}}) is
+  {{PR7}}. It is a demonstration, opened to stay blocked and never merged
+  ([pr7-evidence.json](../bench/results/pr7-evidence.json), as the public API returned it).
 - **Two people, two accounts:** a teammate's separate Meko account gets the decision in its
   brief and is blocked by it in review ([docs/MEKO_USAGE.md](MEKO_USAGE.md)).
 - **Learn once, apply everywhere:** a decision recorded from a Claude Code session was enforced
@@ -531,7 +534,8 @@ def main(argv: list[str] | None = None) -> int:
         BASE_FILE_C=claims.baseline_file(values["A_STUFFED"], capital=True),
         PLAIN_RESULT=claims.plain_result(), PR6=claims.pr6_sentence(), PR6_C=claims.pr6_sentence(capital=True),
         PR6_URL=claims.N["pr6"]["url"], PR6_RUN=claims.N["pr6"]["run"], PR6_CHECKS=claims.N["pr6"]["checks"],
-        PR6_DAY=claims.N["pr6"]["day"], PR6_SHA=claims.N["pr6"]["sha"][:10], PR6_MAIN_SHA=claims.N["pr6"]["main_sha"][:10])
+        PR6_DAY=claims.N["pr6"]["day"], PR6_SHA=claims.N["pr6"]["sha"][:10], PR6_MAIN_SHA=claims.N["pr6"]["main_sha"][:10],
+        PR7=claims.pr7_sentence(), PR7_URL=claims.N["pr7"]["url"], PR7_CHECKS=claims.N["pr7"]["checks"])
     b = claims.N                      # Experiment 5b, the exploratory replication: read from the reading file by bench/claims.py
     values.update(
         E5B=claims.e5b_sentence(), E5B_C=claims.e5b_sentence(capital=True),

@@ -30,6 +30,9 @@ agent from it, and reviews every change against it.
   [every time and link](../bench/results/pr6-evidence.json)). `precedent-recall` is a required check on `main`, so nobody but a repository administrator can merge it
   until it follows the new rule. The receipt for the person who changed a rule:
   https://kaushik-srinivasan.github.io/precedent/recall.html
+- **See a blocked pull request with red checks:** [pull request #7](https://github.com/kaushik-srinivasan/precedent/pull/7/checks) (open, never to be merged;
+  every check run failed; [what the public API returned](../bench/results/pr7-evidence.json)). On pull request #6 the red
+  mark is a commit status and its check runs are green.
 - **Run it live on your own Meko datapack, about a minute:** `python -m demo.live`
   ([a live run on GitHub Actions](https://github.com/kaushik-srinivasan/precedent/actions/runs/46483511652))
 - **Any decision explained in plain words:** https://kaushik-srinivasan.github.io/precedent/explain.html
@@ -98,6 +101,9 @@ Theme 1, *One Memory, Every Coding Agent*.
   commit status posted by [the run that re-reviewed the open pull requests](https://github.com/kaushik-srinivasan/precedent/actions/runs/46522493028); the
   pull request's own two check runs stay green on its [checks tab](https://github.com/kaushik-srinivasan/precedent/pull/6/checks). Every time
   and link, as the public API returned them: [pr6-evidence.json](../bench/results/pr6-evidence.json).
+- **See a blocked pull request with red checks:** [pull request #7](https://github.com/kaushik-srinivasan/precedent/pull/7/checks) is
+  open and blocked with red checks: `review`, `recall` and `precedent-recall (blocked)` all failed, and the status `precedent-recall` reads "Breaks K02 API keys are stored with scrypt". It is a demonstration, opened to stay blocked and never merged
+  ([pr7-evidence.json](../bench/results/pr7-evidence.json), as the public API returned it).
 - **Two people, two accounts:** a teammate's separate Meko account gets the decision in its
   brief and is blocked by it in review ([docs/MEKO_USAGE.md](MEKO_USAGE.md)).
 - **Learn once, apply everywhere:** a decision recorded from a Claude Code session was enforced
@@ -241,7 +247,7 @@ shaped the design.
 |---|---|
 | Use of Meko (30%) | The table above; [docs/MEKO_USAGE.md](MEKO_USAGE.md); the Postgres ledger joined into retrieval ([docs/ARCHITECTURE.md](ARCHITECTURE.md)) |
 | Impact and usefulness (25%) | With four drifting rules files, agents wrote to a reversed rule on 45 of 60 tickets and 0 of 15 with Precedent (pre-registered; a second pass of independent runs gave 37 of 60 and 1 of 15). Reversed rules reaching the agent: 15 of 15 with a rules file, 0 of 15 with Precedent, and 3 of 3 against 0 of 3 on what agents then wrote. The review step on real pull requests ([#1](https://github.com/kaushik-srinivasan/precedent/pull/1), [#2](https://github.com/kaushik-srinivasan/precedent/pull/2)); 14 of 145 decision checks failed with no shared context; 0 of 145 with Precedent; Django's 60 latest commits reviewed against rules quoted from its own style guide; 694 Backstage pull requests replayed against its own ADRs |
-| Technical execution (20%) | 198 tests with no network; an offline mode; a GitHub Action; five pre-registered experiments, one of them a null reported as a null; generated [METRICS.md](METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
+| Technical execution (20%) | 199 tests with no network; an offline mode; a GitHub Action; five pre-registered experiments, one of them a null reported as a null; generated [METRICS.md](METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
 | Innovation (15%) | A decision ledger beside vector memory, so reversed decisions stop reaching agents: supersession chains, a model judge that can only waive with a reason, checks stored with the decision, `explain`, and review findings that feed back into briefs |
 | Presentation (10%) | A [guided demo](https://kaushik-srinivasan.github.io/precedent/) with nothing to install, the [video script](../VIDEO_SCRIPT.md), a [dashboard](https://kaushik-srinivasan.github.io/precedent/dashboard.html), a [clickable trace page](https://kaushik-srinivasan.github.io/precedent/trace.html) for every blocked change, [slides](presentation.pdf), [pre-registration](PREREG.md) of the experiments still running |
 
@@ -300,6 +306,32 @@ branch, not in this snapshot. The live version is the next section.
 4. Connect your coding agents: [integrations/](../integrations/README.md) has ready files for
    Claude Code (prompt hook, MCP, skill), OpenCode, Codex and Cursor.
 
+### How the agents reached Meko in what we ran
+
+In every run, the calls to Meko were made by Precedent's own Python client (`precedent/meko.py`):
+it calls Meko's MCP endpoint (`https://mcp.mekodata.ai/mcp`) over HTTPS with a datapack API key,
+and puts the agent's id on every call. What differed per tool is how Precedent was reached:
+
+- **Claude Code:** through Precedent's prompt hook (`precedent-hook`, a `UserPromptSubmit` hook in
+  the workspace's settings; Experiment 5, second run), and through the `precedent` command line
+  that the session ran in its shell (the live two-tool recording, where it ran
+  `precedent supersede`; decision D12 of the recorded run). Precedent's MCP server
+  (`precedent-mcp`) is shipped for Claude Code and covered by the offline tests; we have no
+  recorded Claude Code session that used it.
+- **OpenCode:** through Precedent's MCP server, set in the workspace's `opencode.json`, in the
+  sessions where it ran (the Experiment 5 sessions that free models completed; decision D15 of
+  the demo datapack). In the benchmark and in the recorded shared-memory run, the runner fetched
+  the brief with the same client under the agent's id and put it in the prompt.
+- **Aider:** it has no prompt hook and no MCP client. It loads a file named in its own
+  configuration, and a Precedent command (`python -m precedent.hook --file`) refreshes that
+  file; the runner starts that command (Experiment 5b; in the live recording the brief was
+  fetched with `precedent brief` and given to Aider in its message file).
+- **Codex and Cursor:** setup files only ([integrations/](../integrations/README.md)); not run.
+
+`meko agent connect` is quoted from Meko's documentation. We did not run it: it is for a Meko
+running on the same computer (Linux or macOS), and this project was built on Windows against
+Meko Cloud.
+
 Free-tier quotas on Meko are one-time, so the client logs every metered call to
 `.precedent/usage.jsonl` and `precedent doctor` prints the running totals.
 
@@ -348,7 +380,7 @@ the style guide was a good one. Full output: [bench/results/bootstrap-django.txt
 
 ```bash
 pip install -e ".[dev]"
-python -m pytest                                              # 198 tests, no network
+python -m pytest                                              # 199 tests, no network
 export OPENCODE_BIN=/path/to/opencode                         # free models, no key needed
 python -m demo.story --model-a opencode/<model> --model-b opencode/<model>
 python -m demo.teach D08:claude_code:ledgerline D11:opencode:ledgerline D15:opencode:ledgerline
@@ -372,7 +404,7 @@ demo/story.py     the live cross-agent run; demo/transcripts/story.json is what 
 demo/freshness_story.py   the reversed-decision story the guided demo and video replay
 bench/            10 tickets, 3 context arms, grader, report, dashboard, raw results;
                   stale.py, scale.py, history.py (the pre-registered experiments), tracepage.py
-tests/            198 tests against the in-process fake and SQLite
+tests/            199 tests against the in-process fake and SQLite
 docs/             ARCHITECTURE, MEKO_USAGE, METRICS, PREREG, index.html (guided demo), dashboard.html, trace.html
 ```
 
@@ -470,6 +502,34 @@ What weakens it, in full:
   deliberate exception, not a stale rule, and is not counted.
 - Nothing was posted on the Backstage repository. The replay uses the offline stand-in for
   Meko, so the "Meko record" its report cites is the stand-in's.
+
+### A second repository: primer/react (a qualified case)
+
+A bounded search of other projects' decision records (17 API reads, 3 searches; unauthenticated,
+read only; nothing posted anywhere) found one more case, and it is weaker than the Backstage one.
+Everything below is in [oss-catch-2.json](../bench/results/oss-catch-2.json); the script is
+`python -m bench.oss_catch2`.
+
+- The old record, [ADR 008](https://github.com/primer/react/blob/main/contributor-docs/adrs/adr-008-interaction-tests.md),
+  said to write interaction tests with Storybook's play functions. Its first line now says it is
+  superseded by [ADR 017](https://github.com/primer/react/blob/main/contributor-docs/adrs/adr-017-interaction-tests-revisited.md),
+  which says to use Playwright for tests involving interaction. The new record and the warning were
+  merged on 14 November 2023 with the status "approved, in progress"; the status became approved
+  and adopted on 17 March 2025.
+- [Pull request 8513](https://github.com/primer/react/pull/8513), merged on 14 October 2026, adds a
+  story whose `play` function clicks, types and asserts
+  (`ActionMenu.examples.stories.tsx`, line 246); its description calls it a "`play` interaction test".
+- Replayed offline (the stand-in for Meko, an in-memory ledger): the review blocks that line on
+  ADR 017; a rules file frozen at the old rule flags nothing.
+- Why it is only a qualified case: ADR 017 does not ban play functions in words, so the pattern the
+  check uses is a reading of it; nothing shows whether the author knew of ADR 017; the play function
+  is not shown to run in CI; and the supersession chain was not what produced the block (the check on
+  ADR 017 did). A second pull request (8115) with a play function that only sets up a screenshot is
+  not counted.
+- Also read and set aside: three other superseded pairs in primer/react (no simple code pattern,
+  the new record keeps the old API, or the change landed while the move was still pending).
+  kubernetes-sigs/cluster-api, adr/madr and the other candidates were not reached.
+- It is not in the video, the replay page or any headline number.
 
 ## Does writing the reversal back into Meko fix it?
 

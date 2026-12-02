@@ -188,6 +188,28 @@ def test_experiment_5b_is_said_as_measured_and_always_called_exploratory():
     assert old in script and claims.audit(script.replace(old, f"shipped in {N['bf'] + 1} of {N['bn']} with a rules file"))[1]
 
 
+def test_pull_request_7_is_the_one_the_documents_send_a_reader_to_for_red_checks():
+    """bench/results/pr7-evidence.json holds what unauthenticated reads of the public API returned: open, not merged,
+    every check run failed, status failure naming K02. The documents link its checks tab; pull request #6 keeps its own
+    description (its check runs are green) and is not called the one with red checks."""
+    e = json.loads((ROOT / "bench" / "results" / "pr7-evidence.json").read_text("utf-8"))
+    pr = e["pull_request"]
+    assert (pr["number"], pr["state"], pr["merged"], pr["merged_at"]) == (7, "open", False, None)
+    runs = {r["name"]: r["conclusion"] for r in e["check_runs_on_the_head_commit"]}
+    assert runs == {"review": "failure", "recall": "failure", "precedent-recall (blocked)": "failure"}
+    st = e["statuses_on_the_head_commit"]
+    assert [(s["context"], s["state"]) for s in st] == [("precedent-recall", "failure")]
+    assert st[0]["description"].startswith("Breaks K02")
+    p7 = N["pr7"]
+    assert p7["checks"] == pr["html_url"] + "/checks" and p7["said"] == st[0]["description"] and p7["failed"] == 3
+    assert "`review`, `recall` and `precedent-recall (blocked)` all failed" in claims.pr7_sentence()
+    for name in ("README.md", "docs/DETAILS.md", "docs/recall.html", "bench/recall.template.html"):
+        assert p7["checks"] in (ROOT / name).read_text("utf-8"), name
+    assert claims.pr7_sentence() in (ROOT / "docs" / "DETAILS.md").read_text("utf-8")
+    six = json.loads((ROOT / "bench" / "results" / "pr6-evidence.json").read_text("utf-8"))
+    assert all(r["conclusion"] == "success" for r in six["check_runs_on_the_head_commit"]), "pull request #6 is not relabelled"
+
+
 def test_pull_request_6_is_said_with_the_times_the_public_api_returned():
     """bench/results/pr6-evidence.json holds what unauthenticated reads of the public API returned: one commit, green,
     then red after main changed. The one sentence that says so carries those two times in every document, next to

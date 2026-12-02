@@ -1,0 +1,89 @@
+{
+ "what": "Evidence that pull request #7 is open, not merged, and blocked with red checks: its three check runs concluded failure and its commit status precedent-recall is failure. Collected with unauthenticated, read-only GET requests to the public GitHub REST API; nothing was re-run or written.",
+ "collected_at": "2026-12-02T02:20:00Z",
+ "api": "https://api.github.com/repos/kaushik-srinivasan/precedent",
+ "requests": [
+  "pulls/7",
+  "pulls/7/commits",
+  "commits/{head}/check-runs",
+  "commits/{head}/statuses",
+  "commits/{head}/status",
+  "commits/main"
+ ],
+ "pull_request": {
+  "number": 7,
+  "title": "Store a hashed copy of each merchant API key (demonstration, blocked)",
+  "state": "open",
+  "merged": false,
+  "merged_at": null,
+  "html_url": "https://github.com/kaushik-srinivasan/precedent/pull/7",
+  "checks_tab": "https://github.com/kaushik-srinivasan/precedent/pull/7/checks",
+  "created_at": "2026-12-02T02:11:32Z",
+  "updated_at": "2026-12-02T02:11:32Z",
+  "head_branch": "api-keys-sha256",
+  "base_branch": "main",
+  "base_sha_when_opened": "c8d89f6db6a786ddef26e6d293205b8991f26eda",
+  "commits": 1,
+  "mergeable": true,
+  "mergeable_state": "unstable",
+  "note": "A demonstration pull request, opened to stay blocked; it is not to be merged."
+ },
+ "head_commit": {
+  "sha": "139954668d0a8a90ba5b3fe9b454b82d96063341",
+  "message": "Add API key hashing (written from a rules file that still carried the reversed rule)",
+  "committer_date": "2026-12-02T02:11:29Z",
+  "html_url": "https://github.com/kaushik-srinivasan/precedent/commit/139954668d0a8a90ba5b3fe9b454b82d96063341",
+  "the_only_commit_of_the_pull_request": true
+ },
+ "check_runs_on_the_head_commit": [
+  {
+   "id": 143160619677,
+   "name": "precedent-recall (blocked)",
+   "status": "completed",
+   "conclusion": "failure",
+   "started_at": "2026-12-02T02:11:55Z",
+   "completed_at": "2026-12-02T02:11:55Z",
+   "html_url": "https://github.com/kaushik-srinivasan/precedent/runs/143160619677",
+   "output_title": "Breaks K02 API keys are stored with scrypt"
+  },
+  {
+   "id": 143160482097,
+   "name": "recall",
+   "status": "completed",
+   "conclusion": "failure",
+   "started_at": "2026-12-02T02:11:38Z",
+   "completed_at": "2026-12-02T02:11:58Z",
+   "html_url": "https://github.com/kaushik-srinivasan/precedent/actions/runs/46793163065/job/143160482097",
+   "output_title": null
+  },
+  {
+   "id": 143160482132,
+   "name": "review",
+   "status": "completed",
+   "conclusion": "failure",
+   "started_at": "2026-12-02T02:11:39Z",
+   "completed_at": "2026-12-02T02:12:04Z",
+   "html_url": "https://github.com/kaushik-srinivasan/precedent/actions/runs/46793163099/job/143160482132",
+   "output_title": null
+  }
+ ],
+ "statuses_on_the_head_commit": [
+  {
+   "context": "precedent-recall",
+   "state": "failure",
+   "description": "Breaks K02 API keys are stored with scrypt",
+   "created_at": "2026-12-02T02:11:55Z",
+   "target_url": "https://github.com/kaushik-srinivasan/precedent/actions/runs/46793163065",
+   "id": 60394995031
+  }
+ ],
+ "combined_status_of_the_head_commit": {
+  "state": "failure",
+  "total_count": 1
+ },
+ "main_when_read": {
+  "sha": "c8d89f6db6a786ddef26e6d293205b8991f26eda",
+  "committer_date": "2026-12-02T02:09:47Z"
+ },
+ "pull_request_6": "Not changed and not relabelled: its own evidence is in pr6-evidence.json (same commit, green then red as a commit status; its check runs are green)."
+}

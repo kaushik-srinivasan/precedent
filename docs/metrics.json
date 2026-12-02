@@ -417,7 +417,7 @@
     }
   },
   "headline": {
-    "DATE": "01 December 2026",
+    "DATE": "02 December 2026",
     "FC_N": 15,
     "FC_FILE": 15,
     "FC_RET": 12,
@@ -488,7 +488,7 @@
     "S_PREC": 54.9,
     "RATIO": 65,
     "PT_RATIO": "2.2",
-    "TESTS": 198,
+    "TESTS": 199,
     "HO_RECALL": "0.78",
     "HO_PRECISION": "0.33",
     "HO_FULL": 4,
@@ -546,6 +546,8 @@
     "PR6_DAY": "30 November 2026",
     "PR6_SHA": "ba5f492134",
     "PR6_MAIN_SHA": "90d00d6abe",
+    "PR7_URL": "https://github.com/kaushik-srinivasan/precedent/pull/7",
+    "PR7_CHECKS": "https://github.com/kaushik-srinivasan/precedent/pull/7/checks",
     "B_N": 8,
     "B_FILE": 7,
     "B_FILE_PAT": 7,

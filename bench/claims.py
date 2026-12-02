@@ -29,6 +29,7 @@ SRC = {
     "meko": "docs/MEKO_USAGE.md",
     "live": "demo/transcripts/two_tools_live.json",
     "pr6": "bench/results/pr6-evidence.json",
+    "pr7": "bench/results/pr7-evidence.json",
     "story": "demo/transcripts/freshness.json",
     "suite": "pytest --collect-only -q",
     "ledgerline": "demo/ledgerline/tests (def test_ count)",
@@ -101,6 +102,20 @@ def pr6() -> dict:
                 sha=e["head_commit"]["sha"], main_sha=main["sha"], run=bad["target_url"], green_run=ok["target_url"],
                 checks=e["pull_request"]["checks_tab"], url=e["pull_request"]["html_url"], said=bad["description"],
                 mergeable_state=e["pull_request"]["mergeable_state"])
+
+
+def pr7() -> dict:
+    """Pull request #7 as the public API returned it (bench/results/pr7-evidence.json): open, never merged, every
+    check run failed, and the commit status names the decision it breaks. This is the pull request to open to SEE red
+    checks; pull request #6 is the one that went from green to red on one commit (a commit status; its check runs are green)."""
+    e = _json(SRC["pr7"])
+    pr, runs, sts = e["pull_request"], e["check_runs_on_the_head_commit"], e["statuses_on_the_head_commit"]
+    assert pr["number"] == 7 and pr["state"] == "open" and pr["merged"] is False and pr["commits"] == 1
+    assert runs and all(r["status"] == "completed" and r["conclusion"] == "failure" for r in runs), runs
+    st = next(s for s in sts if s["context"] == "precedent-recall")
+    assert st["state"] == "failure" and e["combined_status_of_the_head_commit"]["state"] == "failure"
+    return dict(url=pr["html_url"], checks=pr["checks_tab"], sha=e["head_commit"]["sha"], said=st["description"],
+                runs=sorted(r["name"] for r in runs), failed=len(runs), day=_day(st["created_at"]), branch=pr["head_branch"])
 
 
 def numbers() -> dict:
@@ -198,6 +213,8 @@ def numbers() -> dict:
         k_agent=story["runs"]["keys"]["rules_file"]["agent"],
         # pull request #6: the same commit, green then red (times in UTC, from the public API)
         pr6=pr6(),
+        # pull request #7: open, never merged, every check run red
+        pr7=pr7(),
     )
     return n
 
@@ -296,6 +313,19 @@ PLAIN = ("With rules files, agents already mid-task shipped the old rule in {f} 
 def plain_result() -> str:
     """The one result as the README's first screen says it (Experiment 5, second run; then Experiment 5b)."""
     return PLAIN.format(f=N["rf"], n=N["rn"], r=N["rc"], bf=N["bf"], bn=N["bn"], br=N["bc"])
+
+
+# Pull request #7 is the one to open to see red checks. One sentence, built from the evidence file.
+PR7 = 'open and blocked with red checks: {runs} all failed, and the status `precedent-recall` reads "{said}"'
+PR7_ORDER = ("review", "recall", "precedent-recall (blocked)")
+
+
+def pr7_sentence(capital: bool = False) -> str:
+    """'open and blocked with red checks: `review`, `recall` and `precedent-recall (blocked)` all failed, and ...'."""
+    names = sorted(N["pr7"]["runs"], key=PR7_ORDER.index)
+    runs = ", ".join(f"`{x}`" for x in names[:-1]) + f" and `{names[-1]}`"
+    text = PR7.format(runs=runs, said=N["pr7"]["said"])
+    return cap(text) if capital else text
 
 
 def pr6_sentence(capital: bool = False) -> str:
