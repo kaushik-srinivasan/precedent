@@ -444,7 +444,7 @@ def test_a_number_edited_by_hand_is_caught():
     for old, new in ((f"in {N['c']} of {N['cn']} tickets", f"in {N['c'] - 1} of {N['cn']} tickets"),
                      (f"Precedent brief, {N['cp']} of {N['cpn']}", f"Precedent brief, {N['cp'] + 3} of {N['cpn']}"),
                      (f"does this too: {N['kc']} of {N['kn']} sessions", f"does this too: {N['kc'] + 1} of {N['kn']} sessions"),
-                     (f"{N['kc']} of {N['kn']} with a hook over", f"{N['kc'] + 2} of {N['kn']} with a hook over"),
+                     (f"{N['kc']} of {N['kn']} with a hook re-reading", f"{N['kc'] + 2} of {N['kn']} with a hook re-reading"),
                      (f"{claims.X7['s']} of {claims.X7['n']} files followed the old rule; with Precedent",
                       f"{claims.X7['s'] - 1} of {claims.X7['n']} files followed the old rule; with Precedent"),
                      (f"second vendor's tool, Aider: {claims.X7R['s']} of {claims.X7R['n']} against {claims.X7R['p']} of {claims.X7R['n']}",
@@ -555,8 +555,8 @@ def test_a_hand_edit_of_an_n_of_15_or_of_its_run_label_is_caught():
         problems = claims.audit_of15(of15_units(path, text.replace(old, new, 1)))[1]
         assert problems and expect in " ".join(problems), f"{path.name}: '{old}' -> '{new}' gave {problems}"
     deck = DECK.read_text("utf-8")
-    assert f"{N['kc']} of 15 with a hook over" in deck
-    assert claims.audit_of15(of15_units(DECK, deck.replace(f"{N['kc']} of 15 with a hook over", f"{N['kc'] + 3} of 15 with a hook over", 1)))[1]
+    assert f"{N['kc']} of 15 with a hook re-reading" in deck
+    assert claims.audit_of15(of15_units(DECK, deck.replace(f"{N['kc']} of 15 with a hook re-reading", f"{N['kc'] + 3} of 15 with a hook re-reading", 1)))[1]
 
 
 # ---------------------------------------------------------------- "14 of 145" and "0 of 145": two baselines, one wording each
@@ -652,12 +652,12 @@ def test_experiment_6_the_control_is_said_as_measured_under_limits_on_the_first_
     # every limit; the sentence with its count is there and under "Limits: what a simple hook also does"
     for gone in ("cannot reach work already under way", "reaches only the next session", "A reversed rule reaches work already under way"):
         assert gone not in claims.plain(readme), f"README.md still says: {gone}"
-    line = next(x for x in readme.splitlines() if x.startswith("**Limits:**"))
-    assert claims.LIMITS_LINE in line and "a hook re-reading a synced file does as well" in line
+    line = next(x for x in readme.splitlines() if x.startswith("**[Limits]("))
+    assert claims.LIMITS_LINE in line and "a hook re-reading a rules file that was kept in sync does as well" in line
     assert "(docs/DETAILS.md#honest-limits)" in line and sentence not in readme
     details = texts["DETAILS.md"]
     honest = details[details.index("\n## Honest limits\n"):details.index("\n## Licence")]
-    assert "A hook that re-reads a synced rules file does as well for sessions in flight" in honest and "Experiment 6" in honest
+    assert "A hook re-reading a rules file that was kept in sync does as well for sessions in flight" in honest and "Experiment 6" in honest
     section = details[details.index("\n## Limits: what a simple hook also does\n"):details.index("\n## What calls Meko and what does not\n")]
     assert sentence in section and "is enough" in section, "the control's result is stated as plainly as before"
     metrics = claims.plain(texts["METRICS.md"])
@@ -824,9 +824,9 @@ def test_next_to_a_shared_rules_repository_the_section_says_what_was_measured_an
 
 
 def test_the_portal_segment_says_what_its_three_captures_show_and_where_the_source_comes_from():
-    """The video script's portal rows follow one decision, W01 (cc16, rendered). The promotion is real and on record
-    (demo/transcripts/decision_trace_story.json); the narration says what each capture shows, and says of the one thing
-    no capture shows (where the second brief took W01 from) that it comes from the brief's own record."""
+    """The video script's portal rows follow one decision, W01. The promotion is real and on record
+    (demo/transcripts/decision_trace_story.json); the narration says what each capture shows. Since cc17 a fourth capture
+    shows where the second brief took W01 from (the trace's first step, opened), so no line says it is not on screen."""
     story = json.loads((ROOT / "demo" / "transcripts" / "decision_trace_story.json").read_text("utf-8"))
     before, after, promo = story["before_promotion"]["brief"], story["after_promotion"]["brief"], story["promotion"]
     assert "[proposed]" in before["line"] and "[proposed]" not in after["line"] and story["decision"]["id"] in after["line"]
@@ -838,22 +838,107 @@ def test_the_portal_segment_says_what_its_three_captures_show_and_where_the_sour
     for part in ("one decision followed through Meko's portal", "First, an agent learns it, as a proposal.",
                  "Second, a maintainer promotes it to the team's collective memory.",
                  "Third, a different agent, in another repository, asks for its brief on a new ticket.",
-                 "no longer marked proposed", "The brief's own record names collective memory as the source.",
-                 "That step is not on this screen.", "demo/transcripts/decision_trace_story.json",
+                 "no longer marked proposed", "Meko's trace shows the source: its knowledge step returned the promoted memory.",
+                 "demo/transcripts/decision_trace_story.json", "live_w01_source.png", "Promoted memories", "PROMOTED",
                  "live_w01_brief_before.png", "live_w01_collective.png", "live_w01_brief_after.png",
                  before["line"], after["line"], before["agent_id"], after["agent_id"],
-                 "the trace's first step was not opened", "not with the portal's \"Promote to Knowledge\" button",
+                 "not with the portal's \"Promote to Knowledge\" button",
                  "no coding tool wrote a change for that ticket and no review was made",
                  "There is no replay scene", "Experiment 4's one line"):
         assert part in script, part
+    assert "knowledge.retrieve" in story["captures"]["files_outside_repository"]["live_w01_source.png"]
     for gone in ("nobody has pressed it yet", "Three captures would show the rest", "TO BE RENDERED", "has not been rendered",
-                 "Both tools share this one datapack"):
+                 "Both tools share this one datapack", "That step is not on this screen", "the trace's first step was not opened"):
         assert gone not in script, gone
     deck = json.loads(DECK.read_text("utf-8"))
     said = " ".join(x["caption"] for x in deck["slides"] if x["kind"] == "portal")
     assert len([x for x in deck["slides"] if x["kind"] == "portal"]) == 3
     for part in ("as a proposal", "a maintainer promotes it", "a different agent, in another repository",
-                 "The brief's own record names collective memory as the source"):
+                 "Meko's trace shows the source: its knowledge step returned the promoted memory"):
         assert part in said, part
     drawn = " ".join(t for x in deck["slides"] if x["kind"] == "portal" for t in x["on_screen"])
-    assert "demo/transcripts/decision_trace_story.json" in drawn and "Not on this screen" in drawn
+    assert "Not on this screen" not in drawn
+
+
+# --- cc17: each experiment's control is named as its registered method says, everywhere
+
+LABEL_DOCS = ["README.md", "VIDEO_SCRIPT.md", "docs/DETAILS.md", "docs/METRICS.md", "docs/MEKO_USAGE.md", "docs/ARCHITECTURE.md",
+              "docs/presentation.json", "docs/index.html", "docs/replay.html", "bench/METRICS.template.md", "bench/demo.template.html",
+              "bench/finalize.py", "bench/replaypage.py", "bench/demopage.py", "bench/headline_chart.py", "docs/headline.svg"]
+LABEL_OUTSIDE = [ROOT.parent / "SUBMISSION.md", ROOT.parent / "DEMO_DAY.md", ROOT.parent / "voiceover" / "SCRIPT_FOR_VOLUNTEER.md"]
+
+
+def test_the_control_labels_are_the_registered_methods_in_one_vocabulary():
+    """The vocabulary itself, checked against docs/PREREG.md: Experiment 4 wrote each reversal into exactly one of four
+    files; Experiment 5's rules file did not get the reversal; Experiment 6's was rewritten and re-read by a hook;
+    Experiment 7's (and 7b's) were identical to each other and written before the reversals."""
+    prereg = " ".join((ROOT / "docs" / "PREREG.md").read_text("utf-8").split())
+    assert "the reversal is written into exactly one of the four files" in prereg                                   # Experiment 4
+    assert "not into that rules file" in prereg                                                                     # Experiment 5
+    assert "The reversal is a sync step: the rules file in that session's repository is rewritten" in prereg         # Experiment 6
+    assert "are identical byte for byte (what a symlink would give) and hold the fifteen OLD rules" in prereg        # Experiment 7
+    assert "they were written before the reversals" in prereg and "Aider has no prompt hook" in prereg
+    assert claims.E4_LABEL == "rules files out of sync across tools (each reversal reached one of four files)"
+    assert claims.E5_CONTROL_LABEL == "a rules file that was not updated"
+    assert claims.E6_CONTROL_LABEL == "a hook re-reading a rules file that was kept in sync"
+    assert claims.E7_CONTROL_LABEL == ("the repository's own rules files, in sync with each other but stale "
+                                       "(written before the rule changed in the other repository), plus the re-read hook")
+    assert claims.E7B_CONTROL_LABEL.startswith(claims.E7_CONTROL_SHORT) and "re-read hook" in claims.E7B_CONTROL_LABEL
+    # the wordings that carry a label take it from the vocabulary
+    assert claims.E7_CONTROL_SHORT in claims.E7_CARD and "in sync with each other but stale" in claims.E7
+    assert claims.E6_CONTROL_LABEL in claims.CONTROL and claims.E6_CONTROL_LABEL in claims.LIMITS_LINE
+    assert "out of sync across tools" in claims.E4_SAID
+    for text in (claims.e7_card(), claims.e7_both_tools(), claims.control_sentence(), claims.LIMITS_LINE, claims.E4_SAID, claims.HOOK):
+        assert not claims.label_errors(text), text
+
+
+@pytest.mark.parametrize("line", [
+    "8 of 9 files followed the old rule with the repository's own synced rules files; 0 of 9 with Precedent",   # the cc16 card
+    "Experiment 7: 8 of 9 with rules files that were kept in sync; 0 of 9 with Precedent.",
+    "Experiment 7b (Aider): the repository's rules files, in sync with each other, against Precedent.",          # no 'stale'
+    "Experiment 6, a hook over a rules file that was not updated: 0 of 15.",
+    "Experiment 5 compared the recall with a hook re-reading a rules file that was kept in sync.",
+    "Experiment 4 used rules files that were in sync with each other but stale.",
+    "Experiment 5, a rules file nobody synced against the recall.",
+    "| Experiment 6 | rules files out of sync | 0 of 15 |",
+])
+def test_a_line_that_pairs_an_experiment_with_the_wrong_label_is_caught(line):
+    assert claims.label_errors(line), line
+
+
+@pytest.mark.parametrize("line", [
+    "Experiment 7: " + claims.E7_CONTROL_LABEL + ".",
+    "Experiment 7b: " + claims.E7B_CONTROL_LABEL + ".",
+    "Experiment 6: " + claims.E6_CONTROL_LABEL + ".",
+    "Experiment 5, " + claims.E5_CONTROL_LABEL + " against the recall.",
+    "Experiment 4: " + claims.E4_LABEL + ".",
+    "So Experiment 5's gain was over a rules file that was not updated, not over one that was kept in sync.",    # a comparison
+    "The arm id in the rows is `synced_files`; Experiment 7's files were in sync with each other but stale.",
+])
+def test_the_registered_labels_pass(line):
+    assert not claims.label_errors(line), claims.label_errors(line)
+
+
+def test_no_card_caption_or_doc_line_pairs_an_experiment_with_the_wrong_label():
+    """Every document, template, page, card and caption (docs/PREREG.md's registered text is history and is left as it was
+    written; the arm ids `synced_files` and `synced_file_hook` in recorded rows are code). A judge of the cc16 cut found
+    Experiment 7's control called "synced rules files" on the video's results card."""
+    problems = []
+    for f in [ROOT / x for x in LABEL_DOCS] + LABEL_OUTSIDE:
+        if not f.exists():
+            assert f in LABEL_OUTSIDE or f.name in ("headline_chart.py", "headline.svg"), f
+            continue
+        problems += [f"{f.name}: {e}" for e in claims.label_errors(f.read_text("utf-8"))]
+    assert not problems, "\n".join(problems)
+    # the deck's cards and captions, string by string (a card line stands alone, with no experiment named beside it)
+    deck = json.loads(DECK.read_text("utf-8"))
+    for slide in deck["slides"]:
+        for text in [slide.get("caption") or "", slide.get("description") or ""] + list(slide.get("on_screen") or []):
+            assert not claims.label_errors(text), text
+        joined = " ".join(slide.get("on_screen") or [])
+        if f"{claims.X7['s']} of {claims.X7['n']}" in joined and "with Precedent" in joined:      # the cross-repository card
+            assert "in sync with each other but stale" in joined and "synced rules files" not in joined
+            assert "written before the rule changed in the other repository" in joined
+    # wherever Experiment 7's counts are said with the repository's own files, the label says stale
+    script = claims.plain(SCRIPT.read_text("utf-8"))
+    assert claims.e7_card() in script and "synced rules files" not in script

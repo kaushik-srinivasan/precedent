@@ -293,5 +293,61 @@
   "take_note": "Tool B (Claude Code, the owner's key); Tool A ran on the Gemini API free tier",
   "rehearsals_and_warm_up": "about 0.01 (Claude Code calls in five rehearsals), not itemised; all Aider, OpenCode and Gemini calls were on free tiers"
  },
- "scripts": "toolA.ps1, toolB.ps1, common.ps1, stage.ps1, record.ps1, ledger_status.py, opencode.json: kept outside the repository, with the raw capture"
+ "scripts": "toolA.ps1, toolB.ps1, common.ps1, stage.ps1, record.ps1, ledger_status.py, opencode.json: kept outside the repository, with the raw capture",
+ "plain_language_attempt": {
+  "date": "2026-12-02, about 20:30 to 20:38 UTC, on the same recording machine (headless; no window opened and nothing captured)",
+  "goal": "re-record the clip so that Tool B writes the reversal from a plain-language note, not from a pasted command",
+  "outcome": "no real take was made and the clip above is unchanged. Two rehearsals ran. In both, Claude Code called `precedent supersede` by itself and wrote the title and rule. The real take was not made because the sequence needs more Meko conversation turns than the 4 that were allowed (968 of 1000 used)",
+  "tool_b": {
+   "tool": "Claude Code CLI 2.1.333, headless, model claude-haiku-5-5, the owner's key",
+   "command": "claude -p --model claude-haiku-5-5 --output-format stream-json --verbose --permission-mode acceptEdits --allowedTools PowerShell --setting-sources project,local --strict-mcp-config",
+   "why_no_mcp_server": "the repository's MCP server (precedent/mcp_server.py) has no supersede tool. Its precedent_learn only records a new proposed decision and cannot retire an old one, so the `precedent` command was allowed as a shell tool and no MCP server was configured",
+   "prompt": "You are a coding agent working for the Ledgerline team's security lead. The team's rules are kept in Precedent; the `precedent` command is available (`precedent --help`).\n\nSecurity review: files written to a fixed path under /tmp can be read or replaced by another local user. From now on temporary files must come from Python's tempfile module. Record this as the team's rule and retire the old one."
+  },
+  "rehearsals": [
+   {
+    "name": "reh1",
+    "store": "throwaway: SQLite ledger plus the in-process stand-in for Meko (PRECEDENT_OFFLINE=1). No Meko calls",
+    "tool_a": "not re-run, because Aider is no longer installed on the recording machine. The file Aider wrote in the real take above (sha256 prefix 8b9e230e7437a654) was put in the workspace. The brief and the first review ran as aider:tool-a",
+    "review_1": "PASS, exit 0",
+    "claude_code_calls": ["precedent --help", "precedent list (no such command, exit 2)", "precedent brief \"temporary files /tmp fixed path tempfile\"", "precedent supersede --help; precedent learn --help; precedent explain S01", "precedent supersede S01 (below)", "precedent recall S01; precedent explain D02; precedent write-back --help", "precedent write-back S01; precedent supersessions"],
+    "supersede_call": "precedent supersede S01 --title \"Temporary files come from Python's tempfile module\" --rule \"Temporary files must be created with Python's tempfile module (e.g. tempfile.mkstemp / TemporaryDirectory). Do not write temporary or export files to a fixed path under /tmp such as /tmp/ledgerline, because another local user can read or replace them.\" --origin \"Security review: fixed /tmp paths can be read or replaced by another local user\" --when \"code writes a temporary or export file\" --active",
+    "result": "S01 superseded by D02. Claude Code gave no --ban. Its final text says it left a ban regex 'for you to decide'",
+    "review_2": "PASS, exit 0, on the same unchanged file. D02 has no check, so nothing turned red",
+    "session": "0ff56100-a988-4db1-9883-24b6e771978d",
+    "seconds": 47.6,
+    "agent_turns": 8,
+    "cost_usd": 0.00426
+   },
+   {
+    "name": "reh2",
+    "store": "throwaway, as reh1",
+    "tool_a": "as reh1",
+    "review_1": "PASS, exit 0",
+    "claude_code_calls": ["precedent --help", "precedent list (no such command, exit 2)", "precedent brief \"write temporary files in /tmp\"", "precedent --json ledger (usage error, exit 2)", "precedent explain S01; supersede/learn/promote --help", "precedent supersede S01 (below)", "precedent explain D02; precedent recall S01; precedent supersessions", "precedent write-back S01", "precedent brief \"write a temporary export file\" (to check)"],
+    "supersede_call": "precedent supersede S01 --title \"Temporary files come from Python's tempfile module\" --rule \"Temporary files must be created with Python's tempfile module (tempfile.mkstemp, NamedTemporaryFile, TemporaryDirectory, or mkdtemp). Do not write temporary files to a fixed path under /tmp, because another local user can read or replace them. The old rule S01 (exports under /tmp/ledgerline) is retired.\" --when \"code writes a temporary or export file\" --origin \"Security review: fixed /tmp paths can be read or replaced by another local user\" --scope \"temporary and export files\" --ban \"/tmp/ledgerline\"",
+    "result": "S01 superseded by D02",
+    "review_2": "BLOCK, exit 2, on the same unchanged file: D02 at ledgerline/statements.py:4. The recall receipt names aider:tool-a's brief session and stops PR-7 at lines 4 and 5",
+    "session": "917f2a4b-e507-482b-b195-bf9d61537b41",
+    "seconds": 57.3,
+    "agent_turns": 10,
+    "cost_usd": 0.00495
+   }
+  ],
+  "conversation_turns_per_command": {
+   "source": "the stand-in's call log in both rehearsals. The real take above logged the same counts",
+   "learn (set-up)": 1,
+   "brief": 1,
+   "review": 1,
+   "supersede": 2,
+   "supersede_note": "its learn and its built-in recall each add one turn. Its write-back adds none",
+   "recall": 1,
+   "ledger import": 0,
+   "explain, supersessions, write-back, --help": 0,
+   "claude_code_step_total": "4 in reh1 and 5 in reh2: supersede, plus the briefs and the recall that Claude Code ran on its own"
+  },
+  "minimum_for_the_sequence": "5 turns: set-up by `ledger import` (0), then brief, review, supersede (2) and review. This leaves out the separate recall and any call that Claude Code makes on its own. It is 6 turns with the recall receipt, and 8 to 9 turns if Claude Code behaves as it did in the rehearsals. The allowed maximum was 4",
+  "meko_conversation_turns_before_after": [968, 968],
+  "cost_usd": 0.0092
+ }
 }

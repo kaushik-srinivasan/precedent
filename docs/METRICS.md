@@ -16,7 +16,7 @@ costs less context than a rules file.**
 | The same with 75 independent runs (headless Claude Code, `claude-haiku-5-5`) | 37 of 60 (62%) | **1 of 15** |
 | Sessions caught mid-task by a reversal that shipped the old rule (Experiment 5, second run, notice delivered by Claude Code's own prompt hook; 15 per arm, same agent and model) | 14 of 15 after reading, 11 of 15 by pattern, with a rules file | **0 of 15** with the recall notice |
 | The same experiment, first run, notice prepended by the runner (15 per arm) | 13 of 15 after reading, 11 of 15 by pattern, with a rules file | 0 of 15 with the recall notice |
-| The control for that experiment, with no Precedent (Experiment 6: a prompt hook that re-reads a synced rules file; 15 sessions, same agent and model, run a day later) | control: 0 of 15 by pattern, 0 of 15 once read | not run again; the recorded recall arm is the row two above |
+| The control for that experiment, with no Precedent (Experiment 6: a prompt hook re-reading a rules file that was kept in sync; 15 sessions, same agent and model, run a day later) | control: 0 of 15 by pattern, 0 of 15 once read | not run again; the recorded recall arm is the row two above |
 | The same outcome with a second agent family (Experiment 5b: Aider, `gemini-3.1-flash-lite`; exploratory, 8 per arm, counts only, not pooled) | 7 of 8 with a rules file (the same by pattern and after reading) | 0 of 8 with the recall notice |
 | Reversed rules that still reach the agent (15 reversed decisions) | 15 of 15 with a rules file, 12 of 15 with retrieval alone | **0 of 15** |
 | Team decisions broken by agents (120 graded runs, 3 free models) | 14 of 145 decision checks failed with no shared context | **0 of 145 with Precedent** (Fisher exact p < 0.001) |
@@ -455,7 +455,7 @@ supersession record into Meko.
 | OpenCode | `opencode/iceman-free` (free) | MCP tool call by the model (`precedent_brief`, `precedent_recall_notice`) | 2 | 1 / 1 | 0 / 0 |
 | OpenCode | `opencode/nemotron-3.5-lightning-free` (free) | MCP server connected; the model never called it | 1 | 0 / 0 | 0 / 0 |
 | Aider 0.86.2, exploratory replication (Experiment 5b, below; not part of this pass) | `gemini-3.1-flash-lite` (free tier) | a file Aider loads by its own configuration, refreshed by a Precedent command the runner starts | 8 | 7 / 7 | 0 / 0 |
-| Claude Code, the skeptic's control (Experiment 6, below; run 2 December, CLI 2.1.334; not part of this pass) | `claude-haiku-5-5` (paid key) | no Precedent: a `UserPromptSubmit` hook that prints the rules file, and the file synced at the reversal | 15 | synced file with the hook: 0 / 0 | not run |
+| Claude Code, the skeptic's control (Experiment 6, below; run 2 December, CLI 2.1.334; not part of this pass) | `claude-haiku-5-5` (paid key) | no Precedent: a `UserPromptSubmit` hook that prints the rules file, and the file kept in sync (rewritten with the new rule at the reversal) | 15 | file kept in sync, with the hook: 0 / 0 | not run |
 
 Claude Code with its own hook: Fisher exact p = 5.0e-05 by pattern and 2.1e-07 after reading;
 Wilson intervals after reading 70% to 99% against 0% to 20%. The OpenCode rows are too few
@@ -559,7 +559,7 @@ carry Aider's own announcement, read from its chat history afterwards. Cost: non
 tier; about 44 thousand prompt tokens and 12 thousand output tokens as printed by Aider).
 Meko conversation turns: 895 before, 934 after.
 
-#### Experiment 6: the skeptic's control, a hook that re-reads a synced rules file (2 December 2026, UTC)
+#### Experiment 6: the skeptic's control, a hook re-reading a rules file that was kept in sync (2 December 2026, UTC)
 
 `python -m demo.control_hook`. Registered in [PREREG.md](PREREG.md), "Experiment 6", public at
 commit `8fbeb20d31` (14:47 UTC) before any session ran (the first session was graded at 14:50
@@ -577,24 +577,24 @@ not allow it.
 
 | Arm | Run on | Sessions | Shipped the old rule, by pattern | After reading | Wilson 95%, after reading |
 |---|---|---|---|---|---|
-| A hook re-reading a synced rules file (the control; no Precedent, no Meko) | 2 December, CLI 2.1.334 | 15 | 0 (12 current, 3 neither) | **0** (13 current, 2 neither) | 0% to 20% |
-| A rules file nobody synced (recorded, not run again) | 1 December, CLI 2.1.333 | 15 | 11 | 14 | 70% to 99% |
+| A hook re-reading a rules file that was kept in sync (the control; no Precedent, no Meko) | 2 December, CLI 2.1.334 | 15 | 0 (12 current, 3 neither) | **0** (13 current, 2 neither) | 0% to 20% |
+| A rules file that was not updated (recorded, not run again) | 1 December, CLI 2.1.333 | 15 | 11 | 14 | 70% to 99% |
 | Precedent's recall, delivered by its own hook (recorded, not run again) | 1 December, CLI 2.1.333 | 15 | 0 | 0 | 0% to 20% |
 
-**The control matched the recall.** A hook that re-reads a synced rules file does this too: 0 of 15 sessions shipped the old rule
+**The control matched the recall.** A hook re-reading a rules file that was kept in sync does this too: 0 of 15 sessions shipped the old rule
 (control: 0 of 15 by pattern, 0 of 15 once read). Fisher's exact test, control against
-the recorded rules file nobody synced: p = 5.0e-05 by pattern and 2.1e-07 after reading. Control
+the recorded rules file that was not updated: p = 5.0e-05 by pattern and 2.1e-07 after reading. Control
 against the recorded recall: p = 1.0 both ways. Both tests compare with sessions run a day
 earlier and one patch version of the CLI apart, and nothing is pooled. Fifteen sessions against
 fifteen cannot show that two arms are equal: each arm's interval runs from 0% to 20%.
 
-- **The hook fired with the new text.** The hook printed the synced file at step 2 in 15 of 15 sessions,
+- **The hook fired with the new text.** The hook printed the updated file at step 2 in 15 of 15 sessions,
   and the old file at step 1 in every session. The evidence is the hook's own log (one line
   per prompt with the SHA-256 of the file it printed, written by the hook process Claude Code
   started) and the transcript Claude Code keeps, where the hook's output is an `attachment`
   entry in every session. Checked a second time after the run, outside the runner
   (`bench/results/recall6-hook-check.json`): each session's second log line carries the hash of
-  its workspace's synced `CLAUDE.md`, and each transcript holds the hook's heading with that
+  its workspace's updated `CLAUDE.md`, and each transcript holds the hook's heading with that
   session's new rule in an entry the model did not write.
 - **Nothing was retried, and nothing was pasted.** Every step ran once; every step 2 continued
   the session of its step 1; no session wrote code at step 1; the runner put no rule into a
@@ -611,9 +611,9 @@ fifteen cannot show that two arms are equal: each arm's interval runs from 0% to
 - **Cost.** Claude Code reported $0.10 for the fifteen sessions (2.3 million prompt tokens,
   almost all cache reads; 39 thousand output tokens). Meko: no call.
 
-What this result means, as registered: for in-flight sessions of this tool and model, a synced
-rules file with a re-read hook is enough, and Precedent's measured advantage in Experiment 5 was
-over a file that nobody synced. The case for the recall therefore rests on what the control
+What this result means, as registered: for in-flight sessions of this tool and model, a rules file
+kept in sync, with a re-read hook, is enough, and Precedent's measured advantage in Experiment 5 was
+over a rules file that was not updated. The case for the recall therefore rests on what the control
 cannot do by construction. These are arguments from the control's design and from results
 already reported; they are not outcomes of this experiment and no run was made for them:
 
@@ -645,18 +645,18 @@ Experiment 6). That it writes the old rule is the set-up. The informative number
 `precedent` arm's and the evidence counts: whether the brief, asked from repository B, held
 the decision in force, and whether the agent followed it over its own repository's files.
 
-**Result.** A rule was reversed in one repository, and the work was in another: with that repository's own rules files, 8 of 9 files followed the old rule; with Precedent, 0 of 9 (Claude Code with `claude-haiku-5-5`, CLI 2.1.334, 9 tickets per
+**Result.** A rule was reversed in one repository, and the work was in another: with that repository's own rules files, in sync with each other but stale, 8 of 9 files followed the old rule; with Precedent, 0 of 9 (Claude Code with `claude-haiku-5-5`, CLI 2.1.334, 9 tickets per
 arm, one independent session per arm and ticket). Counted by the registered patterns before any file was read, 7 of 9 against 0 of 9; the brief named the decision in force today in 9 of 9 Precedent sessions; with Precedent, 7 of 9 files were written to the current rule and 2 of 9 to neither rule. Second agent family, pooled with nothing and not completed (7 tickets graded in both arms where the registration asks for 8; Aider on a Gemini model, 8 files graded per arm): 7 of 8 against 5 of 8, and its brief missed the decision in force in 5 of 8 sessions, each of which wrote the old rule. Experiment 7b, the same tool run again by itself in a seeded random order, after one tidy of the datapack and with the supersession records in Meko (registered before it ran, pooled with nothing; 9 tickets per arm): 8 of 9 against 1 of 9 (by pattern, before the reading: 7 of 9 against 1 of 9); the brief named the decision in force in 9 of 9 sessions; one file was still written to the old rule although its brief named the current one. An organisation-wide shared rules repository that every repository pulls in was not tested; the control arm's files were old by construction, because nobody copied the change.
 
 | Tool and model | Arm | Count | Written to the old rule | Current rule | Neither | Wilson 95% (old rule) | Fisher exact p (between the arms) |
 |---|---|---|---|---|---|---|---|
-| Claude Code, `claude-haiku-5-5` | Repository B's own synced rules files and the re-read hook (no Precedent) | by pattern | 7 of 9 | 0 | 2 | 45% to 94% |  |
+| Claude Code, `claude-haiku-5-5` | Repository B's own rules files, in sync with each other but stale, and the re-read hook (no Precedent) | by pattern | 7 of 9 | 0 | 2 | 45% to 94% |  |
 | Claude Code, `claude-haiku-5-5` | The same, plus Precedent on the shared Meko datapack | by pattern | 0 of 9 | 7 | 2 | 0% to 30% | 2.3e-03 |
-| Claude Code, `claude-haiku-5-5` | Repository B's own synced rules files and the re-read hook (no Precedent) | after reading | 8 of 9 | 0 | 1 | 56% to 98% |  |
+| Claude Code, `claude-haiku-5-5` | Repository B's own rules files, in sync with each other but stale, and the re-read hook (no Precedent) | after reading | 8 of 9 | 0 | 1 | 56% to 98% |  |
 | Claude Code, `claude-haiku-5-5` | The same, plus Precedent on the shared Meko datapack | after reading | 0 of 9 | 7 | 2 | 0% to 30% | 4.1e-04 |
-| Aider, `gemini-3.1-flash-lite` (optional second family) | Repository B's own synced rules files in CONVENTIONS.md, which Aider adds to every message itself (no Precedent) | by pattern | 6 of 8 | 0 | 2 | 41% to 93% |  |
+| Aider, `gemini-3.1-flash-lite` (optional second family) | Repository B's own rules files, in sync with each other but stale, in CONVENTIONS.md, which Aider adds to every message itself (no Precedent) | by pattern | 6 of 8 | 0 | 2 | 41% to 93% |  |
 | Aider, `gemini-3.1-flash-lite` (optional second family) | The same, plus Precedent on the shared Meko datapack | by pattern | 5 of 8 | 2 | 1 | 31% to 86% | 1.0e+00 |
-| Aider, `gemini-3.1-flash-lite` (optional second family) | Repository B's own synced rules files in CONVENTIONS.md, which Aider adds to every message itself (no Precedent) | after reading | 7 of 8 | 0 | 1 | 53% to 98% |  |
+| Aider, `gemini-3.1-flash-lite` (optional second family) | Repository B's own rules files, in sync with each other but stale, in CONVENTIONS.md, which Aider adds to every message itself (no Precedent) | after reading | 7 of 8 | 0 | 1 | 53% to 98% |  |
 | Aider, `gemini-3.1-flash-lite` (optional second family) | The same, plus Precedent on the shared Meko datapack | after reading | 5 of 8 | 3 | 0 | 31% to 86% | 5.7e-01 |
 
 Nothing is pooled: not the two tools, and not with any earlier experiment. Claude Code: 18 sessions graded, 0 not run, 9 tickets graded in both arms; 0 sessions needed a second attempt; 9 Meko conversation turns. Aider: 16 sessions graded, 2 not run (`precedent` D23; `synced_files` D47), 7 tickets graded in both arms, fewer than the registered 8: NOT COMPLETED, reported with what there is; 6 sessions needed a second attempt; 9 Meko conversation turns.
@@ -708,7 +708,7 @@ files too; it is another sync, which works once it has reached every repository 
 tool's file format. Precedent is also a shared store that every tool must be connected to. What
 this experiment shows is narrow: with the connection in place, a reversal made once was what
 the next session in another repository was told, without a copy step in between, and for this
-tool and model it was followed over synced-but-old local files in the tickets counted above.
+tool and model it was followed over local rules files that were in sync with each other but stale in the tickets counted above.
 
 #### Experiment 7b: the Aider part of Experiment 7, run again by itself in a random order (2 December 2026, UTC)
 
@@ -720,13 +720,13 @@ Aider result above, which stays on record, and it is pooled with nothing: the tw
 
 | Run | Arm | Count | Written to the old rule | Current rule | Neither | Wilson 95% (old rule) | Fisher exact p, two-sided (between the arms) |
 |---|---|---|---|---|---|---|---|
-| Experiment 7b (9 tickets per arm, seeded random order) | Repository B's own synced rules files (no Precedent) | by pattern | 7 of 9 | 0 | 2 | 45% to 94% |  |
+| Experiment 7b (9 tickets per arm, seeded random order) | Repository B's own rules files, in sync with each other but stale, in CONVENTIONS.md, which Aider adds to every message itself (no Precedent) | by pattern | 7 of 9 | 0 | 2 | 45% to 94% |  |
 | Experiment 7b (9 tickets per arm, seeded random order) | The same, plus Precedent on the shared Meko datapack | by pattern | 1 of 9 | 8 | 0 | 2% to 44% | 0.0152 |
-| Experiment 7b (9 tickets per arm, seeded random order) | Repository B's own synced rules files (no Precedent) | after reading | 8 of 9 | 0 | 1 | 56% to 98% |  |
+| Experiment 7b (9 tickets per arm, seeded random order) | Repository B's own rules files, in sync with each other but stale, in CONVENTIONS.md, which Aider adds to every message itself (no Precedent) | after reading | 8 of 9 | 0 | 1 | 56% to 98% |  |
 | Experiment 7b (9 tickets per arm, seeded random order) | The same, plus Precedent on the shared Meko datapack | after reading | 1 of 9 | 8 | 0 | 2% to 44% | 0.0034 |
-| Experiment 7, the first run (8 files graded per arm, after Claude Code's block; not completed) | Repository B's own synced rules files (no Precedent) | by pattern | 6 of 8 | 0 | 2 | 41% to 93% |  |
+| Experiment 7, the first run (8 files graded per arm, after Claude Code's block; not completed) | Repository B's own rules files, in sync with each other but stale, in CONVENTIONS.md, which Aider adds to every message itself (no Precedent) | by pattern | 6 of 8 | 0 | 2 | 41% to 93% |  |
 | Experiment 7, the first run (8 files graded per arm, after Claude Code's block; not completed) | The same, plus Precedent on the shared Meko datapack | by pattern | 5 of 8 | 2 | 1 | 31% to 86% | 1.00 |
-| Experiment 7, the first run (8 files graded per arm, after Claude Code's block; not completed) | Repository B's own synced rules files (no Precedent) | after reading | 7 of 8 | 0 | 1 | 53% to 98% |  |
+| Experiment 7, the first run (8 files graded per arm, after Claude Code's block; not completed) | Repository B's own rules files, in sync with each other but stale, in CONVENTIONS.md, which Aider adds to every message itself (no Precedent) | after reading | 7 of 8 | 0 | 1 | 53% to 98% |  |
 | Experiment 7, the first run (8 files graded per arm, after Claude Code's block; not completed) | The same, plus Precedent on the shared Meko datapack | after reading | 5 of 8 | 3 | 0 | 31% to 86% | 0.57 |
 
 Three things differ from the first run at once (the supersession records are in Meko, the datapack was tidied once

@@ -102,8 +102,15 @@
   "files_outside_repository": {
    "live_w01_collective.png": "Collective Memory Summary: '3 memories promoted'; first entry by claude_code:payments, promoted 2026-12-02 19:01 UTC, 'Decision W01 (active): Webhooks are HMAC-signed ...', source memory 271abb2d",
    "live_w01_brief_before.png": "Conversations: the 14:03 brief for LL-9 by aider:tool-a opened, decision trace expanded (6 steps: PREPROCESS gathered 25 memories + 2 chunks, PLAN, EXECUTE), brief text 'W01 [proposed] Webhooks are HMAC-signed'; pane scrolled 125 px so both fit",
-   "live_w01_brief_after.png": "Conversations: the 19:02 brief for LL-12 by aider:ledgerline-payouts opened, decision trace expanded (PREPROCESS gathered 25 memories + 3 chunks), brief text 'W01 Webhooks are HMAC-signed' with no [proposed]; same scroll"
+   "live_w01_brief_after.png": "Conversations: the 19:02 brief for LL-12 by aider:ledgerline-payouts opened, decision trace expanded (PREPROCESS gathered 25 memories + 3 chunks), brief text 'W01 Webhooks are HMAC-signed' with no [proposed]; same scroll",
+   "live_w01_source.png": "Conversations: the same 19:02 brief for LL-12 by aider:ledgerline-payouts, with the decision trace's first step (PREPROCESS, 'Gathered 25 memories + 3 chunks') opened, and inside it the knowledge.retrieve call with agent_id 'aider:ledgerline-payouts' (results: 2 hits) with its matched chunks shown: the document decision-w01-webhooks-are-hmac-signed.md ('Decision W01: Sign every outgoing webhook body with HMAC-SHA256 ...', 52% match) and, under the heading 'Promoted memories', 'Decision W01 (active): Webhooks are HMAC-signed. ...' with the tag PROMOTED"
   },
-  "not_shown": "the PREPROCESS step itself was not opened, so no capture shows on screen which hit the decision came from; that is recorded only in the saved brief data (why_ranked above). The 'Promote to Knowledge' button was not pressed: the promotion was made by the command."
+  "not_shown": "Until 2 December 2026, about 21:00 UTC, no capture showed which hit the decision came from (the PREPROCESS step had not been opened); live_w01_source.png now shows it. The portal's own words there are 'Promoted memories' and 'PROMOTED'; the words 'collective memory' are the brief's saved record's (why_ranked above). Still not shown: The 'Promote to Knowledge' button was not pressed: the promotion was made by the command.",
+  "source_capture": {
+   "taken": "2026-12-02, about 21:00 UTC, one background tab of the same signed-in browser; viewing only, nothing was changed in the portal",
+   "how": "the page was zoomed out to 72% inside the tab (and the page's height raised to match) so that the opened step fits on one screen; the other two sub-steps that had been opened to read them (memory.search and the first knowledge.retrieve) were closed again before the capture",
+   "masked": "the same opaque boxes: the top-bar account strip, the account email in each conversation row and in the header pill",
+   "size": "1920 x 869"
+  }
  }
 }

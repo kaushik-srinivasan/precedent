@@ -13,7 +13,7 @@ written before the reversals: they hold the fifteen old rules.
 Two arms, one independent headless session per arm and ticket, ONE step (the decisions are
 already reversed; nothing is reversed during the run), the same prompt in both arms:
 
-    synced_files   repository B's synced rules files, and the re-read hook of Experiment 6
+    synced_files   repository B's rules files (in sync with each other, stale), and the re-read hook of Experiment 6
                    (``integrations/claude-code/reread_rules_hook.py``), which prints the file
                    before every prompt. The skeptic's best case inside one repository. No
                    Precedent, no Meko.

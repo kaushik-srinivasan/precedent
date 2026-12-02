@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 README_BLOCK = """**Across repositories** (Experiments 7 and 7b, pre-registered). {{E7_BOTH_SHORT}} ([method](docs/METRICS.md) · [other numbers](docs/DETAILS.md#the-other-numbers))
 """
 
-README_MORE = """**Limits:** {{LIMITS_LINE}}. [Honest limits](docs/DETAILS.md#honest-limits).
+README_MORE = """**[Limits](docs/DETAILS.md#honest-limits):** {{LIMITS_LINE}}.
 
 | Judging criterion | Where to look |
 |---|---|
@@ -33,7 +33,7 @@ README_MORE = """**Limits:** {{LIMITS_LINE}}. [Honest limits](docs/DETAILS.md#ho
 | Impact and usefulness (25%) | [PR #6]({{PR6_URL}}) went from green to red with no new commit ([red status run]({{PR6_RUN}}) · [checks]({{PR6_CHECKS}}) · [evidence](bench/results/pr6-evidence.json); red check runs: [PR #7]({{PR7_CHECKS}})). A real merged change, [Backstage #{{OSS_PULL}}]({{OSS_URL}}), is {{OSS_VERDICT}} ([replay, no key](https://kaushik-srinivasan.github.io/precedent/replay.html)) |
 | Technical execution (20%) | Aider and Claude Code on one Meko memory: the file Aider wrote, untouched, is blocked by Claude Code's reversal ([transcript](demo/transcripts/two_tools_live.json) · [Experiment 5b](docs/DETAILS.md#the-other-numbers), exploratory); offline tests, [registered experiments](docs/PREREG.md) |
 | Innovation (15%) | A [decision ledger](docs/ARCHITECTURE.md) beside vector memory: what replaced what, recalls, [who was told](docs/DETAILS.md#what-the-data-shows-precedent-on-meko-adds) |
-| Presentation (10%) | [Replay, no key](https://kaushik-srinivasan.github.io/precedent/replay.html) · [guided demo](https://kaushik-srinivasan.github.io/precedent/) · [trace page](https://kaushik-srinivasan.github.io/precedent/trace.html) · [video script](VIDEO_SCRIPT.md) |
+| Presentation (10%) | [Replay, no key](https://kaushik-srinivasan.github.io/precedent/replay.html) · [guided demo](https://kaushik-srinivasan.github.io/precedent/) · [trace page](https://kaushik-srinivasan.github.io/precedent/trace.html) · [video script](VIDEO_SCRIPT.md) · [live frame](docs/two-tools-block.jpg) |
 """
 
 # DETAILS.md opens the way the README does: the claim, the cross-repository result for both tools as measured, what
@@ -62,7 +62,7 @@ that approach, what it did not cover in what we measured, and what we did not te
 **What it does well (measured).** For an agent session already mid-task when a rule is reversed, {{CONTROL}}
 (Experiment 6, our own control, registered before it ran: Claude Code with one model and a prompt hook that re-reads
 a rules file rewritten the moment the rule changes; no Precedent, no Meko). On that outcome it did the same as
-Precedent's recall in Experiment 5 ({{E5_RUN2}}). For in-flight sessions of that tool, a synced file with a re-read
+Precedent's recall in Experiment 5 ({{E5_RUN2}}). For in-flight sessions of that tool, a rules file kept in sync, with a re-read
 hook is enough.
 
 **What it did not cover, in what we measured.**
@@ -91,9 +91,9 @@ DETAILS_OTHER = """## The other numbers
 The README's first screen carries the cross-repository result for both tools and the evidence on record. These are the numbers, each with its label.
 
 - **The drift result, both passes.** {{PLAIN_RESULT}} ({{PLAIN_SOURCE}}.)
-- **Experiment 6, the skeptic's control, both counts.** {{CONTROL_C}} (control: {{K_PAT}} of {{K_N}} by pattern, {{K_READ}} of {{K_N}} once read; Wilson interval {{K_LO}}% to {{K_HI}}%; the hook printed the synced file at step 2 in {{K_HOOK}} of {{K_N}} sessions). Fisher exact against the recorded arms of Experiment 5, which ran a day earlier: p = {{K_P_FILE_PAT}} by pattern and {{K_P_FILE_READ}} after reading against the rules file nobody synced; p = {{K_P_REC}} against Precedent's recall.
+- **Experiment 6, the skeptic's control, both counts.** {{CONTROL_C}} (control: {{K_PAT}} of {{K_N}} by pattern, {{K_READ}} of {{K_N}} once read; Wilson interval {{K_LO}}% to {{K_HI}}%; the hook printed the updated file at step 2 in {{K_HOOK}} of {{K_N}} sessions). Fisher exact against the recorded arms of Experiment 5, which ran a day earlier: p = {{K_P_FILE_PAT}} by pattern and {{K_P_FILE_READ}} after reading against the rules file that was not updated; p = {{K_P_REC}} against Precedent's recall.
 - **Experiment 7, a rule reversed in one repository, work in another.** {{E7_C}} ({{X7_TOOL}} with `{{X7_MODEL}}`, {{X7_N}} tickets per arm; registered before any session ran). {{E7_DETAIL}} [Method and every reading](METRICS.md).
-- **Experiment 5, a rules file nobody synced against the recall.** {{E5_RUN2_C}}. {{PLAIN_5B}}
+- **Experiment 5, a rules file that was not updated against the recall.** {{E5_RUN2_C}}. {{PLAIN_5B}}
 - **A second agent family.** An {{E5B}}.
 - **Shipped lines.** In Experiment 5's secondary outcome {{SHIPPED}} (run offline on the stand-in for Meko; the three it missed are ones a pattern cannot see).
 - **With no reversal,** {{BASE_FILE}}.
@@ -272,7 +272,7 @@ def _x7b_values() -> dict:
     t = rd["by_tool"]["aider"]
     pct = lambda pair: f"{round(100 * pair[0])}% to {round(100 * pair[1])}%"
     p_txt = lambda p: f"{p:.4f}" if p < 0.1 else f"{p:.2f}"
-    arms = (("synced_files", "Repository B's own synced rules files (no Precedent)"), ("precedent", "The same, plus Precedent on the shared Meko datapack"))
+    arms = (("synced_files", "Repository B's own rules files, in sync with each other but stale, in CONVENTIONS.md, which Aider adds to every message itself (no Precedent)"), ("precedent", "The same, plus Precedent on the shared Meko datapack"))
     rows = []
     for label, tool in ((f"Experiment 7b ({t['n_per_arm']} tickets per arm, seeded random order)", t),
                         (f"Experiment 7, the first run ({first['n_per_arm']} files graded per arm, after Claude Code's block; not completed)", first)):
@@ -335,7 +335,7 @@ def _x7_values() -> dict:
     """Experiment 7 (cross-repository): tables and sentences for METRICS.md and DETAILS.md, from the reading file."""
     from bench import claims
     rd = json.loads((ROOT / "bench" / "results" / "cross-repo-reading.json").read_text("utf-8"))
-    arms = (("synced_files", "Repository B's own synced rules files and the re-read hook (no Precedent)"),
+    arms = (("synced_files", "Repository B's own rules files, in sync with each other but stale, and the re-read hook (no Precedent)"),
             ("precedent", "The same, plus Precedent on the shared Meko datapack"))
     pct = lambda pair: f"{round(100 * pair[0])}% to {round(100 * pair[1])}%"
     rows, ev_rows, items, tools_txt, usage_txt, against = [], [], [], [], [], []

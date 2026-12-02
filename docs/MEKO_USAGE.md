@@ -58,7 +58,7 @@ Meko's Postgres does here, and the check on a real datapack are in
 ## Why not a synced rules file, and what Meko's Postgres does here
 
 We ran that control (Experiment 6, pre-registered; [METRICS.md](METRICS.md)). For a session already
-mid-task, a hook that re-reads a synced rules file does this too: 0 of 15 sessions shipped the old rule.
+mid-task, a hook re-reading a rules file that was kept in sync does this too: 0 of 15 sessions shipped the old rule.
 No Meko call was made in that arm. So the case for Meko here is not "a synced file cannot reach a
 running session": with a re-read hook, in Claude Code, it can. What follows is what this build uses
 Meko for beyond that, each true of this build and no wider:

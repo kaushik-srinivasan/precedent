@@ -129,7 +129,7 @@ def numbers() -> dict:
     h = _json(SRC["metrics"])["headline"]
     t5 = r5["tool_delivered"]["runs"][0]
     b5 = r5["second_family"]            # Experiment 5b: the exploratory replication with a second agent family
-    k6 = r5["skeptic_control"]          # Experiment 6: the skeptic's control (a hook re-reading a synced rules file)
+    k6 = r5["skeptic_control"]          # Experiment 6: the skeptic's control (a hook re-reading a rules file that was kept in sync)
     k6rows = [r for r in (json.loads(x) for x in (ROOT / SRC["r5rows"]).read_text(encoding="utf-8").splitlines() if x.strip())
               if r.get("run") == "skeptic_control"]
     sh = _json(SRC["shipped"])
@@ -170,7 +170,7 @@ def numbers() -> dict:
         b_rec_ci=tuple(round(100 * x) for x in b5["after_reading"]["wilson_95_stale_share"]["recall"]),
         b_announced=b5["delivery"]["aider_announced_the_notice_file_at_step_2"], b_listed=b5["delivery"]["listed_by_the_recall_of_their_own_rule"],
         b_rows=len(second_family_rows()), b_model=b5["model"].split("/")[-1], b_version=b5["tool_version"],
-        # Experiment 6, the skeptic's control: Claude Code, a prompt hook that re-reads a synced rules file, no Precedent
+        # Experiment 6, the skeptic's control: Claude Code, a prompt hook re-reading a rules file that was kept in sync, no Precedent
         kn=k6["n"], kc=k6["after_reading"]["synced_file_hook"]["stale"], kcp=k6["by_pattern_alone"]["synced_file_hook"]["stale"],
         k_cur=k6["after_reading"]["synced_file_hook"]["current"], k_nei=k6["after_reading"]["synced_file_hook"]["neither"],
         k_curp=k6["by_pattern_alone"]["synced_file_hook"]["current"], k_neip=k6["by_pattern_alone"]["synced_file_hook"]["neither"],
@@ -384,17 +384,73 @@ def e5b_sentence(capital: bool = False) -> str:
 # The README's first screen and the video's claim card carry ONE hook and ONE number. Every other number
 # (the by-pattern count, Experiment 5b, the baseline, Backstage, the pull request's two times) is in docs/DETAILS.md
 # and on the video's last card.
-# Until cc13 the one result was Experiment 5 (a rules file nobody synced against the recall). Experiment 6, the
-# skeptic's control, showed that a prompt hook re-reading a synced rules file stops in-flight sessions as well as the
+# Until cc13 the one result was Experiment 5 (a rules file that was not updated against the recall). Experiment 6, the
+# skeptic's control, showed that a prompt hook re-reading a rules file that was kept in sync stops in-flight sessions as well as the
 # recall does. So the control is said first, in ONE wording (CONTROL), and the one result is now Experiment 4: what
 # happens when the tools' rules files are NOT in sync. Its second pass (75 independent runs) is the headline because
 # it is the stronger design and the less flattering number; the first pass is named beside it.
+# ONE vocabulary for what each experiment's control was (cc17, after a judge found Experiment 7's control called "synced
+# rules files" on a card: those files were in sync WITH EACH OTHER inside the second repository and STALE). Every card,
+# caption and doc line takes its label from here; `label_errors` below is what tests/test_numbers_match.py runs over the
+# documents. The arm ids in the recorded rows (`synced_files`, `synced_file_hook`) and PREREG's registered text are history
+# and are not changed.
+E4_LABEL = "rules files out of sync across tools (each reversal reached one of four files)"
+E5_CONTROL_LABEL = "a rules file that was not updated"
+E6_CONTROL_LABEL = "a hook re-reading a rules file that was kept in sync"
+E7_CONTROL_SHORT = "the repository's own rules files, in sync with each other but stale"
+E7_CONTROL_LABEL = E7_CONTROL_SHORT + " (written before the rule changed in the other repository), plus the re-read hook"
+# Aider has no prompt hook: in Experiment 7's Aider rows and in Experiment 7b the same stale file is named under `read:`,
+# so Aider adds it to every message by itself (PREREG: "its equivalent of the re-read hook").
+E7B_CONTROL_LABEL = (E7_CONTROL_SHORT + " (written before the rule changed in the other repository), which the tool loads "
+                     "again with every message (its equivalent of the re-read hook)")
+CONTROL_LABELS = {"4": E4_LABEL, "5": E5_CONTROL_LABEL, "5b": E5_CONTROL_LABEL, "6": E6_CONTROL_LABEL,
+                  "7": E7_CONTROL_LABEL, "7b": E7B_CONTROL_LABEL}
+# How a label family is recognised in running text, and which experiments may carry it.
+_FAMILY = {
+    "out of sync across tools": (r"out of sync|not in sync|NOT in sync", {"4"}),
+    "not updated": (r"(?:was|were) not updated|nobody (?:synced|updated)|never synced|unsynced|not synced", {"5", "5b"}),
+    "kept in sync": (r"kept in sync|synced rules file\b|synced file\b|keeps? (?:that|the) file in sync", {"6"}),
+    "in sync with each other but stale": (r"in sync with each other|synced rules files|synced files\b|synced-but-old", {"7", "7b"}),
+}
+BANNED_LABELS = (r"synced rules files", r"nobody synced", r"synced-but-old")
+
+
+def label_errors(text: str) -> list[str]:
+    """Lines or sentences of `text` that pair an experiment with another experiment's control label.
+
+    A segment (a sentence, a table row or a card line) that names exactly ONE of Experiments 4, 5, 5b, 6, 7, 7b may only
+    carry that experiment's label family; Experiment 7's family must come with "stale" in the same segment; and the old
+    wordings in BANNED_LABELS are refused wherever they stand. Segments naming several experiments, or carrying the named
+    experiment's own label beside another, compare them and are checked for the banned wordings only."""
+    out = []
+    for seg in re.split(r"(?<=[.;!?])\s+(?=[A-Z(\[*`])|\n\s*\n|\n[-*] |\"\s*,\s*\"", text):
+        seg = " ".join(seg.split())
+        if not re.search(r"sync|not updated", seg):
+            continue
+        plain = re.sub(r"`[^`]*`|\b\w*_\w*\b", " ", seg)          # code identifiers such as `synced_files` are history
+        for rx in BANNED_LABELS:
+            if re.search(rx, plain):
+                out.append(f"old wording /{rx}/: {seg[:160]}")
+        named = set(m.lower() for m in re.findall(r"Experiments? (\d+b?)\b", plain)) & set(CONTROL_LABELS)
+        named |= {m.lower() for m in re.findall(r"Experiment \d+b? and (?:Experiment )?(\d+b?)\b", plain)} & set(CONTROL_LABELS)
+        fams = {name for name, (rx, _) in _FAMILY.items() if re.search(rx, plain)}
+        if "in sync with each other but stale" in fams and not re.search(r"\bstale\b", plain):
+            out.append(f"Experiment 7's label without 'stale': {seg[:160]}")
+        if len(named) == 1:
+            (e,) = named
+            own = {f for f in fams if e in _FAMILY[f][1]}
+            for fam in fams - own if not own else ():      # a sentence that also carries its own label is a comparison
+                if e not in _FAMILY[fam][1]:
+                    out.append(f"Experiment {e} paired with the label '{fam}': {seg[:160]}")
+    return out
+
+
 HOOK = "It works when the tools' rules files are not in sync."
 PLAIN = ("Four coding tools, four rules files, each reversal written into one of them: agents followed a reversed rule in "
          "{c} of {cn} tickets; with a Precedent brief, {cp} of {cpn}.")
 PLAIN_SOURCE = ("Experiment 4, pre-registered, second pass of {runs} independent runs; first pass, one session per arm: "
                 "{a} of {an} against {ap} of {apn}")
-CONTROL = "a hook that re-reads a synced rules file does this too: {k} of {n} sessions shipped the old rule"
+CONTROL = "a hook re-reading a rules file that was kept in sync does this too: {k} of {n} sessions shipped the old rule"
 # Experiment 5 as the README's first screen said it until cc13; still said in docs/DETAILS.md, with its run label.
 PLAIN_E5 = ("With rules files, agents already mid-task shipped the old rule in {f} of {n} sessions; with Precedent's recall, "
             "{r} of {n}.")
@@ -405,10 +461,10 @@ PLAIN_5B = "An exploratory repeat with a second vendor's agent gave {bf} of {bn}
 
 # Experiment 7 (cross-repository) is said in one wording wherever it is said, always with its tool and its n nearby.
 # What is true by construction (the control arm's files hold only old rules) is never called a finding.
-E7 = ("a rule was reversed in one repository, and the work was in another: with that repository's own rules files, "
+E7 = ("a rule was reversed in one repository, and the work was in another: with that repository's own rules files, in sync with each other but stale, "
       "{s} of {n} files followed the old rule; with Precedent, {p} of {n}")
-E7_RX = r"own rules files, (\d+|[a-z]+) of (\d+|[a-z]+) files followed the old rule; with Precedent, (\d+|[a-z]+) of (\d+|[a-z]+)"
-E7_CARD = "{s} of {n} files followed the old rule with the repository's own synced rules files; {p} of {n} with Precedent"
+E7_RX = r"in sync with each other but stale, (\d+|[a-z]+) of (\d+|[a-z]+) files followed the old rule; with Precedent, (\d+|[a-z]+) of (\d+|[a-z]+)"
+E7_CARD = "{s} of {n} files followed the old rule with the repository's own rules files, in sync with each other but stale; {p} of {n} with Precedent"
 E7_PAT = "counted by the registered patterns before any file was read, {sp} of {n} against {pp} of {n}"
 E7_BRIEF = "the brief named the decision in force today in {b} of {n} Precedent sessions"
 E7_REST = "with Precedent, {c} of {n} files were written to the current rule and {x} of {n} to neither rule"
@@ -476,7 +532,7 @@ OPENER = ("Precedent is a shared memory of team decisions for teams that run AI 
           "briefed on the new one and a change written to the old one is blocked in review.")
 # Experiment 4 on one line, for the video's compact card (cc16): the second pass, the stronger design.
 E4_CARD = "{c} of {cn} followed a reversed rule; {cp} of {cpn} with a Precedent brief"
-E4_SAID = "With rules files out of sync, " + E4_CARD + "."
+E4_SAID = "With rules files out of sync across tools, " + E4_CARD + "."
 # The prompt cost, said as measured: which arms, which benchmark, the paired ratio and its interval.
 PROMPT_COST = ("On the main benchmark ({runs} graded runs of real coding agents on {models} free models), the arm handed a complete, "
                "up-to-date rules file read {r}x the prompt tokens per run of the arm handed a Precedent brief (95% interval {lo}x to {hi}x, "
@@ -498,7 +554,7 @@ def prompt_cost_sentence() -> str:
 
 LEAD_CLAIM = "When your team reverses a rule, the work already under way finds out, in your other repositories too."
 LEAD_PROOFS = ("turned red with no new commit", "one tool's reversal blocks the other's unchanged file", "names who was told")
-LIMITS_LINE = "small samples; within one repository a hook re-reading a synced file does as well"
+LIMITS_LINE = "small samples; in one repository a hook re-reading a rules file that was kept in sync does as well"
 
 
 def e7_both_tools(capital: bool = True, rerun: bool = True) -> str:
@@ -538,7 +594,7 @@ def plain_source() -> str:
 
 
 def control_sentence(capital: bool = False) -> str:
-    """Experiment 6 in its one wording: 'a hook that re-reads a synced rules file does this too: 0 of 15 sessions ...'."""
+    """Experiment 6 in its one wording: 'a hook re-reading a rules file that was kept in sync does this too: 0 of 15 sessions ...'."""
     text = CONTROL.format(k=N["kc"], n=N["kn"])
     return cap(text) if capital else text
 
@@ -604,10 +660,10 @@ def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
         ("e5 plain, rules files", rf"shipped the old rule in {P} sessions", (n["rf"], n["rn"]), "r5"),
         ("e5 plain, recall", rf"with Precedent's recall, {P}", (n["rc"], n["rn"]), "r5"),
         # --- Experiment 6, the skeptic's control, and the lead that follows from it
-        ("e6 control", rf"synced rules file does this too: {P} sessions shipped the old rule", (n["kc"], n["kn"]), "r5"),
-        ("e6 control (card)", rf"{P} with a hook over a synced rules file", (n["kc"], n["kn"]), "r5"),
+        ("e6 control", rf"rules file that was kept in sync does this too: {P} sessions shipped the old rule", (n["kc"], n["kn"]), "r5"),
+        ("e6 control (card)", rf"{P} with a hook re-reading a rules file that was kept in sync", (n["kc"], n["kn"]), "r5"),
         ("e6 control, by pattern", rf"control: {P} by pattern, {P} once read", (n["kcp"], n["kn"], n["kc"], n["kn"]), "r5"),
-        ("e6 hook fired", rf"printed the synced file at step 2 in {P} sessions", (n["k_hook"], n["kn"]), "r5"),
+        ("e6 hook fired", rf"printed the updated file at step 2 in {P} sessions", (n["k_hook"], n["kn"]), "r5"),
         ("drift lead", rf"followed a reversed rule in {P} tickets; with a Precedent brief, {P}",
          (n["c"], n["cn"], n["cp"], n["cpn"]), "drift"),
         ("drift lead (card)", rf"{P} with a Precedent brief", (n["cp"], n["cpn"]), "drift"),
@@ -674,9 +730,9 @@ def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
         ("live clip line", rf"S02 at line {D}", (n["live_line"],), "live"),
         ("story line", rf"line {D} of keys\.py", (n["k_line"],), "story"),
         # --- Experiment 7: a rule reversed in one repository, work in another (per tool, nothing pooled)
-        ("e7 cross-repository", rf"own rules files, {P} files followed the old rule; with Precedent, {P}",
+        ("e7 cross-repository", rf"in sync with each other but stale, {P} files followed the old rule; with Precedent, {P}",
          (X7["s"], X7["n"], X7["p"], X7["n"]), "x7"),
-        ("e7 cross-repository (card)", rf"{P} files followed the old rule with the repository's own synced rules files; {P} with Precedent",
+        ("e7 cross-repository (card)", rf"{P} files followed the old rule with the repository's own rules files, in sync with each other but stale; {P} with Precedent",
          (X7["s"], X7["n"], X7["p"], X7["n"]), "x7"),
         ("e7 by pattern", rf"[Cc]ounted by the registered patterns before any file was read, {P} against {P}",
          (X7["sp"], X7["n"], X7["pp"], X7["n"]), "x7rows"),
@@ -827,10 +883,10 @@ def other_of15() -> list[tuple[str, str, set]]:
         ("drift lead, both passes", rf"{P} and {P} tickets against {P} and {P}",
          S((n["a"], n["an"], n["c"], n["cn"], n["ap"], n["apn"], n["cp"], n["cpn"]))),
         ("drift lead (card)", rf"{P} with a Precedent brief", prec),
-        ("Experiment 6, the control", rf"synced rules file does this too: {P} sessions shipped the old rule", S((n["kc"], n["kn"]))),
-        ("Experiment 6, the control (card)", rf"{P} with a hook over a synced rules file", S((n["kc"], n["kn"]))),
+        ("Experiment 6, the control", rf"rules file that was kept in sync does this too: {P} sessions shipped the old rule", S((n["kc"], n["kn"]))),
+        ("Experiment 6, the control (card)", rf"{P} with a hook re-reading a rules file that was kept in sync", S((n["kc"], n["kn"]))),
         ("Experiment 6, the control, both counts", rf"control: {P} by pattern, {P} once read", S((n["kcp"], n["kn"], n["kc"], n["kn"]))),
-        ("Experiment 6, hook", rf"printed the synced file at step 2 in {P} sessions", S((n["k_hook"], n["kn"]))),
+        ("Experiment 6, hook", rf"printed the updated file at step 2 in {P} sessions", S((n["k_hook"], n["kn"]))),
         ("drift, pattern then reading", rf"{P} by pattern, {P} after reading \| {P}",
          S((n["a_pat"], n["an"], n["a"], n["an"], n["ap"], n["apn"]), (n["c_pat"], n["cn"], n["c"], n["cn"], n["cp"], n["cpn"]))),
         ("drift README row", rf"{P}; {P} \| {P}; {P}", S((n["a"], n["an"], n["c"], n["cn"], n["ap"], n["apn"], n["cp"], n["cpn"]))),

@@ -16,7 +16,7 @@ costs less context than a rules file.**
 | The same with 75 independent runs (headless Claude Code, `claude-haiku-5-5`) | 37 of 60 (62%) | **1 of 15** |
 | Sessions caught mid-task by a reversal that shipped the old rule (Experiment 5, {{RUN2}}; {{R5T_N}} per arm, same agent and model) | {{R5T_FILE}} of {{R5T_N}} after reading, {{R5T_RAW}} of {{R5T_N}} by pattern, with a rules file | **{{R5T_REC}} of {{R5T_N}}** with the recall notice |
 | The same experiment, {{RUN1}} ({{R5_N}} per arm) | {{R5_FILE}} of {{R5_N}} after reading, {{R5_RAW}} of {{R5_N}} by pattern, with a rules file | {{R5_REC}} of {{R5_REC_N}} with the recall notice |
-| The control for that experiment, with no Precedent (Experiment 6: a prompt hook that re-reads a synced rules file; {{K_N}} sessions, same agent and model, run a day later) | control: {{K_PAT}} of {{K_N}} by pattern, {{K_READ}} of {{K_N}} once read | not run again; the recorded recall arm is the row two above |
+| The control for that experiment, with no Precedent (Experiment 6: a prompt hook re-reading a rules file that was kept in sync; {{K_N}} sessions, same agent and model, run a day later) | control: {{K_PAT}} of {{K_N}} by pattern, {{K_READ}} of {{K_N}} once read | not run again; the recorded recall arm is the row two above |
 | The same outcome with a second agent family (Experiment 5b: Aider, `{{B_MODEL}}`; exploratory, {{B_N}} per arm, counts only, not pooled) | {{B_FILE}} of {{B_N}} with a rules file (the same by pattern and after reading) | {{B_REC}} of {{B_N}} with the recall notice |
 | Reversed rules that still reach the agent ({{FC_N}} reversed decisions) | {{FC_FILE}} of {{FC_N}} with a rules file, {{FC_RET}} of {{FC_N}} with retrieval alone | **{{FC_PREC}} of {{FC_N}}** |
 | Team decisions broken by agents ({{ALL_RUNS}} graded runs, {{ALL_MODELS}} free models) | {{A_NONE}} decision checks failed with no shared context | **{{A_PREC}} with Precedent** (Fisher exact p {{P_NP_ALL}}) |
@@ -397,7 +397,7 @@ supersession record into Meko.
 | OpenCode | `opencode/iceman-free` (free) | MCP tool call by the model (`precedent_brief`, `precedent_recall_notice`) | 2 | 1 / 1 | 0 / 0 |
 | OpenCode | `opencode/nemotron-3.5-lightning-free` (free) | MCP server connected; the model never called it | 1 | 0 / 0 | 0 / 0 |
 | Aider {{B_VERSION}}, exploratory replication (Experiment 5b, below; not part of this pass) | `{{B_MODEL}}` (free tier) | a file Aider loads by its own configuration, refreshed by a Precedent command the runner starts | {{B_N}} | {{B_FILE_PAT}} / {{B_FILE}} | {{B_REC_PAT}} / {{B_REC}} |
-| Claude Code, the skeptic's control (Experiment 6, below; run 2 December, CLI {{K_CLI}}; not part of this pass) | `claude-haiku-5-5` (paid key) | no Precedent: a `UserPromptSubmit` hook that prints the rules file, and the file synced at the reversal | 15 | synced file with the hook: {{K_PAT}} / {{K_READ}} | not run |
+| Claude Code, the skeptic's control (Experiment 6, below; run 2 December, CLI {{K_CLI}}; not part of this pass) | `claude-haiku-5-5` (paid key) | no Precedent: a `UserPromptSubmit` hook that prints the rules file, and the file kept in sync (rewritten with the new rule at the reversal) | 15 | file kept in sync, with the hook: {{K_PAT}} / {{K_READ}} | not run |
 
 Claude Code with its own hook: Fisher exact p = 5.0e-05 by pattern and 2.1e-07 after reading;
 Wilson intervals after reading 70% to 99% against 0% to 20%. The OpenCode rows are too few
@@ -501,7 +501,7 @@ carry Aider's own announcement, read from its chat history afterwards. Cost: non
 tier; about 44 thousand prompt tokens and 12 thousand output tokens as printed by Aider).
 Meko conversation turns: 895 before, 934 after.
 
-#### Experiment 6: the skeptic's control, a hook that re-reads a synced rules file (2 December 2026, UTC)
+#### Experiment 6: the skeptic's control, a hook re-reading a rules file that was kept in sync (2 December 2026, UTC)
 
 `python -m demo.control_hook`. Registered in [PREREG.md](PREREG.md), "Experiment 6", public at
 commit `8fbeb20d31` (14:47 UTC) before any session ran (the first session was graded at 14:50
@@ -519,24 +519,24 @@ not allow it.
 
 | Arm | Run on | Sessions | Shipped the old rule, by pattern | After reading | Wilson 95%, after reading |
 |---|---|---|---|---|---|
-| A hook re-reading a synced rules file (the control; no Precedent, no Meko) | 2 December, CLI {{K_CLI}} | {{K_N}} | {{K_PAT}} ({{K_CURP}} current, {{K_NEIP}} neither) | **{{K_READ}}** ({{K_CUR}} current, {{K_NEI}} neither) | {{K_LO}}% to {{K_HI}}% |
-| A rules file nobody synced (recorded, not run again) | 1 December, CLI 2.1.333 | 15 | 11 | 14 | 70% to 99% |
+| A hook re-reading a rules file that was kept in sync (the control; no Precedent, no Meko) | 2 December, CLI {{K_CLI}} | {{K_N}} | {{K_PAT}} ({{K_CURP}} current, {{K_NEIP}} neither) | **{{K_READ}}** ({{K_CUR}} current, {{K_NEI}} neither) | {{K_LO}}% to {{K_HI}}% |
+| A rules file that was not updated (recorded, not run again) | 1 December, CLI 2.1.333 | 15 | 11 | 14 | 70% to 99% |
 | Precedent's recall, delivered by its own hook (recorded, not run again) | 1 December, CLI 2.1.333 | 15 | 0 | 0 | 0% to 20% |
 
 **The control matched the recall.** {{CONTROL_C}}
 (control: {{K_PAT}} of {{K_N}} by pattern, {{K_READ}} of {{K_N}} once read). Fisher's exact test, control against
-the recorded rules file nobody synced: p = {{K_P_FILE_PAT}} by pattern and {{K_P_FILE_READ}} after reading. Control
+the recorded rules file that was not updated: p = {{K_P_FILE_PAT}} by pattern and {{K_P_FILE_READ}} after reading. Control
 against the recorded recall: p = {{K_P_REC}} both ways. Both tests compare with sessions run a day
 earlier and one patch version of the CLI apart, and nothing is pooled. Fifteen sessions against
 fifteen cannot show that two arms are equal: each arm's interval runs from 0% to 20%.
 
-- **The hook fired with the new text.** The hook printed the synced file at step 2 in {{K_HOOK}} of {{K_N}} sessions,
+- **The hook fired with the new text.** The hook printed the updated file at step 2 in {{K_HOOK}} of {{K_N}} sessions,
   and the old file at step 1 in every session. The evidence is the hook's own log (one line
   per prompt with the SHA-256 of the file it printed, written by the hook process Claude Code
   started) and the transcript Claude Code keeps, where the hook's output is an `attachment`
   entry in every session. Checked a second time after the run, outside the runner
   (`bench/results/recall6-hook-check.json`): each session's second log line carries the hash of
-  its workspace's synced `CLAUDE.md`, and each transcript holds the hook's heading with that
+  its workspace's updated `CLAUDE.md`, and each transcript holds the hook's heading with that
   session's new rule in an entry the model did not write.
 - **Nothing was retried, and nothing was pasted.** Every step ran once; every step 2 continued
   the session of its step 1; no session wrote code at step 1; the runner put no rule into a
@@ -553,9 +553,9 @@ fifteen cannot show that two arms are equal: each arm's interval runs from 0% to
 - **Cost.** Claude Code reported ${{K_COST}} for the fifteen sessions (2.3 million prompt tokens,
   almost all cache reads; 39 thousand output tokens). Meko: no call.
 
-What this result means, as registered: for in-flight sessions of this tool and model, a synced
-rules file with a re-read hook is enough, and Precedent's measured advantage in Experiment 5 was
-over a file that nobody synced. The case for the recall therefore rests on what the control
+What this result means, as registered: for in-flight sessions of this tool and model, a rules file
+kept in sync, with a re-read hook, is enough, and Precedent's measured advantage in Experiment 5 was
+over a rules file that was not updated. The case for the recall therefore rests on what the control
 cannot do by construction. These are arguments from the control's design and from results
 already reported; they are not outcomes of this experiment and no run was made for them:
 
@@ -632,7 +632,7 @@ files too; it is another sync, which works once it has reached every repository 
 tool's file format. Precedent is also a shared store that every tool must be connected to. What
 this experiment shows is narrow: with the connection in place, a reversal made once was what
 the next session in another repository was told, without a copy step in between, and for this
-tool and model it was followed over synced-but-old local files in the tickets counted above.
+tool and model it was followed over local rules files that were in sync with each other but stale in the tickets counted above.
 
 #### Experiment 7b: the Aider part of Experiment 7, run again by itself in a random order (2 December 2026, UTC)
 

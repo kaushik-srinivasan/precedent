@@ -3,7 +3,7 @@
  "what": "One page per scene of the demo video (a frame of that scene). `caption` is the scene's narration as captioned; `on_screen` is the text drawn on the scene when the video was encoded (screen captures and the live clip carry more text than is listed: see `description`); `numbers` lists every number-bearing phrase in those texts with the result file it is read from.",
  "checked_by": "tests/test_numbers_match.py",
  "numbers_from": "bench/claims.py",
- "video_seconds": 157.27,
+ "video_seconds": 157.73,
  "pages": 8,
  "slides": [
   {
@@ -72,30 +72,34 @@
    "kind": "number",
    "video_seconds": [
     52.33,
-    76.86
+    79.03
    ],
-   "frame_at_seconds": 64.6,
-   "caption": "Across repositories. A rule was reversed in one repository, and the work was in another: with that repository's own rules files, 8 of 9 files followed the old rule; with Precedent, 0 of 9. That is Claude Code. A second vendor's tool, Aider: 8 of 9 against 1 of 9; in its first run, 7 of 8 against 5 of 8.",
-   "description": "Card drawn at encode time: one result, for both tools as measured. 8 of 9 files followed the old rule with the repository's own synced rules files; 0 of 9 with Precedent (Claude Code; Experiment 7, 9 tickets per arm). Second vendor's tool (Experiment 7b; Aider on a Gemini model, 9 tickets per arm): 8 of 9 against 1 of 9. Its first run, after Claude Code's and not completed: 7 of 8 against 5 of 8. Each experiment was registered before it ran; nothing is pooled. Under it, ONE line for Experiment 4, drawn and not spoken: \"Rules files out of sync, one repository:  37 of 60 followed a reversed rule; 1 of 15 with a Precedent brief\" (Experiment 4, pre-registered, second pass of 75 independent runs; first pass, one session per arm: 45 of 60 against 0 of 15). Nothing else is on the card except where the limits are: docs/DETAILS.md.",
+   "frame_at_seconds": 65.68,
+   "caption": "Across repositories. A rule was reversed in one repository, and the work was in another: with that repository's own rules files, in sync with each other but stale, 8 of 9 files followed the old rule; with Precedent, 0 of 9. That is Claude Code. A second vendor's tool, Aider: 8 of 9 against 1 of 9; in its first run, 7 of 8 against 5 of 8.",
+   "description": "Card drawn at encode time: one result, for both tools as measured. 8 of 9 files followed the old rule with the repository's own rules files, in sync with each other but stale; 0 of 9 with Precedent (Claude Code; Experiment 7, 9 tickets per arm). Second vendor's tool (Experiment 7b; Aider on a Gemini model, 9 tickets per arm): 8 of 9 against 1 of 9. Its first run, after Claude Code's and not completed: 7 of 8 against 5 of 8. Each experiment was registered before it ran; nothing is pooled. Under that line, what the control was: \"Those rules files were written before the rule changed in the other repository, and a hook re-read them before the prompt.\" Under the second tool's lines, Experiment 4 on two short lines, drawn and not spoken: \"Experiment 4, one repository: rules files out of sync across tools (each reversal reached one of four files):  37 of 60 followed a reversed rule; 1 of 15 with a Precedent brief\" (Experiment 4, pre-registered, second pass of 75 independent runs; first pass, one session per arm: 45 of 60 against 0 of 15). Nothing else is on the card except where the limits are: docs/DETAILS.md.",
    "on_screen": [
     "ACROSS REPOSITORIES",
     "A rule reversed in one repository. The work is in another.",
     "8 of 9",
     "files followed the old rule",
-    "with the repository's own synced rules files;",
+    "with the repository's own rules files,",
+    "in sync with each other but stale;",
     "0 of 9",
     "with Precedent",
+    "the same files and hook, plus Precedent",
     "Claude Code  ·  Experiment 7, registered before it ran  ·  9 tickets per arm",
+    "Those rules files were written before the rule changed in the other repository, and a hook re-read them before the prompt.",
     "Second vendor's tool (Experiment 7b; Aider on a Gemini model, 9 tickets per arm): 8 of 9 against 1 of 9",
     "Its first run, after Claude Code's and not completed: 7 of 8 against 5 of 8",
     "Limits and every other number: docs/DETAILS.md",
-    "Rules files out of sync, one repository:  37 of 60 followed a reversed rule; 1 of 15 with a Precedent brief",
+    "Experiment 4, one repository: rules files out of sync across tools (each reversal reached one of four files)",
+    "37 of 60 followed a reversed rule; 1 of 15 with a Precedent brief",
     "Narration: synthetic voice"
    ],
    "numbers": [
     {
      "claim": "e7 cross-repository",
-     "text": "own rules files, 8 of 9 files followed the old rule; with Precedent, 0 of 9",
+     "text": "in sync with each other but stale, 8 of 9 files followed the old rule; with Precedent, 0 of 9",
      "values": [
       "8",
       "9",
@@ -121,7 +125,7 @@
     },
     {
      "claim": "e7 cross-repository (card)",
-     "text": "8 of 9 files followed the old rule with the repository's own synced rules files; 0 of 9 with Precedent",
+     "text": "8 of 9 files followed the old rule with the repository's own rules files, in sync with each other but stale; 0 of 9 with Precedent",
      "values": [
       "8",
       "9",
@@ -132,7 +136,7 @@
     },
     {
      "claim": "e7 cross-repository (card)",
-     "text": "8 of 9 files followed the old rule with the repository's own synced rules files; 0 of 9 with Precedent",
+     "text": "8 of 9 files followed the old rule with the repository's own rules files, in sync with each other but stale; 0 of 9 with Precedent",
      "values": [
       "8",
       "9",
@@ -257,10 +261,10 @@
    "scene": "m1",
    "kind": "live2",
    "video_seconds": [
-    76.87,
-    94.64
+    79.03,
+    96.8
    ],
-   "frame_at_seconds": 93.34,
+   "frame_at_seconds": 95.5,
    "caption": "Shared memory, live. Left: Claude Code writes down a new rule: sign every webhook. Right: Aider, on Gemini, asks what applies to a new ticket. The rule is already there. Its code signs the webhook, and the check passes.",
    "description": "LIVE: a second real screen recording of two console windows, made on 2 December 2026 (17.7 s; it starts about 15 s into the take, and one 46.7 s wait for Agent A's model is trimmed; nothing is sped up). One window is shown at a time, cropped and enlarged 1.8 times, with a label naming it; the trim is a short dip to black. Agent B, Claude Code CLI, headless (claude -p) (claude-haiku-5-5), runs `precedent learn`, which records decision W01, \"Webhooks are HMAC-signed\". Agent A, Aider 0.86.2 (aider.chat), run once with --message-file with Google's gemini-3.1-flash-lite, was not given that note; its `precedent brief` for a new ticket lists W01, the file it wrote signs the webhook with `hmac.new(`, and `precedent review` returns PASS.",
    "on_screen": [
@@ -278,10 +282,10 @@
    "scene": "p1",
    "kind": "portal",
    "video_seconds": [
-    94.63,
-    112.16
+    96.8,
+    114.33
    ],
-   "frame_at_seconds": 103.4,
+   "frame_at_seconds": 105.57,
    "caption": "One decision, followed through Meko's portal. First, an agent learns it, as a proposal. This is the brief Meko stored for Aider in that recording, with its decision trace. It lists the webhook rule, W01, marked proposed.",
    "description": "A capture of the Meko portal taken on 2 December 2026 from the live clips' own datapack, `precedent-live-demo`, with the account details masked before the capture and the portal's sidebar (which lists other datapacks) cropped away; shown with a slow zoom. Step 1 of the decision's path: an agent learns it, as a proposal. Conversations, with the conversation \"brief: LL-9: add send_webhook(url, body, secret) ...\" by `aider:tool-a` open (started 2:03 PM UTC on 2 December 2026, in the take of the recording before it): Meko's decision trace of that brief, expanded (preprocess: memories and chunks gathered; plan; execute), and under it the brief's text, \"Team precedent for this task\", whose one decision reads \"W01 [proposed] Webhooks are HMAC-signed\". First the whole page, then its right pane cropped and enlarged. In the list on the left: the newer brief of the scene after next, two reviews, and \"decision W01: Webhooks are HMAC-signed\" by `claude_code:payments`.",
    "on_screen": [
@@ -294,10 +298,10 @@
    "scene": "p2",
    "kind": "portal",
    "video_seconds": [
-    112.17,
-    126.94
+    114.33,
+    129.1
    ],
-   "frame_at_seconds": 119.55,
+   "frame_at_seconds": 121.71,
    "caption": "Second, a maintainer promotes it to the team's collective memory. This screen shows it there: a shared knowledge entry, W01, now marked active, promoted on 2 December, with its source memory.",
    "description": "A capture of the Meko portal taken on 2 December 2026 from the live clips' own datapack, `precedent-live-demo`, with the account details masked before the capture and the portal's sidebar (which lists other datapacks) cropped away; shown with a slow zoom. Step 2: a maintainer promotes it. Collective Memory Summary (\"All memories promoted into the tenant knowledge base for precedent-live-demo\"): \"3 memories promoted\", and the first entry, agent `claude_code:payments`, \"promoted 1m ago · 2026-12-02 19:01 UT\", a shared knowledge entry that reads \"Decision W01 (active): Webhooks are HMAC-signed. ...\", with its source memory under it. The screen shows the result, not the act and not who did it (the name beside the entry is masked): the promotion was made that minute through Precedent, with the command `precedent promote W01`, not with the portal's button, and it used no conversation turn (demo/transcripts/decision_trace_story.json).",
    "on_screen": [
@@ -310,14 +314,13 @@
    "scene": "p3",
    "kind": "portal",
    "video_seconds": [
-    126.93,
-    144.8
+    129.1,
+    145.27
    ],
-   "frame_at_seconds": 135.86,
-   "caption": "Third, a different agent, in another repository, asks for its brief on a new ticket. W01 is in that brief, no longer marked proposed. The brief's own record names collective memory as the source. That step is not on this screen.",
-   "description": "A capture of the Meko portal taken on 2 December 2026 from the live clips' own datapack, `precedent-live-demo`, with the account details masked before the capture and the portal's sidebar (which lists other datapacks) cropped away; shown with a slow zoom. Step 3: a different agent is briefed with it. Conversations, with the conversation \"brief: LL-12: add send_refund_webhook(url, body, secret) ...\" by `aider:ledgerline-payouts` open (started 7:02 PM UTC on 2 December 2026, after the promotion): its decision trace, expanded, and the brief's text, whose one decision reads \"W01 Webhooks are HMAC-signed\", with no \"[proposed]\". First the whole page, then its right pane cropped and enlarged. The agent id names another repository, `ledgerline-payouts`; this was a brief only: no coding tool wrote a change and no review was made. Not on the screen: where the decision came from. The trace's first step was not opened; the brief's saved record names \"collective memory\" in the reason it ranked W01 (field `why_ranked`, demo/transcripts/decision_trace_story.json), and a line along the top of the picture says that this comes from the record.",
+   "frame_at_seconds": 137.18,
+   "caption": "Third, a different agent, in another repository, asks for its brief on a new ticket. W01 is in that brief, no longer marked proposed. Meko's trace shows the source: its knowledge step returned the promoted memory.",
+   "description": "A capture of the Meko portal taken on 2 December 2026 from the live clips' own datapack, `precedent-live-demo`, with the account details masked before the capture and the portal's sidebar (which lists other datapacks) cropped away; shown with a slow zoom. Step 3: a different agent is briefed with it. Conversations, with the conversation \"brief: LL-12: add send_refund_webhook(url, body, secret) ...\" by `aider:ledgerline-payouts` open (started 7:02 PM UTC on 2 December 2026, after the promotion): its decision trace, expanded, and the brief's text, whose one decision reads \"W01 Webhooks are HMAC-signed\", with no \"[proposed]\". First the whole page, then its right pane cropped and enlarged, then a second capture of the same conversation (`live_w01_source.png`, taken later the same day with the page zoomed out to 72% in the tab so that the step fits on one screen; same masking) with the trace's first step, PREPROCESS, opened: its `knowledge.retrieve` call for `aider:ledgerline-payouts` lists 2 matched chunks, the published record `decision-w01-webhooks-are-hmac-signed.md` and, under \"Promoted memories\", \"Decision W01 (active): Webhooks are HMAC-signed ...\" with the tag PROMOTED. The agent id names another repository, `ledgerline-payouts`; this was a brief only: no coding tool wrote a change and no review was made. The brief's saved record says the same of the source in its own words (\"collective memory\", field `why_ranked`, demo/transcripts/decision_trace_story.json).",
    "on_screen": [
-    "Source of W01 in this brief, \"collective memory\": from the brief's saved record, demo/transcripts/decision_trace_story.json. Not on this screen.",
     "Narration: synthetic voice"
    ],
    "numbers": []
@@ -327,12 +330,12 @@
    "scene": "e1",
    "kind": "cta",
    "video_seconds": [
-    144.8,
-    157.27
+    145.27,
+    157.74
    ],
-   "frame_at_seconds": 151.03,
+   "frame_at_seconds": 151.5,
    "caption": "Try it. Replay a real check in your browser, with no key. Or install it on your own repository. Limits: small samples; the rest is in the details file.",
-   "description": "The closing card, drawn at encode time: a call to action. The replay page's address (kaushik-srinivasan.github.io/precedent/replay.html; no key, nothing to install), one line to install it on your own repository (`pip install -e .`, then `precedent --offline bootstrap . --apply`), and the repository's address (github.com/kaushik-srinivasan/precedent). The heading names the challenge theme, \"Coding agents and ADLC\". One line of limits, as drawn: \"Limits: small samples. Inside one repository a simpler tool also works: 0 of 15 with a hook over a synced rules file. docs/DETAILS.md\". The limit it names is our own control, as measured: a hook that re-reads a synced rules file does this too: 0 of 15 sessions shipped the old rule (Experiment 6). One end line says that the voice is synthetic and that waiting time was trimmed.",
+   "description": "The closing card, drawn at encode time: a call to action. The replay page's address (kaushik-srinivasan.github.io/precedent/replay.html; no key, nothing to install), one line to install it on your own repository (`pip install -e .`, then `precedent --offline bootstrap . --apply`), and the repository's address (github.com/kaushik-srinivasan/precedent). The heading names the challenge theme, \"Coding agents and ADLC\". One line of limits, as drawn: \"Limits: small samples. Inside one repository a simpler tool also works: 0 of 15 with a hook re-reading a rules file that was kept in sync. docs/DETAILS.md\". The limit it names is our own control, as measured: a hook re-reading a rules file that was kept in sync does this too: 0 of 15 sessions shipped the old rule (Experiment 6). One end line says that the voice is synthetic and that waiting time was trimmed.",
    "on_screen": [
     "TRY IT  ·  ContextCon theme: Coding agents and ADLC",
     "Replay a real check: no key, nothing to install",
@@ -340,14 +343,15 @@
     "Install it on your own repository",
     "pip install -e .    then    precedent --offline bootstrap . --apply",
     "github.com/kaushik-srinivasan/precedent",
-    "Limits: small samples. Inside one repository a simpler tool also works: 0 of 15 with a hook over a synced rules file. docs/DETAILS.md",
+    "Limits: small samples. Inside one repository a simpler tool also works:",
+    "0 of 15 with a hook re-reading a rules file that was kept in sync. docs/DETAILS.md",
     "Synthetic voice; waiting time was trimmed; nothing was sped up; one model per tool.",
     "Narration: synthetic voice"
    ],
    "numbers": [
     {
      "claim": "e6 control (card)",
-     "text": "0 of 15 with a hook over a synced rules file",
+     "text": "0 of 15 with a hook re-reading a rules file that was kept in sync",
      "values": [
       "0",
       "15"
@@ -356,7 +360,7 @@
     },
     {
      "claim": "e6 control (card)",
-     "text": "0 of 15 with a hook over a synced rules file",
+     "text": "0 of 15 with a hook re-reading a rules file that was kept in sync",
      "values": [
       "0",
       "15"
@@ -365,7 +369,7 @@
     },
     {
      "claim": "e6 control",
-     "text": "synced rules file does this too: 0 of 15 sessions shipped the old rule",
+     "text": "rules file that was kept in sync does this too: 0 of 15 sessions shipped the old rule",
      "values": [
       "0",
       "15"

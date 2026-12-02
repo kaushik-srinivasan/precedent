@@ -50,9 +50,9 @@ def test_readme_is_one_screen_and_keeps_its_parts():
     # result for both tools as measured, ONE command to try with no key; then ONE line of limits, the per-criterion
     # table whose rows carry the evidence on record, where it stands next to a shared rules repository, the other ways
     # to run it, what Meko does
-    marks = ["# Precedent", "**Precedent is a shared memory of team decisions for teams that run AI coding agents", "docs/two-tools-block.jpg", "<!-- measured:start -->",
+    marks = ["# Precedent", "**Precedent is a shared memory of team decisions for teams that run AI coding agents", "docs/headline.svg", "<!-- measured:start -->",
              "**Across repositories** (Experiments 7 and 7b", "<!-- measured:end -->", "**Try it, no key:**", "<!-- numbers:start -->",
-             "**Limits:**", "| Judging criterion | Where to look |",
+             "**[Limits](docs/DETAILS.md#honest-limits):**", "| Judging criterion | Where to look |",
              "| Use of Meko (30%) |", "| Impact and usefulness (25%) |", "| Technical execution (20%) |", "| Innovation (15%) |",
              "| Presentation (10%) |", "<!-- numbers:end -->", "**Already sync a rules file", "**More ways to run it.**", "**Built on Meko"]
     at = [text.index(m) for m in marks]
@@ -69,16 +69,32 @@ def test_readme_is_one_screen_and_keeps_its_parts():
         assert word not in visible(first), f"the first screen uses '{word}' without saying what it is"
     # lower down, the word's first use says what it is
     assert "datapack](docs/DETAILS.md#run-it-on-meko-about-five-minutes) (Meko's name for one team's store)" in text
-    # ONE picture, and it is the cross-vendor block: a real frame of the live two-tool recording, small enough to load
+    # ONE picture (cc17): the headline chart, drawn from bench/claims.py by bench/headline_chart.py. Experiments 7 and 7b,
+    # the repository's own stale rules files against Precedent, for both tools; its design and the first Aider run are
+    # said in the chart's own caption, so the README needs no caption line under it
     assert len(re.findall(r"<img ", text)) == 1 and text.count("![") == 0, "one picture"
-    picture = ROOT / "docs" / "two-tools-block.jpg"
-    assert picture.is_file() and picture.stat().st_size <= 300_000, "the picture is under about 300 KB"
-    alt = re.search(r'<img src="docs/two-tools-block.jpg" width="\d+" alt="([^"]+)"', text).group(1)
-    for part in ("live recording", "Aider", "Claude Code", "BLOCK", "reversed"):
+    from bench import headline_chart
+    picture = ROOT / "docs" / "headline.svg"
+    assert picture.is_file() and picture.read_text("utf-8") == headline_chart.svg(), "python -m bench.headline_chart"
+    import xml.dom.minidom
+    xml.dom.minidom.parseString(picture.read_text("utf-8"))
+    svg = picture.read_text("utf-8")
+    assert min(int(n) for n in re.findall(r'font-size="(\d+)"', svg)) >= 14 and 'viewBox="0 0 800 ' in svg
+    labels = re.findall(r">(\d+ of \d+)<", svg)
+    assert labels == [f"{claims.X7['s']} of {claims.X7['n']}", f"{claims.X7['p']} of {claims.X7['n']}",
+                      f"{claims.X7R['s']} of {claims.X7R['n']}", f"{claims.X7R['p']} of {claims.X7R['n']}"], labels
+    for part in ("Changes written to the old rule", "Claude Code", "Aider", "in sync with each other but stale", "plus Precedent",
+                 "written before the rule changed", "first run, not completed", "is in the limits", "Experiment 7b"):
+        assert part in svg, part
+    assert not claims.label_errors(svg)
+    alt = re.search(r'<img src="docs/headline.svg" width="\d+" alt="([^"]+)"', text).group(1)
+    for part in ("Bar chart", "Aider", "Claude Code", "in sync with each other but stale", "Precedent", "not completed"):
         assert part in alt, part
-    caption = blocks[3]
-    assert caption.startswith("Live recording, two vendors' tools:") and len(visible(caption)) <= WIDTH and not re.search(r"\d", caption)
+    assert not re.search(r"\d", alt), "the alt text spells its counts; the numbers on the page are the measured block's"
+    assert blocks[3].startswith("<!-- measured:start -->"), "no caption line: the chart carries its own"
     assert (ROOT / "demo" / "transcripts" / "two_tools_live.json").is_file()
+    # few hedge words on the first screen
+    assert not re.search(r"\b(may|might|likely|somewhat|perhaps|roughly|arguably|probably|possibly)\b", visible(first), re.I)
     # the first screen is the opener, the picture with its caption, the measured result and one command: few lines of text
     assert rendered_lines(first) <= 9, rendered_lines(first)
     (try_it,) = [b for b in blocks if b.startswith("**Try it, no key:**")]
@@ -136,10 +152,10 @@ def test_readme_is_one_screen_and_keeps_its_parts():
     for part in ("replay.html", "trace.html", "VIDEO_SCRIPT.md"):
         assert part in table["Presentation (10%)"], part
     # ONE line of limits on the first screen, honest about the control, linking the section that holds every limit
-    (limits,) = [r for r in text.splitlines() if r.startswith("**Limits:**")]
-    assert limits == f"**Limits:** {claims.LIMITS_LINE}. [Honest limits](docs/DETAILS.md#honest-limits)."
+    (limits,) = [r for r in text.splitlines() if r.startswith("**[Limits](")]
+    assert limits == f"**[Limits](docs/DETAILS.md#honest-limits):** {claims.LIMITS_LINE}."
     assert len(visible(limits)) <= WIDTH, "the limits are one rendered line on the front page; the section says the rest"
-    assert "a hook re-reading a synced file does as well" in limits and not re.search(r"\d", visible(limits))
+    assert "a hook re-reading a rules file that was kept in sync does as well" in limits and not re.search(r"\d", visible(limits))
     assert text.count("#honest-limits") == 1 and "Limits: what a simple hook also does" not in text
     # next to a shared rules repository: one line, no number, linking the section that says what was and was not tested
     (beside,) = [b for b in blocks if b.startswith("**Already sync a rules file")]
