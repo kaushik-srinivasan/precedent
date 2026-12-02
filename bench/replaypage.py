@@ -325,7 +325,7 @@ def render() -> str:
 <header>
   <h1>Run the review on a recorded case</h1>
   <p><b>One line:</b> when a team reverses a rule, Precedent blocks the change that still follows the old one and says which decision replaced it.</p>
-  <p><b>One number:</b> {n['file']} of {n['n']} agent sessions shipped a reversed rule from a rules file; {n['recall']} of {n['n']} with Precedent's recall notice (Claude Code, its own prompt hook; <a href="{REPO}/blob/main/docs/METRICS.md">method</a>, <a href="{REPO}/blob/main/docs/DETAILS.md#honest-limits">limits</a>).</p>
+  <p><b>One number:</b> {n['file']} of {n['n']} agent sessions shipped a reversed rule from a rules file; {n['recall']} of {n['n']} with Precedent's recall notice (Experiment 5, second run, notice delivered by Claude Code's own prompt hook; <a href="{REPO}/blob/main/docs/METRICS.md">method</a>, <a href="{REPO}/blob/main/docs/DETAILS.md#honest-limits">limits</a>).</p>
   <p class="mute small">Everything below was computed when this page was built, by the same code as <code>precedent replay</code>, on fixtures in <code>demo/replay_cases</code>: no model, no Meko account, no network. The same on your machine: <code>python -m demo.replay</code>. The live version, on a real Meko datapack with your own key: <a href="{REPO}/blob/main/docs/DETAILS.md#run-it-on-meko-about-five-minutes">python -m demo.live</a>.</p>
   <p class="small"><a href="./">Try a ticket</a> · <a href="trace.html">Why was this change blocked?</a> · <a href="explain.html">Explain a decision</a> · <a href="recall.html">What happened when a rule changed (the receipt)</a> · <a href="dashboard.html">Results dashboard</a> · <a href="{REPO}">Repository</a></p>
   <div class="tabs">{tabs}</div>

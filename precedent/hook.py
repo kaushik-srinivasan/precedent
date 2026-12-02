@@ -16,6 +16,15 @@ printed, the decision ids in what was printed, or the error).
 settings.json:
     {"hooks": {"UserPromptSubmit": [{"hooks": [
         {"type": "command", "command": "precedent-hook"}]}]}}
+
+A tool with no prompt hook and no MCP client (Aider) can still load a file by itself at
+every message. For such a tool the same command writes what it would have printed into
+that file instead (``--file``), and the tool's own configuration names the file (Aider:
+``read:`` in ``.aider.conf.yml``). Something has to start the command before each prompt;
+the tool does not. ``--prompt-file`` gives the prompt, ``--notice-only`` asks for the recall
+notice alone (no brief, so no Meko search and no conversation turn).
+
+    python -m precedent.hook --agent aider:repo --file PRECEDENT.md --prompt-file ticket.md
 """
 from __future__ import annotations
 
@@ -62,6 +71,31 @@ def run(payload: dict, precedent) -> str:
     return out
 
 
+FILE_HEAD = ("# Team decisions (Precedent)\n\nThis file is written by `python -m precedent.hook "
+             "--file` and replaced each time that command runs. Do not edit it.\n\n")
+FILE_EMPTY = "Precedent returned nothing for this prompt.\n"
+
+
+def file_text(out: str) -> str:
+    """The whole text of the file a tool loads by itself: a fixed head, then exactly what
+    the hook would have printed (or one line saying there was nothing)."""
+    return FILE_HEAD + (out or FILE_EMPTY)
+
+
+def refresh_file(path: str | os.PathLike, prompt: str, precedent,
+                 notice_only: bool = False) -> str:
+    """Write what the hook prints for ``prompt`` into ``path`` (replacing the file) and
+    return it. ``notice_only``: the recall notice alone, which comes from the ledger, so
+    nothing is searched and no Meko conversation turn is used."""
+    out = run({"prompt": "" if notice_only else prompt}, precedent)
+    tmp = f"{os.fspath(path)}.tmp"
+    os.makedirs(os.path.dirname(os.path.abspath(tmp)), exist_ok=True)
+    with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(file_text(out))
+    os.replace(tmp, path)
+    return out
+
+
 def log_line(path: str | None, record: dict) -> None:
     """Append one JSON line to a log file; a log that cannot be written is skipped."""
     if not path:
@@ -93,8 +127,16 @@ def main(argv: list[str] | None = None) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--offline", action="store_true")
     ap.add_argument("--agent", default=os.environ.get("PRECEDENT_AGENT_ID"))
+    ap.add_argument("--file", help="write the output into this file (for a tool that loads a "
+                                   "file by itself) instead of printing it")
+    ap.add_argument("--prompt-file", help="with --file: the prompt, read from this file "
+                                          "instead of the hook's JSON on standard input")
+    ap.add_argument("--notice-only", action="store_true",
+                    help="with --file: the recall notice alone, no brief")
     args = ap.parse_args(argv)
     log, payload = os.environ.get("PRECEDENT_HOOK_LOG"), {}
+    if args.file:
+        return write_file(args, log)
     try:
         payload = json.loads(sys.stdin.read() or "{}")
         if not args.agent:
@@ -117,6 +159,33 @@ def main(argv: list[str] | None = None) -> int:
                        "session_id": payload.get("session_id") if isinstance(payload, dict)
                        else None, "error": str(e)[:300]})
     return 0
+
+
+def write_file(args, log: str | None) -> int:
+    """``--file``: unlike the hook, a failure here is reported (exit 1) and the file is left
+    as it was, because whoever started the command must know the tool will load an old file."""
+    prompt = ""
+    try:
+        if not args.agent:
+            raise ValueError("--file needs --agent (or PRECEDENT_AGENT_ID)")
+        if args.prompt_file and not args.notice_only:
+            with open(args.prompt_file, encoding="utf-8") as fh:
+                prompt = fh.read()
+        from .cli import build, save_offline
+
+        p = build(args)
+        out = refresh_file(args.file, prompt, p, args.notice_only)
+        save_offline(p)
+        log_line(log, {"event": "file", "agent": args.agent, "file": os.path.abspath(args.file),
+                       "notice_only": bool(args.notice_only), "prompt_head": prompt[:80],
+                       **describe(out),
+                       "supersession_paths": getattr(p, "last_resolution", [])})
+        return 0
+    except Exception as e:
+        sys.stderr.write(f"precedent-hook: {e}\n")
+        log_line(log, {"event": "error", "agent": args.agent, "file": args.file,
+                       "error": str(e)[:300]})
+        return 1
 
 
 if __name__ == "__main__":

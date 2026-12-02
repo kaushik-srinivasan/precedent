@@ -41,9 +41,9 @@ def test_result_files_agree_with_each_other():
 
 def test_video_script_numbers():
     check(SCRIPT.read_text("utf-8"), claims.TRACKED_ALL,
-          ["e5 rules file, after reading", "e5 recall", "e5 by pattern", "e5 against", "drift, both passes (said)",
-           "drift table, first pass", "drift table, second pass", "backstage pull request", "backstage days",
-           "backstage frozen rules file", "test count", "up-to-date file baseline", "backstage calendar days"])
+          ["e5 rules file, after reading", "e5 recall", "e5 by pattern", "e5 against", "backstage pull request",
+           "backstage days", "backstage frozen rules file", "test count", "up-to-date file baseline",
+           "backstage calendar days"])
 
 
 def test_deck_numbers():
@@ -54,9 +54,8 @@ def test_deck_numbers():
         found = check(text, claims.TRACKED_ALL, [])
         assert s["numbers"] == found, f"slide {s['slide']}: the listed numbers are not the ones in its text"
         seen |= {f["claim"] for f in found}
-    assert {"e5 rules file, after reading", "e5 recall (card)", "e5 by pattern", "e5 hook fired", "drift, first pass",
-            "drift, second pass", "backstage pull request", "backstage days", "test count",
-            "up-to-date file baseline"} <= seen
+    assert {"e5 rules file, after reading", "e5 recall (card)", "e5 by pattern", "e5 hook fired",
+            "backstage pull request", "backstage days", "test count", "up-to-date file baseline"} <= seen
     assert deck["tests"] == claims.collected_tests()
     assert len(deck["slides"]) == deck["pages"] and (ROOT / "docs" / "presentation.pdf").exists()
 
@@ -71,9 +70,9 @@ def test_submission_sheet_numbers():
     if not SHEET.exists():
         pytest.skip("SUBMISSION.md is kept outside the repository")
     check(SHEET.read_text("utf-8"), claims.TRACKED_DOCS,
-          ["e5 rules file, after reading", "e5 recall", "e5 by pattern", "e5 hook run (sheet)", "drift, first pass",
-           "drift, second pass (sheet)", "backstage pull request", "backstage days", "compliance", "prompt cost",
-           "up-to-date file baseline"])
+          ["e5 rules file, after reading", "e5 recall", "e5 by pattern", "e5 second run (sentence)",
+           "e5 first run (sentence)", "drift, first pass", "drift, second pass (sheet)", "backstage pull request",
+           "backstage days", "no-context baseline", "prompt cost", "up-to-date file baseline"])
 
 
 COUNT_FILES = ("README.md", "docs/DETAILS.md", "docs/METRICS.md", "VIDEO_SCRIPT.md", "docs/presentation.json")
@@ -160,6 +159,127 @@ def test_a_number_edited_by_hand_is_caught():
                      (f"{N['days']} full days", f"{N['days']} days"),
                      (f"#{N['pr']}", f"#{N['pr'] + 1}"),
                      (f"{n} offline tests", f"{n - 7} offline tests"),
-                     (f"{N['c']} of {N['cn']} tickets", f"{N['c']} from {N['cn']} tickets, or 40 of 60")):
+                     (f"{N['stuffed']} of {N['applicable']} in both arms", f"{N['stuffed'] + 1} of {N['applicable']} in both arms"),
+                     (f"{N['rfp']} of {N['rn']} by pattern alone", f"{N['rfp']} from {N['rn']} by pattern alone, or 12 of 15")):
         assert old in text, old
         assert claims.audit(text.replace(old, new), tests=n)[1], f"'{old}' -> '{new}' went unnoticed"
+
+
+# ---------------------------------------------------------------- every "N of 15", with the run it is from
+OF15_FILES = ("docs/METRICS.md", "docs/DETAILS.md", "README.md", "VIDEO_SCRIPT.md")
+
+
+def of15_units(path, text=None):
+    """The units a number is read in: a table row, list item or paragraph of a document; a slide of the deck."""
+    text = path.read_text("utf-8") if text is None else text
+    if path.suffix == ".json":
+        return [(None, " ".join([s["caption"], s["description"], *s["on_screen"]])) for s in json.loads(text)["slides"]]
+    return claims.md_units(text)
+
+
+def of15_files():
+    return [ROOT / f for f in OF15_FILES] + [DECK] + ([SHEET] if SHEET.exists() else [])
+
+
+def test_every_n_of_15_is_sourced_and_experiment_5_carries_its_run_label():
+    """METRICS, DETAILS, README, SUBMISSION, VIDEO_SCRIPT, the deck: no "N of 15" stands outside a known phrase,
+    and an Experiment 5 number carries the numbers of the run its label names."""
+    seen = {}
+    for path in of15_files():
+        found, problems = claims.audit_of15(of15_units(path))
+        assert not problems, path.name + ":\n" + "\n".join(problems)
+        assert found, path.name
+        seen[path.name] = {f["claim"] for f in found}
+    for name, claimed in seen.items():      # the hook-delivered run is said everywhere Experiment 5 is
+        assert "Experiment 5, second run" in claimed, (name, sorted(claimed))
+    for name in ["METRICS.md", "DETAILS.md"] + (["SUBMISSION.md"] if SHEET.exists() else []):
+        assert "Experiment 5, first run" in seen[name], name
+    for name in ("README.md", "VIDEO_SCRIPT.md", "presentation.json"):   # the first run is not a headline anywhere
+        assert "Experiment 5, first run" not in seen[name], name
+
+
+def test_the_metrics_headline_carries_the_hook_delivered_run():
+    r = claims.run_numbers()
+    metrics = (ROOT / "docs" / "METRICS.md").read_text("utf-8")
+    head = metrics[metrics.index("## Headline"):metrics.index("## The question")]
+    rows = [claims.plain(x) for x in head.splitlines() if x.startswith("|") and (claims.RUN2 in x or claims.RUN1 in x)]
+    assert len(rows) == 2 and claims.RUN2 in rows[0] and claims.RUN1 in rows[1], rows
+    assert rows[0].index(claims.RUN2) < rows[0].index(" of ") and claims.RUN1 not in rows[0]
+    for row, k in zip(rows, (2, 1)):
+        n = r[k]["n"]
+        assert f"{r[k]['file']} of {n} after reading, {r[k]['filep']} of {n} by pattern" in row, row
+        assert f"{r[k]['rec']} of {n} with the recall notice" in row, row
+    assert r[2]["file"] != r[1]["file"], "the two runs differ, which is why each number names its run"
+    template = (ROOT / "bench" / "METRICS.template.md").read_text("utf-8")
+    assert "13 of 15" not in template[:template.index("## The question")], "the headline is filled in, not typed"
+    # in the body each run has its own heading, and the heading carries the label
+    for label in (claims.RUN1, claims.RUN2):
+        assert f"#### {claims.cap(label)}" in metrics, label
+
+
+def test_a_hand_edit_of_an_n_of_15_or_of_its_run_label_is_caught():
+    r = claims.run_numbers()
+    metrics, readme = ROOT / "docs" / "METRICS.md", ROOT / "README.md"
+    details, script = ROOT / "docs" / "DETAILS.md", SCRIPT
+    edits = [
+        # the first run's number under the second run's label, and the other way round
+        (metrics, f"{r[2]['file']} of 15 after reading", f"{r[1]['file']} of 15 after reading", "has"),
+        (metrics, f"{r[1]['file']} of 15 after reading", f"{r[2]['file']} of 15 after reading", "has"),
+        # a label taken away, in a row and from a section heading
+        (readme, claims.RUN2, "Claude Code", "no run label"),
+        (metrics, f"#### {claims.cap(claims.RUN1)}", "#### An earlier run", "no run label"),
+        (details, claims.cap(claims.RUN1) + ":", "Before that:", ""),
+        # the labels swapped
+        (script, claims.RUN2, claims.RUN1, "first run"),
+        # numbers of other experiments
+        (metrics, "| Before write-back | 14 of 15 |", "| Before write-back | 13 of 15 |", "write-back"),
+        (readme, f"**{N['cp']} of {N['cpn']}**", f"**{N['cp'] + 1} of {N['cpn']}**", "drift"),
+        (details, f"{N['fc_ret']} of {N['fc_n']} with", f"{N['fc_ret'] - 1} of {N['fc_n']} with", ""),
+        # a number in a sentence no phrase knows
+        (details, "## Licence", "In 9 of 15 cases it was fine.\n\n## Licence", "no source"),
+    ]
+    for path, old, new, expect in edits:
+        text = path.read_text("utf-8")
+        assert old in text, (path.name, old)
+        problems = claims.audit_of15(of15_units(path, text.replace(old, new, 1)))[1]
+        assert problems and expect in " ".join(problems), f"{path.name}: '{old}' -> '{new}' gave {problems}"
+    deck = DECK.read_text("utf-8")
+    assert claims.audit_of15(of15_units(DECK, deck.replace(f"{r[2]['file']} of 15", f"{r[1]['file']} of 15")))[1]
+
+
+# ---------------------------------------------------------------- "14 of 145" and "0 of 145": two baselines, one wording each
+BASELINE_FILES = ("README.md", "docs/METRICS.md", "docs/DETAILS.md", "VIDEO_SCRIPT.md", "docs/presentation.json",
+                  "docs/index.html", "bench/demo.template.html")
+
+
+def baseline_text(path):
+    import re
+    text = path.read_text("utf-8")
+    return re.sub(r"<[^>]+>", "", text) if path.suffix == ".html" else text
+
+
+def test_the_two_baselines_are_always_labelled():
+    """Wherever "N of 145" stands it is inside one of the two sentences of bench/claims.py, with that baseline's numbers."""
+    files = [ROOT / f for f in BASELINE_FILES] + ([SHEET] if SHEET.exists() else [])
+    said = {}
+    for path in files:
+        found, problems = claims.audit_baselines(baseline_text(path))
+        assert not problems, path.name + ":\n" + "\n".join(problems)
+        said[path.name] = {f["baseline"] for f in found}
+    assert claims.baseline_none() == f"{N['none']} of {N['applicable']} decision checks failed with no shared context; {N['prec']} of {N['applicable']} with Precedent"
+    assert claims.baseline_file() == f"against a complete, up-to-date rules file: {N['stuffed']} of {N['applicable']} in both arms (a tie)"
+    for name in ("README.md", "METRICS.md", "DETAILS.md", "VIDEO_SCRIPT.md", "presentation.json", "index.html"):
+        assert "up-to-date rules file" in said[name], name
+    for name in ["METRICS.md", "DETAILS.md", "index.html"] + (["SUBMISSION.md"] if SHEET.exists() else []):
+        assert said[name] == {"no shared context", "up-to-date rules file"}, (name, said[name])
+    template = (ROOT / "bench" / "demo.template.html").read_text("utf-8")
+    assert "{{BASE_FILE}}" in template and f"of {N['applicable']}" not in template, "the page's lead is filled from claims.py"
+    # a hand edit is caught: the label dropped, a number changed, a bare number added
+    details = (ROOT / "docs" / "DETAILS.md").read_text("utf-8")
+    none, both = f"{N['none']} of {N['applicable']}", f"{N['stuffed']} of {N['applicable']}"
+    for old, new in ((f"{both} in both arms (a tie)", f"{both} in both arms"),
+                     (f"{none} decision checks failed with no shared context", f"{none} with no shared context"),
+                     (f"{none} decision checks failed", f"{N['none'] - 1} of {N['applicable']} decision checks failed"),
+                     ("## Licence", f"Agents broke {none} decisions.\n\n## Licence")):
+        assert old in details, old
+        assert claims.audit_baselines(details.replace(old, new, 1))[1], f"'{old}' -> '{new}' went unnoticed"

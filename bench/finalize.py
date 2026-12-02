@@ -20,18 +20,18 @@ from .report import ARM_NAME, ARM_ORDER, load, markdown, summarise
 ROOT = Path(__file__).resolve().parent.parent
 README_BLOCK = """| Result | Without Precedent | With Precedent |
 |---|---|---|
-| A rule is reversed mid-task (Claude Code, its own prompt hook): sessions that shipped the old rule | {{R5T_FILE}} of {{R5T_N}} after reading, {{R5T_RAW}} by pattern (rules file) | **{{R5T_REC}} of {{R5T_N}}** (recall notice) |
-| The honest baseline, no reversal: decisions broken when the rules file is complete and up to date | {{A_STUFFED}} in both arms | the same: no gain here |
+| A rule is reversed mid-task ({{RUN2}}): sessions that shipped the old rule | {{R5T_FILE}} of {{R5T_N}} after reading, {{R5T_RAW}} by pattern (rules file) | **{{R5T_REC}} of {{R5T_N}}** (recall notice) |
+| Baseline, no reversal | {{BASE_FILE}} | — |
 | A real merged change, [Backstage #{{OSS_PULL}}]({{OSS_URL}}), written to a rule reversed {{OSS_DAYS}} full days earlier | {{OSS_FROZEN}} lines flagged (rules file frozen before the reversal) | **{{OSS_VERDICT}}**, {{OSS_NEW}} new line ([replay it, no key](https://kaushik-srinivasan.github.io/precedent/replay.html)) |
 | Four tools, four rules files: tickets written to a reversed rule | {{DR_STALE}} of {{DR_N}}; {{DRC_STALE}} of {{DRC_N}} | **{{DR_PREC}} of {{DR_PREC_N}}**; **{{DRC_PREC}} of {{DRC_PREC_N}}** |
 
-Rows 1 and 4 pre-registered ([PREREG](docs/PREREG.md)); row 3 is one found case · [method](docs/METRICS.md) · [caveats for each row](docs/DETAILS.md#caveats-for-the-three-readme-results)
+Row 3: one case · [method](docs/METRICS.md) · [every caveat](docs/DETAILS.md#honest-limits)
 """
 
 DETAILS_BLOCK = """| | Without Precedent | With Precedent |
 |---|---|---|
 | **Tickets where the agent wrote code to a rule the team had reversed** (four tools, one rules file each, each reversal written into one file) | {{DR_STALE}} of {{DR_N}} ({{DR_PCT}}%) | **{{DR_PREC}} of {{DR_PREC_N}}** |
-| **Team decisions broken by agents** ({{ALL_RUNS}} graded runs, {{ALL_MODELS}} free models) | {{A_NONE}} with no shared context | **{{A_PREC}}** (p {{P_NP_ALL}}) |
+| **Team decisions broken by agents** ({{ALL_RUNS}} graded runs, {{ALL_MODELS}} free models) | {{A_NONE}} decision checks failed with no shared context | **{{A_PREC}} with Precedent** (p {{P_NP_ALL}}) |
 | **Prompt tokens per run, for the same compliance** | {{SP_RATIO}}x with a complete rules file | **1x** |
 
 - **Rules files drift; the ledger does not.** A team uses four coding tools, each with its own
@@ -47,9 +47,12 @@ DETAILS_BLOCK = """| | Without Precedent | With Precedent |
   the brief followed the stale `AGENTS.md` instead, and runs handed another tool's file often
   followed `AGENTS.md` on disk, not their own. The free-model pass is not complete.
 - **A reversal reaches work that is already under way.** Fifteen sessions per arm wrote a
-  plan, the rule was reversed, and the same session was told to implement. With a rules file
-  {{R5_FILE}} of {{R5_N}} shipped the old rule; with the recall notice {{R5_REC}} of {{R5_REC_N}} did (pre-registered; one
-  agent tool and model, headless Claude Code with `claude-haiku-5-5`; Fisher exact p < 0.001).
+  plan, the rule was reversed, and the same session was told to implement. Counted: sessions
+  that shipped the old rule with a rules file, against sessions that did with the recall notice.
+  {{E5_RUN2_C}}.
+  {{E5_RUN1_C}}.
+  Pre-registered; one agent tool and model, headless Claude Code with `claude-haiku-5-5`;
+  Fisher exact p < 0.001 in both runs.
 - **The stale rule never reaches the agent.** {{FC_N}} decisions were reversed. The old rule was still in what the
   agent was handed {{FC_FILE}} times out of {{FC_N}} with a rules file, {{FC_RET}} of {{FC_N}} with
   Meko's hits used as they come, and {{FC_PREC}} of {{FC_N}} with Precedent, which resolves every hit
@@ -57,8 +60,9 @@ DETAILS_BLOCK = """| | Without Precedent | With Precedent |
   from the repository's rules file wrote the old rule 3 times out of 3 and the agent working
   from a Precedent brief never did; `precedent review` then blocked the stale changes with the
   decision and the reason.
-- **Agents follow team decisions.** With no shared context, agents broke {{A_NONE}} applicable
-  decisions; with Precedent, {{A_PREC}} (Fisher exact p {{P_NP_ALL}}).
+- **Agents follow team decisions.** {{BASE_NONE}}
+  (Fisher exact p {{P_NP_ALL}}). That baseline is an agent given nothing. The other baseline is a
+  different comparison: {{BASE_FILE}}.
 - **It costs less context.** A complete rules file made agents read {{SP_RATIO}}x the prompt
   tokens per run (95% interval {{SP_LO}}x to {{SP_HI}}x) for the same compliance, and from 20 to
   200 decisions it grows from {{SC_F20}} to {{SC_F200}} tokens while the brief stays near
@@ -86,13 +90,15 @@ came back null is listed under [Honest limits](#honest-limits).
 
 ### Caveats for the three README results
 
-- **Row 1, Experiment 5 with the tool's own hook.** Headless Claude Code (`claude-haiku-5-5`,
-  paid key), {{R5T_N}} sessions per arm; the recall notice was delivered by Claude Code's own
-  prompt hook, installed in each workspace. Rules file: {{R5T_RAW}} of {{R5T_N}} shipped the old rule by
-  the registered pattern, {{R5T_FILE}} of {{R5T_N}} once every unclear file was read; recall notice:
-  {{R5T_REC}} of {{R5T_N}} on both counts. One tool and one model. OpenCode over MCP got through only
-  {{R5T_OC_N}} sessions per arm on capped free models: counts, not evidence. The first pass, where the
-  runner prepended the notice and no hook was installed, was {{R5_FILE}} of {{R5_N}} against {{R5_REC}} of {{R5_REC_N}}.
+- **Row 1, Experiment 5.** Headless Claude Code (`claude-haiku-5-5`, paid key), {{R5T_N}} sessions
+  per arm, run twice; the counts are sessions that shipped the old rule with a rules file,
+  against sessions that did with the recall notice.
+  {{E5_RUN2_C}}
+  (the hook was installed in each workspace; the by-pattern count is the registered one, the
+  other is after every unclear file was read).
+  {{E5_RUN1_C}}
+  (no hook was installed). One tool and one model. OpenCode over MCP got through only
+  {{R5T_OC_N}} sessions per arm on capped free models: counts, not evidence.
   The store was an existing datapack because the account could not create another, and
   global instructions and hooks were kept out of every arm. Deviations:
   [PREREG](PREREG.md), "Experiment 5, second pass".
@@ -107,9 +113,10 @@ came back null is listed under [Honest limits](#honest-limits).
 - **Row 3, drift.** Two passes, both shown. The first, one session per arm: {{DR_STALE}} of {{DR_N}} against
   {{DR_PREC}} of {{DR_PREC_N}}. The second, {{DRC_RUNS}} independent runs: {{DRC_STALE}} of {{DRC_N}} against {{DRC_PREC}} of {{DRC_PREC_N}}; the one
   briefed run followed the stale `AGENTS.md`. The free-model pass is not complete.
-- **No longer in the README table.** Agents broke {{A_NONE}} team decisions with no shared context
-  and {{A_PREC}} with Precedent, at 1x prompt tokens against {{SP_RATIO}}x for a complete rules file. A
-  complete, current rules file ties on compliance.
+- **Row 2, the baseline with no reversal.** Two different baselines, never to be mixed.
+  {{BASE_NONE}}
+  (an agent given nothing). And {{BASE_FILE}};
+  there the brief costs 1x prompt tokens against {{SP_RATIO}}x for the complete rules file.
 """
 
 METERS = {"context_searches": 1000, "kb_searches": 1000, "memory_searches": 1000,
@@ -503,6 +510,18 @@ def main(argv: list[str] | None = None) -> int:
             "graded as usual." if len({r["task"] for r in ok}) < 10 else
             "All ten tickets were completed once the allowance reset."),
     }
+    from bench import claims          # the run labels and the two baseline sentences: one wording, kept there
+    values.update(
+        RUN1=claims.RUN1, RUN2=claims.RUN2, RUN1_C=claims.cap(claims.RUN1), RUN2_C=claims.cap(claims.RUN2),
+        E5_RUN1_C=claims.e5_sentence(1, capital=True), E5_RUN2_C=claims.e5_sentence(2, capital=True),
+        E5_RUN2=claims.e5_sentence(2),
+        BASE_NONE=claims.baseline_none(values["A_NONE"], values["A_PREC"]),
+        BASE_FILE=claims.baseline_file(values["A_STUFFED"]),
+        BASE_FILE_C=claims.baseline_file(values["A_STUFFED"], capital=True))
+    assert values["A_STUFFED"] == values["A_PREC"], "'in both arms' needs the two arms to be equal"
+    r = claims.run_numbers()
+    assert (r[2]["file"], r[2]["filep"], r[2]["rec"], r[1]["file"], r[1]["filep"], r[1]["rec"]) == (
+        values["R5T_FILE"], values["R5T_RAW"], values["R5T_REC"], values["R5_FILE"], values["R5_RAW"], values["R5_REC"])
     template = (ROOT / "bench" / "METRICS.template.md").read_text(encoding="utf-8")
     targets = {ROOT / "docs" / "METRICS.md": template}
     for extra in (ROOT / "README.md", ROOT / "docs" / "MEKO_USAGE.md"):

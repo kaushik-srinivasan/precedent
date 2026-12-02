@@ -3,8 +3,8 @@
  "what": "One page per scene of the demo video (a frame of that scene). `caption` is the scene's narration as captioned; `on_screen` is the text drawn on the scene when the video was encoded (screen captures and the live clip carry more text than is listed: see `description`); `numbers` lists every number-bearing phrase in those texts with the result file it is read from.",
  "checked_by": "tests/test_numbers_match.py",
  "numbers_from": "bench/claims.py",
- "video_seconds": 176.17,
- "tests": 173,
+ "video_seconds": 166.93,
+ "tests": 177,
  "pages": 11,
  "slides": [
   {
@@ -16,7 +16,7 @@
     35.23
    ],
    "frame_at_seconds": 27.6,
-   "caption": "A synced rules file reaches only the next session. Watch a reversal reach work already done. Live: two vendors' tools, one Meko memory. Left, Aider, on a Google Gemini model, writes a file the way the team's rule says, and its review passes. Right, Claude Code records the security lead's decision: that rule is reversed. Left again, the same review of the same, unchanged file. Blocked: the new rule, the line, the reason. The recall receipt names the session that was given the old rule.",
+   "caption": "This is a live recording. Two vendors' coding tools share one Meko memory. Watch one tool's reversal reach work the other has already done. Left, Aider, on a Google Gemini model, writes a file the way the team's rule says, and its review passes. Right, Claude Code records the security lead's decision: that rule is reversed. Left again, the same review of the same, unchanged file. Blocked: the new rule, the line, the reason. The recall receipt names the session that was given the old rule.",
    "description": "Real screen recording of two console windows on one machine (35 s; it starts 16.9 s into the take, and one 20.2 s wait is cut and marked on screen). Left, Tool A: Aider (gemini-3.1-flash-lite, Google's free tier) is given the Precedent brief and writes `ledgerline/statements.py` under rule S01; `precedent review` passes. Right, Tool B: Claude Code (claude-haiku-5-5) runs `precedent supersede S01`; a read-only query shows the ledger in Meko's Postgres. Left again: the same review of the same file (same sha256) turns red, BLOCK on S02 at line 4, then `precedent recall S01` names Tool A's session.",
    "on_screen": [
     "LIVE  ·  starts 16.9 s into the take  ·  one 20.2 s wait cut",
@@ -315,11 +315,11 @@
    "kind": "number",
    "video_seconds": [
     106.93,
-    135.1
+    136.0
    ],
-   "frame_at_seconds": 121.01,
-   "caption": "The claim, in numbers. 15 agent sessions wrote a plan, then the team reversed the rule. With only a rules file, 14 of 15 shipped the old rule. With Precedent's recall notice, delivered by the coding tool's own prompt hook, 0 of 15. The honest baseline: against a complete, up-to-date rules file, compliance is the same, 0 of 145 in both arms.",
-   "description": "Card drawn at encode time. The claim: a reversal reaches work already under way. Experiment 5 with Claude Code's own prompt hook delivering the notice: with a rules file 14 of 15 shipped the old rule after reading (11 of 15 by pattern alone); 0 of 15 with Precedent's recall notice; the hook fired in 15 of 15 sessions. Beside it the baseline with no reversal: 0 of 145 in both arms. The evidence for the claim is named: the live clip, pull request 6, the recall receipt.",
+   "frame_at_seconds": 121.46,
+   "caption": "The claim, in numbers. 15 agent sessions wrote a plan, then the team reversed the rule. In the second run, with the notice delivered by Claude Code's own prompt hook: with only a rules file, 14 of 15 shipped the old rule. With Precedent's recall notice, 0 of 15. And with no reversal, against a complete, up-to-date rules file: 0 of 145 in both arms (a tie).",
+   "description": "Card drawn at encode time. The claim: a reversal reaches work already under way. Experiment 5, second run, notice delivered by Claude Code's own prompt hook: with a rules file 14 of 15 shipped the old rule after reading (11 of 15 by pattern alone); 0 of 15 with Precedent's recall notice; the hook fired in 15 of 15 sessions. Beside it the baseline with no reversal, against a complete, up-to-date rules file: 0 of 145 in both arms (a tie). The evidence for the claim is named: the live clip, pull request 6, the recall receipt.",
    "on_screen": [
     "THE CLAIM",
     "A reversal reaches work already under way",
@@ -329,8 +329,9 @@
     "0 of 15",
     "with Precedent's recall notice",
     "(hook fired in 15 of 15 sessions)",
-    "11 of 15 by pattern alone  ·  Experiment 5, pre-registered",
-    "Baseline, no reversal, up-to-date rules file: 0 of 145 in both arms",
+    "Experiment 5, second run, notice delivered by Claude Code's own prompt hook",
+    "11 of 15 by pattern alone  ·  pre-registered",
+    "Against a complete, up-to-date rules file: 0 of 145 in both arms (a tie)",
     "Evidence: live clip  ·  pull request 6  ·  recall receipt",
     "Narration: synthetic voice"
    ],
@@ -372,7 +373,7 @@
     },
     {
      "claim": "e5 recall",
-     "text": "recall notice, delivered by the coding tool's own prompt hook, 0 of 15",
+     "text": "recall notice, 0 of 15",
      "values": [
       "0",
       "15"
@@ -381,7 +382,7 @@
     },
     {
      "claim": "up-to-date file baseline",
-     "text": "0 of 145 in both arms",
+     "text": "against a complete, up-to-date rules file: 0 of 145 in both arms (a tie)",
      "values": [
       "0",
       "145"
@@ -390,16 +391,7 @@
     },
     {
      "claim": "up-to-date file baseline",
-     "text": "0 of 145 in both arms",
-     "values": [
-      "0",
-      "145"
-     ],
-     "source": "docs/metrics.json"
-    },
-    {
-     "claim": "up-to-date file baseline",
-     "text": "0 of 145 in both arms",
+     "text": "against a complete, up-to-date rules file: 0 of 145 in both arms (a tie)",
      "values": [
       "0",
       "145"
@@ -459,6 +451,15 @@
       "15"
      ],
      "source": "bench/results/recall5-reading.json"
+    },
+    {
+     "claim": "up-to-date file baseline",
+     "text": "Against a complete, up-to-date rules file: 0 of 145 in both arms (a tie)",
+     "values": [
+      "0",
+      "145"
+     ],
+     "source": "docs/metrics.json"
     }
    ]
   },
@@ -467,12 +468,12 @@
    "scene": "s6",
    "kind": "try",
    "video_seconds": [
-    135.1,
-    152.97
+    136.0,
+    153.9
    ],
-   "frame_at_seconds": 147.61,
-   "caption": "Try it. Replay a recorded review with no key, or run the story live on your own Meko datapack. The code has 173 offline tests. Precedent. When your team changes a rule, your AI coding agents find out.",
-   "description": "The guided demo page, then a card drawn at encode time: the replay demo (`precedent replay --case backstage`, no key), the live demo (`python -m demo.live`, your own Meko key), the pages, and the repository with its 173 offline tests.",
+   "frame_at_seconds": 148.53,
+   "caption": "Try it. Replay a recorded review with no key, or run the story live on your own Meko datapack. The code has 177 offline tests. Precedent. When your team changes a rule, your AI coding agents find out.",
+   "description": "The guided demo page, then a card drawn at encode time: the replay demo (`precedent replay --case backstage`, no key), the live demo (`python -m demo.live`, your own Meko key), the pages, and the repository with its 177 offline tests.",
    "on_screen": [
     "TRY IT",
     "Run it yourself",
@@ -484,31 +485,31 @@
     "kaushik-srinivasan.github.io/precedent/",
     "Code",
     "github.com/kaushik-srinivasan/precedent",
-    "173 offline tests  ·  Apache-2.0",
+    "177 offline tests  ·  Apache-2.0",
     "Narration: synthetic voice"
    ],
    "numbers": [
     {
      "claim": "test count",
-     "text": "173 offline tests",
+     "text": "177 offline tests",
      "values": [
-      "173"
+      "177"
      ],
      "source": "pytest --collect-only -q"
     },
     {
      "claim": "test count",
-     "text": "173 offline tests",
+     "text": "177 offline tests",
      "values": [
-      "173"
+      "177"
      ],
      "source": "pytest --collect-only -q"
     },
     {
      "claim": "test count",
-     "text": "173 offline tests",
+     "text": "177 offline tests",
      "values": [
-      "173"
+      "177"
      ],
      "source": "pytest --collect-only -q"
     }
@@ -519,101 +520,24 @@
    "scene": "e1",
    "kind": "caveats",
    "video_seconds": [
-    152.97,
-    176.17
+    153.9,
+    166.93
    ],
-   "frame_at_seconds": 164.57,
-   "caption": "What to keep in mind. Experiment 5 used one agent family. Rules files drifted on 45, then 37 of 60 tickets, against 0 and 1 of 15 with a brief. The opening clip is one live take that starts mid-run, with one cut. The Backstage catch is a replay. This voice is synthetic.",
-   "description": "The one card of caveats, drawn at encode time: Experiment 5 ran on one agent family; drift (agents wrote to a reversed rule on 45 of 60 tickets, and on 37 of 60 in a second pass of 75 independent runs; with a Precedent brief: 0 of 15, then 1 of 15); what is live and what is replay; the synthetic voice.",
+   "frame_at_seconds": 160.42,
+   "caption": "Keep in mind. Experiment 5 used one agent family. The opening clip starts mid-run, with one cut. Backstage is a replay. This voice is synthetic.",
+   "description": "The one card of caveats, drawn at encode time, at half the words of the previous cut: Experiment 5 ran on one agent family; what is live and what is replay; the synthetic voice; and where every caveat is kept (docs/DETAILS.md, Honest limits).",
    "on_screen": [
-    "ONE CARD OF CAVEATS",
+    "CAVEATS",
     "What to keep in mind",
     "Experiment 5: one agent family",
-    "Claude Code, claude-haiku-5-5, 15 sessions per arm. OpenCode reached only 3 sessions per arm.",
-    "Drift (Experiment 4)",
-    "Agents wrote to a reversed rule on 45 of 60 tickets, on 37 of 60 in a second pass of 75 independent runs.",
-    "Precedent brief: 0 of 15, then 1 of 15.",
+    "Claude Code, claude-haiku-5-5, 15 sessions per arm.",
     "Live and replay",
-    "Opening clip: one real take, starts 16.9 s in, one 20.2 s wait cut. Backstage: offline replay. Portal: captures.",
-    "Voice",
-    "Synthetic narration.",
-    "docs/METRICS.md  ·  docs/DETAILS.md",
+    "Opening clip: one take, starts 16.9 s in, one 20.2 s wait cut. Backstage: offline replay.",
+    "Voice: synthetic",
+    "Every caveat: docs/DETAILS.md, Honest limits",
     "Narration: synthetic voice"
    ],
    "numbers": [
-    {
-     "claim": "drift, both passes (said)",
-     "text": "drifted on 45, then 37 of 60 tickets, against 0 and 1 of 15 with a brief",
-     "values": [
-      "45",
-      "37",
-      "60",
-      "0",
-      "1",
-      "15"
-     ],
-     "source": "bench/results/drift-reading.json"
-    },
-    {
-     "claim": "drift, first pass",
-     "text": "reversed rule on 45 of 60 tickets",
-     "values": [
-      "45",
-      "60"
-     ],
-     "source": "bench/results/drift-reading.json"
-    },
-    {
-     "claim": "drift, first pass",
-     "text": "reversed rule on 45 of 60 tickets",
-     "values": [
-      "45",
-      "60"
-     ],
-     "source": "bench/results/drift-reading.json"
-    },
-    {
-     "claim": "drift, second pass",
-     "text": "on 37 of 60 in a second pass of 75 independent runs",
-     "values": [
-      "37",
-      "60",
-      "75"
-     ],
-     "source": "bench/results/drift-reading.json"
-    },
-    {
-     "claim": "drift, second pass",
-     "text": "on 37 of 60 in a second pass of 75 independent runs",
-     "values": [
-      "37",
-      "60",
-      "75"
-     ],
-     "source": "bench/results/drift-reading.json"
-    },
-    {
-     "claim": "drift with a brief",
-     "text": "Precedent brief: 0 of 15, then 1 of 15",
-     "values": [
-      "0",
-      "15",
-      "1",
-      "15"
-     ],
-     "source": "bench/results/drift-reading.json"
-    },
-    {
-     "claim": "drift with a brief",
-     "text": "Precedent brief: 0 of 15, then 1 of 15",
-     "values": [
-      "0",
-      "15",
-      "1",
-      "15"
-     ],
-     "source": "bench/results/drift-reading.json"
-    },
     {
      "claim": "e5 sessions per arm",
      "text": "claude-haiku-5-5, 15 sessions per arm",
@@ -621,14 +545,6 @@
       "15"
      ],
      "source": "bench/results/recall5-reading.json"
-    },
-    {
-     "claim": "e5 second tool",
-     "text": "reached only 3 sessions per arm",
-     "values": [
-      "3"
-     ],
-     "source": "docs/metrics.json"
     }
    ]
   }

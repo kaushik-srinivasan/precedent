@@ -445,8 +445,8 @@ def headless(agent: str, allow_paid_keys: bool = False):
         for k in PAID_KEYS:
             os.environ.pop(k, None)
 
-    def runner(prompt, ws, model, timeout, session):
-        return run_agent(agent, prompt, ws, model, timeout=timeout, session=session)
+    def runner(prompt, ws, model, timeout, session, **kw):
+        return run_agent(agent, prompt, ws, model, timeout=timeout, session=session, **kw)
     return runner
 
 

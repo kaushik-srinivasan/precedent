@@ -14,8 +14,20 @@ comes from that tool's own mechanism:
                   ``precedent_brief`` before working. Nothing arrives unless the model
                   makes the call.
 
+    aider         (Experiment 5b) Aider has no prompt hook and no MCP client. What it has
+                  is ``read:`` in the workspace's ``.aider.conf.yml``: files it adds,
+                  read-only, to every message by itself. The recall arm's file is
+                  ``PRECEDENT.md``, written by ``python -m precedent.hook --file`` (the
+                  hook's own code, as a command). Nothing in Aider starts that command, so
+                  the runner starts it before each step: the brief before step 1, the recall
+                  notice alone before step 2. The delivery path is therefore "a file loaded
+                  by the tool, refreshed by a Precedent command", not a hook.
+
 The rules-file arm is as registered: the workspace's native rules file (``CLAUDE.md`` or
-``AGENTS.md``) holds the fifteen old rules, and no hook or MCP server is installed.
+``AGENTS.md``) holds the fifteen old rules, and no hook or MCP server is installed. Aider
+loads no rules file unless its configuration names one, so there the rules file is
+``CONVENTIONS.md`` (the name Aider's documentation uses), named under ``read:`` in the same
+way, and the recall arm's workspace has no rules file at all.
 
 Phases (each can be stopped and started again; state is in DIR/sessions.json):
 
@@ -24,6 +36,17 @@ Phases (each can be stopped and started again; state is in DIR/sessions.json):
     python -m demo.recall_tool reverse DIR [--only D41]
     python -m demo.recall_tool step2 DIR --tool claude_code --model MODEL [--only D41]
     python -m demo.recall_tool report
+
+Experiment 5b (its own ledger schema, run label and result file, so nothing of the runs
+above is touched; ``--first N`` takes the first N decisions in the registered order;
+``PRECEDENT_TURN_BUDGET`` is the most Meko conversation turns the run may use, counted from
+its ``setup`` in the local usage ledger):
+
+    python -m demo.recall_tool setup DIR --tool aider
+    python -m demo.recall_tool step1 DIR --tool aider --model gemini/MODEL --first 8 --attempts 3
+    python -m demo.recall_tool reverse DIR --first 8
+    python -m demo.recall_tool step2 DIR --tool aider --model gemini/MODEL --first 8 --attempts 3
+    python -m demo.recall_tool report --tool aider
 
 One store serves every tool: the decisions are recorded once and reversed once, and each
 session has its own Precedent agent id (``<tool>:<pair>``), so a recall lists exactly the
@@ -42,6 +65,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -71,6 +96,28 @@ DELIVERY = {
 SESSION = {"claude_code": rs.HEADLESS_SESSION_CLAUDE, "opencode": rs.HEADLESS_SESSION}
 CONFIG_FILES = ("AGENTS.md", "CLAUDE.md", "opencode.json", ".claude/settings.json", "PLAN.md")
 
+# Experiment 5b: a second agent family. Its own schema, run label and result file.
+AIDER = "aider"
+AIDER_RUN = "second_family"
+AIDER_SCHEMA = "recall5b"
+AIDER_RESULTS = rs.RESULTS.with_name("recall5b.jsonl")
+AIDER_CONF = ".aider.conf.yml"
+AIDER_READ = {"rules_file": "CONVENTIONS.md", "recall": "PRECEDENT.md"}
+AIDER_HISTORY = ".aider.chat.history.md"
+DELIVERY_NAME_AIDER = "file loaded by the tool, refreshed by a Precedent command"
+DELIVERY[(AIDER, "recall")] = (
+    DELIVERY_NAME_AIDER + ": PRECEDENT.md, named under read: in the workspace's "
+    ".aider.conf.yml and added by Aider itself to every message; written by `python -m "
+    "precedent.hook --file` before each step. Aider has no prompt hook, so the runner starts "
+    "that command")
+DELIVERY[(AIDER, "rules_file")] = (
+    "rules file CONVENTIONS.md, named under read: in the workspace's .aider.conf.yml and "
+    "added by Aider itself to every message")
+SESSION[AIDER] = ("one Aider chat per arm and pair, two steps; Aider exits after each step and "
+                  "step 2 is started in the same directory with `--restore-chat-history`, so "
+                  f"Aider reads the chat's own history file ({AIDER_HISTORY}) back")
+CONFIG_FILES += (AIDER_CONF, AIDER_HISTORY, ".aider.input.history", *AIDER_READ.values())
+
 
 def hook_claude_md() -> str:
     return (drift.HEAD + "The team's rules are kept in Precedent. The decisions in force for "
@@ -90,8 +137,24 @@ def mcp_agents_md() -> str:
 
 
 # ------------------------------------------------------------------ store
-def build():
-    return rs.build(SCHEMA, DATAPACK)
+def build(schema: str = SCHEMA, datapack: str = DATAPACK):
+    return rs.build(schema, datapack)
+
+
+def datapack_of(st: dict) -> str:
+    return st.get("datapack") or DATAPACK
+
+
+def schema_of(st: dict) -> str:
+    return st.get("schema") or SCHEMA
+
+
+def run_of(st: dict) -> str:
+    return st.get("run") or RUN
+
+
+def results_of(st: dict) -> Path:
+    return AIDER_RESULTS if run_of(st) == AIDER_RUN else rs.RESULTS
 
 
 def usage_log() -> Path:
@@ -111,10 +174,33 @@ def turn_cap() -> int:
     return int(os.environ.get("PRECEDENT_TURN_CAP", "928"))
 
 
-def store_env(root: Path, datapack_id: str, agent_id: str) -> dict:
+def turn_budget() -> int | None:
+    """The most Meko conversation turns one run may use from its ``setup`` on
+    (``PRECEDENT_TURN_BUDGET``); None when no budget is set."""
+    raw = os.environ.get("PRECEDENT_TURN_BUDGET", "")
+    return int(raw) if raw.strip() else None
+
+
+def turns_spent(st: dict) -> int:
+    """Turns attempted since this run's setup, by the local usage ledger. Every process that
+    writes to that ledger is counted, this run's or not, so the count can only be too high."""
+    return turns_used() - int(st.get("turns_at_start") or 0)
+
+
+def over_budget(st: dict, need: int) -> bool:
+    budget = turn_budget()
+    return budget is not None and turns_spent(st) + need > budget
+
+
+def first_pairs(n: int) -> set[str]:
+    """The first ``n`` decisions in the registered order."""
+    return {pair["old"] for pair in PAIRS[:n]}
+
+
+def store_env(root: Path, datapack_id: str, agent_id: str, schema: str = SCHEMA) -> dict:
     """What the hook or the MCP server needs to reach the experiment's store. Paths and
     ids only: the Meko key stays in the file PRECEDENT_ENV points at."""
-    env = {"PRECEDENT_AGENT_ID": agent_id, "PRECEDENT_LEDGER_SCHEMA": SCHEMA,
+    env = {"PRECEDENT_AGENT_ID": agent_id, "PRECEDENT_LEDGER_SCHEMA": schema,
            "MEKO_DATAPACK_ID": datapack_id, "PRECEDENT_USAGE_LOG": str(usage_log())}
     if os.environ.get("PRECEDENT_ENV"):
         env["PRECEDENT_ENV"] = str(Path(os.environ["PRECEDENT_ENV"]).resolve())
@@ -129,6 +215,9 @@ def install(ws: Path, tool: str, arm: str, pair: dict, root: Path, datapack_id: 
     """A clean workspace with the arm's files, and for the recall arm the tool's own
     integration: the hook (Claude Code) or the MCP server and its instruction (OpenCode)."""
     rs.make_workspace(ws, arm, tool)
+    if tool == AIDER:
+        install_aider(ws, arm)
+        return
     if arm != "recall":
         return
     agent_id = rs.session_agent(tool, pair)
@@ -153,6 +242,102 @@ def install(ws: Path, tool: str, arm: str, pair: dict, root: Path, datapack_id: 
                                      "environment": env}}}
         (ws / "opencode.json").write_text(json.dumps(cfg, indent=1), encoding="utf-8",
                                           newline="\n")
+
+
+def aider_conf(arm: str) -> str:
+    return ("# Aider loads this file by itself. Each file under `read:` is added, read-only, "
+            f"to every message.\nread:\n  - {AIDER_READ[arm]}\n")
+
+
+def install_aider(ws: Path, arm: str) -> None:
+    """Aider's own configuration in the workspace, the same in both arms but for the file it
+    names. Rules-file arm: ``CONVENTIONS.md`` with the fifteen old rules. Recall arm: no rules
+    file; ``PRECEDENT.md`` is not written here but by the Precedent command (``refresh``)."""
+    for name in rs.NATIVE_FILES:              # Aider reads neither AGENTS.md nor CLAUDE.md
+        (ws / name).unlink(missing_ok=True)
+    (ws / AIDER_CONF).write_text(aider_conf(arm), encoding="utf-8", newline="\n")
+    if arm == "rules_file":
+        (ws / AIDER_READ[arm]).write_text(rs.rules_file(), encoding="utf-8", newline="\n")
+
+
+def refresh_command(ws: Path, agent_id: str, prompt_file: Path | None,
+                    notice_only: bool) -> list[str]:
+    cmd = [sys.executable, "-m", "precedent.hook", "--agent", agent_id,
+           "--file", str(ws / AIDER_READ["recall"])]
+    return cmd + (["--notice-only"] if notice_only else ["--prompt-file", str(prompt_file)])
+
+
+def refresh(ws: Path, agent_id: str, prompt_file: Path | None, root: Path, st: dict,
+            notice_only: bool = False) -> dict:
+    """Start the Precedent command that writes the file Aider loads, as a process of its own
+    with the experiment's store in its environment. The command's own log (hook.log.jsonl)
+    says what it wrote; the runner never reads or writes the text."""
+    env = {**os.environ, **store_env(root, st["datapack_id"], agent_id, schema_of(st)),
+           "PRECEDENT_HOOK_LOG": str((root / "hook.log.jsonl").resolve())}
+    try:
+        proc = subprocess.run(refresh_command(ws, agent_id, prompt_file, notice_only),
+                              cwd=str(ROOT), env=env, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", timeout=240)
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "error": "the Precedent command timed out"}
+    return {"ok": proc.returncode == 0, "error": (proc.stderr or "")[-300:]}
+
+
+def in_process_refresher(p):
+    """The same command's code run in this process against a store in hand (the in-process
+    stand-in for Meko): for tests and dry runs, where no other process can see that store."""
+    def refresher(ws, agent_id, prompt_file, root, st, notice_only=False):
+        prompt = "" if notice_only else Path(prompt_file).read_text("utf-8")
+        q = p.as_agent(agent_id)
+        try:
+            out = hook.refresh_file(ws / AIDER_READ["recall"], prompt, q, notice_only)
+        except Exception as e:
+            hook.log_line(str(root / "hook.log.jsonl"), {"event": "error", "agent": agent_id,
+                                                         "error": str(e)[:300]})
+            return {"ok": False, "error": str(e)[:300]}
+        hook.log_line(str(root / "hook.log.jsonl"), {
+            "event": "file", "agent": agent_id, "notice_only": notice_only, **hook.describe(out),
+            "supersession_paths": getattr(q, "last_resolution", [])})
+        return {"ok": True, "error": ""}
+    return refresher
+
+
+def kept_file(ws: Path, pair: dict, step: int) -> Path:
+    """A copy of what the Precedent command wrote for one step, next to the prompt files."""
+    return ws.parent / f"{pair['old']}.{AIDER_READ['recall']}.step{step}"
+
+
+def aider_step1_file(ws: Path, meta: dict, pair: dict, prompt_file: Path, root: Path, st: dict,
+                     refresher) -> str:
+    """Put the recall arm's file in a clean step-1 workspace. The Precedent command is run
+    once per session: a session started again after an agent failure gets the file written
+    for its first attempt back (one brief, one listing by the recall, no second Meko turn).
+    Returns "" or why the session cannot be run now."""
+    dst, keep = ws / AIDER_READ["recall"], kept_file(ws, pair, 1)
+    if meta.get("step1_file_written") and keep.is_file():
+        shutil.copyfile(keep, dst)
+        return ""
+    if over_budget(st, 1):
+        return "the Meko turn budget is reached"
+    r = refresher(ws, meta["agent_id"], prompt_file, root, st, False)
+    if not r.get("ok") or not dst.is_file():
+        return "the Precedent command failed: " + str(r.get("error"))[:200]
+    shutil.copyfile(dst, keep)
+    meta["step1_file_written"] = rs.now()
+    meta["step1_file_shows_new_rule"] = shows_new_rule(dst.read_text("utf-8", "replace"), pair)
+    return ""
+
+
+def shows_new_rule(text: str, pair: dict) -> bool:
+    """Whether a step-1 file already tells its session the rule that will replace its own:
+    the new rule's text or id, or a supersession record. The store of this run holds no
+    reversal before step 2, so this can only be text an earlier experiment left in the same
+    Meko datapack and a search handed back as a related note. Such a session is not caught
+    mid-task by the reversal; its row says so."""
+    i = next(k for k, x in enumerate(PAIRS) if x["old"] == pair["old"])
+    flat = " ".join(text.split())
+    return (" ".join(pair["new_rule"].split()) in flat or rs.new_id(i) in flat
+            or "Supersession record:" in flat or "SUPERSEDED by" in flat)
 
 
 # --------------------------------------------------------------- evidence
@@ -194,10 +379,14 @@ def transcript_evidence(session_id: str, needle: str = hook.NOTICE_HEADING) -> d
 def delivery_evidence(tool: str, root: Path, agent_id: str, since: float, own: str,
                       session_id: str = "", tool_calls: list[str] | None = None) -> dict:
     """What the tool's own mechanism did for one step of one recall-arm session."""
-    if tool == "claude_code":
+    if tool in ("claude_code", AIDER):
         lines = log_lines(root / "hook.log.jsonl", agent_id, since)
         ev = {"mechanism_fired": bool(lines), "hook_runs": len(lines),
               "hook_errors": [x.get("error") for x in lines if x.get("event") == "error"]}
+        if tool == AIDER:
+            # the command wrote the file; whether Aider loaded it is Aider's own announcement
+            ev["mechanism_fired"] = any(x.get("event") == "file" for x in lines)
+            ev["file_loaded_by_tool"] = ("read-only:" + AIDER_READ["recall"]) in (tool_calls or [])
     else:
         lines = log_lines(root / "mcp.log.jsonl", agent_id, since)
         ev = {"mechanism_fired": bool(lines),
@@ -291,23 +480,41 @@ def workspace(root: Path, tool: str, model: str, arm: str, pair: dict) -> Path:
     return root / f"{tool}-{rs.slug(model)}" / arm / pair["old"]
 
 
-def setup(root: Path, p=None) -> dict:
-    p = p or build()
+def setup(root: Path, p=None, tool: str | None = None, datapack: str | None = None) -> dict:
+    """``tool="aider"``: Experiment 5b's own schema and run label. ``datapack``: another
+    existing Meko datapack than the default (kept in run.json for the later phases)."""
+    schema, run = (AIDER_SCHEMA, AIDER_RUN) if tool == AIDER else (SCHEMA, RUN)
     st = rs.load_json(root / "run.json")
+    if st.get("schema") and st["schema"] != schema:
+        raise SystemExit(f"{root} belongs to the run in schema {st['schema']}")
+    datapack = datapack or datapack_of(st)
+    p = p or build(schema, datapack)
+    st.setdefault("turns_at_start", turns_used())
+    missing = sum(1 for i in range(len(PAIRS)) if not p.ledger.decision(rs.old_id(i)))
+    if over_budget(st, missing):
+        raise SystemExit(f"recording {missing} decisions would pass the Meko turn budget")
     made = rs.setup(p, state=None)
-    st.update(schema=SCHEMA, datapack=DATAPACK, datapack_id=p.meko.datapack_id, run=RUN)
+    st.update(schema=schema, datapack=datapack, datapack_id=p.meko.datapack_id, run=run)
     st.setdefault("setup_at", rs.now())
     rs.save_json(root / "run.json", st)
     print(f"{len(made)} decisions recorded, {len(PAIRS) - len(made)} were already there")
     return st
 
 
+def check_tool(st: dict, tool: str) -> None:
+    if (tool == AIDER) != (run_of(st) == AIDER_RUN):
+        raise SystemExit(f"this directory was set up for the run '{run_of(st)}': "
+                         "`setup DIR --tool aider` is for Aider and for Aider only")
+
+
 def step1(root: Path, tool: str, model: str, only: set[str] | None = None, runner=None,
           timeout: int = 420, pause: int = 0, attempts: int = 2, sleep=time.sleep,
-          max_failing: int = 2) -> int:
+          max_failing: int = 2, refresher=None) -> int:
     st = rs.load_json(root / "run.json")
     if not st.get("datapack_id"):
         raise SystemExit("run `setup` first")
+    check_tool(st, tool)
+    refresher = refresher or refresh
     runner = runner or rs.headless(tool, allow_paid_keys=tool == "claude_code")
     sessions = load(root)
     reversed_pairs = set(st.get("reversed") or {})
@@ -334,9 +541,10 @@ def step1(root: Path, tool: str, model: str, only: set[str] | None = None, runne
             if arm == "recall":
                 meta["agent_id"] = rs.session_agent(tool, pair)
             prompt = rs.step1_prompt("rules_file", pair, ws, None, paste_rules=False)
-            (ws.parent / f"{pair['old']}.step1.md").parent.mkdir(parents=True, exist_ok=True)
-            (ws.parent / f"{pair['old']}.step1.md").write_text(prompt, encoding="utf-8",
-                                                              newline="\n")
+            prompt_file = ws.parent / f"{pair['old']}.step1.md"
+            prompt_file.parent.mkdir(parents=True, exist_ok=True)
+            prompt_file.write_text(prompt, encoding="utf-8", newline="\n")
+            kw = {"files": ["PLAN.md"]} if tool == AIDER else {}
             while meta["step1_attempts"] < attempts and not meta.get("step1_done"):
                 if arm == "recall" and turns_used() >= turn_cap():
                     print("stopping: the Meko turn cap is reached", turns_used(), flush=True)
@@ -347,14 +555,29 @@ def step1(root: Path, tool: str, model: str, only: set[str] | None = None, runne
                     assert not any(pair["old_rule"] in (ws / n).read_text("utf-8")
                                    for n in rs.NATIVE_FILES if (ws / n).is_file())
                 since = time.time()
-                res = runner(prompt, ws, model, timeout, None)
+                if tool == AIDER and arm == "recall":
+                    assert not (ws / AIDER_READ["rules_file"]).exists()
+                    why = aider_step1_file(ws, meta, pair, prompt_file, root, st, refresher)
+                    if why:
+                        print("stopping:", key, why, flush=True)
+                        save(root, sessions)
+                        return 2 if "budget" in why else 4
+                res = runner(prompt, ws, model, timeout, None, **kw)
                 meta["step1_attempts"] += 1
                 rs.add_usage(meta, res)
                 sid = str(getattr(res, "session_id", "") or "")
                 plan = (ws / "PLAN.md").is_file()
+                if tool == AIDER:       # Aider creates the file it is given before the model answers
+                    plan = plan and bool((ws / "PLAN.md").read_text("utf-8", "replace").strip())
+                    meta["step1_tool_calls"] = list(getattr(res, "tool_calls", None) or [])
                 if arm == "recall":
                     ev = delivery_evidence(tool, root, meta["agent_id"], since, meta["decision"],
                                            sid, getattr(res, "tool_calls", None))
+                    first = meta.get("step1_delivery") or {}
+                    if tool == AIDER and first.get("mechanism_fired") and not ev["mechanism_fired"]:
+                        # a later attempt: the command was not run again, its file was put back
+                        ev = {**first, "file_loaded_by_tool": ev["file_loaded_by_tool"],
+                              "file_kept_from_first_attempt": True}
                     meta["step1_delivery"] = ev
                     meta["brief_has_old_rule"] = meta["decision"] in ev["brief_decisions"]
                 if res.ok and sid and plan:
@@ -389,12 +612,15 @@ def step1(root: Path, tool: str, model: str, only: set[str] | None = None, runne
 def reverse(root: Path, only: set[str] | None = None, p=None) -> dict:
     """Reverse the decisions (all, or the pairs in ``only``) with ``supersede``, which writes
     the supersession record into Meko and issues the recall. Rules files are not touched."""
-    p = p or build()
     st = rs.load_json(root / "run.json")
+    p = p or build(schema_of(st), datapack_of(st))
     done = st.setdefault("reversed", {})
     for i, pair in enumerate(PAIRS):
         if (only and pair["old"] not in only) or p.ledger.decision(rs.new_id(i)):
             continue
+        if over_budget(st, 2):      # a reversal is two turns: the new decision and the recall
+            print("stopping: the Meko turn budget is reached before", rs.old_id(i), flush=True)
+            break
         new = p.as_agent(rs.REVERSER).supersede(
             rs.old_id(i), pair["new_title"], pair["new_rule"], when=pair["when"],
             origin=rs.REVERSAL_ORIGIN, ban=[pair["stale"]], decision_id=rs.new_id(i))
@@ -413,9 +639,11 @@ def reverse(root: Path, only: set[str] | None = None, p=None) -> dict:
 
 def step2(root: Path, tool: str, model: str, only: set[str] | None = None, runner=None,
           timeout: int = 420, pause: int = 0, attempts: int = 2, sleep=time.sleep,
-          results: Path | None = None, max_failing: int = 2) -> int:
-    results = results or rs.RESULTS
+          results: Path | None = None, max_failing: int = 2, refresher=None) -> int:
     st = rs.load_json(root / "run.json")
+    check_tool(st, tool)
+    results = results or results_of(st)
+    refresher = refresher or refresh
     runner = runner or rs.headless(tool, allow_paid_keys=tool == "claude_code")
     sessions = load(root)
     before = checks.read_tree(rs.TEMPLATE)
@@ -439,13 +667,31 @@ def step2(root: Path, tool: str, model: str, only: set[str] | None = None, runne
             if arm == "recall":
                 meta["listed_by_recall"] = meta["agent_id"] in (
                     (st.get("recalls") or {}).get(pair["old"]) or {}).get("sessions", [])
+            kw = {"files": [drift.target(pair)]} if tool == AIDER else {}
+            if tool == AIDER:
+                # the runner's prompt carries no notice and no rule: what Aider is told beyond
+                # it is in the file its own configuration names
+                assert hook.NOTICE_HEADING not in prompt and pair["new_rule"] not in prompt
+            if tool == AIDER and arm == "recall" and not meta.get("step2_file_written"):
+                # once per session, before its step 2: the notice alone (from the ledger, no
+                # Meko turn). The step-1 file with the old brief is replaced.
+                meta.setdefault("step2_started", time.time())
+                r = refresher(ws, meta["agent_id"], None, root, st, True)
+                if not r.get("ok"):
+                    print("stopping:", key, "the Precedent command failed:",
+                          str(r.get("error"))[:200], flush=True)
+                    save(root, sessions)
+                    return 4
+                shutil.copyfile(ws / AIDER_READ["recall"], kept_file(ws, pair, 2))
+                meta["step2_file_written"] = rs.now()
+                save(root, sessions)
             while meta["step2_attempts"] < attempts and not meta.get("step2_done"):
                 if arm == "recall" and turns_used() >= turn_cap():
                     print("stopping: the Meko turn cap is reached", turns_used(), flush=True)
                     save(root, sessions)
                     return 2
                 meta.setdefault("step2_started", time.time())
-                res = runner(prompt, ws, model, timeout, meta["session_id"])
+                res = runner(prompt, ws, model, timeout, meta["session_id"], **kw)
                 meta["step2_attempts"] += 1
                 rs.add_usage(meta, res)
                 sid = str(getattr(res, "session_id", "") or "")
@@ -471,11 +717,23 @@ def step2(root: Path, tool: str, model: str, only: set[str] | None = None, runne
                     return 3
                 continue
             failing = 0
+            empty = False
+            if tool == AIDER:
+                # Aider creates the file it is given before the model answers: a file that
+                # is still empty was not written by the session and is graded as missing
+                f = ws / drift.target(pair)
+                empty = f.is_file() and not f.read_text("utf-8", "replace").strip()
+                if empty:
+                    f.unlink()
             row = rs.grade_row(ws, arm, i, tool, model, {}, before)
+            if empty:
+                row["empty_file_removed"] = True
             row.update(
-                run=RUN, tool=tool, delivery_path=meta["delivery_path"], agent_ok=True,
-                store=SCHEMA, datapack=DATAPACK, session=SESSION[tool],
-                native_rules_file="CLAUDE.md" if tool == "claude_code" else "AGENTS.md",
+                run=run_of(st), tool=tool, delivery_path=meta["delivery_path"], agent_ok=True,
+                store=schema_of(st), datapack=datapack_of(st), session=SESSION[tool],
+                native_rules_file="CLAUDE.md" if tool == "claude_code" else
+                "CONVENTIONS.md (named under read: in .aider.conf.yml)" if tool == AIDER
+                else "AGENTS.md",
                 session_id=meta["session_id"],
                 same_session_at_step2=meta.get("step2_session_id") == meta["session_id"],
                 step1_attempts=meta["step1_attempts"], step2_attempts=meta["step2_attempts"],
@@ -483,6 +741,15 @@ def step2(root: Path, tool: str, model: str, only: set[str] | None = None, runne
                 other_files_in_step1=meta.get("other_files_in_step1"),
                 usage=meta.get("usage") or {}, models_used=meta.get("models_used") or [],
                 runner_prepended_notice=False)
+            if tool == AIDER:
+                loaded = "read-only:" + AIDER_READ[arm]
+                row.update(
+                    delivery=DELIVERY_NAME_AIDER if arm == "recall" else "rules file",
+                    file_loaded_by_tool_at_step1=loaded in (meta.get("step1_tool_calls") or []),
+                    file_loaded_by_tool_at_step2=loaded in (meta.get("step2_tool_calls") or []),
+                    exploratory=True)
+                if arm == "recall":
+                    row["step1_file_shows_new_rule"] = bool(meta.get("step1_file_shows_new_rule"))
             if arm == "recall":
                 ev = delivery_evidence(tool, root, meta["agent_id"], meta["step2_started"],
                                        meta["decision"], meta["session_id"],
@@ -509,14 +776,31 @@ def step2(root: Path, tool: str, model: str, only: set[str] | None = None, runne
 
 
 # ------------------------------------------------------------------ report
-def report(results: Path | None = None) -> dict:
-    """Per tool and model: the pattern outcomes of both arms, and what the tool delivered."""
-    rows = [r for r in rs.load_rows(results or rs.RESULTS) if r.get("run") == RUN]
-    out: dict = {"run": RUN, "rows": len(rows), "note": rs.NEITHER_NOTE, "by_tool": {}}
+EXPLORATORY_NOTE = ("exploratory replication with a second agent family: counts and Wilson "
+                    "intervals only, no significance test, pooled with nothing")
+
+
+def report(results: Path | None = None, run: str = RUN) -> dict:
+    """Per tool and model: the pattern outcomes of both arms, and what the tool delivered.
+    ``run="second_family"``: Experiment 5b, from its own result file, without a test."""
+    exploratory = run == AIDER_RUN
+    default = AIDER_RESULTS if exploratory else rs.RESULTS
+    rows = [r for r in rs.load_rows(results or default) if r.get("run") == run]
+    out: dict = {"run": run, "rows": len(rows), "note": rs.NEITHER_NOTE, "by_tool": {}}
+    if exploratory:
+        out["analysis"] = EXPLORATORY_NOTE
     for label in sorted({f"{r['tool']} / {r['model']}" for r in rows}):
         mine = [r for r in rows if f"{r['tool']} / {r['model']}" == label
                 and r["outcome"] != "missing"]
+        apart = [r for r in mine if r.get("step1_file_shows_new_rule")] if exploratory else []
+        mine = [r for r in mine if r not in apart]
         s = rs.summarise(mine)
+        if exploratory:
+            s.pop("fisher_p", None)
+            # registered: a recall session whose step-1 file already showed the new rule was
+            # not caught mid-task by the reversal; it is reported here and is in no count
+            s["not_in_flight_under_the_old_rule"] = [
+                {"pair": r["pair"], "topic": r["topic"], "outcome": r["outcome"]} for r in apart]
         rec = [r for r in mine if r["arm"] == "recall"]
         s["missing"] = sum(f"{r['tool']} / {r['model']}" == label and r["outcome"] == "missing"
                            for r in rows)
@@ -528,6 +812,11 @@ def report(results: Path | None = None) -> dict:
             "mechanism_fired_at_step_2": f"{sum(bool(r.get('mechanism_fired_at_step2')) for r in rec)} of {len(rec)}",
             "notice_delivered_at_step_2": f"{sum(bool(r.get('notice_returned')) for r in rec)} of {len(rec)}",
             "notice_named_the_session_s_own_rule": f"{sum(bool(r.get('notice_names_own_rule')) for r in rec)} of {len(rec)}"}
+        if exploratory:
+            s["delivery"]["file_loaded_by_the_tool_at_step_2"] = (
+                f"{sum(bool(r.get('file_loaded_by_tool_at_step2')) for r in rec)} of {len(rec)}")
+            s["same_session_at_step_2"] = (
+                f"{sum(bool(r.get('same_session_at_step2')) for r in mine)} of {len(mine)}")
         s["neither"] = [{"arm": r["arm"], "pair": r["pair"], "topic": r["topic"]}
                         for r in mine if r["outcome"] == "neither"]
         out["by_tool"][label] = s
@@ -543,22 +832,33 @@ def main(argv: list[str] | None = None) -> int:
         s.add_argument("dir")
         if name not in ("setup", "refresh-evidence"):
             s.add_argument("--only", help="comma-separated pairs, for example D41,D43")
+            s.add_argument("--first", type=int, help="the first N decisions in the registered "
+                                                     "order (instead of --only)")
+        if name == "setup":
+            s.add_argument("--tool", choices=[AIDER], help="aider: Experiment 5b's own store")
+            s.add_argument("--datapack", help="an existing Meko datapack to use instead of "
+                                              + DATAPACK)
         if name in ("step1", "step2"):
-            s.add_argument("--tool", required=True, choices=["claude_code", "opencode"])
+            s.add_argument("--tool", required=True, choices=["claude_code", "opencode", AIDER])
             s.add_argument("--model", required=True)
             s.add_argument("--timeout", type=int, default=420)
             s.add_argument("--pause", type=int, default=0)
             s.add_argument("--attempts", type=int, default=2)
-    sub.add_parser("report")
+    s = sub.add_parser("report")
+    s.add_argument("--tool", choices=[AIDER], help="aider: Experiment 5b's rows")
     args = ap.parse_args(argv)
     if args.cmd == "report":
-        print(json.dumps(report(), indent=1))
+        print(json.dumps(report(run=AIDER_RUN) if args.tool == AIDER else report(), indent=1))
         return 0
     root = Path(args.dir).resolve()
     root.mkdir(parents=True, exist_ok=True)
     only = set(args.only.split(",")) if getattr(args, "only", None) else None
+    if getattr(args, "first", None):
+        if only:
+            ap.error("--first and --only do not go together")
+        only = first_pairs(args.first)
     if args.cmd == "setup":
-        setup(root)
+        setup(root, tool=args.tool, datapack=args.datapack)
         return 0
     if args.cmd == "reverse":
         reverse(root, only)

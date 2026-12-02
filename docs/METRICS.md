@@ -14,9 +14,10 @@ costs less context than a rules file.**
 |---|---|---|
 | Tickets where the agent wrote code to a rule the team had reversed (four tools, one rules file each, each reversal written into one file; one session per arm) | 45 of 60 (75%) | **0 of 15** |
 | The same with 75 independent runs (headless Claude Code, `claude-haiku-5-5`) | 37 of 60 (62%) | **1 of 15** |
-| Sessions caught mid-task by a reversal that shipped the old rule (15 per arm, same agent and model) | 13 of 15 with a rules file | **0 of 15** with the recall notice |
+| Sessions caught mid-task by a reversal that shipped the old rule (Experiment 5, second run, notice delivered by Claude Code's own prompt hook; 15 per arm, same agent and model) | 14 of 15 after reading, 11 of 15 by pattern, with a rules file | **0 of 15** with the recall notice |
+| The same experiment, first run, notice prepended by the runner (15 per arm) | 13 of 15 after reading, 11 of 15 by pattern, with a rules file | 0 of 15 with the recall notice |
 | Reversed rules that still reach the agent (15 reversed decisions) | 15 of 15 with a rules file, 12 of 15 with retrieval alone | **0 of 15** |
-| Team decisions broken by agents (120 graded runs, 3 free models) | 14 of 145 with no shared context | **0 of 145** (Fisher exact p < 0.001) |
+| Team decisions broken by agents (120 graded runs, 3 free models) | 14 of 145 decision checks failed with no shared context | **0 of 145 with Precedent** (Fisher exact p < 0.001) |
 | Prompt tokens per run, for the same compliance | 2.2x with a complete rules file (95% interval 1.9x to 2.6x) | **1x** |
 
 | Context given to the agent | Decision checks failed (all runs) | 95% interval | Prompt tokens per run | Stale rule reached the agent |
@@ -28,13 +29,13 @@ costs less context than a rules file.**
 - **Freshness.** See "When the team reverses a decision": 15 of 15 against
   0 of 15 on what the agent is handed, and 3 of 3 against 0 of 3 on what agents
   then wrote in the story run.
-- **Compliance.** 14 of 145 decision checks failed with no shared context and 0 of 145 with
-  Precedent (Fisher exact p < 0.001, all 120 runs pooled).
+- **Compliance.** 14 of 145 decision checks failed with no shared context; 0 of 145 with Precedent
+  (Fisher exact p < 0.001, all 120 runs pooled).
 - **Cost.** A complete rules file made agents read 2.2x the prompt tokens per run (95%
   interval 1.9x to 2.6x, paired by ticket and model). Against sending nothing,
   Precedent's cost is 0.86x (0.71x to 1.03x).
-- **Where it ties.** Against a complete, up-to-date rules file, compliance is the same:
-  0 of 145 against 0 of 145 (p = 1.00). Ties and nulls are collected under
+- **Where it ties.** Against a complete, up-to-date rules file: 0 of 145 in both arms (a tie),
+  Fisher exact p = 1.00. Ties and nulls are collected under
   "What these numbers do and do not show".
 
 The pooled figures combine two versions of the brief (see "Two passes"); each is also reported
@@ -374,6 +375,14 @@ carries the old rule at that time), the reversal is made with `precedent superse
 2 begins with whatever Precedent returns to that session. The plan was registered before any
 run ([PREREG.md](PREREG.md), Experiment 5); what differed from it is under Deviations there.
 
+The experiment was run twice, and every number below is under the heading of its run. The
+headline is the second run, notice delivered by Claude Code's own prompt hook: 14 of 15 after reading, 11 of 15 by pattern, against 0 of 15
+(sessions that shipped the old rule with a rules file, against sessions that did with the
+recall notice). The first run is reported first because the second was designed from its
+limits.
+
+#### First run, notice prepended by the runner (1 December 2026)
+
 Agent: headless Claude Code (`claude -p`, CLI 2.1.333), model `claude-haiku-5-5`, one
 independent session per arm and decision, step 2 sent to the same session with `--resume`.
 Run on 1 December 2026.
@@ -425,9 +434,9 @@ rules-file arm cannot learn of the reversal by design, so its count measures wha
 unedited rules file costs, not how agents react to a changed one. The recall's shipped lines
 come from ban patterns alone, hence the three misses.
 
-#### Second pass: the notice is delivered by the tool itself (1 December 2026)
+#### Second run, notice delivered by Claude Code's own prompt hook (and, for OpenCode, by a tool call over MCP; 1 December 2026)
 
-`python -m demo.recall_tool`. The first pass's last limit was that the runner fetched the
+`python -m demo.recall_tool`. The first run's last limit was that the runner fetched the
 notice and put it in the prompt. In this pass the runner sends the same prompt to both arms
 and never calls Precedent for a session. In the recall arm of Claude Code the real
 `UserPromptSubmit` hook is installed in each workspace's `.claude/settings.json`; in the
@@ -439,7 +448,7 @@ supersession record into Meko.
 
 | Tool | Model | How the brief and the notice arrive | Sessions per arm | Rules file: shipped the old rule (by pattern / after reading) | Recall: shipped the old rule (by pattern / after reading) |
 |---|---|---|---|---|---|
-| Claude Code, first pass | `claude-haiku-5-5` (paid key) | the runner asks Precedent and puts the answer in the prompt | 15 | 11 / 13 | 0 / 0 |
+| Claude Code, first run, notice prepended by the runner | `claude-haiku-5-5` (paid key) | the runner asks Precedent and puts the answer in the prompt | 15 | 11 / 13 | 0 / 0 |
 | Claude Code | `claude-haiku-5-5` (paid key) | Claude Code's own `UserPromptSubmit` hook, from project settings | 15 | 11 / **14** | 0 / **0** |
 | OpenCode | `opencode/iceman-free` (free) | MCP tool call by the model (`precedent_brief`, `precedent_recall_notice`) | 2 | 1 / 1 | 0 / 0 |
 | OpenCode | `opencode/nemotron-3.5-lightning-free` (free) | MCP server connected; the model never called it | 1 | 0 / 0 | 0 / 0 |

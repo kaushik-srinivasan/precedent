@@ -41,20 +41,27 @@ def test_readme_is_one_screen_and_keeps_its_parts():
     block = text[a:b]
     rows = [r for r in block.splitlines() if r.startswith("| ") and "Result" not in r]
     assert len(rows) == 4 and len(block.splitlines()) <= 9 and "{{" not in text
-    assert "its own prompt hook" in rows[0] and re.search(r"\d+ of 15 after reading", rows[0])
-    # the baseline stands beside the headline: against a complete, current rules file there is no gain
-    assert "up to date" in rows[1] and "in both arms" in rows[1] and "no gain" in rows[1]
+    # the headline row says which run of Experiment 5 it is: the one where the tool's own hook delivered the notice
+    assert "second run, notice delivered by Claude Code's own prompt hook" in rows[0]
+    assert re.search(r"\d+ of 15 after reading", rows[0])
+    # the baseline stands beside the headline, in its one wording: against a complete, current rules file there is no gain
+    assert "against a complete, up-to-date rules file:" in rows[1] and "in both arms (a tie)" in rows[1]
     assert "backstage/backstage/pull/34294" in rows[2] and "replay.html" in rows[2]
     # the lead is the claim a synced rules file cannot match, with its three pieces of evidence
     lead = text[:text.index("docs/precedent.gif")]
     for part in ("already mid-task", "pull requests already open", "/pull/6", "with no new commit",
                  "live two-tool recording", "recall.html"):
         assert part in lead, part
-    assert "caveats-for-the-three-readme-results" in block
+    # one link to every caveat, kept in DETAILS.md under "Honest limits"
+    assert "docs/DETAILS.md#honest-limits" in block
     for part in ("docs/precedent.gif", "| Judging criterion |", "**Not just rules sync:**",
                  "**Award: Best use of shared memory.**", "**Meko owns the record:**",
                  "stored in Meko as a supersession record", "python -m demo.replay"):
         assert part in text, part
     details = (ROOT / "docs" / "DETAILS.md").read_text("utf-8")
-    assert "### Caveats for the three README results" in details
+    assert "### Caveats for the three README results" in details and "\n## Honest limits\n" in details
+    limits = " ".join(details[details.index("\n## Honest limits\n"):details.index("\n## Licence")].split())
+    for kept in ("caveats-for-the-three-readme-results", "one agent family", "SQLite", "pre-registered",
+                 "one case found by search", "synthetic", "one real take", "recorded cases", "mostly a null"):
+        assert kept in limits, f"a caveat cut from the README or the video is not under Honest limits: {kept}"
     assert "## Meko owns the supersession record" in details

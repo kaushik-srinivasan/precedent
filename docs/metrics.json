@@ -488,7 +488,7 @@
     "S_PREC": 54.9,
     "RATIO": 65,
     "PT_RATIO": "2.2",
-    "TESTS": 173,
+    "TESTS": 191,
     "HO_RECALL": "0.78",
     "HO_PRECISION": "0.33",
     "HO_FULL": 4,
@@ -533,6 +533,12 @@
     "ST_PREC": "12.2",
     "PT_VS_NONE": "-20",
     "TICKET_IDS": "T01, T02, T03, T04, T05, T06, T07, T08, T09, T10",
-    "DEEPSEEK_NOTE": "All ten tickets were completed once the allowance reset."
+    "DEEPSEEK_NOTE": "All ten tickets were completed once the allowance reset.",
+    "RUN1": "first run, notice prepended by the runner",
+    "RUN2": "second run, notice delivered by Claude Code's own prompt hook",
+    "RUN1_C": "First run, notice prepended by the runner",
+    "RUN2_C": "Second run, notice delivered by Claude Code's own prompt hook",
+    "BASE_FILE": "against a complete, up-to-date rules file: 0 of 145 in both arms (a tie)",
+    "BASE_FILE_C": "Against a complete, up-to-date rules file: 0 of 145 in both arms (a tie)"
   }
 }

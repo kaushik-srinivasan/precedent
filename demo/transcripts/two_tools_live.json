@@ -7,7 +7,7 @@
   "used": "Aider 0.86.2 (aider.chat, an open-source coding tool that is not an Anthropic product) with Google's gemini-3.1-flash-lite on the Gemini API free tier (a Google AI Studio key on a project with no billing set up)",
   "role": "Tool A: it writes the file from the ticket and the Precedent brief. Tool B, which records the reversal, is Claude Code (Anthropic).",
   "said_on_screen": "yes: each window's title bar and first line name the tool, its maker's site or name, and the model",
-  "aider_cost_line": "Aider prints 'Cost: $0.00050 message': that is its own estimate from list prices; the key is on the free tier and nothing was billed",
+  "aider_cost_line": "Aider printed one line, 'Tokens: 853 sent, 189 received. Cost: $0.00050 message, $0.00050 session.': the dollar figure is its own estimate from list prices; the key is on the free tier and nothing was billed. Because the figure suggests spending that did not happen, that one line is covered in the clip (see clip.hidden); it is quoted here in full",
   "tried_first_and_why_not_used": [
    "OpenCode 1.19.6 on its own free models: each of the 10 listed that day (big-pickle, deepseek-v4.1-flash-free, flint-40b-free, hy4-flash-free, iceman-free, mimo-v2.6-flash-free, nemotron-3.5-lightning-free, nemotron-3.5-super-vl-free, seaglass-alpha-free, tidepool-alpha-free) was run once with a one-command task and gave no output in 45 s; the log of big-pickle says 'Free usage limit reached'.",
    "OpenCode 1.19.6 with the free Gemini key: gemini-3.5-flash-lite had used its 500 free requests of the day; gemini-2.5-flash-lite is closed to new users; gemini-3-flash-preview and gemini-3.1-flash-lite (re-enabled by a config file, since OpenCode lists it as deprecated) each finished a one-command task, but in three recorded rehearsals of the real ticket OpenCode stopped after its first tool call and did not finish within 70 to 95 s, (once with gemini-3-flash-preview, twice with gemini-3.1-flash-lite), and 4 of 5 further two-step trials outside the recording also stalled. Not reliable twice in a row, so not used.",
@@ -243,6 +243,24 @@
   "block_at_seconds": 26.1,
   "not_cut": "the last 6.7 s of Aider's run, both reviews (7.0 s and 6.0 s), the status query and the recall (4.4 s) are in the clip at real speed",
   "speed_changes": "none",
+  "hidden": [
+   {
+    "what": "one line of Tool A's window, Aider's own output: 'Tokens: 853 sent, 189 received. Cost: $0.00050 message, $0.00050 session.'",
+    "why": "the dollar figure is Aider's estimate from list prices; the run used the Gemini API free tier and nothing was billed, so the line falsely suggests spending",
+    "how": "an opaque box in the console's background colour (0x0c0c0c) drawn over that one text row with ffmpeg drawbox when the clip was re-made from the same raw capture on 2026-12-01; the box follows the row as the window scrolls. No blur, no other text covered, no change of timing (same 1057 frames; the frames before the line appears are identical to the earlier clip)",
+    "box": "x 8 to 831, 23 px high (one text row), in the 1904 x 990 clip",
+    "clip_seconds": "7.77 to 26.17 (frames 233 to 784 at 30 fps), the whole time the line is on screen; it scrolls out of the window at 26.17 s",
+    "rows": [
+     {"y": 915, "frames": "233 to 303"},
+     {"y": 823, "frames": "304 to 514"},
+     {"y": 570, "frames": "515 to 516"},
+     {"y": 501, "frames": "517 to 602"},
+     {"y": 478, "frames": "603 to 604"},
+     {"y": 363, "frames": "605 to 784"}
+    ],
+    "unmasked_clip": "kept on the recording machine as jobs/contextcon/cc7/two-tools-live-uncropped.mp4"
+   }
+  ],
   "takes": "one real take; before it, two complete rehearsals with these two tools against the in-process stand-in for Meko (no Meko calls), and three earlier rehearsals with OpenCode as the second tool that did not complete"
  },
  "meko_calls_in_the_take": {

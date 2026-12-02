@@ -97,6 +97,26 @@ def numbers() -> dict:
         r1f=r5["after_reading"]["rules_file"]["stale"], r1n=r5["after_reading"]["rules_file"]["n"],
         r1c=r5["after_reading"]["recall"]["stale"], r1fp=r5["by_pattern_alone"]["rules_file"]["stale"],
         r1cp=r5["by_pattern_alone"]["recall"]["stale"],
+        r1listed=r5["delivery"]["listed_by_the_recall_of_their_own_rule"],
+        r1handed=r5["delivery"]["handed_the_notice_at_step_2"],
+        r1noted=len(r5["not_a_neither_but_noted"]),
+        r2briefed=t5["delivery"]["old_rule_in_that_brief"],
+        r2listed=t5["delivery"]["listed_by_the_recall_of_their_own_rule"],
+        r2transcript=t5["delivery"]["notice_found_in_the_session_transcript_as_injected_context"],
+        # drift, per rules file and by pattern alone
+        drift_files_a={k: (v["stale"], v["n"]) for k, v in dr["after_reading"].items() if isinstance(v, dict) and "n" in v},
+        drift_files_c={k: (v["stale"], v["n"]) for k, v in c["arms"].items() if "n" in v},
+        a_pat=dr["by_pattern_alone"]["tools_pooled_stale"], ap_pat=dr["by_pattern_alone"]["precedent_stale"],
+        c_pat=dr["passes"]["C"]["by_pattern_alone"]["tools_pooled_stale"],
+        cp_pat=dr["passes"]["C"]["by_pattern_alone"]["precedent_stale"],
+        # pass C, the real tool (CLAUDE.md loaded by Claude Code): tickets where the run did what its own file said
+        c_kept=(c["arms"]["claude_md"]["stale_when_file_stale"] + c["arms"]["claude_md"]["current"]
+                - (c["arms"]["claude_md"]["stale_file_n"] - c["arms"]["claude_md"]["stale_when_file_stale"])),
+        fc_ret_cur=h["FC_RET_CUR"], fc_prec_cur=h["FC_PREC_CUR"],
+        wb_rows={k: (v["summary"]["stale_in_context"], v["summary"]["old_rule_given_without_a_warning"],
+                     v["summary"]["current_in_context"]) for k, v in wb["measures"].items()},
+        wb_edits=(wb["write_back_summary"]["memory_update"]["ok"],
+                  sum(wb["write_back_summary"]["memory_update"][k] for k in ("ok", "failed", "skipped"))),
         # drift (Experiment 4), both passes
         a=dr["tools_pooled_stale"], an=dr["tools_pooled_n"],
         ap=dr["after_reading"]["precedent"]["stale"], apn=dr["after_reading"]["precedent"]["n"],
@@ -172,6 +192,50 @@ N = numbers()
 D = r"(\d+)"
 P = rf"{D} of {D}"
 
+# ---------------------------------------------------------------- one wording
+# Experiment 5 was run twice. Every number of it is said with the label of its run; the second run is the headline.
+RUN1 = "first run, notice prepended by the runner"
+RUN2 = "second run, notice delivered by Claude Code's own prompt hook"
+RUN_RX = {1: r"[Ff]irst run[,:]? \(?(?:with )?(?:the )?notice prepended by the runner",
+          2: r"[Ss]econd run[,:]? \(?(?:with )?(?:the )?notice delivered by Claude Code's own prompt hook"}
+# The two baselines of the compliance experiment are different comparisons and are always said in these words.
+BASELINE_NONE = "{none} decision checks failed with no shared context; {prec} with Precedent"
+BASELINE_FILE = "against a complete, up-to-date rules file: {both} in both arms (a tie)"
+BASELINE_NONE_RX = rf"{P} decision checks failed with no shared context(?:;| \|) {P} with Precedent"
+BASELINE_FILE_RX = rf"[Aa]gainst a complete, up-to-date rules file: {P} in both arms \(a tie\)"
+
+
+def cap(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
+def run_numbers() -> dict:
+    """The numbers of each run of Experiment 5, by role."""
+    n = N
+    return {1: dict(file=n["r1f"], filep=n["r1fp"], rec=n["r1c"], recp=n["r1cp"], n=n["r1n"],
+                    listed=n["r1listed"], handed=n["r1handed"], plus=n["r1f"] + n["r1noted"]),
+            2: dict(file=n["rf"], filep=n["rfp"], rec=n["rc"], recp=n["rcp"], n=n["rn"], hook=n["hook"],
+                    briefed=n["r2briefed"], listed=n["r2listed"], transcript=n["r2transcript"])}
+
+
+def e5_sentence(run: int, capital: bool = False) -> str:
+    """'second run, notice delivered by Claude Code's own prompt hook: 14 of 15 after reading, 11 of 15 by pattern, against 0 of 15'."""
+    r = run_numbers()[run]
+    text = (f"{RUN1 if run == 1 else RUN2}: {r['file']} of {r['n']} after reading, {r['filep']} of {r['n']} by pattern, "
+            f"against {r['rec']} of {r['n']}")
+    return cap(text) if capital else text
+
+
+def baseline_none(none: str | None = None, prec: str | None = None) -> str:
+    """'14 of 145 decision checks failed with no shared context; 0 of 145 with Precedent'."""
+    return BASELINE_NONE.format(none=none or f"{N['none']} of {N['applicable']}", prec=prec or f"{N['prec']} of {N['applicable']}")
+
+
+def baseline_file(both: str | None = None, capital: bool = False) -> str:
+    """'against a complete, up-to-date rules file: 0 of 145 in both arms (a tie)'."""
+    text = BASELINE_FILE.format(both=both or f"{N['stuffed']} of {N['applicable']}")
+    return cap(text) if capital else text
+
 
 def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
     """(name, phrase pattern, the numbers its groups must carry, source)."""
@@ -184,19 +248,17 @@ def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
         ("e5 recall (README)", rf"{P} \(recall notice\)", (n["rc"], n["rn"]), "r5"),
         ("e5 hook fired", rf"hook fired in {P} sessions", (n["hook"], n["rn"]), "r5"),
         ("e5 by pattern", rf"{P} by (?:the registered )?pattern alone", (n["rfp"], n["rn"]), "r5rows"),
-        ("e5 after reading", rf"{P} after reading", (n["rf"], n["rn"]), "r5"),
+        ("e5 after reading", rf"(?<!the runner: )\b{P} after reading", (n["rf"], n["rn"]), "r5"),
+        ("e5 second run (sentence)", rf"{RUN_RX[2]}: {P} after reading, {P} by pattern, against {P}",
+         (n["rf"], n["rn"], n["rfp"], n["rn"], n["rc"], n["rn"]), "r5"),
+        ("e5 first run (sentence)", rf"{RUN_RX[1]}: {P} after reading, {P} by pattern, against {P}",
+         (n["r1f"], n["r1n"], n["r1fp"], n["r1n"], n["r1c"], n["r1n"]), "r5"),
         ("e5 README row", rf"{P} after reading, {D} by pattern \(rules file\)", (n["rf"], n["rn"], n["rfp"]), "r5"),
         ("e5 against", rf"{P} against {P} \(Experiment 5", (n["rf"], n["rn"], n["rc"], n["rn"]), "r5"),
-        ("e5 hook run (sheet)", rf"delivering the notice: {P} against {P} \({D} and {D} by pattern alone\)",
-         (n["rf"], n["rn"], n["rc"], n["rn"], n["rfp"], n["rcp"]), "r5"),
         ("e5 Fisher exact", r"p < (0\.\d+) either way", (n["p_below"],), "r5"),
         ("e5 sessions", rf"{D} agent sessions wrote a plan", (n["rn"],), "r5"),
         ("e5 sessions per arm", rf"{re.escape(n['model'])}, {D} sessions per arm", (n["rn"],), "r5"),
         ("e5 second tool", rf"(?:reached|through) (?:only )?{D} sessions per arm", (n["oc"],), "metrics"),
-        ("e5 first pass (sheet)",
-         rf"of {D} sessions caught mid-task by a reversal, {D} with a rules file shipped the old rule and {P} with the "
-         rf"recall notice did \({D} and {D} by pattern alone",
-         (n["r1n"], n["r1f"], n["r1c"], n["r1n"], n["r1fp"], n["r1cp"]), "r5"),
         # --- drift
         ("drift, both passes (said)", rf"drifted on {D}, then {P} tickets, against {D} and {P} with a brief",
          (n["a"], n["c"], n["cn"], n["ap"], n["cp"], n["cpn"]), "drift"),
@@ -222,9 +284,8 @@ def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
         ("backstage findings", rf"{D} finding\(s\)", (n["found"],), "oss"),
         ("backstage review comments", rf"{D} review comments", (n["comments"],), "oss"),
         # --- earlier experiments, where they are mentioned
-        ("compliance", rf"{P} applicable decisions", (n["none"], n["applicable"]), "metrics"),
-        ("compliance, both arms", rf"\({P} both arms\)", (n["stuffed"], n["applicable"]), "metrics"),
-        ("up-to-date file baseline", rf"{P} in both arms", (n["stuffed"], n["applicable"]), "metrics"),
+        ("no-context baseline", BASELINE_NONE_RX, (n["none"], n["applicable"], n["prec"], n["applicable"]), "metrics"),
+        ("up-to-date file baseline", BASELINE_FILE_RX, (n["stuffed"], n["applicable"]), "metrics"),
         ("prompt cost", r"(\d+(?:\.\d+)?)x the prompt tokens", (n["ratio"],), "metrics"),
         ("context only", rf"{P} times with a rules file, {P} with retrieval alone, and {P} with Precedent",
          (n["fc_file"], n["fc_n"], n["fc_ret"], n["fc_n"], n["fc_prec"], n["fc_n"]), "metrics"),
@@ -300,3 +361,180 @@ def spoken(n: int) -> str:
     if n < 1000:
         return ones[n // 100] + " hundred" + (" and " + spoken(n % 100) if n % 100 else "")
     raise ValueError(n)
+
+
+# ---------------------------------------------------------------- every "N of 15", with its run
+# Experiment 5 phrases: the numbers a phrase must carry depend on the run it is said of.
+E5_PHRASES = [
+    (rf"{P} after reading, {P} by pattern, against {P}", ("file", "n", "filep", "n", "rec", "n")),
+    (rf"{P} after reading, {P} by pattern", ("file", "n", "filep", "n")),
+    (rf"{P} after reading, {D} by pattern \(rules file\)", ("file", "n", "filep")),
+    (rf"{P} after reading", ("file", "n")),
+    (rf"{P} shipped the old rule by the registered pattern", ("filep", "n")),
+    (rf"{P} shipped the old rule", ("file", "n")),
+    (rf"{P} once every unclear file was read", ("file", "n")),
+    (rf"{P} against {P} \(Experiment 5", ("file", "n", "rec", "n")),
+    (rf"{P} and {P} by pattern alone", ("filep", "n", "recp", "n")),
+    (rf"{P} by (?:the registered )?pattern alone", ("filep", "n")),
+    (rf"{P} \(recall notice\)", ("rec", "n")),
+    (rf"{P} with (?:the|Precedent's) recall notice", ("rec", "n")),
+    (rf"recall notice[,:]? (?:delivered by the coding tool's own prompt hook, )?{P}", ("rec", "n")),
+    (rf"hook fired in {P} sessions", ("hook", "n")),
+    (rf"notice reached {P} sessions", ("hook", "n")),
+    (rf"recall listed {P} sessions", ("listed", "n")),
+    (rf"{P} were handed the notice", ("handed", "n")),
+    (rf"would make {P}", ("plus", "n")),
+    (rf"entry in {P}", ("transcript", "n")),
+    (rf"{P} step-1 briefs", ("briefed", "n")),
+]
+DRIFT_FILES = {"AGENTS.md": "agents_md", "CLAUDE.md": "claude_md", ".cursorrules": "cursorrules",
+               "copilot-instructions.md": "copilot"}
+
+
+def other_of15() -> list[tuple[str, str, set]]:
+    """(name, phrase, the sets of numbers it may carry) for every "N of 15" that is not Experiment 5's."""
+    n = N
+
+    def S(*rows):
+        return {tuple(str(x) for x in r) for r in rows}
+    d1, d2 = (n["a"], n["an"], n["ap"], n["apn"]), (n["c"], n["cn"], n["cp"], n["cpn"])
+    d1p, d2p = (n["a_pat"], n["an"], n["ap_pat"], n["apn"]), (n["c_pat"], n["cn"], n["cp_pat"], n["cpn"])
+    prec = S((n["ap"], n["apn"]), (n["cp"], n["cpn"]))
+    f = n["fc_n"]
+    files = S(*[(name, *run[arm]) for name, arm in DRIFT_FILES.items() for run in (n["drift_files_a"], n["drift_files_c"])])
+    wb = n["wb_rows"]
+
+    def row(k):                       # the row's two or three cells, each "N of 15"
+        cells = [x for v in wb[k] for x in (v, n["wb_n"])]
+        return S(cells, cells[:4])
+    return [
+        ("drift, pooled and Precedent", rf"{P}(?: \([^)]*\))?(?: tickets)?(?:,? against| and| \|) {P}", S(d1, d2, d1p, d2p)),
+        ("drift, pattern then reading", rf"{P} by pattern, {P} after reading \| {P}",
+         S((n["a_pat"], n["an"], n["a"], n["an"], n["ap"], n["apn"]), (n["c_pat"], n["cn"], n["c"], n["cn"], n["cp"], n["cpn"]))),
+        ("drift README row", rf"{P}; {P} \| {P}; {P}", S((n["a"], n["an"], n["c"], n["cn"], n["ap"], n["apn"], n["cp"], n["cpn"]))),
+        ("drift with a brief", rf"Precedent brief:? {P}, then {P}", S((n["ap"], n["apn"], n["cp"], n["cpn"]))),
+        ("drift with a brief (said)", rf"against {D} and {P} with a brief", S((n["ap"], n["cp"], n["cpn"]))),
+        ("drift with a brief (sheet)", rf"Precedent brief, {P}", prec),
+        ("drift with Precedent", rf"on {P} with Precedent", prec),
+        ("drift, brief on the current rule", rf"current rule on {P}", S((n["apn"] - n["ap"], n["apn"]))),
+        ("drift, one rules file", r"(AGENTS\.md|CLAUDE\.md|\.cursorrules|copilot-instructions\.md)(?: \([^)|]*\))? \| " + P, files),
+        ("drift, brief row", rf"plus a Precedent brief \| {P}", prec),
+        ("drift, the real tool kept to its file", rf"kept to their own file on {P} tickets", S((n["c_kept"], n["drift_files_c"]["claude_md"][1]))),
+        ("context only", rf"{P}(?: times)? with a rules file, {P} with retrieval alone(?: \||, and) {P}",
+         S((n["fc_file"], f, n["fc_ret"], f, n["fc_prec"], f))),
+        ("context only, handed", rf"{P} against {P} on what the agent is handed", S((n["fc_file"], f, n["fc_prec"], f))),
+        ("context only, rules file row", rf"ADR log as a rules file[^|]*\| {P} \| {P}", S((n["fc_file"], f, f, f))),
+        ("context only, retrieval row", rf"Retrieval alone[^|]*\| {P} \| {P}", S((n["fc_ret"], f, n["fc_ret_cur"], f))),
+        ("context only, Precedent row", rf"Precedent \(Meko \+ ledger\) \| {P} \| {P}", S((n["fc_prec"], f, n["fc_prec_cur"], f))),
+        ("context only (details)", rf"{D} times out of {D} with a rules file, {P} with Meko's hits used as they come, and {P} with Precedent",
+         S((n["fc_file"], f, n["fc_ret"], f, n["fc_prec"], f))),
+        ("context only (Meko table)", rf"{P} times after the ledger join, {P} with Meko's hits alone", S((n["fc_prec"], f, n["fc_ret"], f))),
+        ("context only (criteria)", rf"{P} with a rules file, {P} with Precedent", S((n["fc_file"], f, n["fc_prec"], f))),
+        ("context only, from the ledger", rf"The {P} above comes from the ledger", S((n["fc_prec"], f))),
+        ("context only, referred to", rf"the {P} (?:reported above|in the table)", S((n["fc_ret"], f))),
+        ("write-back, before", rf"Before write-back(?: \||:) {P}(?: \||,) {P}(?: \| {P})?", row("before")),
+        ("write-back, after", rf"After write-back(?: \||:) {P}(?: \||,) {P}(?: \| {P})?", row("after")),
+        ("write-back, old documents deleted", rf"After also deleting the old documents \| {P} \| {P}(?: \| {P})?", row("after_retire")),
+        ("write-back, memory edits", rf"Meko accepted {P} memory edits", S(n["wb_edits"])),
+    ]
+
+
+def md_units(text: str) -> list[tuple[int | None, str]]:
+    """(run label of the enclosing section, text) for every table row, list item and paragraph of a markdown text.
+
+    A heading that carries a run label gives it to everything under it, down to the next heading of its own level or above."""
+    out, cur, run, level = [], [], None, 0
+
+    def flush():
+        if cur:
+            out.append((run, " ".join(cur)))
+            del cur[:]
+    for line in text.splitlines():
+        h = re.match(r"(#{1,6}) ", line)
+        if h:
+            flush()
+            lab = next((k for k, rx in RUN_RX.items() if re.search(rx, plain(line))), None)
+            if lab:
+                run, level = lab, len(h.group(1))
+            elif len(h.group(1)) <= level:
+                run, level = None, 0
+            cur.append(line)
+            flush()
+        elif not line.strip():
+            flush()
+        elif line.lstrip().startswith("|"):
+            flush()
+            cur.append(line)
+            flush()
+        elif re.match(r"\s*(?:[-*]|\d+\.) ", line):
+            flush()
+            cur.append(line)
+        else:
+            cur.append(line)
+    flush()
+    return out
+
+
+def audit_of15(units: list[tuple[int | None, str]], of: int | None = None) -> tuple[list[dict], list[str]]:
+    """Every "N of 15" in the units lies in a known phrase and carries that phrase's numbers.
+
+    An Experiment 5 phrase takes its run from the nearest run label before it in its unit, else the nearest after it,
+    else the label of its section; with no label it is a problem, and with a label it must carry that run's numbers."""
+    of = of or N["rn"]
+    runs, others, word = run_numbers(), other_of15(), {1: "first", 2: "second"}
+    found, problems = [], []
+    for section_run, raw in units:
+        text = plain(raw)
+        spots = [m.span() for m in re.finditer(rf"\b\d+ of {of}\b", text)]
+        if not spots:
+            continue
+        labels = sorted((m.start(), k) for k, rx in RUN_RX.items() for m in re.finditer(rx, text))
+        hits = []                                                    # (span, right?, name, what is wrong)
+        for rx, roles in E5_PHRASES:
+            for m in re.finditer(rx, text):
+                before = [k for at, k in labels if at <= m.start()]
+                after = [k for at, k in labels if at > m.start()]
+                run = before[-1] if before else after[0] if after else section_run
+                got = tuple(m.groups())
+                if run is None:
+                    hits.append((m.span(), False, "Experiment 5", f"'{m.group(0)}' has no run label"))
+                elif any(r not in runs[run] for r in roles):
+                    hits.append((m.span(), False, "Experiment 5", f"'{m.group(0)}' is not a number of the {word[run]} run"))
+                else:
+                    want = tuple(str(runs[run][r]) for r in roles)
+                    hits.append((m.span(), got == want, f"Experiment 5, {word[run]} run",
+                                 f"'{m.group(0)}' says {got}, the {word[run]} run has {want}"))
+        for name, rx, allowed in others:
+            for m in re.finditer(rx, text):
+                got = tuple(g for g in m.groups() if g is not None)
+                hits.append((m.span(), got in allowed, name,
+                             f"{name}: '{m.group(0)}' says {got}, the result files say {sorted(allowed)}"))
+        for a, b in spots:
+            over = [h for h in hits if h[0][0] <= a and b <= h[0][1]]
+            good = [h for h in over if h[1]]
+            if good:
+                found.append({"text": text[a:b], "claim": good[0][2]})
+            elif over:
+                problems.append(over[0][3])
+            else:
+                problems.append(f"no source for '{text[a:b]}' in '...{text[max(0, a - 60):b + 40]}...'")
+    return found, list(dict.fromkeys(problems))
+
+
+def audit_baselines(text: str) -> tuple[list[dict], list[str]]:
+    """Every "N of 145" lies in one of the two baseline sentences and carries its numbers."""
+    text = plain(text)
+    want = {BASELINE_NONE_RX: tuple(str(N[k]) for k in ("none", "applicable", "prec", "applicable")),
+            BASELINE_FILE_RX: tuple(str(N[k]) for k in ("stuffed", "applicable"))}
+    found, spans, problems = [], [], []
+    for rx, values in want.items():
+        for m in re.finditer(rx, text):
+            spans.append(m.span())
+            found.append({"text": m.group(0),
+                          "baseline": "no shared context" if rx == BASELINE_NONE_RX else "up-to-date rules file"})
+            if tuple(m.groups()) != values:
+                problems.append(f"'{m.group(0)}' says {tuple(m.groups())}, docs/metrics.json says {values}")
+    for m in re.finditer(rf"\b\d+ of {N['applicable']}\b", text):
+        if not any(a <= m.start() and m.end() <= b for a, b in spans):
+            problems.append(f"'{m.group(0)}' stands without its baseline in '...{text[max(0, m.start() - 60):m.end() + 40]}...'")
+    return found, problems

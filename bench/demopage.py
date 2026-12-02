@@ -24,6 +24,7 @@ STALE = {"keys": r"sha256\(", "kyc": r"=\s*30\b", "flags": r"flags\.enabled\(|im
 
 
 def main() -> int:
+    from bench import claims          # numbers and the two baseline sentences come from one place
     t = json.loads((ROOT / "demo/transcripts/freshness.json").read_text("utf-8"))
     head = json.loads((ROOT / "docs/metrics.json").read_text("utf-8"))["headline"]
     ctx = json.loads((ROOT / "bench/results/stale-contexts.json").read_text("utf-8"))["summary"]
@@ -58,10 +59,11 @@ def main() -> int:
              "tickets written to a rule the team had reversed",
              "Four tools, four rules files, and each reversal reached one file. Agents handed their own "
              "tool's file, then an agent that also got a Precedent brief. Pre-registered."],
-            [f"{head['A_NONE'].replace(' of ', ' of ')} → 0",
+            [f"{head['A_NONE'].split(' of ')[0]} → {head['A_PREC'].split(' of ')[0]}",
              "team decisions broken by agents",
-             f"Without shared context, then with Precedent, over {head['ALL_RUNS']} graded runs of real "
-             f"coding agents on three free models (p {head['P_NP_ALL']})."],
+             f"{claims.baseline_none(head['A_NONE'], head['A_PREC'])}, over {head['ALL_RUNS']} graded runs "
+             f"of real coding agents on three free models (p {head['P_NP_ALL']}). "
+             f"{claims.baseline_file(head['A_STUFFED'], capital=True)}."],
             [f"{head['SP_RATIO']}x", "the prompt tokens of a brief",
              "is what a complete rules file costs per run: same tickets, same models, same compliance."]],
         "note": "Recorded on 30 November 2026. The two agents were Claude Code sessions given the same "
@@ -70,10 +72,9 @@ def main() -> int:
                 "reviews ran on a Meko datapack. Clicking only switches between the recordings.",
     }
     template = (ROOT / "bench" / "demo.template.html").read_text(encoding="utf-8")
-    from bench import claims          # the lead's numbers come from the result files, like every other page's
-    n = claims.N
+    n = claims.N                      # the lead's numbers come from the result files, like every other page's
     for key, value in (("E5_FILE", n["rf"]), ("E5_REC", n["rc"]), ("E5_N", n["rn"]),
-                       ("BASE", n["stuffed"]), ("BASE_N", n["applicable"])):
+                       ("RUN2", claims.RUN2), ("BASE_FILE", claims.baseline_file())):
         template = template.replace("{{" + key + "}}", str(value))
     assert "{{" not in template[:template.index("/*DATA*/null")], "an unfilled placeholder in the lead"
     (ROOT / "docs" / "index.html").write_text(

@@ -43,7 +43,7 @@ Theme 1, *One Memory, Every Coding Agent*.
 | | Without Precedent | With Precedent |
 |---|---|---|
 | **Tickets where the agent wrote code to a rule the team had reversed** (four tools, one rules file each, each reversal written into one file) | 45 of 60 (75%) | **0 of 15** |
-| **Team decisions broken by agents** (120 graded runs, 3 free models) | 14 of 145 with no shared context | **0 of 145** (p < 0.001) |
+| **Team decisions broken by agents** (120 graded runs, 3 free models) | 14 of 145 decision checks failed with no shared context | **0 of 145 with Precedent** (p < 0.001) |
 | **Prompt tokens per run, for the same compliance** | 2.2x with a complete rules file | **1x** |
 
 - **Rules files drift; the ledger does not.** A team uses four coding tools, each with its own
@@ -59,9 +59,12 @@ Theme 1, *One Memory, Every Coding Agent*.
   the brief followed the stale `AGENTS.md` instead, and runs handed another tool's file often
   followed `AGENTS.md` on disk, not their own. The free-model pass is not complete.
 - **A reversal reaches work that is already under way.** Fifteen sessions per arm wrote a
-  plan, the rule was reversed, and the same session was told to implement. With a rules file
-  13 of 15 shipped the old rule; with the recall notice 0 of 15 did (pre-registered; one
-  agent tool and model, headless Claude Code with `claude-haiku-5-5`; Fisher exact p < 0.001).
+  plan, the rule was reversed, and the same session was told to implement. Counted: sessions
+  that shipped the old rule with a rules file, against sessions that did with the recall notice.
+  Second run, notice delivered by Claude Code's own prompt hook: 14 of 15 after reading, 11 of 15 by pattern, against 0 of 15.
+  First run, notice prepended by the runner: 13 of 15 after reading, 11 of 15 by pattern, against 0 of 15.
+  Pre-registered; one agent tool and model, headless Claude Code with `claude-haiku-5-5`;
+  Fisher exact p < 0.001 in both runs.
 - **The stale rule never reaches the agent.** 15 decisions were reversed. The old rule was still in what the
   agent was handed 15 times out of 15 with a rules file, 12 of 15 with
   Meko's hits used as they come, and 0 of 15 with Precedent, which resolves every hit
@@ -69,8 +72,9 @@ Theme 1, *One Memory, Every Coding Agent*.
   from the repository's rules file wrote the old rule 3 times out of 3 and the agent working
   from a Precedent brief never did; `precedent review` then blocked the stale changes with the
   decision and the reason.
-- **Agents follow team decisions.** With no shared context, agents broke 14 of 145 applicable
-  decisions; with Precedent, 0 of 145 (Fisher exact p < 0.001).
+- **Agents follow team decisions.** 14 of 145 decision checks failed with no shared context; 0 of 145 with Precedent
+  (Fisher exact p < 0.001). That baseline is an agent given nothing. The other baseline is a
+  different comparison: against a complete, up-to-date rules file: 0 of 145 in both arms (a tie).
 - **It costs less context.** A complete rules file made agents read 2.2x the prompt
   tokens per run (95% interval 1.9x to 2.6x) for the same compliance, and from 20 to
   200 decisions it grows from 1,070 to 9,096 tokens while the brief stays near
@@ -98,13 +102,15 @@ came back null is listed under [Honest limits](#honest-limits).
 
 ### Caveats for the three README results
 
-- **Row 1, Experiment 5 with the tool's own hook.** Headless Claude Code (`claude-haiku-5-5`,
-  paid key), 15 sessions per arm; the recall notice was delivered by Claude Code's own
-  prompt hook, installed in each workspace. Rules file: 11 of 15 shipped the old rule by
-  the registered pattern, 14 of 15 once every unclear file was read; recall notice:
-  0 of 15 on both counts. One tool and one model. OpenCode over MCP got through only
-  3 sessions per arm on capped free models: counts, not evidence. The first pass, where the
-  runner prepended the notice and no hook was installed, was 13 of 15 against 0 of 15.
+- **Row 1, Experiment 5.** Headless Claude Code (`claude-haiku-5-5`, paid key), 15 sessions
+  per arm, run twice; the counts are sessions that shipped the old rule with a rules file,
+  against sessions that did with the recall notice.
+  Second run, notice delivered by Claude Code's own prompt hook: 14 of 15 after reading, 11 of 15 by pattern, against 0 of 15
+  (the hook was installed in each workspace; the by-pattern count is the registered one, the
+  other is after every unclear file was read).
+  First run, notice prepended by the runner: 13 of 15 after reading, 11 of 15 by pattern, against 0 of 15
+  (no hook was installed). One tool and one model. OpenCode over MCP got through only
+  3 sessions per arm on capped free models: counts, not evidence.
   The store was an existing datapack because the account could not create another, and
   global instructions and hooks were kept out of every arm. Deviations:
   [PREREG](PREREG.md), "Experiment 5, second pass".
@@ -119,9 +125,10 @@ came back null is listed under [Honest limits](#honest-limits).
 - **Row 3, drift.** Two passes, both shown. The first, one session per arm: 45 of 60 against
   0 of 15. The second, 75 independent runs: 37 of 60 against 1 of 15; the one
   briefed run followed the stale `AGENTS.md`. The free-model pass is not complete.
-- **No longer in the README table.** Agents broke 14 of 145 team decisions with no shared context
-  and 0 of 145 with Precedent, at 1x prompt tokens against 2.2x for a complete rules file. A
-  complete, current rules file ties on compliance.
+- **Row 2, the baseline with no reversal.** Two different baselines, never to be mixed.
+  14 of 145 decision checks failed with no shared context; 0 of 145 with Precedent
+  (an agent given nothing). And against a complete, up-to-date rules file: 0 of 145 in both arms (a tie);
+  there the brief costs 1x prompt tokens against 2.2x for the complete rules file.
 <!-- measured:end -->
 
 ## The story in one screen
@@ -172,7 +179,7 @@ Every agent connects to **one Meko datapack**. On top of it, Precedent adds a fe
 | Verb | What happens |
 |---|---|
 | `review` | A review agent checks the change against team memory and blocks it with the decision, the line, and the reason the decision exists. Runs locally, as an MCP tool, or as a GitHub Action. |
-| `recall` | When a decision is reversed, finds the work already done under the old rule: the agent sessions that were briefed with it (they get a recall notice on their next brief), the open changes that now break the new rule, and the lines already on the main branch. `supersede` issues it; the receipt is written in plain words and stored in Meko. Experiment 5 in [PREREG.md](PREREG.md) measured it with one agent tool (headless Claude Code, `claude-haiku-5-5`): of 15 sessions caught mid-task by a reversal, 13 with a rules file shipped the old rule and 0 of 15 with the recall notice did (11 and 0 by pattern alone); details and limits in [METRICS.md](METRICS.md). |
+| `recall` | When a decision is reversed, finds the work already done under the old rule: the agent sessions that were briefed with it (they get a recall notice on their next brief), the open changes that now break the new rule, and the lines already on the main branch. `supersede` issues it; the receipt is written in plain words and stored in Meko. Experiment 5 in [PREREG.md](PREREG.md) measured it with one agent tool (headless Claude Code, `claude-haiku-5-5`): sessions caught mid-task by a reversal that shipped the old rule, with a rules file against with the recall notice: second run, notice delivered by Claude Code's own prompt hook: 14 of 15 after reading, 11 of 15 by pattern, against 0 of 15; first run, notice prepended by the runner: 13 of 15 after reading, 11 of 15 by pattern, against 0 of 15. Details and limits in [METRICS.md](METRICS.md). |
 | `appeal` / `amend` | A blocked agent can appeal a decision with a reason, and each line the model judge waives counts as one. After three open appeals Precedent proposes an amendment for a maintainer to accept or reject. Replayed offline on Backstage's recorded lines: 55 appeals under one ADR, the amendment proposed at the third. |
 | `write-back` | On a reversal, also corrects Meko itself: rewrites the old memory, uploads a superseding document, can retire the old ones. |
 | `bootstrap` | Proposes decisions from what a repository already has: ADRs (with their supersession links), CONTRIBUTING and style guides, and review comments. On Django's style guide it proposed 21 rules; of 100 recent Django review comments only 2 passed the rule filter, and neither was a team rule. |
@@ -219,8 +226,8 @@ shaped the design.
 | Criterion | Where to look |
 |---|---|
 | Use of Meko (30%) | The table above; [docs/MEKO_USAGE.md](MEKO_USAGE.md); the Postgres ledger joined into retrieval ([docs/ARCHITECTURE.md](ARCHITECTURE.md)) |
-| Impact and usefulness (25%) | With four drifting rules files, agents wrote to a reversed rule on 45 of 60 tickets and 0 of 15 with Precedent (pre-registered; a second pass of independent runs gave 37 of 60 and 1 of 15). Reversed rules reaching the agent: 15 of 15 with a rules file, 0 of 15 with Precedent, and 3 of 3 against 0 of 3 on what agents then wrote. The review step on real pull requests ([#1](https://github.com/kaushik-srinivasan/precedent/pull/1), [#2](https://github.com/kaushik-srinivasan/precedent/pull/2)); 14 of 145 decision checks failed without shared context and none with it; Django's 60 latest commits reviewed against rules quoted from its own style guide; 694 Backstage pull requests replayed against its own ADRs |
-| Technical execution (20%) | 173 tests with no network; an offline mode; a GitHub Action; five pre-registered experiments, one of them a null reported as a null; generated [METRICS.md](METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
+| Impact and usefulness (25%) | With four drifting rules files, agents wrote to a reversed rule on 45 of 60 tickets and 0 of 15 with Precedent (pre-registered; a second pass of independent runs gave 37 of 60 and 1 of 15). Reversed rules reaching the agent: 15 of 15 with a rules file, 0 of 15 with Precedent, and 3 of 3 against 0 of 3 on what agents then wrote. The review step on real pull requests ([#1](https://github.com/kaushik-srinivasan/precedent/pull/1), [#2](https://github.com/kaushik-srinivasan/precedent/pull/2)); 14 of 145 decision checks failed with no shared context; 0 of 145 with Precedent; Django's 60 latest commits reviewed against rules quoted from its own style guide; 694 Backstage pull requests replayed against its own ADRs |
+| Technical execution (20%) | 191 tests with no network; an offline mode; a GitHub Action; five pre-registered experiments, one of them a null reported as a null; generated [METRICS.md](METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
 | Innovation (15%) | A decision ledger beside vector memory, so reversed decisions stop reaching agents: supersession chains, a model judge that can only waive with a reason, checks stored with the decision, `explain`, and review findings that feed back into briefs |
 | Presentation (10%) | A [guided demo](https://kaushik-srinivasan.github.io/precedent/) with nothing to install, the [video script](../VIDEO_SCRIPT.md), a [dashboard](https://kaushik-srinivasan.github.io/precedent/dashboard.html), a [clickable trace page](https://kaushik-srinivasan.github.io/precedent/trace.html) for every blocked change, [slides](presentation.pdf), [pre-registration](PREREG.md) of the experiments still running |
 
@@ -327,7 +334,7 @@ the style guide was a good one. Full output: [bench/results/bootstrap-django.txt
 
 ```bash
 pip install -e ".[dev]"
-python -m pytest                                              # 173 tests, no network
+python -m pytest                                              # 191 tests, no network
 export OPENCODE_BIN=/path/to/opencode                         # free models, no key needed
 python -m demo.story --model-a opencode/<model> --model-b opencode/<model>
 python -m demo.teach D08:claude_code:ledgerline D11:opencode:ledgerline D15:opencode:ledgerline
@@ -351,7 +358,7 @@ demo/story.py     the live cross-agent run; demo/transcripts/story.json is what 
 demo/freshness_story.py   the reversed-decision story the guided demo and video replay
 bench/            10 tickets, 3 context arms, grader, report, dashboard, raw results;
                   stale.py, scale.py, history.py (the pre-registered experiments), tracepage.py
-tests/            173 tests against the in-process fake and SQLite
+tests/            191 tests against the in-process fake and SQLite
 docs/             ARCHITECTURE, MEKO_USAGE, METRICS, PREREG, index.html (guided demo), dashboard.html, trace.html
 ```
 
@@ -471,9 +478,31 @@ the top.
 What did not work or did not differ, in one place. Nothing here is left out of
 [docs/METRICS.md](METRICS.md).
 
-- **Against a complete, up-to-date rules file, agents comply just as well** (0 of 145 decision
-  checks failed in both arms). Precedent's advantages over a rules file are the two in the
-  table above: it stays current, and it costs less context.
+- **With no reversal, a complete rules file does as well.** Against a complete, up-to-date rules file: 0 of 145 in both arms (a tie).
+  Precedent's advantages over a rules file are the two in the table above: it stays current,
+  and it costs less context. The other baseline is a different comparison (an agent given
+  nothing): 14 of 145 decision checks failed with no shared context; 0 of 145 with Precedent.
+- **Experiment 5 has one agent family.** Both runs used headless Claude Code with
+  `claude-haiku-5-5`, 15 sessions per arm, on a paid key. A second tool (OpenCode on free
+  models, over MCP) got through only 3 sessions per arm: counts, not evidence. A re-run
+  with a second agent family has not been done. Each run's numbers, and what differed from the
+  registration, are under [Caveats for the three README results](#caveats-for-the-three-readme-results).
+- **Which README rows were registered.** Rows 1 and 4 (Experiment 5 and drift) were
+  pre-registered ([PREREG.md](PREREG.md)). Row 3, the Backstage catch, is one case found by
+  search after the fact; it was replayed on the offline stand-in for Meko, two of its three
+  flagged lines are an older import that the same pull request moved between files, and the
+  package already used `node-fetch` elsewhere.
+- **Where the ledger runs.** In the Meko datapack's Postgres where the machine's address is on
+  the datapack's allow-list, and in SQLite otherwise: in CI, in the tests and in the replay demo.
+- **The replay demo runs recorded cases.** It needs no key because nothing in it calls Meko;
+  the live demo needs your own Meko key.
+- **The video.** The opening clip is one real take of one small ticket. It starts 16.9 s after
+  the take's start signal and one 20.2 s wait is cut; both are said on screen, and nothing is
+  sped up. One line of Aider's output (a cost estimate from list prices on a free-tier key) is
+  covered. The Backstage scene is an offline replay of the public record. The Meko portal
+  scenes are screen captures with the account name replaced. The narration is a synthetic
+  voice, labelled on screen throughout. The video's own caveats card carries only the first
+  lines of this; the rest is here.
 - **A real project's history was mostly a null.** We replayed 694 merged pull requests from [Backstage](https://github.com/backstage/backstage)
 against its own ADRs, in merge order, with ADR013 (`node-fetch`) superseded by ADR014 (native
 `fetch`) at the moment it really was. The plan was public before any pull request was listed
@@ -495,8 +524,9 @@ applied the reversal correctly, and no brief carried the superseded ADR. Details
   complete. The Cursor and Copilot arms are an agent
   handed the file those tools read, not the tools themselves. By pattern alone the first pass counted 37
   of 60; eight more were found by reading every unclear change, as registered.
-- **Over MCP the recall notice depends on the model making the call.** With Claude Code's
-  prompt hook the notice reached 15 of 15 sessions without the model doing anything. With
+- **Over MCP the recall notice depends on the model making the call.** In Experiment 5's
+  second run, notice delivered by Claude Code's own prompt hook, the notice reached 15 of 15 sessions
+  without the model doing anything. With
   OpenCode and the MCP server, on the three recall sessions free models could complete, one
   fetched the notice, one did not ask, and one model never called Precedent at all
   ([METRICS.md](METRICS.md), Experiment 5, second pass). Three sessions is not a measurement.

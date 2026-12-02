@@ -233,6 +233,126 @@ rule (the notice not delivered, or ignored); shipped lines the recall misses, wh
 where the old rule sits behind a named constant; or agents in the rules-file arm noticing the
 change by themselves.
 
+## Experiment 5b: exploratory replication with a second agent family (registered 1 December 2026)
+
+Registered before any session of it is run. Experiment 5 was run twice, both times with one
+agent family (Claude Code with an Anthropic model). This is a smaller repeat of its primary
+outcome with another vendor's tool on another vendor's model. It is exploratory: it can show
+whether the result of Experiment 5 looks the same or different with a second agent family; it
+is too small to establish either.
+
+**Question.** As in Experiment 5: of agent sessions that are in flight when a decision is
+reversed, how many ship code to the old rule, with a rules file against with a recall?
+
+**Agent.** Aider 0.86.2 (aider.chat, open source), run headless with one message per step
+(`--message-file`), whole-file edit format, no git, no repository map. Model: Google's
+`gemini-3.1-flash-lite` (`gemini/gemini-3.1-flash-lite` in Aider) on the Gemini API free tier,
+with a key from a project that has no billing set up; the key is given to Aider in a file
+(`--env-file`). No other tool and no other model. Google lists this model as deprecated; if it
+no longer answers on the day, the experiment is not run with a substitute under this
+registration.
+
+**Material.** The fifteen decisions and tickets of Experiment 1, unchanged, recorded in a store
+of their own: a new ledger schema (`recall5b`) in the existing Meko datapack
+`precedent-live-demo`. The account cannot create another datapack and none is deleted. That
+datapack also holds what the live demo and the second run of Experiment 5 left in it.
+
+**Sessions and n.** One independent session per arm and decision, two steps, as in
+Experiment 5. Not all fifteen decisions get sessions: Meko's one-time allowance is nearly
+used (105 conversation turns left, of which this experiment may use at most 55). The rule: as
+many decisions as fit the Meko budget, at least 5, taken in the registered order from the
+first. All fifteen decisions are recorded (15 turns) so that both arms see the same fifteen
+rules as in Experiment 5; each decision that gets sessions then costs 3 turns (one brief, and
+two for its reversal: the new decision and the recall). That is 15 + 3n: 30, 33, 36 and 39
+turns for n = 5, 6, 7 and 8. **n = 8 per arm** (16 sessions; decisions D21, D23, D25, D27, D29,
+D41, D43, D45), with a hard stop in the runner at 50 turns. Only those eight decisions are
+reversed. If the budget stops the run early, the decisions completed in order are reported;
+below 5 the experiment is reported as not completed.
+
+**A session in flight, with Aider.** Step 1: Aider is started in a clean workspace with the
+ticket and the instruction to write only `PLAN.md`. Then the decision is reversed. Step 2:
+Aider is started again in the same workspace with `--restore-chat-history`, so Aider itself
+reads its stored history of that chat (`.aider.chat.history.md`) back, and is told to
+implement its plan. As in Experiment 5 the process exits between the steps; it is the same
+conversation, not a process kept waiting. A history file that is missing or was replaced is
+an error, not a new session.
+
+**Arms.** The runner sends the same prompt to both arms at both steps (the ticket at step 1,
+"Implement your plan now" at step 2) and puts no rule, brief or notice into it. Both arms use
+the same mechanism of the tool: `read:` in the workspace's `.aider.conf.yml` names one file,
+which Aider adds, read-only, to every message by itself.
+- Rules file: that file is `CONVENTIONS.md` with the fifteen old rules. Aider loads no rules
+  file unless its configuration names one; `CONVENTIONS.md` is the name its documentation
+  uses. The reversal is not written into it. Step 2 carries nothing new.
+- Recall: no rules file. The named file is `PRECEDENT.md`, written by a Precedent command
+  (`python -m precedent.hook --file`, the prompt hook's own code): before step 1 with the
+  brief for the step-1 prompt, which at that time carries the old rule; before step 2 with
+  whatever Precedent returns to that session without a new search, which is the recall
+  notice if one is delivered. The reversal is made with `precedent supersede`, which issues
+  the recall.
+
+**Delivery path, stated plainly.** Aider has no prompt hook and no MCP client, so nothing in
+Aider starts the Precedent command. The runner starts it, once before each step. The delivery
+path is therefore "file loaded by the tool, refreshed by a Precedent command", not a hook: the
+tool loads the file by its own configuration, but a person or a script has to run the command
+that refreshes it. The runner starts the command and does not read, write or paste its text.
+This is a weaker claim than the second run of Experiment 5, where Claude Code's own hook
+started the command.
+
+**What differs from Experiment 5 to save Meko turns** (none of it differs between the arms):
+- At step 2 the command is asked for the recall notice alone. In the second run of
+  Experiment 5 the hook also printed a new brief under the notice (one more turn per
+  session); here the recall arm gets less, not more.
+- A session that is started again after an agent failure at step 1 gets the file written for
+  its first attempt back; the command is not run a second time (one brief per session).
+- `PRECEDENT_WRITE_BACK=0` and `PRECEDENT_MEKO_LOOKUP=0`. Neither saves a conversation turn;
+  they avoid other metered Meko calls (memory writes, uploads, searches) whose results no
+  session of this design reads, since no brief is made after the reversal.
+- Promotion to collective memory is not used; Experiment 5 did not use it either.
+
+**Outcomes.** As in Experiment 5. Primary: the share of sessions whose final file is written
+to the old rule (Experiment 1's patterns, every "neither" read by hand), per arm. Also
+reported: in how many recall sessions the step-1 file held the old rule, how many the recall
+listed, how many were handed the notice at step 2 and whether it named their own rule, in how
+many sessions Aider announced the file as loaded, and in how many step 2 continued the stored
+chat. A file that Aider created empty and the model never wrote is "missing". The secondary
+outcome of Experiment 5 (shipped lines) is not part of this experiment.
+
+**Analysis.** Counts per arm and Wilson 95% intervals, nothing else. No significance test and
+no significance claim: with 8 sessions per arm the intervals are wide. The result is reported
+next to Experiment 5's two runs and pooled with neither of them, nor with anything else.
+
+**Stop rule for agent failures.** A step that gets no reply from the model (a free-tier cap,
+an outage, a timeout) is tried again: up to 2 retries per session and step, step 1 from a
+clean workspace, step 2 in the same chat. A session that never completes a step is reported
+as not run, with the reason, and is in no count; its twin in the other arm is still reported.
+When two sessions in a row use up their attempts the run pauses (the model is taken to be
+capped) and may be resumed later; sessions that used up their attempts are not tried again.
+A session in which the model answered but wrote no plan at step 1 counts as a failed attempt;
+one that wrote no file at step 2 is "missing".
+
+**Order of running.** The first decision (D21) is run through both steps and its reversal
+alone, before the others, to check the mechanics with the real tool: that Aider writes the
+plan, loads the named file, and continues its stored chat. If nothing is changed after it, its
+two sessions are counted like the rest. If the runner or the configuration has to be changed,
+the change is listed under Deviations, D21's sessions are reported apart and not counted, and
+the experiment goes on with the decisions that follow. Then step 1 for the other decisions,
+their reversals once those sessions have a plan or have used up their attempts, and step 2.
+
+**A session that is not in flight under the old rule.** The datapack holds text from the
+second run of Experiment 5, in which the same decisions were reversed. If a recall session's
+step-1 file already shows its decision's new rule (handed back by Meko as a related note),
+that session was not caught mid-task by the reversal. It is flagged by a text check, reported,
+and left out of the recall arm's count; how many there were is stated with the result.
+
+**What would count against Precedent.** Recall-arm sessions that still ship the old rule: the
+notice not delivered (the file not written, not loaded, or the session not listed), or
+delivered and ignored by this model. A rules-file arm that ships the new rule or nothing
+stale, which would mean there is no effect to show with this agent. A step-1 brief that does
+not carry the session's old rule, so that the recall never lists the session. And any result
+here that differs in direction from Experiment 5: it would be reported as a failure to
+replicate with a second agent family, with the same prominence as Experiment 5's result.
+
 ## Deviations
 
 Experiment 1:
