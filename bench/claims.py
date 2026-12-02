@@ -28,6 +28,8 @@ SRC = {
     "metrics": "docs/metrics.json",
     "meko": "docs/MEKO_USAGE.md",
     "live": "demo/transcripts/two_tools_live.json",
+    "pr6": "bench/results/pr6-evidence.json",
+    "story": "demo/transcripts/freshness.json",
     "suite": "pytest --collect-only -q",
     "ledgerline": "demo/ledgerline/tests (def test_ count)",
 }
@@ -79,6 +81,28 @@ def calendar_days(earlier: str, later: str) -> int:
     return (_utc(later).date() - _utc(earlier).date()).days
 
 
+def _hm(iso: str) -> str:
+    """'2026-11-30T21:57:42Z' -> '21:57' (UTC, the minute it falls in)."""
+    return f"{_utc(iso):%H:%M}"
+
+
+def pr6() -> dict:
+    """Pull request #6 as the public API returned it (bench/results/pr6-evidence.json): one commit, two statuses."""
+    e = _json(SRC["pr6"])
+    ok, bad = e["statuses_precedent_recall_in_time_order"]
+    assert (ok["state"], bad["state"]) == ("success", "failure") and ok["created_at"] < bad["created_at"]
+    assert e["pull_request"]["commits"] == 1 and e["head_commit"]["the_only_commit_of_the_pull_request"]
+    main = e["main_commit_that_changed_the_ledger"]
+    assert e["head_commit"]["committer_date"] < ok["created_at"] < main["committer_date"] < bad["created_at"]
+    assert e["run_that_set_failure"]["head_sha"] == main["sha"] and e["run_that_set_failure"]["html_url"] == bad["target_url"]
+    return dict(green=_hm(ok["created_at"]), red=_hm(bad["created_at"]), day=_day(bad["created_at"]),
+                green_iso=ok["created_at"], red_iso=bad["created_at"], main_iso=main["committer_date"],
+                seconds=int((_utc(bad["created_at"]) - _utc(ok["created_at"])).total_seconds()),
+                sha=e["head_commit"]["sha"], main_sha=main["sha"], run=bad["target_url"], green_run=ok["target_url"],
+                checks=e["pull_request"]["checks_tab"], url=e["pull_request"]["html_url"], said=bad["description"],
+                mergeable_state=e["pull_request"]["mergeable_state"])
+
+
 def numbers() -> dict:
     r5, dr, oss, wb = _json(SRC["r5"]), _json(SRC["drift"]), _json(SRC["oss"]), _json(SRC["wb"])
     h = _json(SRC["metrics"])["headline"]
@@ -88,6 +112,10 @@ def numbers() -> dict:
     c = dr["passes"]["C"]["after_reading"]
     meko = (ROOT / SRC["meko"]).read_text(encoding="utf-8")
     live = _json(SRC["live"])
+    story = _json(SRC["story"])
+    k = story["explain"]["keys"]["data"]            # decision K02 of the reversal story, as `precedent explain` gave it
+    kf = story["runs"]["keys"]["rules_file"]["findings"][0]
+    assert k["id"] == kf["decision_id"] and k["replaces"] and kf["file"].endswith("keys.py")
     block = next(s for s in live["steps"] if str(s.get("result", "")).startswith("BLOCK"))
     none, _ = _pair(h["A_NONE"])
     n = dict(
@@ -165,6 +193,11 @@ def numbers() -> dict:
         sl_high=re.search(r"\*\*(0\.\d+) \(high\)", meko).group(1),
         # the live two-tool clip
         live_line=int(re.search(r"statements\.py:(\d+)", block["result"]).group(1)),
+        # the decision walked through in the video: who recorded it, what it replaced, the line it blocked
+        k_id=k["id"], k_old=k["replaces"][0], k_by=k["recorded_by"], k_line=kf["line"], k_file=kf["file"],
+        k_agent=story["runs"]["keys"]["rules_file"]["agent"],
+        # pull request #6: the same commit, green then red (times in UTC, from the public API)
+        pr6=pr6(),
     )
     return n
 
@@ -219,6 +252,9 @@ E5B = RUN5B + ", {n} sessions per arm: the old rule shipped in {f} of {n} with a
 E5B_RX = (rf"[Ee]xploratory replication with Aider on a Gemini model, {D} sessions per arm: the old rule shipped in {P} "
           rf"with a rules file, {P} with the recall notice")
 # The two baselines of the compliance experiment are different comparisons and are always said in these words.
+# Pull request #6 is said in one sentence wherever it is said: one commit, the two times, what changed in between.
+PR6 = "same commit, green at {green} UTC, red at {red} UTC after the rule changed on main"
+PR6_RX = r"same commit, green at (\d\d:\d\d) UTC, red at (\d\d:\d\d) UTC after the rule changed on main"
 BASELINE_NONE = "{none} decision checks failed with no shared context; {prec} with Precedent"
 BASELINE_FILE = "against a complete, up-to-date rules file: {both} in both arms (a tie)"
 BASELINE_NONE_RX = rf"{P} decision checks failed with no shared context(?:;| \|) {P} with Precedent"
@@ -252,6 +288,22 @@ def e5b_sentence(capital: bool = False) -> str:
     return cap(text) if capital else text
 
 
+# The README opens with the result in plain words; the run label and the by-pattern count follow in the same paragraph.
+PLAIN = ("With rules files, agents already mid-task shipped the old rule in {f} of {n} sessions; with Precedent's recall, "
+         "{r} of {n}. An exploratory repeat with a second vendor's agent gave {bf} of {bn} against {br} of {bn}.")
+
+
+def plain_result() -> str:
+    """The one result as the README's first screen says it (Experiment 5, second run; then Experiment 5b)."""
+    return PLAIN.format(f=N["rf"], n=N["rn"], r=N["rc"], bf=N["bf"], bn=N["bn"], br=N["bc"])
+
+
+def pr6_sentence(capital: bool = False) -> str:
+    """'same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main'."""
+    text = PR6.format(green=N["pr6"]["green"], red=N["pr6"]["red"])
+    return cap(text) if capital else text
+
+
 def baseline_none(none: str | None = None, prec: str | None = None) -> str:
     """'14 of 145 decision checks failed with no shared context; 0 of 145 with Precedent'."""
     return BASELINE_NONE.format(none=none or f"{N['none']} of {N['applicable']}", prec=prec or f"{N['prec']} of {N['applicable']}")
@@ -279,6 +331,9 @@ def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
          (n["rf"], n["rn"], n["rfp"], n["rn"], n["rc"], n["rn"]), "r5"),
         ("e5 first run (sentence)", rf"{RUN_RX[1]}: {P} after reading, {P} by pattern, against {P}",
          (n["r1f"], n["r1n"], n["r1fp"], n["r1n"], n["r1c"], n["r1n"]), "r5"),
+        ("e5 plain, rules files", rf"shipped the old rule in {P} sessions", (n["rf"], n["rn"]), "r5"),
+        ("e5 plain, recall", rf"with Precedent's recall, {P}", (n["rc"], n["rn"]), "r5"),
+        ("e5b plain", rf"second vendor's agent gave {P} against {P}", (n["bf"], n["bn"], n["bc"], n["bn"]), "r5"),
         ("e5 README row", rf"{P} after reading, {D} by pattern \(rules file\)", (n["rf"], n["rn"], n["rfp"]), "r5"),
         ("e5 against", rf"{P} against {P} \(Experiment 5", (n["rf"], n["rn"], n["rc"], n["rn"]), "r5"),
         ("e5 Fisher exact", r"p < (0\.\d+) either way", (n["p_below"],), "r5"),
@@ -329,6 +384,9 @@ def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
         ("self-learning low", r"scored (0\.\d+)", (n["sl_low"],), "meko"),
         ("self-learning high", r"replay gave (0\.\d+)", (n["sl_high"],), "meko"),
         ("live clip line", rf"S02 at line {D}", (n["live_line"],), "live"),
+        ("story line", rf"line {D} of keys\.py", (n["k_line"],), "story"),
+        # --- pull request #6: one commit, two statuses
+        ("pr6 green then red", PR6_RX, (n["pr6"]["green"], n["pr6"]["red"]), "pr6"),
     ]
     # The suite's size is said in README.md and docs/DETAILS.md, where `bench.finalize --tests` writes it. It is not on
     # any card of the video or page of the deck (whose builder passes no `tests`): a number shown there had to be
@@ -406,6 +464,8 @@ E5_PHRASES = [
     (rf"{P} after reading", ("file", "n")),
     (rf"{P} shipped the old rule by the registered pattern", ("filep", "n")),
     (rf"{P} shipped the old rule", ("file", "n")),
+    (rf"shipped the old rule in {P} sessions", ("file", "n")),
+    (rf"with Precedent's recall, {P}", ("rec", "n")),
     (rf"{P} once every unclear file was read", ("file", "n")),
     (rf"{P} against {P} \(Experiment 5", ("file", "n", "rec", "n")),
     (rf"{P} and {P} by pattern alone", ("filep", "n", "recp", "n")),

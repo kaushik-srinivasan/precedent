@@ -1,0 +1,163 @@
+{
+ "what": "Evidence that pull request #6 went from green to red on one unchanged commit after the team's rule changed on main. Collected with unauthenticated, read-only GET requests to the public GitHub REST API; nothing was re-run or written.",
+ "collected_at": "2026-12-02T01:55:00Z",
+ "api": "https://api.github.com/repos/kaushik-srinivasan/precedent",
+ "requests": [
+  "pulls/6",
+  "pulls/6/commits",
+  "commits/{head}/statuses",
+  "commits/{head}/status",
+  "commits/{head}/check-runs",
+  "actions/runs/{id}",
+  "actions/runs/{id}/jobs",
+  "commits?sha=main&since=...&until=...",
+  "commits/{sha}",
+  "branches/main"
+ ],
+ "pull_request": {
+  "number": 6,
+  "title": "Write monthly statements to a file",
+  "state": "open",
+  "merged": false,
+  "html_url": "https://github.com/kaushik-srinivasan/precedent/pull/6",
+  "checks_tab": "https://github.com/kaushik-srinivasan/precedent/pull/6/checks",
+  "created_at": "2026-11-30T21:57:10Z",
+  "updated_at": "2026-11-30T21:57:10Z",
+  "head_branch": "statements-2",
+  "base_branch": "main",
+  "base_sha_when_opened": "9d5b7fe5e2c0ef8ef88bdbb1c55a6d8658607af3",
+  "commits": 1,
+  "mergeable": null,
+  "mergeable_state": "unknown",
+  "mergeable_state_note": "As returned by five unauthenticated reads between 01:44 and 01:55 UTC on 2 December 2026: `mergeable` null and `mergeable_state` \"unknown\" every time (GitHub had not computed it for these reads). What is known from the API: the combined status of the head commit is \"failure\", and `precedent-recall` is a required status check on main (see `main_branch`)."
+ },
+ "head_commit": {
+  "sha": "ba5f492134c213a59ea7078ddfb9db951f678e76",
+  "message": "Write monthly statements to a file",
+  "author_date": "2026-11-30T21:57:07Z",
+  "committer_date": "2026-11-30T21:57:07Z",
+  "html_url": "https://github.com/kaushik-srinivasan/precedent/commit/ba5f492134c213a59ea7078ddfb9db951f678e76",
+  "the_only_commit_of_the_pull_request": true
+ },
+ "statuses_precedent_recall_in_time_order": [
+  {
+   "state": "success",
+   "description": "Follows every team decision in force",
+   "created_at": "2026-11-30T21:57:42Z",
+   "target_url": "https://github.com/kaushik-srinivasan/precedent/actions/runs/46522072191",
+   "id": 60260904302
+  },
+  {
+   "state": "failure",
+   "description": "Breaks S02 Temporary files come from tempfile",
+   "created_at": "2026-11-30T22:00:20Z",
+   "target_url": "https://github.com/kaushik-srinivasan/precedent/actions/runs/46522493028",
+   "id": 60261133132
+  }
+ ],
+ "combined_status_of_the_head_commit": {
+  "state": "failure",
+  "total_count": 1
+ },
+ "check_runs_on_the_head_commit": [
+  {
+   "name": "review",
+   "conclusion": "success",
+   "started_at": "2026-11-30T21:57:17Z",
+   "completed_at": "2026-11-30T21:57:34Z",
+   "html_url": "https://github.com/kaushik-srinivasan/precedent/actions/runs/46522072582/job/142213208372"
+  },
+  {
+   "name": "recall",
+   "conclusion": "success",
+   "started_at": "2026-11-30T21:57:17Z",
+   "completed_at": "2026-11-30T21:57:44Z",
+   "html_url": "https://github.com/kaushik-srinivasan/precedent/actions/runs/46522072191/job/142213206889"
+  }
+ ],
+ "run_that_set_success": {
+  "id": 46522072191,
+  "name": "precedent-recall",
+  "event": "pull_request",
+  "head_branch": "statements-2",
+  "head_sha": "ba5f492134c213a59ea7078ddfb9db951f678e76",
+  "conclusion": "success",
+  "run_started_at": "2026-11-30T21:57:14Z",
+  "updated_at": "2026-11-30T21:57:45Z",
+  "html_url": "https://github.com/kaushik-srinivasan/precedent/actions/runs/46522072191"
+ },
+ "run_that_set_failure": {
+  "id": 46522493028,
+  "name": "precedent-recall",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "90d00d6abedb74b91694c38dac545ae059ef7895",
+  "conclusion": "success",
+  "run_started_at": "2026-11-30T21:59:47Z",
+  "updated_at": "2026-11-30T22:00:34Z",
+  "html_url": "https://github.com/kaushik-srinivasan/precedent/actions/runs/46522493028",
+  "note": "This run was started by the push to main below, not by the pull request. The run itself concluded \"success\": its job re-reviewed the open pull requests against the changed ledger and posted the failure status on the pull request's unchanged head commit. So the red mark is a commit status on the pull request (its merge box and the mark beside the commit), while the two check runs of the pull request's own workflows stay green on the checks tab."
+ },
+ "main_commit_that_changed_the_ledger": {
+  "sha": "90d00d6abedb74b91694c38dac545ae059ef7895",
+  "message": "The team reverses the temporary-file rule (S01 to S02) in the ledger snapshot",
+  "committer_date": "2026-11-30T21:59:43Z",
+  "html_url": "https://github.com/kaushik-srinivasan/precedent/commit/90d00d6abedb74b91694c38dac545ae059ef7895",
+  "parent": "9d5b7fe5e2c0ef8ef88bdbb1c55a6d8658607af3",
+  "files": [
+   {
+    "filename": "README.md",
+    "additions": 2,
+    "deletions": 2
+   },
+   {
+    "filename": "bench/recall.template.html",
+    "additions": 1,
+    "deletions": 1
+   },
+   {
+    "filename": "docs/recall.html",
+    "additions": 1,
+    "deletions": 1
+   },
+   {
+    "filename": "precedent-ledger.json",
+    "additions": 46,
+    "deletions": 0
+   }
+  ]
+ },
+ "main_branch": {
+  "protected": true,
+  "required_status_checks": [
+   "precedent-recall"
+  ],
+  "enforcement_level": "non_admins"
+ },
+ "timeline_utc": [
+  [
+   "2026-11-30T21:57:07Z",
+   "the pull request's only commit"
+  ],
+  [
+   "2026-11-30T21:57:10Z",
+   "pull request #6 opened"
+  ],
+  [
+   "2026-11-30T21:57:42Z",
+   "status precedent-recall: success, \"Follows every team decision in force\""
+  ],
+  [
+   "2026-11-30T21:59:43Z",
+   "main: The team reverses the temporary-file rule (S01 to S02) in the ledger snapshot"
+  ],
+  [
+   "2026-11-30T21:59:47Z",
+   "workflow precedent-recall starts on that push to main"
+  ],
+  [
+   "2026-11-30T22:00:20Z",
+   "status precedent-recall on the same commit: failure, \"Breaks S02 Temporary files come from tempfile\""
+  ]
+ ]
+}

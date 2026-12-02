@@ -10,8 +10,8 @@ all live in one datapack on Meko Cloud.
 |---|---|---|---|
 | Datapack | `datapack_search`, `datapack_create`, `datapack_describe` | `cli.py: cmd_init, cmd_doctor` | One workspace for the project's standards, decisions and history |
 | Projects | `project_list`, `project_create`, `project_describe`, `project_add_datapack` | `cli.py: cmd_init` | The datapack is filed under a project folder (`ledgerline / team-precedent`) |
-| Knowledge base | `knowledgebase_upload_document` (presigned upload), `knowledgebase_search` | `meko.py: upload_knowledge`, `core.py: seed, _retrieve` | ADRs and org handbooks are indexed once and searched, never re-read |
-| Memory | `memory_add`, `memory_update`, `memory_get_all`, `memory_delete_by_id` | `core.py: _add_memory, learn, promote, supersede, tidy` | One memory per decision, attributed to the agent that learned it; `tidy` removes ticket echoes |
+| Knowledge base | `knowledgebase_upload_document` (presigned upload), `knowledgebase_search`, `knowledgebase_document_status`, `knowledgebase_delete_document` | `meko.py: upload_knowledge`, `core.py: seed, _retrieve, supersede, write_back`, `bench/write_back.py` | ADRs and org handbooks are indexed once and searched, never re-read; every reversal adds a supersession record document; `write-back --retire` can delete an old decision's documents |
+| Memory | `memory_add`, `memory_update`, `memory_search`, `memory_get_all`, `memory_delete_by_id` | `core.py: _add_memory, learn, promote, supersede, tidy`, and the lookup of a supersession record by its id line | One memory per decision, attributed to the agent that learned it; one memory per reversal; `tidy` removes ticket echoes |
 | Collective memory (learnings) | `memory_promote` | `core.py: promote` | The maintainer's gate from "one agent learned it" to "team law" |
 | Context search | `context_search` (with `prompt`) | `core.py: _retrieve` | One call across memory, knowledge and past conversations for every brief and review |
 | Conversations | `conversation_create`, `conversation_add_message` (with `reasoning`, `plan`, `metadata`), `conversation_list` | `core.py: brief, review, learn, seed, trace_run, explain` | Every brief, review and decision is a stored thread; `precedent explain` links a decision back to the session that recorded it |
@@ -20,9 +20,51 @@ all live in one datapack on Meko Cloud.
 | Artifacts | `artifact_put` | `meko.py: put_artifact`, `core.py: review` | Review reports, content-addressed; the hash is kept in the ledger |
 | Self-learning loop | `selflearning_status`, `selflearning_query_log`, `selflearning_verify` | `core.py: gaps, verify_gap` | Which agent searches fell short, and proof that added context fixed them |
 | Postgres in the datapack (AMP) | `amp_core_budget`, `amp_cluster_list`, `amp_cluster_create`, `amp_compute_list`, then SQL over `psycopg` | `cli.py: cmd_init`, `ledger.py` | The decision ledger: supersession, scope, checks, findings, token ledger |
-| Multiple agent connections | `agent_id` on every call | everywhere | `claude_code:ledgerline`, `opencode-deepseek:ledgerline`, `opencode-big:ledgerline`, `precedent:reviewer`, `maintainer` all read and write one datapack |
+| Multiple agent connections | `agent_id` on every call | everywhere | `claude_code:ledgerline`, `opencode-deepseek:ledgerline`, `opencode-big:ledgerline`, `aider:tool-a`, `claude_code:security-lead`, `precedent:reviewer`, `maintainer` all read and write one datapack |
 
-27 distinct Meko tools are called by the shipped code.
+30 distinct Meko tools are called by the shipped code (`tests/test_integrations.py` counts the
+call sites and compares them with this table).
+
+## Meko owns the supersession record
+
+When a decision is reversed, `supersede` stores the record of the reversal in Meko: a knowledge
+document titled "Supersession record: <old id> -> <new id>" (old rule, new rule, reason, who,
+when), a memory with the same statement (promoted to collective memory when the old decision
+was there), and the conversation turn that carries the reasoning. Meko does not let a promoted
+memory be edited, so the record is added and nothing is rewritten. When `brief` or `review`
+meets a hit on a superseded decision, it reads what replaced it from that record: first among
+the hits Meko has just returned, then with one `knowledgebase_search` and one `memory_search`
+for the record's exact id line. The ledger's `superseded_by` column is the fallback, and the
+trace says which path answered. What still comes from Postgres, and the check on a real
+datapack: [DETAILS.md](DETAILS.md#meko-owns-the-supersession-record).
+
+## The recall
+
+A reversal opens a recall. The ledger (in the datapack's Postgres) lists the sessions whose
+brief carried the old decision, each with its Meko conversation, the open changes that break
+the new decision and the merged lines written to the old one. A listed session is told on its
+next prompt (Claude Code's prompt hook, the `precedent_recall_notice` MCP tool, or a file the
+tool loads), and `precedent recall <old id>` prints the receipt. Which sessions were briefed is
+read from the ledger only; the briefs and reviews it points to are Meko conversations. On
+GitHub the same re-review runs for open pull requests:
+[pull request #6](https://github.com/kaushik-srinivasan/precedent/pull/6) went from green to
+red on one unchanged commit ([evidence](../bench/results/pr6-evidence.json)).
+
+## Datapacks
+
+One datapack per body of work, all in one account, each with its own decisions and ledger
+schema. These are the ones the shipped code names:
+
+| Datapack | Used by | What it holds |
+|---|---|---|
+| `precedent-ledgerline` | the benchmark, `demo/story.py` | The demo team's 15 decisions, 31 documents, and the first experiments |
+| `precedent-story` | `demo/freshness_story.py` | The reversal story: three reversed decisions (K01 to K06) and the reviews that blocked the stale changes |
+| `precedent-supersession` | `bench/stale.py`, `bench/supersession.py` | The reversed-decision test set |
+| `precedent-scale` | `bench/scale.py` | The 20 to 200 decision scaling run |
+| `precedent-backstage` | `bench/history.py` | Backstage's ADRs in merge order, with the reversal recorded at its place |
+| `precedent-django-style` | `bench/realrepo.py` | Decisions proposed from Django's coding-style guide |
+| `precedent-writeback` | `bench/write_back.py` | The write-back experiment |
+| `precedent-live-demo` | `demo/live.py`, `demo/recall_tool.py`, the live two-tool clip | The live run, and Experiments 5 (second run) and 5b, each in its own ledger schema |
 
 ## Blending Postgres with the context
 
@@ -127,13 +169,16 @@ These are behaviours measured on Meko Cloud (MCP server 3.2.4) between 29 and 30
 
 ## Quota used
 
-Free tier, one-time allowances. Counted by the local ledger at the end of the build, including
-development, tuning probes, the story and the full benchmark:
+Free tier, one-time allowances. Counted by the local call ledger (`.precedent/usage.jsonl`) when
+the documents were last generated, including development, tuning probes, the stories, the
+benchmark and every experiment:
 
+<!-- quota:start -->
 | Meter | Used | Free allowance |
 |---|---|---|
-| context_searches | 61 | 1,000 |
-| kb_searches | 53 | 1,000 |
+| context_searches | 537 | 1,000 |
+| kb_searches | 545 | 1,000 |
 | memory_searches | 2 | 1,000 |
-| conversation_turns | 55 | 1,000 |
-| memory_adds | 17 | 10,000 |
+| conversation_turns | 934 | 1,000 |
+| memory_adds | 503 | 10,000 |
+<!-- quota:end -->

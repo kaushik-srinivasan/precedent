@@ -225,7 +225,13 @@ def internal_words(page: str) -> list[str]:
 
 def render(projects: list[dict]) -> str:
     template = (ROOT / "bench" / "recall.template.html").read_text(encoding="utf-8")
+    from bench import claims          # pull request #6: one sentence, one wording, with the two links
+    p6 = claims.N["pr6"]
+    pr6 = (f'{html.escape(claims.pr6_sentence(capital=True))} ({html.escape(p6["day"])}): '
+           f'<a href="{p6["run"]}">the run that posted the red status</a> · '
+           f'<a href="{p6["checks"]}">the pull request&rsquo;s checks tab</a>.')
     return (template.replace("<!--HEADLINE-->", html.escape(HEADLINE))
+            .replace("<!--PR6-->", pr6)
             .replace("<!--TOP-->", render_top(projects))
             .replace("<!--RECALLS-->", render_body(projects)))
 

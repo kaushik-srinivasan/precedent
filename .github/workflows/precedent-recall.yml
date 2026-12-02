@@ -47,6 +47,7 @@ permissions:
   contents: read
   pull-requests: read
   statuses: write
+  checks: write
 
 env:
   PROJECT_DIR: demo/ledgerline
@@ -107,6 +108,7 @@ jobs:
           fi
 
           errors=0
+          blocked=""
           while IFS="$(printf '\t')" read -r number sha base author; do
             echo "::group::PR #$number ($sha against $base)"
             base_dir="$RUNNER_TEMP/pr-$number-base"
@@ -133,7 +135,10 @@ jobs:
               0) set_status "$sha" success "Follows every team decision in force" || errors=1 ;;
               2) # each broken decision is a "## <id> <title>" heading in the report
                  broken="$(grep '^## ' "$report" | cut -c4- | sort -u | paste -sd ';' - | sed 's/;/; /g')"
-                 set_status "$sha" failure "Breaks $broken" || errors=1 ;;
+                 set_status "$sha" failure "Breaks $broken" || errors=1
+                 blocked="$blocked #$number"
+                 # a red check run on the pull request's own head, so its Checks tab shows it
+                 gh api --silent -X POST "repos/$GITHUB_REPOSITORY/check-runs"                    -f name="precedent-recall (blocked)" -f head_sha="$sha" -f status=completed                    -f conclusion=failure -f "output[title]=Breaks $broken"                    -f "output[summary]=$(head -c 60000 "$report")" || true ;;
               *) set_status "$sha" error "The recall review could not run; see the workflow run" || true
                  errors=1 ;;
             esac
@@ -144,5 +149,11 @@ jobs:
 
           if [ "$errors" -ne 0 ]; then
             echo "::error::at least one pull request could not be reviewed or given a status"
+            exit 1
+          fi
+          # On a pull_request event this job is that pull request's own check: fail it when
+          # Precedent blocks the change, so the red is a check run and not only a status.
+          if [ -n "$blocked" ] && [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            echo "::error::Precedent blocks pull request$blocked: it breaks a team decision in force"
             exit 1
           fi

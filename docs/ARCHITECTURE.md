@@ -17,15 +17,19 @@ it".
 |---|---|
 | `precedent/meko.py` | Dependency-free MCP client (streamable HTTP, JSON-RPC) for Meko Cloud or local Meko. Appends every call to a local usage ledger so one-time Free-tier quotas are never drained by accident. |
 | `precedent/ledger.py` | The decision ledger. Postgres through `psycopg` when `AMP_*` is configured (a Meko AMP cluster inside the datapack), SQLite otherwise. One SQL subset serves both. |
-| `precedent/core.py` | `seed`, `brief`, `review`, `learn`, `promote`, `supersede`, `gaps`, `trace_run`, `stats`. Each one composes Meko calls with ledger rows. |
+| `precedent/core.py` | `seed`, `brief`, `review`, `learn`, `promote`, `publish`, `supersede`, `write_back`, `supersessions`, `recall` (with `recall_notice` and `recall_ack`), `appeal` and `amend`, `explain`, `gaps`, `tidy`, `trace_run`, `stats`. Each one composes Meko calls with ledger rows. |
 | `precedent/checks.py` | Deterministic checks. Comments and docstrings are blanked, and only lines a change **added** are checked, so decisions are never enforced retroactively on legacy code. |
 | `precedent/cli.py` | `precedent ...` for people, CI and any agent that can run a shell command. |
-| `precedent/mcp_server.py` | `precedent-mcp`: the same operations as four MCP tools over stdio. |
-| `precedent/hook.py` | `precedent-hook`: a Claude Code `UserPromptSubmit` hook that injects the brief. |
-| `precedent/agents.py` | Headless runners for OpenCode and Claude Code that return each agent's own token usage. |
+| `precedent/mcp_server.py` | `precedent-mcp`: eight MCP tools over stdio (`precedent_brief`, `precedent_review`, `precedent_appeal`, `precedent_learn`, `precedent_explain`, `precedent_recall_notice`, `precedent_recall_ack`, `precedent_stats`). |
+| `precedent/hook.py` | `precedent-hook`: a Claude Code `UserPromptSubmit` hook that injects the brief and, after a reversal, the recall notice for that session. |
+| `precedent/replay.py` | `precedent replay`: loads a recorded case into the stand-in and an in-memory ledger and runs the real `review`, `explain` and `recall` on it, with no key and no network. |
+| `precedent/bootstrap.py` | `precedent bootstrap`: proposes decisions from a repository's ADRs, guides and review comments. |
+| `precedent/agents.py` | Headless runners for OpenCode, Claude Code and Aider that return each agent's own token usage. |
 | `precedent/fake_meko.py` | In-process stand-in for Meko with the result shapes observed from Meko Cloud. Used by the tests and by `--offline`. |
-| `bench/` | The benchmark: ten tickets, three context arms, deterministic grading, a report and a dashboard. |
-| `demo/` | `ledgerline` (the demo repository), `standards/` (15 decisions, 11 ADRs, 20 org documents), `story.py` (the live cross-agent run). |
+| `bench/` | The benchmark (ten tickets, three context arms, deterministic grading, a report and a dashboard), the pre-registered experiments, the generated pages, and `claims.py`, the one source of every number said in the README, the video and the deck. |
+| `demo/` | `ledgerline` (the demo repository), `standards/` (15 decisions, 11 ADRs, 20 org documents), `story.py` (the live cross-agent run), `freshness_story.py` (the reversal story), `recall_story.py` and `recall_tool.py` (Experiment 5 and 5b), `live.py` (the one-minute live run), `replay.py`. |
+| `.github/workflows/` | `precedent-review` checks a pull request against the ledger snapshot; `precedent-recall` re-reviews every open pull request when the snapshot changes on `main` and posts a commit status on each. |
+| `tests/` | 198 tests, all offline: the in-process stand-in for Meko and SQLite. |
 
 ## Data model
 
@@ -36,6 +40,7 @@ it".
 | Knowledge base | ADRs and org handbooks (31 Markdown files in the demo, 24.6k tokens) |
 | Memory | One memory per decision: `Decision D05 (active): <title>. <rule> Applies when <situations>. Applies to: <globs>.` with `metadata.decision_id` |
 | Collective memory | The same memory after a maintainer runs `precedent promote` (`memory_promote`) |
+| Supersession record | Written by `supersede`: a knowledge document "Supersession record: <old id> -> <new id>" (old rule, new rule, reason, who, when), a memory with the same statement (promoted when the old decision was in collective memory), and the conversation turn with the reasoning. `brief` and `review` read "what replaced it" from this record first; the ledger column is the fallback, and the trace says which answered |
 | Conversations | One per brief, review, decision and seed. Each turn carries `reasoning` (why these decisions) and a `plan`, which is what the portal's decision-trace card shows |
 | Token usage | `track_token_usage` with the coding agent's real prompt and output tokens, attached to the turn |
 | Artifacts | Every review report, content-addressed; the hash is kept in the ledger |
@@ -54,6 +59,10 @@ findings (id, review_id, decision_id, author_agent, kind, file, line, snippet,
           surfaced_by, created_at)
 events   (id, kind, ref, agent, detail, created_at)        -- learned, promoted, superseded
 meta     (key, value)                                      -- e.g. baseline_tokens
+recalls      -- one row per reversal: the old and the new decision, who reversed it, when
+recall_items -- one row per piece of work under the old rule: a briefed session (told, acknowledged),
+             -- an open change, or a merged line
+appeals      -- a blocked agent's written reason against a decision, and what became of it
 ```
 
 `decisions.memory_id` and `reviews.conversation_id` / `artifact_hash` are the joins back into
@@ -90,8 +99,31 @@ Meko.
 `learn` writes a memory (attributed to the agent that learned it) and a `proposed` ledger row;
 the next brief from any agent already includes it, marked `[proposed]`. `promote` is the human
 gate: `memory_promote` moves the memory to collective memory and the ledger row becomes
-`active`. `supersede` records a new decision, points the old row at it, and rewrites the old
-memory to say it is no longer in force.
+`active`. `supersede` records a new decision, points the old row at it, and stores the
+supersession record in Meko (a knowledge document, a memory, and the conversation turn). Meko
+does not let a promoted memory be edited, so the record is added and nothing is rewritten; an
+old memory that was never promoted is reworded to say it is no longer in force. Details and
+what still comes from Postgres: [DETAILS.md](DETAILS.md#meko-owns-the-supersession-record).
+
+### recall (after a reversal)
+
+1. `supersede` opens a recall: the ledger lists the sessions whose brief carried the old
+   decision, the open changes that break the new one, and the merged lines written to the old
+   one (`recalls`, `recall_items`).
+2. A session that was told the old rule gets a notice on its next prompt: through the Claude
+   Code prompt hook, through the `precedent_recall_notice` MCP tool, or through a file the tool
+   loads (Aider). `precedent_recall_ack` or `precedent recall-ack` closes it.
+3. On GitHub, the `precedent-recall` workflow runs when the ledger snapshot changes on `main`,
+   re-reviews every open pull request and posts a commit status on each head commit; a pull
+   request that now breaks a decision turns red with no new commit.
+4. `precedent recall <old id>` prints the receipt: who reversed the rule, who was told, what was
+   stopped. Which sessions were briefed is read from the ledger only.
+
+### appeal, amend
+
+A blocked agent can appeal a decision with a written reason (`precedent appeal`, or the
+`precedent_appeal` MCP tool). After three open appeals on one decision Precedent proposes an
+amendment, which a maintainer accepts or rejects with `precedent amend`.
 
 ### tidy
 
@@ -127,7 +159,9 @@ before and after.
 - Deterministic checks are regular expressions on added lines. They are precise for the
   decisions in the demo, but a decision that needs data-flow understanding needs the model
   judge or a real linter rule.
-- Review works on two directory trees. Wiring it to a Git host is a thin wrapper
-  (`git worktree` for base and head) that is not included.
+- Review works on two directory trees. On GitHub the two workflows in `.github/workflows/`
+  check out base and head with `git worktree`; no other Git host is wired.
+- The recall reaches a session through that tool's own channel (a prompt hook, an MCP tool, or
+  a loaded file). A tool with none of these is told only by its next brief.
 - Sharing between people was exercised with one invited Contributor account
   (`demo/two_accounts.py`). Maintainer and Viewer roles were not.

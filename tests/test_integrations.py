@@ -104,3 +104,42 @@ def test_ledger_snapshot_roundtrip(p, tmp_path):
     assert other.import_decisions(json.loads(json.dumps(rows, default=str))) == len(rows) == 11
     d = other.decision("D05")
     assert d["ban"] and d["scope"] == ["ledgerline/**/*.py"] and d["status"] == "active"
+
+
+def test_the_meko_tools_and_mcp_tools_the_documents_count_are_the_ones_the_code_calls():
+    """docs/MEKO_USAGE.md lists every Meko tool the shipped code calls and states how many; docs/ARCHITECTURE.md and
+    integrations/README.md name Precedent's own MCP tools. Both are compared with the code."""
+    import re
+    from pathlib import Path
+    from precedent import fake_meko
+    root = Path(__file__).resolve().parent.parent
+    known = {n[1:] for n in dir(fake_meko.FakeMeko) if re.fullmatch(
+        r"_(datapack|project|knowledgebase|memory|context|conversation|artifact|selflearning|amp|track)_[a-z_]+", n)}
+    known |= {"amp_core_budget", "amp_cluster_list", "amp_cluster_create", "amp_compute_list", "datapack_create",
+              "project_list", "project_create", "project_describe", "project_add_datapack", "datapack_search",
+              "selflearning_status", "selflearning_query_log", "selflearning_verify", "knowledgebase_document_status",
+              "knowledgebase_upload_document", "artifact_put", "track_token_usage", "conversation_list"}
+    code = "\n".join(p.read_text(encoding="utf-8") for d in ("precedent", "bench", "demo") for p in sorted((root / d).glob("*.py"))
+                     if p.name != "fake_meko.py")
+    called = {t for t in known if re.search(rf"[\"']{t}[\"']", code)}
+    usage = (root / "docs" / "MEKO_USAGE.md").read_text(encoding="utf-8")
+    table = usage[usage.index("## Coverage"):usage.index("distinct Meko tools are called")]
+    listed = {t for row in table.splitlines() if row.startswith("|") for t in re.findall(r"`([a-z_]+)`", row.split("|")[2])}
+    listed = {t for t in listed if t in known or re.fullmatch(      # tool names, not parameters such as `reasoning`
+        r"(datapack|project|knowledgebase|memory|context|artifact|selflearning|amp)_[a-z_]+", t)}
+    assert listed == called, (sorted(listed - called), sorted(called - listed))
+    assert f"{len(called)} distinct Meko tools are called by the shipped code" in " ".join(usage.split())
+    details = (root / "docs" / "DETAILS.md").read_text(encoding="utf-8")
+    assert f"{len(called)} Meko MCP tools are called by the shipped code" in details
+    from precedent import mcp_server
+    own = [t["name"] for t in mcp_server.TOOLS]
+    arch = (root / "docs" / "ARCHITECTURE.md").read_text(encoding="utf-8")
+    words = "zero one two three four five six seven eight nine ten".split()
+    assert f"{words[len(own)]} MCP tools over stdio" in arch
+    for doc in (arch, (root / "integrations" / "README.md").read_text(encoding="utf-8")):
+        for name in own:
+            assert f"`{name}`" in doc, name
+    for part in ("## Meko owns the supersession record", "## The recall", "## Datapacks", "<!-- quota:start -->"):
+        assert part in usage, part
+    for part in ("Supersession record", "### recall (after a reversal)", "recall_items", "precedent-recall"):
+        assert part in arch, part

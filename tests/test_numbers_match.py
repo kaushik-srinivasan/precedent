@@ -43,7 +43,7 @@ def test_video_script_numbers():
     check(SCRIPT.read_text("utf-8"), claims.TRACKED_ALL,
           ["e5 rules file, after reading", "e5 recall", "e5 by pattern", "e5 against", "backstage pull request",
            "backstage days", "backstage frozen rules file", "up-to-date file baseline",
-           "backstage calendar days", "e5b replication"])
+           "backstage calendar days", "e5b replication", "pr6 green then red", "story line", "live clip line"])
 
 
 def test_deck_numbers():
@@ -55,15 +55,17 @@ def test_deck_numbers():
         assert s["numbers"] == found, f"slide {s['slide']}: the listed numbers are not the ones in its text"
         seen |= {f["claim"] for f in found}
     assert {"e5 rules file, after reading", "e5 recall (card)", "e5 by pattern", "e5 hook fired",
-            "backstage pull request", "backstage days", "up-to-date file baseline"} <= seen
+            "backstage pull request", "backstage days", "up-to-date file baseline",
+            "pr6 green then red", "story line", "live clip line"} <= seen
     assert "tests" not in deck, "the deck carries no suite size: adding a test must not force a rebuild"
     assert len(deck["slides"]) == deck["pages"] and (ROOT / "docs" / "presentation.pdf").exists()
 
 
 def test_readme_numbers():
     check((ROOT / "README.md").read_text("utf-8"), claims.TRACKED_DOCS,
-          ["e5 README row", "e5 recall (README)", "drift README row", "backstage pull request", "backstage days",
-           "backstage frozen rules file", "test count", "up-to-date file baseline", "e5b replication"])
+          ["e5 plain, rules files", "e5 plain, recall", "e5b plain", "e5 second run (sentence)", "backstage pull request",
+           "backstage days", "backstage frozen rules file", "backstage new lines", "test count", "up-to-date file baseline",
+           "e5b replication", "pr6 green then red"])
 
 
 def test_submission_sheet_numbers():
@@ -75,7 +77,8 @@ def test_submission_sheet_numbers():
            "backstage days", "no-context baseline", "prompt cost", "up-to-date file baseline"])
 
 
-COUNT_FILES = ("README.md", "docs/DETAILS.md", "docs/METRICS.md", "VIDEO_SCRIPT.md", "docs/presentation.json")
+COUNT_FILES = ("README.md", "docs/DETAILS.md", "docs/METRICS.md", "VIDEO_SCRIPT.md", "docs/presentation.json",
+               "docs/ARCHITECTURE.md")
 
 
 def test_every_mention_of_the_suite_size_and_of_the_day_count():
@@ -91,7 +94,7 @@ def test_every_mention_of_the_suite_size_and_of_the_day_count():
         said[path.name] = {f["claim"] for f in found}
     for name in ("README.md", "DETAILS.md", "VIDEO_SCRIPT.md", "presentation.json"):
         assert "backstage days" in said[name], (name, said[name])
-    for name in ("README.md", "DETAILS.md"):      # where bench.finalize writes the count
+    for name in ("README.md", "DETAILS.md", "ARCHITECTURE.md"):      # where bench.finalize writes the count
         assert "test count" in said[name], (name, said[name])
     # a stale count in any of them is caught
     details = (ROOT / "docs" / "DETAILS.md").read_text("utf-8")
@@ -183,6 +186,64 @@ def test_experiment_5b_is_said_as_measured_and_always_called_exploratory():
     script = SCRIPT.read_text("utf-8")
     old = f"shipped in {N['bf']} of {N['bn']} with a rules file"
     assert old in script and claims.audit(script.replace(old, f"shipped in {N['bf'] + 1} of {N['bn']} with a rules file"))[1]
+
+
+def test_pull_request_6_is_said_with_the_times_the_public_api_returned():
+    """bench/results/pr6-evidence.json holds what unauthenticated reads of the public API returned: one commit, green,
+    then red after main changed. The one sentence that says so carries those two times in every document, next to
+    a link to the run that posted the red status and a link to the pull request's checks tab."""
+    import re
+    e = json.loads((ROOT / "bench" / "results" / "pr6-evidence.json").read_text("utf-8"))
+    ok, bad = e["statuses_precedent_recall_in_time_order"]
+    head, main, run = e["head_commit"], e["main_commit_that_changed_the_ledger"], e["run_that_set_failure"]
+    assert e["pull_request"]["commits"] == 1 and head["the_only_commit_of_the_pull_request"]
+    assert (ok["state"], bad["state"]) == ("success", "failure") and bad["description"].startswith("Breaks S02")
+    # the order of events: the commit, green, the rule changes on main, red; nothing was pushed to the pull request
+    assert head["committer_date"] < ok["created_at"] < main["committer_date"] < run["run_started_at"] < bad["created_at"]
+    assert run["head_sha"] == main["sha"] and run["event"] == "push" and run["html_url"] == bad["target_url"]
+    assert any(f["filename"] == "precedent-ledger.json" for f in main["files"])
+    assert e["combined_status_of_the_head_commit"]["state"] == "failure"
+    assert "mergeable_state" in e["pull_request"] and "precedent-recall" in e["main_branch"]["required_status_checks"]
+    p6 = N["pr6"]
+    assert (p6["green"], p6["red"]) == (ok["created_at"][11:16], bad["created_at"][11:16]) and p6["sha"] == head["sha"]
+    assert p6["run"] == run["html_url"] and p6["checks"] == e["pull_request"]["html_url"] + "/checks"
+    sentence = claims.pr6_sentence()
+    assert sentence == f"same commit, green at {p6['green']} UTC, red at {p6['red']} UTC after the rule changed on main"
+    deck = json.loads(DECK.read_text("utf-8"))
+    texts = {"README.md": (ROOT / "README.md").read_text("utf-8"),
+             "DETAILS.md": (ROOT / "docs" / "DETAILS.md").read_text("utf-8"),
+             "recall.html": re.sub(r"<[^>]+>", "", (ROOT / "docs" / "recall.html").read_text("utf-8")),
+             "VIDEO_SCRIPT.md": SCRIPT.read_text("utf-8"),
+             "presentation.json": " ".join(" ".join([s["caption"], s["description"], *s["on_screen"]]) for s in deck["slides"])}
+    raw = {"recall.html": (ROOT / "docs" / "recall.html").read_text("utf-8"), "presentation.json": DECK.read_text("utf-8")}
+    for name, text in texts.items():
+        said = [m.groups() for m in re.finditer(claims.PR6_RX, claims.plain(text), re.I)]
+        assert said and set(said) == {(p6["green"], p6["red"])}, (name, said)
+        links = raw.get(name, text)
+        assert p6["run"] in links and p6["checks"] in links, f"{name}: no link to the run or to the checks tab"
+    assert sentence in " ".join(t for s in deck["slides"] for t in s["on_screen"]), "the claim card shows the two times"
+    assert "<!--PR6-->" in (ROOT / "bench" / "recall.template.html").read_text("utf-8"), "the page's sentence is filled in"
+    # a time edited by hand is caught
+    readme = texts["README.md"]
+    assert claims.audit(readme.replace(f"red at {p6['red']} UTC", "red at 22:05 UTC"), tests=claims.collected_tests(),
+                        tracked=claims.TRACKED_DOCS)[1]
+
+
+def test_the_decision_walked_through_in_the_video_is_the_recorded_one():
+    """The K02 scene says who recorded the decision, what it replaced and the line it blocked: all three are in
+    demo/transcripts/freshness.json (`precedent explain K02` and the review's finding)."""
+    story = json.loads((ROOT / "demo" / "transcripts" / "freshness.json").read_text("utf-8"))
+    k, run = story["explain"]["keys"]["data"], story["runs"]["keys"]["rules_file"]
+    assert (k["id"], k["replaces"], k["recorded_by"]) == (N["k_id"], [N["k_old"]], N["k_by"]) == ("K02", ["K01"], "maintainer")
+    assert run["verdict"] == "block" and run["agent"] == N["k_agent"]
+    assert run["findings"][0] == {**run["findings"][0], "decision_id": "K02", "file": N["k_file"], "line": N["k_line"]}
+    assert "Security review" in k["origin"] and "Reverses K01" in k["origin"]
+    script = SCRIPT.read_text("utf-8")
+    for part in ("K02: store API keys with scrypt", "A maintainer recorded it after a security review", "replacing K01",
+                 f"blocked line {N['k_line']} of keys.py", "meko agent connect", "docs.mekodata.ai/reference/meko/",
+                 "was not run for this video"):
+        assert part in claims.plain(script), part
+    assert claims.audit(script.replace(f"line {N['k_line']} of keys.py", f"line {N['k_line'] + 1} of keys.py"))[1]
 
 
 def test_the_video_and_the_deck_carry_no_suite_size():
@@ -289,9 +350,13 @@ def test_a_hand_edit_of_an_n_of_15_or_of_its_run_label_is_caught():
         (details, claims.cap(claims.RUN1) + ":", "Before that:", ""),
         # the labels swapped
         (script, claims.RUN2, claims.RUN1, "first run"),
+        # the README's plain sentence, and its labelled one
+        (readme, f"shipped the old rule in {r[2]['file']} of 15 sessions", f"shipped the old rule in {r[1]['file']} of 15 sessions", "has"),
+        (readme, f"with Precedent's recall, {r[2]['rec']} of 15", f"with Precedent's recall, {r[2]['rec'] + 1} of 15", "has"),
+        (readme, f"{r[2]['filep']} of 15 by pattern", f"{r[2]['filep'] + 1} of 15 by pattern", "has"),
         # numbers of other experiments
         (metrics, "| Before write-back | 14 of 15 |", "| Before write-back | 13 of 15 |", "write-back"),
-        (readme, f"**{N['cp']} of {N['cpn']}**", f"**{N['cp'] + 1} of {N['cpn']}**", "drift"),
+        (details, f"**{N['ap']} of {N['apn']}**", f"**{N['ap'] + 1} of {N['apn']}**", "drift"),
         (details, f"{N['fc_ret']} of {N['fc_n']} with", f"{N['fc_ret'] - 1} of {N['fc_n']} with", ""),
         # a number in a sentence no phrase knows
         (details, "## Licence", "In 9 of 15 cases it was fine.\n\n## Licence", "no source"),

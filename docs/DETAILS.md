@@ -24,7 +24,10 @@ agent from it, and reviews every change against it.
   [pull request #3](https://github.com/kaushik-srinivasan/precedent/pull/3)
 - **A rule changed while a pull request was open:** [pull request #6](https://github.com/kaushik-srinivasan/precedent/pull/6)
   had passed review; the team then reversed the temporary-file rule, and the pull request turned
-  red with no new commit. `precedent-recall` is a required check on `main`, so nobody but a repository administrator can merge it
+  red with no new commit. Same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main
+  ([the run that posted the red status](https://github.com/kaushik-srinivasan/precedent/actions/runs/46522493028),
+  [checks tab](https://github.com/kaushik-srinivasan/precedent/pull/6/checks),
+  [every time and link](../bench/results/pr6-evidence.json)). `precedent-recall` is a required check on `main`, so nobody but a repository administrator can merge it
   until it follows the new rule. The receipt for the person who changed a rule:
   https://kaushik-srinivasan.github.io/precedent/recall.html
 - **Run it live on your own Meko datapack, about a minute:** `python -m demo.live`
@@ -89,6 +92,12 @@ Theme 1, *One Memory, Every Coding Agent*.
 - **One ticket, design to merge:** [pull request #2](https://github.com/kaushik-srinivasan/precedent/pull/2)
   was designed by a Claude Code agent from its brief, implemented by an OpenCode agent, blocked
   by the review check for an unsigned webhook, fixed and merged.
+- **A rule changed while a pull request was open:** [pull request #6](https://github.com/kaushik-srinivasan/precedent/pull/6) is one
+  commit (`ba5f492134`). Same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main
+  (30 November 2026; commit `90d00d6abe` on main changed the ledger in between). The red mark is a
+  commit status posted by [the run that re-reviewed the open pull requests](https://github.com/kaushik-srinivasan/precedent/actions/runs/46522493028); the
+  pull request's own two check runs stay green on its [checks tab](https://github.com/kaushik-srinivasan/precedent/pull/6/checks). Every time
+  and link, as the public API returned them: [pr6-evidence.json](../bench/results/pr6-evidence.json).
 - **Two people, two accounts:** a teammate's separate Meko account gets the decision in its
   brief and is blocked by it in review ([docs/MEKO_USAGE.md](MEKO_USAGE.md)).
 - **Learn once, apply everywhere:** a decision recorded from a Claude Code session was enforced
@@ -222,7 +231,7 @@ subset behind `precedent/ledger.py`; `precedent doctor` prints which one is in u
 | Sharing between accounts | `demo/two_accounts.py` | A second Meko account invited as Contributor | The teammate's change was blocked citing a decision another account's agent recorded |
 | Projects and datapacks | `precedent init` | Datapack, AMP cluster and project in one command | Six datapacks, one Postgres cluster with a schema per experiment |
 
-27 Meko MCP tools are called by the shipped code; the full list is in
+30 Meko MCP tools are called by the shipped code; the full list is in
 [docs/MEKO_USAGE.md](MEKO_USAGE.md), with seven findings about Meko's behaviour that
 shaped the design.
 
@@ -232,7 +241,7 @@ shaped the design.
 |---|---|
 | Use of Meko (30%) | The table above; [docs/MEKO_USAGE.md](MEKO_USAGE.md); the Postgres ledger joined into retrieval ([docs/ARCHITECTURE.md](ARCHITECTURE.md)) |
 | Impact and usefulness (25%) | With four drifting rules files, agents wrote to a reversed rule on 45 of 60 tickets and 0 of 15 with Precedent (pre-registered; a second pass of independent runs gave 37 of 60 and 1 of 15). Reversed rules reaching the agent: 15 of 15 with a rules file, 0 of 15 with Precedent, and 3 of 3 against 0 of 3 on what agents then wrote. The review step on real pull requests ([#1](https://github.com/kaushik-srinivasan/precedent/pull/1), [#2](https://github.com/kaushik-srinivasan/precedent/pull/2)); 14 of 145 decision checks failed with no shared context; 0 of 145 with Precedent; Django's 60 latest commits reviewed against rules quoted from its own style guide; 694 Backstage pull requests replayed against its own ADRs |
-| Technical execution (20%) | 195 tests with no network; an offline mode; a GitHub Action; five pre-registered experiments, one of them a null reported as a null; generated [METRICS.md](METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
+| Technical execution (20%) | 198 tests with no network; an offline mode; a GitHub Action; five pre-registered experiments, one of them a null reported as a null; generated [METRICS.md](METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
 | Innovation (15%) | A decision ledger beside vector memory, so reversed decisions stop reaching agents: supersession chains, a model judge that can only waive with a reason, checks stored with the decision, `explain`, and review findings that feed back into briefs |
 | Presentation (10%) | A [guided demo](https://kaushik-srinivasan.github.io/precedent/) with nothing to install, the [video script](../VIDEO_SCRIPT.md), a [dashboard](https://kaushik-srinivasan.github.io/precedent/dashboard.html), a [clickable trace page](https://kaushik-srinivasan.github.io/precedent/trace.html) for every blocked change, [slides](presentation.pdf), [pre-registration](PREREG.md) of the experiments still running |
 
@@ -339,7 +348,7 @@ the style guide was a good one. Full output: [bench/results/bootstrap-django.txt
 
 ```bash
 pip install -e ".[dev]"
-python -m pytest                                              # 195 tests, no network
+python -m pytest                                              # 198 tests, no network
 export OPENCODE_BIN=/path/to/opencode                         # free models, no key needed
 python -m demo.story --model-a opencode/<model> --model-b opencode/<model>
 python -m demo.teach D08:claude_code:ledgerline D11:opencode:ledgerline D15:opencode:ledgerline
@@ -363,7 +372,7 @@ demo/story.py     the live cross-agent run; demo/transcripts/story.json is what 
 demo/freshness_story.py   the reversed-decision story the guided demo and video replay
 bench/            10 tickets, 3 context arms, grader, report, dashboard, raw results;
                   stale.py, scale.py, history.py (the pre-registered experiments), tracepage.py
-tests/            195 tests against the in-process fake and SQLite
+tests/            198 tests against the in-process fake and SQLite
 docs/             ARCHITECTURE, MEKO_USAGE, METRICS, PREREG, index.html (guided demo), dashboard.html, trace.html
 ```
 

@@ -18,14 +18,14 @@ from precedent.cli import build
 from .report import ARM_NAME, ARM_ORDER, load, markdown, summarise
 
 ROOT = Path(__file__).resolve().parent.parent
-README_BLOCK = """| Result | Without Precedent | With Precedent |
-|---|---|---|
-| A rule is reversed mid-task ({{RUN2}}): sessions that shipped the old rule | {{R5T_FILE}} of {{R5T_N}} after reading, {{R5T_RAW}} by pattern (rules file) | **{{R5T_REC}} of {{R5T_N}}** (recall notice) |
-| Baseline, no reversal | {{BASE_FILE}} | — |
-| A real merged change, [Backstage #{{OSS_PULL}}]({{OSS_URL}}), written to a rule reversed {{OSS_DAYS}} full days earlier | {{OSS_FROZEN}} lines flagged (rules file frozen before the reversal) | **{{OSS_VERDICT}}**, {{OSS_NEW}} new line ([replay it, no key](https://kaushik-srinivasan.github.io/precedent/replay.html)) |
-| Four tools, four rules files: tickets written to a reversed rule | {{DR_STALE}} of {{DR_N}}; {{DRC_STALE}} of {{DRC_N}} | **{{DR_PREC}} of {{DR_PREC_N}}**; **{{DRC_PREC}} of {{DRC_PREC_N}}** |
+# The README's first screen: the one result in plain words (first block), then, under the try-it steps and the
+# picture, the evidence on a real pull request and the same numbers with their labels (second block).
+README_BLOCK = """**The one result.** A team rule was reversed while agents were in the middle of a task. {{PLAIN_RESULT}} (Experiment 5, pre-registered, {{RUN2}}: [method](docs/METRICS.md), [every caveat](docs/DETAILS.md#honest-limits).)
+"""
 
-Row 1 has an {{E5B}} ([Experiment 5b](docs/METRICS.md)). Row 3: one case · [method](docs/METRICS.md) · [every caveat](docs/DETAILS.md#honest-limits)
+README_MORE = """**On a real pull request.** [PR #6]({{PR6_URL}}): {{PR6}}, with no new commit ([the run that posted the red status]({{PR6_RUN}}) · [checks tab]({{PR6_CHECKS}}) · [evidence](bench/results/pr6-evidence.json)).
+
+**The numbers, with their labels.** {{E5_RUN2_C}}. An {{E5B}}. With no reversal, {{BASE_FILE}}. [Backstage #{{OSS_PULL}}]({{OSS_URL}}), a real merged change written to a rule reversed {{OSS_DAYS}} full days earlier: {{OSS_VERDICT}}, {{OSS_NEW}} new line; a rules file frozen before the reversal: {{OSS_FROZEN}} lines flagged. Tables, drift, judging criteria: [docs/DETAILS.md](docs/DETAILS.md).
 """
 
 DETAILS_BLOCK = """| | Without Precedent | With Precedent |
@@ -77,6 +77,12 @@ DETAILS_BLOCK = """| | Without Precedent | With Precedent |
 - **One ticket, design to merge:** [pull request #2](https://github.com/kaushik-srinivasan/precedent/pull/2)
   was designed by a Claude Code agent from its brief, implemented by an OpenCode agent, blocked
   by the review check for an unsigned webhook, fixed and merged.
+- **A rule changed while a pull request was open:** [pull request #6]({{PR6_URL}}) is one
+  commit (`{{PR6_SHA}}`). {{PR6_C}}
+  ({{PR6_DAY}}; commit `{{PR6_MAIN_SHA}}` on main changed the ledger in between). The red mark is a
+  commit status posted by [the run that re-reviewed the open pull requests]({{PR6_RUN}}); the
+  pull request's own two check runs stay green on its [checks tab]({{PR6_CHECKS}}). Every time
+  and link, as the public API returned them: [pr6-evidence.json](../bench/results/pr6-evidence.json).
 - **Two people, two accounts:** a teammate's separate Meko account gets the decision in its
   brief and is blocked by it in review ([docs/MEKO_USAGE.md](MEKO_USAGE.md)).
 - **Learn once, apply everywhere:** a decision recorded from a Claude Code session was enforced
@@ -522,7 +528,10 @@ def main(argv: list[str] | None = None) -> int:
         E5_RUN2=claims.e5_sentence(2),
         BASE_NONE=claims.baseline_none(values["A_NONE"], values["A_PREC"]),
         BASE_FILE=claims.baseline_file(values["A_STUFFED"]),
-        BASE_FILE_C=claims.baseline_file(values["A_STUFFED"], capital=True))
+        BASE_FILE_C=claims.baseline_file(values["A_STUFFED"], capital=True),
+        PLAIN_RESULT=claims.plain_result(), PR6=claims.pr6_sentence(), PR6_C=claims.pr6_sentence(capital=True),
+        PR6_URL=claims.N["pr6"]["url"], PR6_RUN=claims.N["pr6"]["run"], PR6_CHECKS=claims.N["pr6"]["checks"],
+        PR6_DAY=claims.N["pr6"]["day"], PR6_SHA=claims.N["pr6"]["sha"][:10], PR6_MAIN_SHA=claims.N["pr6"]["main_sha"][:10])
     b = claims.N                      # Experiment 5b, the exploratory replication: read from the reading file by bench/claims.py
     values.update(
         E5B=claims.e5b_sentence(), E5B_C=claims.e5b_sentence(capital=True),
@@ -538,11 +547,24 @@ def main(argv: list[str] | None = None) -> int:
     for extra in (ROOT / "README.md", ROOT / "docs" / "MEKO_USAGE.md"):
         targets[extra] = extra.read_text(encoding="utf-8").replace("QUOTA_TABLE\n",
                                                                    "{{QUOTA_TABLE}}\n")
+    usage_doc = ROOT / "docs" / "MEKO_USAGE.md"
+    ut = targets[usage_doc]
+    if "<!-- quota:start -->" in ut:      # the quota table follows the local call ledger every time
+        a, b = ut.index("<!-- quota:start -->"), ut.index("<!-- quota:end -->")
+        targets[usage_doc] = ut[:a] + "<!-- quota:start -->\n{{QUOTA_TABLE}}\n" + ut[b:]
+    arch = ROOT / "docs" / "ARCHITECTURE.md"
+    if args.tests and arch.exists():      # the suite's size in the components table follows --tests
+        import re
+        targets[arch] = re.sub(r"\b\d{3} tests\b", f"{args.tests} tests", arch.read_text(encoding="utf-8"))
     readme = ROOT / "README.md"
     rt = targets[readme]
     if "<!-- measured:start -->" in rt:
         a, b = rt.index("<!-- measured:start -->"), rt.index("<!-- measured:end -->")
-        targets[readme] = rt[:a] + "<!-- measured:start -->\n" + README_BLOCK + rt[b:]
+        rt = rt[:a] + "<!-- measured:start -->\n" + README_BLOCK + rt[b:]
+        if "<!-- numbers:start -->" in rt:
+            a, b = rt.index("<!-- numbers:start -->"), rt.index("<!-- numbers:end -->")
+            rt = rt[:a] + "<!-- numbers:start -->\n" + README_MORE + rt[b:]
+        targets[readme] = rt
     if args.tests:      # the count in the criteria table follows --tests (tests/test_numbers_match.py checks it)
         import re
         targets[readme] = re.sub(r"\b\d+ offline tests\b", f"{args.tests} offline tests", targets[readme])
