@@ -998,4 +998,4 @@ applied the reversal correctly, and no brief carried the superseded ADR. Details
 
 ## Licence
 
-Apache-2.0. Built with AI coding tools, as the hackathon allows.
+Apache-2.0.
