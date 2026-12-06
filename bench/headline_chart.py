@@ -3,8 +3,9 @@
     python -m bench.headline_chart            # writes docs/headline.svg
     python -m bench.headline_chart --check    # exit 1 if the file on disk differs from what the claims give
 
-Two pairs of bars, "Changes written to the old rule": Claude Code (Experiment 7) and Aider (Experiment 7b), the
-repository's own stale rules files against the same files plus Precedent, counted after every "neither" was read.
+Two pairs of bars, "Changes written to the old rule": Aider in Experiment 7b (the headline) and Aider's first run in
+Experiment 7 (not completed, always shown with it), the repository's own stale rules files against the same files plus
+Precedent, counted after every "neither" was read.
 No library: the SVG is written by hand, 800 px wide, no text under 14 px. The two colours (#d55e00, #0072b2) keep
 apart under the common colour-vision deficiencies; every bar also carries its count and its n as text.
 """
@@ -23,18 +24,17 @@ LEGEND = ("The repository's own rules files, in sync with each other but stale",
 
 
 def data() -> list[dict]:
-    a, b, first = claims.X7, claims.X7R, claims.X7B
-    assert a["n"] == b["n"] == b["n_p"] and b["completed"] and not first["completed"]
-    return [{"tool": a["tool"], "exp": "Experiment 7", "n": a["n"], "stale": a["s"], "prec": a["p"]},
-            {"tool": "Aider", "exp": "Experiment 7b", "n": b["n"], "stale": b["s"], "prec": b["p"]}]
+    b, first = claims.X7R, claims.X7B
+    assert b["n"] == b["n_p"] and b["completed"] and not first["completed"]
+    return [{"tool": "Aider", "exp": "Experiment 7b", "n": b["n"], "stale": b["s"], "prec": b["p"]},
+            {"tool": "Aider, first run", "exp": "Experiment 7, not completed", "n": first["n"], "stale": first["s"], "prec": first["p"]}]
 
 
 def caption() -> list[str]:
-    f = claims.X7B
     return ["A rule was reversed in one repository; the tickets were done in another, whose own rules files",
-            "were in sync with each other but stale (written before the rule changed) and were read again before",
-            f"every prompt. {claims.X7['n']} tickets per arm, one model per tool, each experiment registered before it ran.",
-            f"Aider's first run, not completed ({f['s']} of {f['n']} against {f['p']} of {f['n']}), is in the limits."]
+            "were in sync with each other but stale (written before the rule changed) and were loaded again with",
+            f"every message. One free Gemini model; Experiment 7b ({claims.X7R['n']} tickets per arm, seeded random order) was",
+            "registered before it ran. Its first run was not completed, and the rerun changed three things at once."]
 
 
 def svg() -> str:

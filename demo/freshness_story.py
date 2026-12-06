@@ -118,7 +118,7 @@ def setup() -> int:
     t = load()
     if not p.ledger.decision("K01"):
         for s in STORIES:
-            p.as_agent("claude_code:ledgerline").learn(
+            p.as_agent("agent:ledgerline").learn(
                 s["old_title"], s["old_rule"], scope=["ledgerline/**/*.py"], when=s["when"],
                 origin=s["old_origin"], decision_id=s["old"], status="active")
             print("recorded", s["old"], s["old_title"], flush=True)
@@ -160,7 +160,7 @@ def prepare() -> int:
     (WORK / "precedent" / "briefs").mkdir()
     t["briefs"] = {}
     for s in STORIES:
-        b = p.as_agent("claude_code:ledgerline").brief(s["ticket"], title=f"freshness story {s['key']}")
+        b = p.as_agent("agent:ledgerline").brief(s["ticket"], title=f"freshness story {s['key']}")
         (WORK / "precedent" / "briefs" / f"{s['key']}.md").write_text(b.text, encoding="utf-8", newline="\n")
         t["briefs"][s["key"]] = {"text": b.text, "decisions": b.decision_ids,
                                  "conversation_id": b.conversation_id,

@@ -29,11 +29,10 @@ def check(text, tracked, must):
 
 def test_result_files_agree_with_each_other():
     h = json.loads((ROOT / "docs" / "metrics.json").read_text("utf-8"))["headline"]
-    assert (N["rows_rf"], N["rows_rc"], N["rows_n"]) == (N["rfp"], N["rcp"], 2 * N["rn"]), "recall5.jsonl against recall5-reading.json"
-    assert (h["R5T_FILE"], h["R5T_REC"], h["R5T_N"], h["R5T_RAW"]) == (N["rf"], N["rc"], N["rn"], N["rfp"])
-    assert (h["R5_FILE"], h["R5_REC"], h["R5_N"], h["R5_RAW"]) == (N["r1f"], N["r1c"], N["r1n"], N["r1fp"])
-    assert (h["DR_STALE"], h["DR_N"], h["DR_PREC"], h["DR_PREC_N"]) == (N["a"], N["an"], N["ap"], N["apn"])
-    assert (h["DRC_STALE"], h["DRC_N"], h["DRC_PREC"], h["DRC_PREC_N"], h["DRC_RUNS"]) == (N["c"], N["cn"], N["cp"], N["cpn"], N["cruns"])
+    assert len(claims.second_family_rows()) == 2 * N["bn"] == N["b_rows"], "recall5.jsonl against recall5-reading.json"
+    assert (h["DRB_STALE"], h["DRB_N"], h["DRB_PREC"], h["DRB_PREC_N"]) == (N["c"], N["cn"], N["cp"], N["cpn"])
+    drift = [json.loads(x) for x in (ROOT / "bench" / "results" / "drift.jsonl").read_text("utf-8").splitlines() if x.strip()]
+    assert len(drift) == N["cruns"], "drift.jsonl against drift-reading.json"
     assert (h["OSS_PULL"], h["OSS_DAYS"], h["OSS_N"], h["OSS_FROZEN"]) == (N["pr"], N["days"], N["found"], N["frozen"])
     assert N["verdict"] == "block" and h["OSS_VERDICT"] == "blocked"
     assert h["A_STUFFED"] == h["A_PREC"], "'in both arms' is said of the baseline: the two arms must be equal"
@@ -41,13 +40,10 @@ def test_result_files_agree_with_each_other():
 
 def test_video_script_numbers():
     check(SCRIPT.read_text("utf-8"), claims.TRACKED_ALL,
-          ["drift lead", "drift lead, runs", "drift lead, first pass", "e6 control", "e6 control (card)", "e6 control, by pattern",
-           "e6 hook fired", "e5 second run (sentence)", "live clip line", "e7 cross-repository", "e7 cross-repository (card)",
-           "e7 by pattern", "e7 brief", "pr6 green then red",
-           # since cc15: both runs of the second tool together
-           "e7 rerun, said", "e7 rerun card", "e7 rerun card, first run", "e7 rerun, detail",
-           # the cc16 cut as rendered: Experiment 4's number is one line on the cross-repository card; the portal segment is
-           # the decision-trace story, so the counts of supersession records Meko returned are in DETAILS, not in the video
+          ["drift lead", "drift lead, runs", "e7 cross-repository", "e7 cross-repository (card)", "pr6 green then red",
+           # Experiment 7b is the headline (2026-12-06), always with its first run beside it
+           "e7 rerun with the first run", "e7 rerun card, first run", "e7 first run, p", "e7 rerun, detail", "e7 second family",
+           # Experiment 4's number is one line on the cross-repository card
            "drift lead (card)", "drift lead (card, files)"])
 
 
@@ -59,30 +55,30 @@ def test_deck_numbers():
         found = check(text, claims.TRACKED_ALL, [])
         assert s["numbers"] == found, f"slide {s['slide']}: the listed numbers are not the ones in its text"
         seen |= {f["claim"] for f in found}
-    # the cc16 cut: Experiment 4 is one drawn line on the cross-repository card, the control is the closing card's line
-    assert {"drift lead (card)", "drift lead (card, files)", "drift lead, runs", "e6 control (card)",
-            "e7 cross-repository", "e7 cross-repository (card)", "e7 rerun card", "e7 rerun card, first run",
-            "live clip line", "pr6 green then red"} <= seen
+    # the re-cut: Experiment 7b with its first run, and Experiment 4 as one drawn line, on the cross-repository card
+    assert {"drift lead (card)", "drift lead (card, files)", "e7 cross-repository", "e7 cross-repository (card)",
+            "e7 rerun card, first run", "pr6 green then red"} <= seen
+    closing = " ".join(deck["slides"][-1]["on_screen"])
+    assert claims.KNOWN_LIMIT.replace(" ", "") in closing.replace(" ", ""), "the closing card carries the known limit"
     assert "tests" not in deck, "the deck carries no suite size: adding a test must not force a rebuild"
     assert len(deck["slides"]) == deck["pages"] and (ROOT / "docs" / "presentation.pdf").exists()
 
 
 def test_readme_numbers():
-    """The README's first screen leads with Experiment 7 for both tools as measured (cc15a) and carries, in its
+    """The README's first screen leads with Experiment 7b as measured, its first run beside it, and carries, in its
     criteria table, the open-source catch by its pull-request number and Meko's self-learning replay. Every other
     number is in docs/DETAILS.md, in the generated block "The other numbers", from the same source."""
     readme = (ROOT / "README.md").read_text("utf-8")
-    want = {"e7 cross-repository", "e7 rerun with the first run", "backstage pull request", "backstage pull request link",
-            "self-learning replay"}
+    want = {"e7 cross-repository", "e7 rerun with the first run", "e7 first run, p", "backstage pull request",
+            "backstage pull request link", "self-learning replay"}
     check(readme, claims.TRACKED_DOCS, want)
     found, _ = claims.audit(readme, tests=claims.collected_tests(), tracked=claims.TRACKED_DOCS)
     assert {f["claim"] for f in found} == want, sorted({f["claim"] for f in found})
     details = (ROOT / "docs" / "DETAILS.md").read_text("utf-8")
     other = details[details.index("<!-- other:start -->"):details.index("<!-- other:end -->")]
     check(other, claims.TRACKED_DOCS,
-          ["e7 cross-repository", "e7 second family", "e7 rerun, detail", "drift lead", "drift lead, first pass", "e6 control",
-           "e6 control, by pattern", "e6 hook fired", "shipped lines",
-           "e5b plain", "e5 second run (sentence)", "backstage pull request", "backstage days", "backstage frozen rules file",
+          ["e7 second family", "e7 rerun, detail", "drift lead", "drift lead, runs",
+           "backstage pull request", "backstage days", "backstage frozen rules file",
            "backstage new lines", "up-to-date file baseline", "e5b replication", "pr6 green then red",
            "prompt cost", "prompt cost, interval", "prompt cost, benchmark"])
 
@@ -91,8 +87,8 @@ def test_submission_sheet_numbers():
     if not SHEET.exists():
         pytest.skip("SUBMISSION.md is kept outside the repository")
     check(SHEET.read_text("utf-8"), claims.TRACKED_DOCS,
-          ["e7 cross-repository", "e7 second family", "e7 rerun with the first run", "e7 rerun, detail", "drift lead", "drift lead, first pass", "e6 control",
-           "e5b replication", "pr6 green then red", "e5 second run (sentence)", "e5 first run (sentence)", "drift, first pass", "drift, second pass (sheet)", "backstage pull request",
+          ["e7 cross-repository", "e7 second family", "e7 rerun with the first run", "e7 rerun, detail", "drift lead",
+           "e5b replication", "pr6 green then red", "backstage pull request",
            "backstage days", "no-context baseline", "prompt cost", "prompt cost, interval", "prompt cost, benchmark", "up-to-date file baseline"])
 
 
@@ -139,45 +135,38 @@ def test_backstage_days_are_computed_once_from_the_two_timestamps():
 
 
 def test_demo_page_lead_numbers():
-    """The lead of the guided demo page (docs/index.html): the claim, Experiment 7 for both tools as measured, what
-    is on record and one line of limits; under it, smaller, the drift number, the baseline, the control and
-    Experiment 5, as before."""
+    """The lead of the guided demo page (docs/index.html): the claim, Experiment 7b as measured with its first run,
+    what is on record and one line of limits with the known limit; under it, smaller, the drift number, the baseline
+    and Experiment 5b, called exploratory."""
     import re
     html = (ROOT / "docs" / "index.html").read_text("utf-8")
     lead = html[html.index('<p class="pitch">'):html.index("</p>", html.index('<p class="more small">'))]
     assert "{{" not in lead
     text = re.sub(r"<[^>]+>", "", lead)
-    check(text, claims.TRACKED_ALL, ["e7 cross-repository", "e7 rerun with the first run", "e7 rerun, briefs of both runs", "drift lead", "drift lead, first pass",
-                                     "e6 control", "e5 rules file, after reading", "e5 recall", "up-to-date file baseline"])
+    check(text, claims.TRACKED_ALL, ["e7 cross-repository", "e7 rerun with the first run", "e7 rerun, briefs of both runs", "drift lead",
+                                     "drift lead, runs", "e5b replication", "up-to-date file baseline"])
     first = re.sub(r"<[^>]+>", "", html[html.index('<p class="pitch">'):html.index('<p class="more">')])
-    assert claims.LEAD_CLAIM in first and claims.e7_both_tools() in first, "the page opens on the claim and Experiment 7"
-    assert [f["claim"] for f in claims.audit(first, tracked=claims.TRACKED_ALL)[0]] == ["e7 cross-repository", "e7 rerun with the first run", "e7 rerun, briefs of both runs"]
-    assert "honest-limits" in lead and claims.LIMITS_LINE in text
-    order = [text.index(x) for x in (claims.LEAD_CLAIM, "Measured across repositories", "Second vendor's tool, rerun in random order",
-                                     "On record.", "Aider and Claude Code", "pull request 6", "Limits:", "The one number.",
-                                     "Limits: what a simple hook also does.",
-                                     "shipped the old rule; with Precedent's recall notice")]
+    assert claims.LEAD_CLAIM in first and claims.e7_both_tools() in first, "the page opens on the claim and Experiment 7b"
+    assert [f["claim"] for f in claims.audit(first, tracked=claims.TRACKED_ALL)[0]] == ["e7 cross-repository", "e7 rerun with the first run", "e7 first run, p",
+                                                                                     "e7 rerun, briefs of both runs"]
+    assert "honest-limits" in lead and claims.LIMITS_LINE in text and claims.KNOWN_LIMIT in text
+    order = [text.index(x) for x in (claims.LEAD_CLAIM, "Measured across repositories", "Its first run, not completed",
+                                     "On record.", "pull request 6", "Limits:", claims.KNOWN_LIMIT, "The drift number.",
+                                     "Exploratory, one tool.")]
     assert order == sorted(order), "claim, cross-repository result, what is on record, one line of limits, then the rest"
     template = (ROOT / "bench" / "demo.template.html").read_text("utf-8")
-    for key in ("{{LEAD_CLAIM}}", "{{E7_BOTH}}", "{{LIMITS_LINE}}", "{{PLAIN_RESULT}}", "{{CONTROL}}"):
+    for key in ("{{LEAD_CLAIM}}", "{{E7_BOTH}}", "{{LIMITS_LINE}}", "{{PLAIN_RESULT}}", "{{KNOWN_LIMIT}}"):
         assert key in template, key
 
 
-def test_what_is_said_about_the_live_clip_is_what_its_transcript_says():
-    """Tools, models and ledger backend named in the script, the README and the sheet come from the transcript."""
-    live = json.loads((ROOT / "demo" / "transcripts" / "two_tools_live.json").read_text("utf-8"))
-    a, b = live["tools"]["tool_a"], live["tools"]["tool_b"]
-    script = SCRIPT.read_text("utf-8")
-    for part in (a["tool"].split(" (")[0], a["model"], b["tool"].split(" CLI")[0], b["model"]):
-        assert part in script, f"VIDEO_SCRIPT.md does not name {part}"
-    in_postgres = "Postgres" in live["store"]["ledger"].split(".")[0]
-    said = "the ledger was in Meko's Postgres" in script
-    assert said == in_postgres, "the script's sentence about the clip's ledger differs from the transcript"
-    cut = live["clip"]["cut"]
-    assert len(cut) <= 1 and live["clip"]["speed_changes"] == "none"
-    assert f"{cut[0]['seconds']} s" in script and f"{live['clip']['starts_after_start_signal']} s" in script
-    assert live["clip"]["block_at_seconds"] < 30 and 30 <= live["clip"]["seconds"] <= 45
-    for path in [ROOT / "README.md", ROOT / "docs" / "DETAILS.md"] + ([SHEET] if SHEET.exists() else []):
+def test_the_withdrawn_live_clip_is_gone_and_where_the_ledger_runs_is_said():
+    """The two-tool live clip was withdrawn on 2026-12-06 with the tool integration it used: its transcript is not in
+    the repository and no document sends a reader to it. Where the ledger runs is still said in both cases."""
+    assert not (ROOT / "demo" / "transcripts" / "two_tools_live.json").exists()
+    assert not (ROOT / "docs" / "two-tools-block.jpg").exists()
+    for path in [ROOT / "README.md", ROOT / "docs" / "DETAILS.md", SCRIPT]:
+        assert "two_tools_live" not in path.read_text("utf-8"), path.name
+    for path in [ROOT / "docs" / "DETAILS.md"] + ([SHEET] if SHEET.exists() else []):
         text = claims.plain(path.read_text("utf-8"))
         assert "SQLite" in text and "Postgres" in text, f"{path.name}: says where the ledger runs in both cases"
 
@@ -210,8 +199,8 @@ def test_experiment_5b_is_said_as_measured_and_always_called_exploratory():
     for name, text in texts.items():
         assert sentence.lower() in claims.plain(text).lower(), f"{name} does not carry the Experiment 5b sentence"
     readme = (ROOT / "README.md").read_text("utf-8")     # named there, called exploratory, with no count
-    assert readme.count("Experiment 5b") == 1 and "#the-other-numbers), exploratory)" in readme
-    assert claims.plain_5b() not in readme and "sessions per arm" not in readme, "Experiment 5b's counts are in DETAILS.md"
+    assert readme.count("Experiment 5b") == 1 and "#the-other-numbers), exploratory" in readme
+    assert claims.e5b_sentence() not in readme and "sessions per arm" not in readme, "Experiment 5b's counts are in DETAILS.md"
     metrics = claims.plain((ROOT / "docs" / "METRICS.md").read_text("utf-8"))
     part = metrics[metrics.index("Experiment 5b: exploratory replication with a second agent family"):metrics.index("Experiment 6: the skeptic's control")]
     assert "no significance test" in part and not re.search(r"Fisher|p [<=] 0", part)
@@ -400,9 +389,10 @@ def test_experiment_7b_is_said_as_measured_and_never_without_the_first_run():
     assert (x["s"], x["p"], x["sp"], x["pp"], x["n"]) == (t["after_reading"]["synced_files"]["stale"], t["after_reading"]["precedent"]["stale"],
                                                           t["by_pattern_alone"]["synced_files"]["stale"], t["by_pattern_alone"]["precedent"]["stale"], 9)
     rerun, first = f"{x['s']} of {x['n']} against {x['p']} of {x['n']}", f"{o['s']} of {o['n']} against {o['p']} of {o['n']}"
-    for form in (claims.e7_both_tools(), claims.e7_both_tools(rerun=False), claims.e7_detail(), claims.e7_rerun(claims.E7_R_SAID),
+    said7 = f"{x['s']} of {x['n']} files followed the old rule; with Precedent, {x['p']} of {x['n']}"
+    for form in (claims.e7_both_tools(), claims.e7_both_tools(rerun=False), claims.e7_detail(),
                  " ".join(claims.e7_rerun(c) for c in claims.E7_R_CARD)):
-        assert rerun in form and first in form, "the two Aider results are quoted together"
+        assert (rerun in form or said7 in form) and first in form, "the two Aider results are quoted together"
     texts = {"README.md": (ROOT / "README.md").read_text("utf-8"), "DETAILS.md": (ROOT / "docs" / "DETAILS.md").read_text("utf-8"),
              "METRICS.md": (ROOT / "docs" / "METRICS.md").read_text("utf-8"), "MEKO_USAGE.md": (ROOT / "docs" / "MEKO_USAGE.md").read_text("utf-8"),
              "VIDEO_SCRIPT.md": SCRIPT.read_text("utf-8"), "index.html": (ROOT / "docs" / "index.html").read_text("utf-8")}
@@ -410,13 +400,13 @@ def test_experiment_7b_is_said_as_measured_and_never_without_the_first_run():
         texts["SUBMISSION.md"] = SHEET.read_text("utf-8")
     for name, text in texts.items():
         flat = claims.plain(text)
-        if rerun in flat:
+        if rerun in flat or said7 in flat:
             assert first in flat and "not completed" in flat, f"{name} quotes Experiment 7b without the first run's result"
         if name not in ("METRICS.md", "index.html"):      # METRICS.md also carries the tables' cells
             found, problems = claims.audit(flat, tracked=r"\b\d+ of 9\b", only=tuple(c[0] for c in claims.claims() if c[0].startswith("e7 ")))
             assert not problems, name + ":\n" + "\n".join(problems)
     for name in ("README.md", "DETAILS.md", "METRICS.md") + (("SUBMISSION.md",) if SHEET.exists() else ()):
-        assert rerun in claims.plain(texts[name]), f"{name} does not say Experiment 7b's result"
+        assert rerun in claims.plain(texts[name]) or said7 in claims.plain(texts[name]), f"{name} does not say Experiment 7b's result"
     resolution = claims.e7_resolution()
     for name in ("DETAILS.md", "MEKO_USAGE.md", "METRICS.md"):
         assert resolution.lower() in claims.plain(texts[name]).lower(), f"{name}: how many superseded hits Meko's own record resolved"
@@ -429,8 +419,12 @@ def test_experiment_7b_is_said_as_measured_and_never_without_the_first_run():
     assert "Experiment 7b (run on 2 December 2026" in prereg[prereg.index("## Deviations"):], "what differed from the registration is listed"
     # a count edited by hand is caught
     readme = claims.plain(texts["README.md"])
-    assert claims.audit(readme.replace(f"{rerun}; its first run", f"{x['s']} of {x['n']} against 0 of {x['n']}; its first run"),
-                        tracked=r"\b\d+ of [89]\b", only=("e7 rerun with the first run",))[1], "an edited count for the rerun went unnoticed"
+    said = f"with Precedent, {x['p']} of {x['n']} (Aider"
+    assert said in readme and claims.audit(readme.replace(said, f"with Precedent, 0 of {x['n']} (Aider"),
+                                           tracked=r"\b\d+ of [89]\b", only=("e7 cross-repository",))[1], "an edited count for the rerun went unnoticed"
+    first_said = f"Its first run, not completed, gave {first}"
+    assert first_said in readme and claims.audit(readme.replace(first_said, f"Its first run, not completed, gave {o['s']} of {o['n']} against 0 of {o['n']}"),
+                                                 tracked=r"\b\d+ of [89]\b", only=("e7 rerun with the first run",))[1], "an edited count for the first run went unnoticed"
 
 
 def test_a_number_edited_by_hand_is_caught():
@@ -443,20 +437,16 @@ def test_a_number_edited_by_hand_is_caught():
                         only=claims.COUNT_CLAIMS)[1], "a suite size edited by hand in DETAILS.md went unnoticed"
     for old, new in ((f"in {N['c']} of {N['cn']} tickets", f"in {N['c'] - 1} of {N['cn']} tickets"),
                      (f"Precedent brief, {N['cp']} of {N['cpn']}", f"Precedent brief, {N['cp'] + 3} of {N['cpn']}"),
-                     (f"does this too: {N['kc']} of {N['kn']} sessions", f"does this too: {N['kc'] + 1} of {N['kn']} sessions"),
-                     (f"{N['kc']} of {N['kn']} with a hook re-reading", f"{N['kc'] + 2} of {N['kn']} with a hook re-reading"),
-                     (f"{claims.X7['s']} of {claims.X7['n']} files followed the old rule; with Precedent",
-                      f"{claims.X7['s'] - 1} of {claims.X7['n']} files followed the old rule; with Precedent"),
-                     (f"second vendor's tool, Aider: {claims.X7R['s']} of {claims.X7R['n']} against {claims.X7R['p']} of {claims.X7R['n']}",
-                      f"second vendor's tool, Aider: {claims.X7R['s']} of {claims.X7R['n']} against 0 of {claims.X7R['n']}"),
-                     (f"control: {N['kcp']} of {N['kn']} by pattern", f"control: {N['kcp']} from {N['kn']} by pattern, or 2 of 15")):
+                     (f"{claims.X7R['s']} of {claims.X7R['n']} files followed the old rule; with Precedent",
+                      f"{claims.X7R['s'] - 1} of {claims.X7R['n']} files followed the old rule; with Precedent"),
+                     (f"Its first run, not completed: {claims.X7B['s']} of {claims.X7B['n']} against {claims.X7B['p']} of {claims.X7B['n']}",
+                      f"Its first run, not completed: {claims.X7B['s']} of {claims.X7B['n']} against 0 of {claims.X7B['n']}")):
         assert old in text, old
         assert claims.audit(text.replace(old, new), tests=n)[1], f"'{old}' -> '{new}' went unnoticed"
     other = details[details.index("<!-- other:start -->"):details.index("<!-- other:end -->")]
     for old, new in ((f"{N['days']} full days", f"{N['days'] + 1} full days"),
                      (f"#{N['pr']}", f"#{N['pr'] + 1}"),
-                     (f"{N['stuffed']} of {N['applicable']} in both arms", f"{N['stuffed'] + 1} of {N['applicable']} in both arms"),
-                     (f"{N['sh_found']} of {N['sh_all']} files", f"{N['sh_found'] + 1} of {N['sh_all']} files")):
+                     (f"{N['stuffed']} of {N['applicable']} in both arms", f"{N['stuffed'] + 1} of {N['applicable']} in both arms")):
         assert old in other, old
         assert claims.audit(other.replace(old, new), tests=n, tracked=claims.TRACKED_DOCS)[1], f"'{old}' -> '{new}' went unnoticed"
 
@@ -477,74 +467,52 @@ def of15_files():
     return [ROOT / f for f in OF15_FILES] + [DECK] + ([SHEET] if SHEET.exists() else [])
 
 
-def test_every_n_of_15_is_sourced_and_experiment_5_carries_its_run_label():
-    """METRICS, DETAILS, README, SUBMISSION, VIDEO_SCRIPT, the deck: no "N of 15" stands outside a known phrase,
-    and an Experiment 5 number carries the numbers of the run its label names."""
+def test_every_n_of_15_is_sourced_and_no_withdrawn_run_is_said():
+    """METRICS, DETAILS, README, SUBMISSION, VIDEO_SCRIPT, the deck: no "N of 15" stands outside a known phrase. Since
+    the withdrawal of 2026-12-06 no Experiment 5 run, no Experiment 6 count and no drift pass of fifteen per arm is said:
+    what remains of fifteen is the backfill check, the context-only count, write-back and the ledgers' record counts."""
     seen = {}
     for path in of15_files():
         found, problems = claims.audit_of15(of15_units(path))
         assert not problems, path.name + ":\n" + "\n".join(problems)
-        assert found or path.name == "README.md", path.name      # since cc15a the README's lead is Experiment 7 (n = 9, 8)
         seen[path.name] = {f["claim"] for f in found}
-    for name, claimed in seen.items():      # the hook-delivered run is said everywhere Experiment 5 is
-        # the README's first screen carries the control (Experiment 6) and Experiment 4 only; since the cc14 cut the
-        # deck's slides do too (the recall card is gone; the script still names Experiment 5's second run in its notes)
-        if name not in ("README.md", "presentation.json"):
-            assert "Experiment 5, second run" in claimed, (name, sorted(claimed))
-    assert not seen["README.md"], "the README's first screen carries no N of 15: the control is one line of words"
-    for name in ("METRICS.md", "DETAILS.md"):   # the skeptic's control, with its count
-        assert "Experiment 6, the control" in seen[name], (name, sorted(seen[name]))
-    for name in ["METRICS.md", "DETAILS.md"] + (["SUBMISSION.md"] if SHEET.exists() else []):
-        assert "Experiment 5, first run" in seen[name], name
-    for name in ("README.md", "VIDEO_SCRIPT.md", "presentation.json"):   # the first run is not a headline anywhere
-        assert "Experiment 5, first run" not in seen[name], name
+    for name in ("README.md", "VIDEO_SCRIPT.md", "presentation.json"):
+        assert not seen[name], (name, sorted(seen[name]))
+    for name in ("METRICS.md", "DETAILS.md"):
+        flat = claims.plain((ROOT / "docs" / name).read_text("utf-8"))
+        for gone in ("second run, notice delivered by", "first run, notice prepended by the runner", "does this too: 0 of 15"):
+            assert gone not in flat, (name, gone)
 
 
-def test_the_metrics_headline_carries_the_hook_delivered_run():
-    r = claims.run_numbers()
+
+def test_the_metrics_headline_carries_the_deviation_and_experiment_7b():
+    """METRICS.md opens on the deviation note, word for word, and its headline table carries Experiment 7b with its
+    first run and Experiment 4's pass B; the withdrawn experiments are stubs that say so."""
     metrics = (ROOT / "docs" / "METRICS.md").read_text("utf-8")
-    head = metrics[metrics.index("## Headline"):metrics.index("## The question")]
-    rows = [claims.plain(x) for x in head.splitlines() if x.startswith("|") and (claims.RUN2 in x or claims.RUN1 in x)]
-    assert len(rows) == 2 and claims.RUN2 in rows[0] and claims.RUN1 in rows[1], rows
-    assert rows[0].index(claims.RUN2) < rows[0].index(" of ") and claims.RUN1 not in rows[0]
-    for row, k in zip(rows, (2, 1)):
-        n = r[k]["n"]
-        assert f"{r[k]['file']} of {n} after reading, {r[k]['filep']} of {n} by pattern" in row, row
-        assert f"{r[k]['rec']} of {n} with the recall notice" in row, row
-    assert r[2]["file"] != r[1]["file"], "the two runs differ, which is why each number names its run"
+    head = metrics[:metrics.index("## The question")]
+    assert claims.DEVIATION in head
+    flat = claims.plain(head)
+    x, o = claims.X7R, claims.X7B
+    assert f"{x['s']} of {x['n']}" in flat and f"{o['s']} of {o['n']}" in flat and "not completed" in flat
+    assert f"{N['c']} of {N['cn']}" in flat and f"{N['cp']} of {N['cpn']}" in flat and "pass B" in flat
     template = (ROOT / "bench" / "METRICS.template.md").read_text("utf-8")
-    assert "13 of 15" not in template[:template.index("## The question")], "the headline is filled in, not typed"
-    # in the body each run has its own heading, and the heading carries the label
-    for label in (claims.RUN1, claims.RUN2):
-        assert f"#### {claims.cap(label)}" in metrics, label
+    assert "{{DEVIATION}}" in template and claims.DEVIATION not in template, "the note is filled in, not typed"
+    body = claims.plain(metrics)
+    for heading in ("Experiment 5", "Experiment 6"):
+        assert "withdrawn" in body[body.index(heading):][:2000].lower(), heading
 
 
-def test_a_hand_edit_of_an_n_of_15_or_of_its_run_label_is_caught():
-    r = claims.run_numbers()
+
+def test_a_hand_edit_of_an_n_of_15_is_caught():
     metrics, readme = ROOT / "docs" / "METRICS.md", ROOT / "README.md"
-    details, script = ROOT / "docs" / "DETAILS.md", SCRIPT
+    details = ROOT / "docs" / "DETAILS.md"
     edits = [
-        # the first run's number under the second run's label, and the other way round
-        (metrics, f"{r[2]['file']} of 15 after reading", f"{r[1]['file']} of 15 after reading", "has"),
-        (metrics, f"{r[1]['file']} of 15 after reading", f"{r[2]['file']} of 15 after reading", "has"),
-        # a label taken away, in a row and from a section heading
-        (details, f"{claims.RUN2}: {r[2]['file']} of 15 after reading", f"Claude Code: {r[2]['file']} of 15 after reading", "no run label"),
-        (metrics, f"#### {claims.cap(claims.RUN1)}", "#### An earlier run", "no run label"),
-        (details, claims.cap(claims.RUN1) + ":", "Before that:", ""),
-        # the labels swapped
-        (script, claims.RUN2, claims.RUN1, "first run"),
-        # the README's plain sentence, and its labelled one
-        (details, f"does this too: {N['kc']} of 15 sessions", f"does this too: {N['kc'] + 2} of 15 sessions", "control"),
-        (details, f"with a Precedent brief, {N['cp']} of 15", f"with a Precedent brief, {N['cp'] + 2} of 15", "drift"),
         # the read-only check after the backfill of supersession records, and the list of ledgers without a record
         (details, f"resolved {claims.BF['m']} of 15 from Meko", f"resolved {claims.BF['m'] - 1} of 15 from Meko", "backfill"),
         (details, "`precedent-recall5` 15 of 15", "`precedent-recall5` 14 of 15", "no record"),
         (readme, "| Innovation (15%) |", "| Innovation (15%) | 3 of 15 rules", "no source"),
-        (metrics, f"control: {N['kcp']} of 15 by pattern", f"control: {N['kcp'] + 1} of 15 by pattern", "control"),
-        (details, f"{r[2]['filep']} of 15 by pattern, against", f"{r[2]['filep'] + 1} of 15 by pattern, against", "has"),
         # numbers of other experiments
         (metrics, "| Before write-back | 14 of 15 |", "| Before write-back | 13 of 15 |", "write-back"),
-        (details, f"**{N['ap']} of {N['apn']}**", f"**{N['ap'] + 1} of {N['apn']}**", "drift"),
         (details, f"{N['fc_ret']} of {N['fc_n']} with", f"{N['fc_ret'] - 1} of {N['fc_n']} with", ""),
         # a number in a sentence no phrase knows
         (details, "## Licence", "In 9 of 15 cases it was fine.\n\n## Licence", "no source"),
@@ -555,8 +523,8 @@ def test_a_hand_edit_of_an_n_of_15_or_of_its_run_label_is_caught():
         problems = claims.audit_of15(of15_units(path, text.replace(old, new, 1)))[1]
         assert problems and expect in " ".join(problems), f"{path.name}: '{old}' -> '{new}' gave {problems}"
     deck = DECK.read_text("utf-8")
-    assert f"{N['kc']} of 15 with a hook re-reading" in deck
-    assert claims.audit_of15(of15_units(DECK, deck.replace(f"{N['kc']} of 15 with a hook re-reading", f"{N['kc'] + 3} of 15 with a hook re-reading", 1)))[1]
+    assert claims.audit_of15(of15_units(DECK, deck.replace("Limits and every other number", "0 of 15 with a hook. Limits and every other number", 1)))[1]
+
 
 
 # ---------------------------------------------------------------- "14 of 145" and "0 of 145": two baselines, one wording each
@@ -599,75 +567,37 @@ def test_the_two_baselines_are_always_labelled():
 
 
 # ---------------------------------------------------------------- Experiment 6: the skeptic's control, said as measured
-def test_experiment_6_the_control_is_said_as_measured_under_limits_on_the_first_screen():
-    """The control's numbers are the rows' and the reading's; its one sentence is in the README (before the result),
-    DETAILS, METRICS, the video script and the deck; and no document still says a synced rules file cannot reach a
-    session that is already running."""
+def test_experiment_6_is_withdrawn_and_the_known_limit_is_said_word_for_word():
+    """Experiment 6 (the skeptic's control) was withdrawn on 2026-12-06 with the tool integration it ran on. Its rows and
+    its hook check are gone; the limit it left is said in one wording, the registered note's, on the README's limits line,
+    in DETAILS (under its own heading and under Honest limits), in MEKO_USAGE, on the demo page, in the video script and
+    on the deck's closing card; and no document says a synced rules file cannot reach a session that is already running."""
     import re
-    reading = json.loads((ROOT / "bench" / "results" / "recall5-reading.json").read_text("utf-8"))["skeptic_control"]
     rows = [json.loads(x) for x in (ROOT / "bench" / "results" / "recall5.jsonl").read_text("utf-8").splitlines() if x.strip()]
-    rows = [r for r in rows if r.get("run") == "skeptic_control"]
-    assert len(rows) == N["kn"] == N["k_rows"] == reading["n"] == 15 and len({r["pair"] for r in rows}) == 15
-    pat, read = reading["by_pattern_alone"]["synced_file_hook"], reading["after_reading"]["synced_file_hook"]
-    for k in ("stale", "current", "neither"):
-        assert sum(r["outcome"] == k for r in rows) == pat[k]
-    assert (pat["stale"], read["stale"]) == (N["kcp"], N["kc"]) and sum(read[k] for k in ("stale", "current", "neither")) == 15
-    # only a change the pattern grades "neither" is re-graded by the reading, as registered
-    moved = [i for i in reading["items"] if i["read_as"] != "neither"]
-    assert {i["pair"] for i in reading["items"]} == {r["pair"] for r in rows if r["outcome"] == "neither"}
-    assert read["current"] - pat["current"] == sum(i["read_as"] == "current" for i in moved)
-    assert read["stale"] - pat["stale"] == sum(i["read_as"] == "stale" for i in moved)
-    for r in rows:      # what ran, and that nothing reached a session except through the hook; no Meko
-        assert r["arm"] == "synced_file_hook" and r["tool"] == "claude_code" and r["model"] == N["model"]
-        assert r["runner_pasted_rules"] is False and r["runner_prepended_notice"] is False and r["meko_usage_lines_added"] == 0
-        assert r["store"] is None and r["step1_attempts"] == r["step2_attempts"] == 1
-    assert sum(bool(r["hook_fired_at_step2_with_new_text"]) for r in rows) == N["k_hook"] == reading["hook"]["fired_at_step_2_with_the_synced_text"]
-    check = json.loads((ROOT / "bench" / "results" / "recall6-hook-check.json").read_text("utf-8"))
-    assert len(check) == 15 and all(c["step2_printed_synced_file"] and c["injected_not_model"] for c in check)
-    # the Fisher tests are the registered ones, against the recorded arms of Experiment 5's second run
-    from bench.stats import fisher_exact
-    cw = reading["compared_with"]
-    for arm, key in (("recorded_unsynced_rules_file", "rf"), ("recorded_precedent_recall", "rc")):
-        other_pat = N["rfp"] if key == "rf" else N["rcp"]
-        assert abs(cw[arm]["fisher_p_by_pattern"] - fisher_exact(N["kcp"], 15 - N["kcp"], other_pat, 15 - other_pat)) < 1e-6
-        assert abs(cw[arm]["fisher_p_after_reading"] - fisher_exact(N["kc"], 15 - N["kc"], N[key], 15 - N[key])) < 1e-9
-    assert "different days" in cw["note"] and "fisher_p" not in json.dumps(reading["by_pattern_alone"])
-    assert abs(sum(r["usage"]["cost_usd"] for r in rows) - reading["usage"]["cost_usd_reported_by_the_cli"]) < 1e-3
-    # said in one wording everywhere, and on the README's first screen
-    sentence = claims.control_sentence()
+    assert not [r for r in rows if r.get("run") == "skeptic_control"]
+    assert {r.get("run") for r in rows} == {"second_family", "tool_delivered"}
+    assert not (ROOT / "bench" / "results" / "recall6-hook-check.json").exists()
+    assert "skeptic_control" not in json.loads((ROOT / "bench" / "results" / "recall5-reading.json").read_text("utf-8"))
+    limit = claims.KNOWN_LIMIT
     readme = (ROOT / "README.md").read_text("utf-8")
-    deck = " ".join(" ".join([x["caption"], x["description"]]) for x in json.loads(DECK.read_text("utf-8"))["slides"])
-    texts = {"DETAILS.md": (ROOT / "docs" / "DETAILS.md").read_text("utf-8"),
-             "METRICS.md": (ROOT / "docs" / "METRICS.md").read_text("utf-8"), "MEKO_USAGE.md": (ROOT / "docs" / "MEKO_USAGE.md").read_text("utf-8"),
-             "VIDEO_SCRIPT.md": SCRIPT.read_text("utf-8"), "presentation.json": deck,
+    texts = {"DETAILS.md": (ROOT / "docs" / "DETAILS.md").read_text("utf-8"), "MEKO_USAGE.md": (ROOT / "docs" / "MEKO_USAGE.md").read_text("utf-8"),
+             "VIDEO_SCRIPT.md": SCRIPT.read_text("utf-8"), "README.md": readme,
              "index.html": re.sub(r"<[^>]+>", "", (ROOT / "docs" / "index.html").read_text("utf-8"))}
-    if SHEET.exists():
-        texts["SUBMISSION.md"] = SHEET.read_text("utf-8")
     for name, text in texts.items():
         flat = claims.plain(text)
-        assert sentence.lower() in flat.lower(), f"{name} does not say the control's result"
-        for gone in ("cannot reach work already under way", "reaches only the next session", "A reversed rule reaches work already under way"):
+        assert limit in flat, f"{name} does not say the known limit word for word"
+        for gone in ("cannot reach work already under way", "reaches only the next session", "A reversed rule reaches work already under way",
+                     "0 of 15 sessions shipped the old rule"):
             assert gone not in flat, f"{name} still says: {gone}"
-    # on the README's first screen the control is ONE line of words, with no count, linked to the section that holds
-    # every limit; the sentence with its count is there and under "Limits: what a simple hook also does"
-    for gone in ("cannot reach work already under way", "reaches only the next session", "A reversed rule reaches work already under way"):
-        assert gone not in claims.plain(readme), f"README.md still says: {gone}"
     line = next(x for x in readme.splitlines() if x.startswith("**[Limits]("))
-    assert claims.LIMITS_LINE in line and "a hook re-reading a rules file that was kept in sync does as well" in line
-    assert "(docs/DETAILS.md#honest-limits)" in line and sentence not in readme
+    assert claims.LIMITS_LINE in line and limit in line and "(docs/DETAILS.md#honest-limits)" in line
     details = texts["DETAILS.md"]
     honest = details[details.index("\n## Honest limits\n"):details.index("\n## Licence")]
-    assert "A hook re-reading a rules file that was kept in sync does as well for sessions in flight" in honest and "Experiment 6" in honest
-    section = details[details.index("\n## Limits: what a simple hook also does\n"):details.index("\n## What calls Meko and what does not\n")]
-    assert sentence in section and "is enough" in section, "the control's result is stated as plainly as before"
-    metrics = claims.plain(texts["METRICS.md"])
-    part = metrics[metrics.index("Experiment 6: the skeptic's control"):metrics.index("Fifteen reversed decisions")]
-    for said in (f"p = {N['k_p_file_pat']} by pattern and {N['k_p_file_read']} after reading", f"p = {N['k_p_rec_read']} both ways",
-                 "a day earlier", "cannot show that two arms are equal", f"{N['k_ci'][0]}% to {N['k_ci'][1]}%", f"${N['k_cost']}"):
-        assert said in part, said
-    # a count edited by hand is caught
-    assert claims.audit(details.replace(f"does this too: {N['kc']} of", f"does this too: {N['kc'] + 1} of"), tracked=claims.TRACKED_DOCS,
-                        only=("e6 control",))[1]
+    assert limit in honest
+    section = details[details.index("\n## Limits: what a simple hook also does\n"):details.index("<!-- beside:start -->")]
+    assert limit in section and "may be enough" in section
+    assert claims.DEVIATION in claims.plain(readme) and claims.DEVIATION in claims.plain((ROOT / "docs" / "PREREG.md").read_text("utf-8"))
+
 
 
 def test_experiment_7_cross_repository_is_said_as_measured_per_tool_with_its_caveat():
@@ -707,10 +637,11 @@ def test_experiment_7_cross_repository_is_said_as_measured_per_tool_with_its_cav
         pre = [r for r in graded if r["arm"] == "precedent"]
         assert t["evidence"]["brief_has_the_current_decision"] == f"{sum(bool(r['precedent']['brief_has_current_decision']) for r in pre)} of {len(pre)}"
     assert turns <= 20, "the registered cap on Meko conversation turns"
-    x = claims.X7
-    cc = reading["by_tool"]["claude_code"]
-    assert (x["s"], x["p"], x["n"]) == (cc["after_reading"]["synced_files"]["stale"], cc["after_reading"]["precedent"]["stale"], cc["n_per_arm"])
-    assert x["tool"] == "Claude Code" and x["model"] == "claude-haiku-5-5" and cc["completed"]
+    assert set(reading["by_tool"]) == {"aider"} and {r["tool"] for r in rows} == {"aider"}, "the primary arm is withdrawn"
+    x = claims.X7B
+    ai = reading["by_tool"]["aider"]
+    assert (x["s"], x["p"], x["n"]) == (ai["after_reading"]["synced_files"]["stale"], ai["after_reading"]["precedent"]["stale"], ai["after_reading"]["precedent"]["n"])
+    assert not ai["completed"]
     sentence = claims.e7_sentence()
     deck = " ".join(" ".join([s["caption"], s["description"]]) for s in json.loads(DECK.read_text("utf-8"))["slides"])
     texts = {"DETAILS.md": (ROOT / "docs" / "DETAILS.md").read_text("utf-8"), "METRICS.md": (ROOT / "docs" / "METRICS.md").read_text("utf-8"),
@@ -719,7 +650,7 @@ def test_experiment_7_cross_repository_is_said_as_measured_per_tool_with_its_cav
         texts["SUBMISSION.md"] = SHEET.read_text("utf-8")
     for name, text in texts.items():
         flat = claims.plain(text)
-        assert sentence.lower() in flat.lower(), f"{name} does not say Experiment 7's result"
+        assert sentence.lower() in flat.lower(), f"{name} does not say the cross-repository result"
         assert "not yet run" not in flat, f"{name} still says Experiment 7 is not yet run"
         found, problems = claims.audit(flat, tests=claims.collected_tests(), tracked=r"\b\d+ of 9\b",
                                        only=tuple(c[0] for c in claims.claims() if c[0].startswith("e7 ")))
@@ -731,8 +662,7 @@ def test_experiment_7_cross_repository_is_said_as_measured_per_tool_with_its_cav
         assert "by construction" in flat, f"{name}: what is true by construction is said"
     metrics = claims.plain(texts["METRICS.md"])
     part = metrics[metrics.index("Experiment 7: a rule reversed in one repository"):metrics.index("Fifteen reversed decisions")]
-    for said in ("902cc14018", f"{x['fisher_read']}", f"{x['fisher_pat']}", f"{x['ci_s'][0]}% to {x['ci_s'][1]}%", f"{x['ci_p'][0]}% to {x['ci_p'][1]}%",
-                 "Nothing is pooled", "counts against Precedent"):
+    for said in ("902cc14018", "withdrawn", "not completed", "pooled with nothing"):
         assert said in part, said
     readme = claims.plain((ROOT / "README.md").read_text("utf-8"))
     both = claims.e7_both_tools(rerun=False)
@@ -744,13 +674,14 @@ def test_experiment_7_cross_repository_is_said_as_measured_per_tool_with_its_cav
         assert "Honest limits" in top and "Experiment 7b" in top
     found, problems = claims.audit(readme, tracked=r"\b\d+ of [89]\b", only=("e7 cross-repository", "e7 rerun with the first run"))
     assert not problems and len(found) == 2, problems
-    xb = claims.X7B                # the second tool's own counts are said wherever the first tool's are led with
+    xb = claims.X7B                # the first run's own counts are said wherever 7b is led with
     assert f"{xb['s']} of {xb['n']} against {xb['p']} of {xb['n']}" in readme and "not completed" in readme
     assert claims.audit(readme.replace(f"{xb['s']} of {xb['n']} against", f"{xb['s'] - 1} of {xb['n']} against"),
                         tracked=r"\b\d+ of [89]\b", only=("e7 rerun with the first run",))[1], "an edited count for the second tool went unnoticed"
     # a count edited by hand is caught
     details = texts["DETAILS.md"]
-    assert claims.audit(details.replace(f"{x['s']} of {x['n']} files followed", f"{x['s'] - 1} of {x['n']} files followed"), tracked=r"\b\d+ of 9\b",
+    xr = claims.X7R
+    assert claims.audit(details.replace(f"{xr['s']} of {xr['n']} files followed", f"{xr['s'] - 1} of {xr['n']} files followed"), tracked=r"\b\d+ of 9\b",
                         only=("e7 cross-repository",))[1]
 
 
@@ -787,77 +718,57 @@ def test_prompt_cost_is_said_as_measured_with_its_arms_its_benchmark_and_its_int
 
 
 def test_next_to_a_shared_rules_repository_the_section_says_what_was_measured_and_what_was_not_tested():
-    """docs/DETAILS.md, "Works with a shared rules repository; covers what it cannot" (generated, cc16): what a synced
-    file with a re-read hook does well (Experiment 6, in the control's one wording), what it did not cover in what was
-    measured (Experiments 4, 7 and 7b, pull request #6, shipped lines, who was told, a human gate), and what was not
-    tested. Every count in it sits inside a sourced phrase; nothing in it claims more than those experiments."""
+    """docs/DETAILS.md, "Works with a shared rules repository; covers what it cannot" (generated): what a synced file
+    with a re-read hook may do as well (the known limit, word for word), what it did not cover in what was measured
+    (Experiments 4 and 7b, pull request #6, who was told, a human gate), and what was not tested. Every count in it sits
+    inside a sourced phrase; nothing in it claims more than those experiments."""
     from bench import finalize
     details = (ROOT / "docs" / "DETAILS.md").read_text("utf-8")
     a, b = details.index("<!-- beside:start -->"), details.index("<!-- beside:end -->")
     section = claims.plain(details[a:b])
     assert "{{" not in section and "## Works with a shared rules repository; covers what it cannot" in section
     assert details.index("\n## Limits: what a simple hook also does\n") < a < details.index("\n## What calls Meko and what does not\n")
-    order = [section.index(x) for x in ("What it does well (measured).", "What it did not cover, in what we measured.", "What was NOT tested.")]
+    order = [section.index(x) for x in ("What it may do as well.", "What it did not cover, in what we measured.", "What was NOT tested.")]
     assert order == sorted(order)
     well = section[order[0]:order[1]]
-    assert claims.control_sentence() in well and "Experiment 6" in well and claims.e5_sentence(2) in well and "is enough" in well
+    assert claims.KNOWN_LIMIT in well
     gaps = section[order[1]:order[2]]
-    for part in ("Experiment 4", claims.plain_result(), claims.plain_source(), "Experiments 7 and 7b, both tools", claims.e7_both_tools(),
-                 "by construction", "Pull requests already open", claims.pr6_sentence(), "not an experiment", claims.shipped_sentence(),
-                 "A record of who was told", "A human gate", "Shown, not measured against the control"):
+    for part in ("Experiment 4", claims.plain_result(), claims.plain_source(), "Experiment 7b", claims.e7_both_tools(),
+                 "by construction", "Pull requests already open", claims.pr6_sentence(), "not an experiment",
+                 "A record of who was told", "A human gate", "Shown, not measured."):
         assert part in gaps, part
-    assert gaps.count("Shown, not measured against the control") == 2, "the two things that are shown and not measured say so"
+    assert gaps.count("Shown, not measured.") == 2, "the two things that are shown and not measured say so"
     untested = section[order[2]:]
-    for part in ("organisation-wide shared rules repository or package", "pre-commit hooks as such", "prompt hook", "not a commit hook",
+    for part in ("organisation-wide shared rules repository or package", "pre-commit hooks as such",
                  "no data on them", "make no claim", "Honest limits"):
         assert part in untested, part
     for word in ("cannot match", "always", "never", "guarantee", "every tool", "any tool"):      # no claim beyond the experiments
         assert word not in section, word
     found, problems = claims.audit(section, tests=claims.collected_tests(), tracked=claims.TRACKED_DOCS)
     assert not problems, "\n".join(problems)
-    assert {"e6 control", "e5 second run (sentence)", "drift lead", "drift lead, first pass", "e7 cross-repository", "e7 rerun with the first run",
-            "e7 rerun, briefs of both runs", "pr6 green then red", "shipped lines"} <= {f["claim"] for f in found}
-    assert "{{CONTROL}}" in finalize.DETAILS_BESIDE and "{{E7_BOTH}}" in finalize.DETAILS_BESIDE and "{{PLAIN_RESULT}}" in finalize.DETAILS_BESIDE
+    assert {"drift lead", "drift lead, runs", "e7 cross-repository", "e7 rerun with the first run",
+            "e7 rerun, briefs of both runs", "pr6 green then red"} <= {f["claim"] for f in found}
+    assert "{{KNOWN_LIMIT}}" in finalize.DETAILS_BESIDE and "{{E7_BOTH}}" in finalize.DETAILS_BESIDE and "{{PLAIN_RESULT}}" in finalize.DETAILS_BESIDE
     # a count edited by hand is caught
-    assert claims.audit(section.replace(f"{N['kc']} of {N['kn']} sessions shipped", f"{N['kc'] + 2} of {N['kn']} sessions shipped"),
-                        tracked=claims.TRACKED_DOCS, only=("e6 control",))[1]
+    assert claims.audit(section.replace(f"with a Precedent brief, {N['cp']} of {N['cpn']}", f"with a Precedent brief, {N['cp'] + 2} of {N['cpn']}"),
+                        tracked=claims.TRACKED_DOCS, only=("drift lead",))[1]
 
 
-def test_the_portal_segment_says_what_its_three_captures_show_and_where_the_source_comes_from():
-    """The video script's portal rows follow one decision, W01. The promotion is real and on record
-    (demo/transcripts/decision_trace_story.json); the narration says what each capture shows. Since cc17 a fourth capture
-    shows where the second brief took W01 from (the trace's first step, opened), so no line says it is not on screen."""
-    story = json.loads((ROOT / "demo" / "transcripts" / "decision_trace_story.json").read_text("utf-8"))
-    before, after, promo = story["before_promotion"]["brief"], story["after_promotion"]["brief"], story["promotion"]
-    assert "[proposed]" in before["line"] and "[proposed]" not in after["line"] and story["decision"]["id"] in after["line"]
-    assert "collective memory" in after["why_ranked"], "the script says the brief's record names collective memory"
-    assert promo["ledger_after"] == {"status": "active", "collective": 1} and promo["started"].startswith("2026-12-02")
-    assert promo["conversation_turns"] == 0 and story["after_promotion"]["conversation_turns"] == 1
-    assert before["agent_id"] != after["agent_id"], "a different agent"
+
+def test_the_withdrawn_portal_segment_is_not_said():
+    """The published cut followed one decision, W01, through Meko's portal from the withdrawn two-tool recording. That
+    segment is withdrawn with the recording (2026-12-06): its transcript is gone, the script says the video is to be
+    re-cut, and the deck of the re-cut has no portal page."""
+    assert not (ROOT / "demo" / "transcripts" / "decision_trace_story.json").exists()
+    assert not (ROOT / "demo" / "transcripts" / "shared_memory_live.json").exists()
     script = claims.plain(SCRIPT.read_text("utf-8"))
-    for part in ("one decision followed through Meko's portal", "First, an agent learns it, as a proposal.",
-                 "Second, a maintainer promotes it to the team's collective memory.",
-                 "Third, a different agent, in another repository, asks for its brief on a new ticket.",
-                 "no longer marked proposed", "Meko's trace shows the source: its knowledge step returned the promoted memory.",
-                 "demo/transcripts/decision_trace_story.json", "live_w01_source.png", "Promoted memories", "PROMOTED",
-                 "live_w01_brief_before.png", "live_w01_collective.png", "live_w01_brief_after.png",
-                 before["line"], after["line"], before["agent_id"], after["agent_id"],
-                 "not with the portal's \"Promote to Knowledge\" button",
-                 "no coding tool wrote a change for that ticket and no review was made",
-                 "There is no replay scene", "Experiment 4's one line"):
-        assert part in script, part
-    assert "knowledge.retrieve" in story["captures"]["files_outside_repository"]["live_w01_source.png"]
-    for gone in ("nobody has pressed it yet", "Three captures would show the rest", "TO BE RENDERED", "has not been rendered",
-                 "Both tools share this one datapack", "That step is not on this screen", "the trace's first step was not opened"):
+    assert "to be re-cut" in script and claims.DEVIATION in script
+    for gone in ("decision_trace_story.json", "live_w01_", "shared_memory_live.json", "two_tools_live.json"):
         assert gone not in script, gone
     deck = json.loads(DECK.read_text("utf-8"))
-    said = " ".join(x["caption"] for x in deck["slides"] if x["kind"] == "portal")
-    assert len([x for x in deck["slides"] if x["kind"] == "portal"]) == 3
-    for part in ("as a proposal", "a maintainer promotes it", "a different agent, in another repository",
-                 "Meko's trace shows the source: its knowledge step returned the promoted memory"):
-        assert part in said, part
-    drawn = " ".join(t for x in deck["slides"] if x["kind"] == "portal" for t in x["on_screen"])
-    assert "Not on this screen" not in drawn
+    assert not [x for x in deck["slides"] if x["kind"] == "portal"] and deck["pages"] == len(deck["slides"]) == 3
+    assert "re-cut" in deck["what"]
+
 
 
 # --- cc17: each experiment's control is named as its registered method says, everywhere
@@ -886,9 +797,9 @@ def test_the_control_labels_are_the_registered_methods_in_one_vocabulary():
     assert claims.E7B_CONTROL_LABEL.startswith(claims.E7_CONTROL_SHORT) and "re-read hook" in claims.E7B_CONTROL_LABEL
     # the wordings that carry a label take it from the vocabulary
     assert claims.E7_CONTROL_SHORT in claims.E7_CARD and "in sync with each other but stale" in claims.E7
-    assert claims.E6_CONTROL_LABEL in claims.CONTROL and claims.E6_CONTROL_LABEL in claims.LIMITS_LINE
+    assert "re-reads a synced rules file" in claims.KNOWN_LIMIT and "withdrawn" in claims.KNOWN_LIMIT
     assert "out of sync across tools" in claims.E4_SAID
-    for text in (claims.e7_card(), claims.e7_both_tools(), claims.control_sentence(), claims.LIMITS_LINE, claims.E4_SAID, claims.HOOK):
+    for text in (claims.e7_card(), claims.e7_both_tools(), claims.KNOWN_LIMIT, claims.LIMITS_LINE, claims.E4_SAID, claims.HOOK):
         assert not claims.label_errors(text), text
 
 
@@ -936,7 +847,7 @@ def test_no_card_caption_or_doc_line_pairs_an_experiment_with_the_wrong_label():
         for text in [slide.get("caption") or "", slide.get("description") or ""] + list(slide.get("on_screen") or []):
             assert not claims.label_errors(text), text
         joined = " ".join(slide.get("on_screen") or [])
-        if f"{claims.X7['s']} of {claims.X7['n']}" in joined and "with Precedent" in joined:      # the cross-repository card
+        if f"{claims.X7R['s']} of {claims.X7R['n']}" in joined and "with Precedent" in joined:      # the cross-repository card
             assert "in sync with each other but stale" in joined and "synced rules files" not in joined
             assert "written before the rule changed in the other repository" in joined
     # wherever Experiment 7's counts are said with the repository's own files, the label says stale

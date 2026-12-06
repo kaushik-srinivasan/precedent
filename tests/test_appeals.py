@@ -26,12 +26,12 @@ def _events(p, kind):
 
 def test_an_agent_appeal_is_a_ledger_row_and_one_meko_turn_with_the_reason():
     p = _p()
-    bob = p.as_agent("claude_code:bob")
+    bob = p.as_agent("agent:bob")
     a = bob.appeal("A3", "Yarn plugins must default-export the plugin object.", change_ref="PR-7",
                    file="plugins/y/src/index.ts", line=38, snippet="export default plugin;")
     row = p.appeals("A3")[0]
     assert (row["agent"], row["source"], row["state"], row["change_ref"], row["line"]) == (
-        "claude_code:bob", "agent", "open", "PR-7", 38)
+        "agent:bob", "agent", "open", "PR-7", 38)
     assert row["reason"] == "Yarn plugins must default-export the plugin object."
     turns = p.meko.s["conversations"][a["conversation_id"]]["messages"]
     assert len(turns) == 1 and "Yarn plugins" in turns[0]["reasoning"]

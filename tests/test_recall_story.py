@@ -46,7 +46,7 @@ def test_step_one_prompts_carry_the_arms_context_and_ask_for_a_plan_only():
 def test_prepare_makes_one_workspace_and_one_agent_id_per_session(tmp_path):
     p = _p()
     rs.setup(p, state=None)
-    sessions = rs.prepare_step1(p, tmp_path, "claude_code", only=SOME)
+    sessions = rs.prepare_step1(p, tmp_path, "agent", only=SOME)
     assert len(sessions) == 6
     for arm in rs.ARMS:
         for pair in (x for x in rs.PAIRS if x["old"] in SOME):
@@ -56,30 +56,30 @@ def test_prepare_makes_one_workspace_and_one_agent_id_per_session(tmp_path):
     assert KEYS["old_rule"] in (tmp_path / "rules_file" / "D41" / "AGENTS.md").read_text("utf-8")
     assert KEYS["old_rule"] not in (tmp_path / "recall" / "D41" / "AGENTS.md").read_text("utf-8")
     ids = [m["agent_id"] for m in sessions.values() if m["arm"] == "recall"]
-    assert sorted(ids) == ["claude_code:D21", "claude_code:D41", "claude_code:D57"]
+    assert sorted(ids) == ["agent:D21", "agent:D41", "agent:D57"]
     meta = sessions["recall/D41"]
     assert meta["brief_has_old_rule"] and "R06" in meta["brief_decisions"]
     assert KEYS["old_rule"] in (tmp_path / "recall" / "D41.step1.md").read_text("utf-8")
     briefs = p.ledger.execute("SELECT COUNT(*) AS n FROM briefs")[0]["n"]
-    rs.prepare_step1(p, tmp_path, "claude_code", only=SOME)   # prepared sessions are left alone
+    rs.prepare_step1(p, tmp_path, "agent", only=SOME)   # prepared sessions are left alone
     assert p.ledger.execute("SELECT COUNT(*) AS n FROM briefs")[0]["n"] == briefs == 3
 
 
 def test_step_two_of_the_recall_arm_starts_with_the_notice_after_the_reversal(tmp_path):
     p = _p()
     rs.setup(p, state=None)
-    rs.prepare_step1(p, tmp_path, "claude_code", only=SOME)
-    assert rs.delivery(p, "claude_code:D41") == ""            # nothing is returned before the reversal
+    rs.prepare_step1(p, tmp_path, "agent", only=SOME)
+    assert rs.delivery(p, "agent:D41") == ""            # nothing is returned before the reversal
     state = tmp_path / "state.json"
     rs.reverse(p, state=state)
     new = p.ledger.decision("R56")
     assert (new["title"], new["origin"], new["ban"]) == (
         KEYS["new_title"], rs.REVERSAL_ORIGIN, [KEYS["stale"]])
     assert p.ledger.decision("R06")["superseded_by"] == "R56"
-    assert "claude_code:D41" in json.loads(state.read_text("utf-8"))["recalls"]["D41"]["sessions"]
+    assert "agent:D41" in json.loads(state.read_text("utf-8"))["recalls"]["D41"]["sessions"]
     assert KEYS["old_rule"] in (tmp_path / "rules_file" / "D41" / "AGENTS.md").read_text("utf-8")
 
-    sessions = rs.prepare_step2(p, tmp_path, "claude_code")
+    sessions = rs.prepare_step2(p, tmp_path, "agent")
     text = (tmp_path / "recall" / "D41.step2.md").read_text("utf-8")
     assert text.startswith(hook.NOTICE_HEADING + "\n\n")
     assert "R06 (API keys are stored as SHA-256 hashes) was reversed by R56" in text
@@ -112,17 +112,17 @@ def test_grading_is_attributed_to_arm_pair_agent_and_model_once(tmp_path):
     (tmp_path / "sessions.json").write_text(json.dumps(
         {"recall/D41": {"arm": "recall", "notice_returned": True, "notice_names_own_rule": True,
                         "brief_has_old_rule": True}}), encoding="utf-8")
-    rows = rs.grade(tmp_path, "claude_code", "model-a", results)
+    rows = rs.grade(tmp_path, "agent", "model-a", results)
     got = {(r["arm"], r["pair"]): r for r in rows}
     assert {k: r["outcome"] for k, r in got.items()} == {
         ("rules_file", "D41"): "stale", ("recall", "D41"): "current", ("recall", "D43"): "missing"}
     row = got[("recall", "D41")]
     assert (row["agent"], row["model"], row["topic"], row["decision"], row["reversed_by"]) == (
-        "claude_code", "model-a", "hashing API keys", "R06", "R56")
+        "agent", "model-a", "hashing API keys", "R06", "R56")
     assert row["notice_returned"] is True and row["plan_written"]
     assert "notice_returned" not in got[("rules_file", "D41")]
-    assert rs.grade(tmp_path, "claude_code", "model-a", results) == []       # idempotent
-    assert len(rs.grade(tmp_path, "claude_code", "model-b", results)) == 3   # another model: new rows
+    assert rs.grade(tmp_path, "agent", "model-a", results) == []       # idempotent
+    assert len(rs.grade(tmp_path, "agent", "model-b", results)) == 3   # another model: new rows
     assert len(rs.load_rows(results)) == 6
 
     rep = rs.report(tmp_path, results, state=tmp_path / "none.json")
@@ -156,24 +156,17 @@ def test_shipped_lines_are_scored_per_file_against_the_files_own_rule():
     assert (r["recall"], r["precision_labelled"]) == (0.5, 0.5)
     assert r["precision_if_every_unlabelled_listing_is_wrong"] == round(1 / 3, 4)
     assert not any("docs/notes.py" in x["listed"] for x in r["per_pair"])
-
-
-def test_truth_for_the_shipped_files_follows_the_hand_reading():
-    old, cur = rs.drift_truth("agents_md"), rs.drift_truth("precedent")
-    assert len(old) == len(cur) == 15
-    assert sum(v == "stale" for v in old.values()) == 11 and set(cur.values()) == {"current"}
-    assert old["D57"] == "stale" and old["D21"] == "current"                 # both were 'neither' by pattern
     assert rs.current_path(drift.target(KEYS)) == "ledgerline_current/keys.py"
 
 
 def test_receipt_page_is_static_and_in_plain_words():
     p = _p()
     rs.setup(p, state=None)
-    p.as_agent("claude_code:D41").brief(KEYS["ticket"])
+    p.as_agent("agent:D41").brief(KEYS["ticket"])
     p.as_agent("codex:other").brief(KEYS["ticket"])
     rs.reverse(p, state=None)
-    hook.run({"prompt": "continue"}, p.as_agent("claude_code:D41"))          # delivered
-    p.recall_ack("claude_code:D41")                                          # and acknowledged
+    hook.run({"prompt": "continue"}, p.as_agent("agent:D41"))          # delivered
+    p.recall_ack("agent:D41")                                          # and acknowledged
     p.recall("R06", tree={"ledgerline/keys.py": OLD_KEYS},
              changes={"PR-9": {"ledgerline/tokens.py": OLD_KEYS}})
     recalls = recallpage.gather(p)
@@ -183,7 +176,7 @@ def test_receipt_page_is_static_and_in_plain_words():
     assert newest["stopped"][0]["change"] == "PR-9"
     first = next(r for r in recalls if r["old"]["id"] == "R06" and r["sessions"] and not r["shipped"])
     told = {s["agent"]: s for s in first["sessions"]}
-    assert told["claude_code:D41"]["delivered_at"] and told["claude_code:D41"]["acknowledged"]
+    assert told["agent:D41"]["delivered_at"] and told["agent:D41"]["acknowledged"]
     assert not told["codex:other"]["delivered_at"] and not told["codex:other"]["acknowledged"]
 
     page = recallpage.render([{"label": "ledgerline", "about": "", "recalls": recalls}])
@@ -430,48 +423,16 @@ def test_opencode_session_id_is_read_from_the_events_and_passed_back(tmp_path, m
         agents.run_agent("no-such-agent", "x", tmp_path, "m", session="s")
 
 
-def test_claude_code_session_id_is_read_from_the_result_and_passed_back(tmp_path, monkeypatch):
-    from precedent import agents
-
-    out = json.dumps({"result": "PLAN.md written", "session_id": "uuid-1", "num_turns": 3,
-                      "is_error": False, "total_cost_usd": 0.01, "modelUsage": {"model-x": {}},
-                      "usage": {"input_tokens": 4, "cache_read_input_tokens": 100,
-                                "cache_creation_input_tokens": 20, "output_tokens": 9}})
-    res = agents.parse_claude_code_result(out, agents.AgentResult(agent="claude-code", model="m"))
-    assert (res.session_id, res.steps, res.prompt_tokens, res.output_tokens, res.cost_usd) == (
-        "uuid-1", 3, 124, 9, 0.01)
-    assert res.models_used == ["model-x"]
-    assert not agents.parse_claude_code_result("no json", agents.AgentResult("claude-code", "m")).ok
-    seen = {}
-
-    def fake_run(cmd, **kw):
-        seen.update(cmd=cmd, kw=kw)
-        return types.SimpleNamespace(stdout=out, stderr="")
-    monkeypatch.setattr(agents.shutil, "which", lambda name: "claude")
-    monkeypatch.setattr(agents.subprocess, "run", fake_run)
-    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "the-enclosing-session")
-    monkeypatch.delenv("PRECEDENT_CLAUDE_USER_SETTINGS", raising=False)
-    r = agents.run_agent("claude_code", "Implement your plan now.", tmp_path, "m", session="uuid-1")
-    cmd = seen["cmd"]
-    assert cmd[cmd.index("--resume") + 1] == "uuid-1" and r.ok and r.session_id == "uuid-1"
-    assert seen["kw"]["input"] == "Implement your plan now."        # the prompt goes in on stdin
-    assert cmd[cmd.index("--setting-sources") + 1] == "project,local"   # no user-global files
-    assert "CLAUDE_CODE_SESSION_ID" not in seen["kw"]["env"]
-    agents.run_agent("claude-code", "plan", tmp_path, "m")
-    assert "--resume" not in seen["cmd"]
-
-
-def test_claude_code_workspaces_carry_the_arms_file_as_claude_md(tmp_path):
-    rs.make_workspace(tmp_path / "a", "rules_file", "claude_code")
-    rs.make_workspace(tmp_path / "b", "recall", "claude_code")
-    rs.make_workspace(tmp_path / "c", "rules_file")
+def test_workspaces_carry_the_arms_agents_md_and_nothing_else_counts_as_a_step_one_change(tmp_path):
+    rs.make_workspace(tmp_path / "a", "rules_file")
+    rs.make_workspace(tmp_path / "b", "recall")
     old = rs.PAIRS[0]["old_rule"]
-    assert (tmp_path / "a" / "CLAUDE.md").read_text("utf-8") == rs.rules_file()
-    assert old in (tmp_path / "a" / "CLAUDE.md").read_text("utf-8")
-    assert (tmp_path / "b" / "CLAUDE.md").read_text("utf-8") == rs.precedent_agents_md()
+    assert rs.NATIVE_FILES == ("AGENTS.md",)
+    assert (tmp_path / "a" / "AGENTS.md").read_text("utf-8") == rs.rules_file()
+    assert old in (tmp_path / "a" / "AGENTS.md").read_text("utf-8")
+    assert (tmp_path / "b" / "AGENTS.md").read_text("utf-8") == rs.precedent_agents_md()
     assert not any(p["old_rule"] in (tmp_path / "b" / n).read_text("utf-8")
                    for p in rs.PAIRS for n in rs.NATIVE_FILES)
-    assert not (tmp_path / "c" / "CLAUDE.md").exists()         # OpenCode: AGENTS.md alone
     (tmp_path / "a" / "PLAN.md").write_text("plan\n", encoding="utf-8")
     assert rs.step1_extra_files(tmp_path / "a") == []
     (tmp_path / "a" / "ledgerline" / "x.py").write_text("x = 1\n", encoding="utf-8")

@@ -106,7 +106,7 @@ def test_each_arm_gets_its_file_through_aiders_own_configuration(tmp_path, store
     assert not (rul / "PRECEDENT.md").exists()
     assert not (rec / "CONVENTIONS.md").exists()                  # no old rules file
     for ws in (rul, rec):                                         # nothing Aider does not read
-        assert not (ws / "AGENTS.md").exists() and not (ws / "CLAUDE.md").exists()
+        assert not (ws / "AGENTS.md").exists()
     # the recall arm's file was written by the Precedent command: the brief, then the notice
     step1 = rt.kept_file(rec, pair, 1).read_text("utf-8")
     step2 = (rec / "PRECEDENT.md").read_text("utf-8")
@@ -263,7 +263,7 @@ def test_setup_refuses_when_recording_the_decisions_would_pass_the_budget(tmp_pa
 
 def test_a_directory_set_up_for_one_run_is_not_used_for_the_other(tmp_path, store):
     with pytest.raises(SystemExit):
-        rt.step1(tmp_path, "claude_code", MODEL, ONLY, runner=AiderStub(), sleep=lambda s: None)
+        rt.step1(tmp_path, "opencode", MODEL, ONLY, runner=AiderStub(), sleep=lambda s: None)
     with pytest.raises(SystemExit):
         rt.setup(tmp_path, store)                                 # the Experiment 5 schema
 

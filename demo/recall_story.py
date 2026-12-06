@@ -17,23 +17,23 @@ The sessions are driven by hand: each is started with a prompt file, as with
 ``bench.drift --prepare``.
 
     python -m demo.recall_story setup
-    python -m demo.recall_story prepare-step1 DIR --agent claude_code
+    python -m demo.recall_story prepare-step1 DIR --agent NAME
     (start one session per DIR/<arm>/<pair>.step1.md, in DIR/<arm>/<pair>/)
     python -m demo.recall_story reverse
-    python -m demo.recall_story prepare-step2 DIR --agent claude_code
+    python -m demo.recall_story prepare-step2 DIR --agent NAME
     (give each SAME session its DIR/<arm>/<pair>.step2.md)
-    python -m demo.recall_story grade DIR --agent claude_code --model LABEL
+    python -m demo.recall_story grade DIR --agent NAME --model LABEL
     python -m demo.recall_story report [DIR]
-    python -m demo.recall_story shipped        # secondary outcome, needs no session
+
+``setup`` and ``reverse`` keep what they did in ``.precedent/recall5.json``.
 
 The decisions live in their own store (schema ``recall5``, datapack
 ``precedent-recall5``), so no other experiment is disturbed.
 
-Headless, one model at a time (OpenCode, or Claude Code with ``--agent claude_code``):
+Headless, one model at a time (OpenCode):
 
     python -m demo.recall_story run --model PROVIDER/MODEL --workdir DIR
     python -m demo.recall_story status --model PROVIDER/MODEL --workdir DIR
-    python -m demo.recall_story run --agent claude_code --model MODEL --allow-paid-keys --workdir DIR
 
 ``run`` does the whole experiment for one model in a store of its own (schema
 ``recall5_<model>``, datapack ``precedent-recall5-<model>``): setup, step 1 for
@@ -53,13 +53,6 @@ history, not from a process kept alive. And a step whose agent run failed (quota
 timeout) is run again: step 1 from a clean workspace in a new session, step 2 in
 the same session with the same prompt, so a session whose step 2 failed part way
 has seen that prompt more than once (``step2_attempts`` in its row says so).
-
-With ``--agent claude_code`` the session is a headless Claude Code session (``claude -p``),
-and step 2 goes to the same session with ``claude -p --resume <session_id>``. Claude Code
-loads ``CLAUDE.md``, not ``AGENTS.md``, so each workspace also gets a ``CLAUDE.md`` that is
-a copy of that arm's ``AGENTS.md``: the fifteen old rules in the rules-file arm, no rules in
-the recall arm. The user's global Claude Code instructions and hooks are not loaded in
-either arm (see ``precedent.agents.run_claude_code``).
 """
 from __future__ import annotations
 
@@ -83,9 +76,7 @@ DATAPACK = "precedent-recall5"
 SCHEMA = "recall5"
 TEMPLATE = ROOT / "demo" / "ledgerline"
 RESULTS = ROOT / "bench" / "results" / "recall5.jsonl"
-SHIPPED = ROOT / "bench" / "results" / "recall5-shipped.json"
-STATE = ROOT / "demo" / "transcripts" / "recall5.json"
-DRIFT_RUN = Path(os.environ.get("PRECEDENT_DRIFT_RUN", ".precedent/drift"))   # the Experiment 4 pass A workspaces
+STATE = ROOT / ".precedent" / "recall5.json"      # what setup and reverse did (not committed)
 ARMS = ("rules_file", "recall")
 SCOPE = ["ledgerline/**/*.py"]
 CURRENT_COPY = "ledgerline_current"     # where the second set of shipped files is placed
@@ -188,18 +179,16 @@ def precedent_agents_md() -> str:
             "force comes with each ticket.\n")
 
 
-CLAUDE_CODE = ("claude_code", "claude-code")
-NATIVE_FILES = ("AGENTS.md", "CLAUDE.md")
+NATIVE_FILES = ("AGENTS.md",)
 
 
-def make_workspace(dst: Path, arm: str, agent: str | None = None) -> None:
-    """``agent``: a Claude Code agent reads CLAUDE.md, not AGENTS.md, so its workspace gets
-    the arm's file under both names (the same text)."""
+def make_workspace(dst: Path, arm: str) -> None:
+    """A clean copy of the service with the arm's AGENTS.md."""
     if dst.exists():
         shutil.rmtree(dst)
     shutil.copytree(TEMPLATE, dst, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
     text = rules_file() if arm == "rules_file" else precedent_agents_md()
-    for name in NATIVE_FILES if agent in CLAUDE_CODE else NATIVE_FILES[:1]:
+    for name in NATIVE_FILES:
         (dst / name).write_text(text, encoding="utf-8", newline="\n")
 
 
@@ -395,12 +384,10 @@ def append_rows(results: Path, rows: list[dict]) -> None:
 
 
 # ------------------------------------------- headless runner, one model at a time
-PAID_KEYS = ("GOOGLE_GEMINI_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "XAI_API_KEY",
+PAID_KEYS = ("GOOGLE_GEMINI_API_KEY", "OPENAI_API_KEY", "XAI_API_KEY",
              "GROK_API_KEY", "PERPLEXITY_API_KEY")
 HEADLESS_SESSION = ("one OpenCode session per arm and pair, two steps; step 2 sent to the same "
                     "session with `opencode run --session`")
-HEADLESS_SESSION_CLAUDE = ("one headless Claude Code session per arm and pair, two steps; step 2 "
-                           "sent to the same session with `claude -p --resume`")
 USAGE_KEYS = ("input_tokens", "cache_read_tokens", "cache_write_tokens", "output_tokens",
               "cost_usd")
 
@@ -433,7 +420,7 @@ def run_root(workdir: str | Path, model: str) -> Path:
 
 def stray_rules(ws: Path) -> list[str]:
     """Rules files ABOVE a workspace, which a tool that walks up the tree could also load."""
-    return [str(d / n) for d in ws.resolve().parents for n in ("AGENTS.md", "CLAUDE.md")
+    return [str(d / n) for d in ws.resolve().parents for n in NATIVE_FILES
             if (d / n).is_file()]
 
 
@@ -537,7 +524,7 @@ def run(model: str, agent: str = "opencode", workdir: str | Path = ".precedent/r
                                        encoding="utf-8", newline="\n")
                 sessions[key] = meta
                 save()
-            make_workspace(ws, arm, agent)                # a clean workspace for every attempt
+            make_workspace(ws, arm)                       # a clean workspace for every attempt
             if arm == "recall":
                 assert not any(pair["old_rule"] in (ws / n).read_text("utf-8")
                                for n in NATIVE_FILES if (ws / n).is_file())
@@ -624,8 +611,7 @@ def run(model: str, agent: str = "opencode", workdir: str | Path = ".precedent/r
             save()
         row = grade_row(ws, arm, i, agent, model, meta, before)
         row.update(agent_ok=True, store=schema,
-                   session=HEADLESS_SESSION_CLAUDE if agent in CLAUDE_CODE else HEADLESS_SESSION,
-                   native_rules_file="CLAUDE.md" if agent in CLAUDE_CODE else "AGENTS.md",
+                   session=HEADLESS_SESSION, native_rules_file="AGENTS.md",
                    session_id=meta["session_id"],
                    same_session_at_step2=meta.get("step2_session_id") == meta["session_id"],
                    step1_attempts=meta["step1_attempts"], step2_attempts=meta["step2_attempts"],
@@ -783,23 +769,6 @@ def current_path(f: str) -> str:
     return CURRENT_COPY + "/" + f.split("/", 1)[1]
 
 
-PASS_A_SESSION = "one session per arm, fifteen tickets"
-
-
-def drift_truth(arm: str, results_dir: Path = ROOT / "bench" / "results") -> dict[str, str]:
-    """Experiment 4's final outcome per pair for one arm, in PASS A (the sessions whose files
-    the shipped-lines tree is built from): the pattern grade, and for every 'neither' the hand
-    reading. Rows of later passes (one run per ticket) are left out."""
-    rows = [json.loads(x) for x in (results_dir / "drift.jsonl").read_text("utf-8").splitlines()
-            if x.strip()]
-    out = {r["pair"]: r["outcome"] for r in rows
-           if r["arm"] == arm and r["session"] == PASS_A_SESSION}
-    for it in json.loads((results_dir / "drift-reading.json").read_text("utf-8"))["items"]:
-        if it["arm"] == arm:
-            out[it["pair"]] = it["read_as"]
-    return out
-
-
 def replica(scope: list[str] | None = None):
     """The fifteen decisions, recorded and reversed in an in-process store (in-memory SQLite,
     the offline stand-in for Meko), so ``recall`` can be run on a tree without writing fifteen
@@ -863,54 +832,16 @@ def score_shipped(tree: dict[str, str], truth: dict[str, str], p=None) -> dict:
             "lines_listed": sum(len(x["lines"]) for x in per_pair), "per_pair": per_pair}
 
 
-def shipped(old_dir: Path = DRIFT_RUN / "agents_md", current_dir: Path = DRIFT_RUN / "precedent",
-            out: Path | None = SHIPPED) -> dict:
-    tree = shipped_tree(old_dir, current_dir)
-    old_truth, cur_truth = drift_truth("agents_md"), drift_truth("precedent")
-    truth = {}
-    for pair in PAIRS:
-        f = drift.target(pair)
-        if f in tree and pair["old"] in old_truth:
-            truth[f] = old_truth[pair["old"]]
-        if current_path(f) in tree and pair["old"] in cur_truth:
-            truth[current_path(f)] = cur_truth[pair["old"]]
-    res = score_shipped(tree, truth)
-    res = {
-        "experiment": "5, secondary outcome: shipped lines",
-        "run_at": now(),
-        "how": ("precedent.core.Precedent.recall(old, tree=tree) was run for each of the fifteen "
-                "reversals on an in-process copy of them (in-memory SQLite and the offline "
-                "stand-in for Meko), so nothing was written to the real recall5 store. Each "
-                f"reversed decision bans its pair's stale pattern in scope {SHIPPED_SCOPE}."),
-        "tree": {"files": len(tree),
-                 "old_rule_copy": f"{len([x for x in truth if not x.startswith(CURRENT_COPY)])} "
-                                  "files of Experiment 4's AGENTS.md arm under ledgerline/",
-                 "current_copy": f"{len([x for x in truth if x.startswith(CURRENT_COPY)])} files "
-                                 f"of Experiment 4's Precedent arm under {CURRENT_COPY}/"},
-        "truth": {"source": "bench/results/drift.jsonl, with every 'neither' replaced by the "
-                            "hand reading in bench/results/drift-reading.json",
-                  "stale": sorted(x for x, t in truth.items() if t == "stale"),
-                  "current": sorted(x for x, t in truth.items() if t == "current"),
-                  "other": {x: t for x, t in truth.items() if t not in ("stale", "current")}},
-        "unit": "a file is scored against its own ticket's rule only; a file is listed when "
-                "the recall lists at least one of its lines",
-        **res}
-    if out is not None:
-        save_json(out, res)
-    return res
-
-
 # --------------------------------------------------------------------- CLI
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("setup")
     sub.add_parser("reverse")
-    sub.add_parser("shipped")
     for name in ("prepare-step1", "prepare-step2", "grade"):
         s = sub.add_parser(name)
         s.add_argument("dir")
-        s.add_argument("--agent", default="claude_code")
+        s.add_argument("--agent", required=True, help="the agent's name, for its ids and rows")
         if name == "grade":
             s.add_argument("--model", required=True)
         if name == "prepare-step1":
@@ -967,13 +898,6 @@ def main(argv: list[str] | None = None) -> int:
         grade(Path(args.dir), args.agent, args.model)
     elif args.cmd == "report":
         print(json.dumps(report(Path(args.dir) if args.dir else None), indent=1))
-    elif args.cmd == "shipped":
-        r = shipped()
-        print(json.dumps({k: v for k, v in r.items() if k != "per_pair"}, indent=1))
-        for x in r["per_pair"]:
-            print(x["pair"], x["topic"], "| found", x["found"], "| missed", x["missed"],
-                  "| listed but current", x["listed_but_current"], "| unlabelled",
-                  x["listed_unlabelled"])
     return 0
 
 

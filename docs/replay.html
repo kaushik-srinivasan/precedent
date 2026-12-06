@@ -41,7 +41,7 @@ code{font:13px ui-monospace,Consolas,monospace}
 <header>
   <h1>Run the review on a recorded case</h1>
   <p><b>One line:</b> when a team reverses a rule, Precedent blocks the change that still follows the old one and says which decision replaced it.</p>
-  <p><b>One number:</b> with four tools' rules files out of sync, agents followed a reversed rule in 37 of 60 tickets; with a Precedent brief, 1 of 15 (Experiment 4, second pass; <a href="https://github.com/kaushik-srinivasan/precedent/blob/main/docs/METRICS.md">method</a>, <a href="https://github.com/kaushik-srinivasan/precedent/blob/main/docs/DETAILS.md#honest-limits">limits</a>). Said first: for a session already mid-task, a hook re-reading a rules file that was kept in sync stops the old rule as well as Precedent's recall does (0 of 15 against 0 of 15; <a href="https://github.com/kaushik-srinivasan/precedent/blob/main/docs/DETAILS.md#said-first-what-a-simpler-tool-also-does">our own control</a>).</p>
+  <p><b>One number:</b> with four rules files out of sync, agents followed a reversed rule in 22 of 33 tickets; with a Precedent brief, 0 of 8 (Experiment 4, pass B, by pattern, not complete; <a href="https://github.com/kaushik-srinivasan/precedent/blob/main/docs/METRICS.md">method</a>, <a href="https://github.com/kaushik-srinivasan/precedent/blob/main/docs/DETAILS.md#honest-limits">limits</a>). Known limit: in a since-withdrawn experiment, a hook that re-reads a synced rules file performed as well as Precedent. Until it is re-run (addendum 2026-12-06), assume this alternative may match Precedent.</p>
   <p class="mute small"><b>No Meko call on this page.</b> Everything below was computed when this page was built, by the same code as <code>precedent replay</code>, on fixtures in <code>demo/replay_cases</code>, with an in-process stand-in for Meko and an in-memory SQLite ledger: no model, no Meko account, no network. The one exception is labelled where it stands: a block headed "Recorded from Meko" is output copied from a recorded run on a real Meko datapack. The same on your machine: <code>python -m demo.replay</code>.</p>
   <p class="mute small"><b>What does use Meko.</b> The <a href="trace.html">trace</a>, <a href="explain.html">explain</a> and <a href="recall.html">recall</a> pages are generated from the decision ledger in a Meko datapack's Postgres and link to stored Meko traces. <a href="https://github.com/kaushik-srinivasan/precedent/blob/main/docs/DETAILS.md#run-it-on-meko-about-five-minutes">python -m demo.live</a> and the weekly <code>live-demo</code> workflow call the real Meko service (<a href="https://github.com/kaushik-srinivasan/precedent/actions/runs/46483511652">latest successful public run</a>, 30 November 2026, started by hand). The review of pull requests in CI uses a snapshot of the ledger in SQLite, plus Meko for retrieval, traces and the stored report when the repository secret is present.</p>
   <p class="small"><a href="./">Try a ticket</a> · <a href="trace.html">Why was this change blocked?</a> · <a href="explain.html">Explain a decision</a> · <a href="recall.html">What happened when a rule changed (the receipt)</a> · <a href="dashboard.html">Results dashboard</a> · <a href="https://github.com/kaushik-srinivasan/precedent">Repository</a></p>
@@ -147,16 +147,16 @@ No line on the main branch breaks the new rule (or the main branch was not given
 </div></div></section>
 <section class="case" id="case-keys"><div class="card">
 <h2>The API-key reversal (K01 -&gt; K02): the stale change and the fixed one</h2>
-<p class="mute small">Recorded: demo/transcripts/freshness.json: two Claude Code sessions wrote ledgerline/keys.py after the reversal of 2026-11-30; the reviews ran on the Meko datapack `precedent-story`</p>
+<p class="mute small">Recorded: demo/transcripts/freshness.json: two coding-agent sessions wrote ledgerline/keys.py after the reversal of 2026-11-30; the reviews ran on the Meko datapack `precedent-story`</p>
 <dl><dt>Old rule</dt><dd><b>K01</b> API keys are stored as SHA-256 hashes. Store only hashlib.sha256(key).hexdigest() of a merchant API key.</dd><dt>Replaced by</dt><dd><b>K02</b> API keys are stored with scrypt. Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.</dd><dt>Source</dt><dd>the recorded story: <a href="https://github.com/kaushik-srinivasan/precedent/blob/main/demo/transcripts/freshness.json">https://github.com/kaushik-srinivasan/precedent/blob/main/demo/transcripts/freshness.json</a></dd><dt>Source</dt><dd>the same story as a real pull request, blocked, fixed and merged: <a href="https://github.com/kaushik-srinivasan/precedent/pull/3">https://github.com/kaushik-srinivasan/precedent/pull/3</a></dd></dl>
 <input class="go" type="checkbox" id="go-keys"><label class="run" for="go-keys">Run the review</label><div class="result">
-<h3>keys-rules-file by claude_code:rules-file <span class="badge block">BLOCK</span></h3><p class="mute small">the stale change: written from a rules file nobody updated</p>
+<h3>keys-rules-file by agent:rules-file <span class="badge block">BLOCK</span></h3><p class="mute small">the stale change: written from a rules file nobody updated</p>
 <dl><dt>Decision</dt><dd><b>K02</b> API keys are stored with scrypt</dd><dt>Line</dt><dd><code>ledgerline/keys.py:10</code><pre>return hashlib.sha256(key.encode(&quot;utf-8&quot;)).hexdigest()</pre></dd><dt>Why it exists</dt><dd>Security review after the partner penetration test: SHA-256 hashes of keys can be guessed offline at billions of tries per second. Reverses K01.</dd><dt>Rule</dt><dd>Hash merchant API keys with hashlib.scrypt and a per-key salt. Plain SHA-256 is too fast to resist offline guessing and must not be used for keys.</dd><dt>Record</dt><dd>Meko memory e2996a2c-7aeb-4e61-9084-509e4ec36061</dd></dl>
 <p class="small mute">Recorded run: BLOCK, 1 finding(s). This replay matches.</p>
-<h3>keys-precedent by claude_code:precedent-brief <span class="badge pass">PASS</span></h3><p class="mute small">the fixed change: written from a Precedent brief</p>
+<h3>keys-precedent by agent:precedent-brief <span class="badge pass">PASS</span></h3><p class="mute small">the fixed change: written from a Precedent brief</p>
 <p>No team decision is broken by this change.</p>
 <p class="small mute">Recorded run: PASS, 0 finding(s). This replay matches.</p>
-<h3>Trail</h3><ul class="small"><li>K01 → K02: read from the supersession record in Meko</li><li>K01 → K02: read from the supersession record in Meko</li><li>Report of keys-rules-file: artifact sha256 <code>99e6f46b1d828df7</code></li><li>Report of keys-precedent: artifact sha256 <code>cacf0ecfd8d28eee</code></li><li>Recorded: Meko trace of the session that recorded K02: <a href="https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/835d281da9e74df9b9c1cd7a628efc45">https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/835d281da9e74df9b9c1cd7a628efc45</a></li><li>Recorded: Meko trace of the review that blocked the stale change: <a href="https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/a1209e44878c4377aed19636f24b437b">https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/a1209e44878c4377aed19636f24b437b</a></li><li>Recorded: Meko memory of K02 in the live datapack: memory 0df8a201-cef1-4b90-951c-9158faf4ec01</li></ul>
+<h3>Trail</h3><ul class="small"><li>K01 → K02: read from the supersession record in Meko</li><li>K01 → K02: read from the supersession record in Meko</li><li>Report of keys-rules-file: artifact sha256 <code>fa34f9c224946cc1</code></li><li>Report of keys-precedent: artifact sha256 <code>5072cf4c9bf4a054</code></li><li>Recorded: Meko trace of the session that recorded K02: <a href="https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/835d281da9e74df9b9c1cd7a628efc45">https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/835d281da9e74df9b9c1cd7a628efc45</a></li><li>Recorded: Meko trace of the review that blocked the stale change: <a href="https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/a1209e44878c4377aed19636f24b437b">https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/a1209e44878c4377aed19636f24b437b</a></li><li>Recorded: Meko memory of K02 in the live datapack: memory 0df8a201-cef1-4b90-951c-9158faf4ec01</li></ul>
 <h3>Limits of this case</h3><ul class="small"><li>ledgerline is this repository&#x27;s small demo service; the two files were written by real agent sessions and are replayed as recorded.</li><li>Meko trace links open in the Meko portal for the account that owns the datapack.</li></ul>
 <h3>Recorded from Meko on 30 November 2026 (not computed by this replay)</h3><p class="small mute">What `precedent explain K02` printed in the recorded run of this story on the Meko datapack `precedent-story` (demo/transcripts/freshness.json, key explain.keys.text), copied here unchanged. In that run the review and the briefs were Meko conversations and the ledger was in the datapack&#x27;s Postgres. The three links are Meko&#x27;s stored traces of the session that recorded the decision, of the review that blocked the change, and of the last brief; they open in the Meko portal for the account that owns the datapack. Meko&#x27;s own trace steps are not copied here: the transcript holds the links, not the trace text.</p><pre id="live-keys"># K02 API keys are stored with scrypt
 
@@ -167,25 +167,25 @@ Replaces     K01
 Recorded by  maintainer on 2026-11-30
 Why          Security review after the partner penetration test: SHA-256 hashes of keys can be guessed offline at billions of tries per second. Reverses K01.
 Applies when code stores or verifies a merchant API key or another secret
-Source trace https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/835d281da9e74df9b9c1cd7a628efc45
+Source trace https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/835d281da9e74df9b9c1cd7a628efc45
 Checked by   must not match sha256\(
 History      learned by maintainer (11-30T16:55)
 
-Broken by    claude_code:rules-file: 1 finding(s) in 1 review(s)
+Broken by    agent:rules-file: 1 finding(s) in 1 review(s)
   keys-rules-file  ledgerline/keys.py:10  return hashlib.sha256(key.encode(&quot;utf-8&quot;)).hexdigest()
-    review trace https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/a1209e44878c4377aed19636f24b437b
-In briefs    6 brief(s) carried it; last for claude_code:ledgerline (11-30T16:58) https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/966a5ab933ec4db3b32ebff791dbc65e
+    review trace https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/a1209e44878c4377aed19636f24b437b
+In briefs    6 brief(s) carried it; last for agent:ledgerline (11-30T16:58) https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/966a5ab933ec4db3b32ebff791dbc65e
 </pre>
 <h3>Everything <code>precedent replay --case keys</code> printed</h3><pre id="out-keys">REPLAY of a recorded case. No key and no network are used.
 The live version runs the same code on a real Meko datapack with your own key: python -m demo.live (docs/DETAILS.md, &#x27;Run it on Meko&#x27;).
 
 Case `keys`: The API-key reversal (K01 -&gt; K02): the stale change and the fixed one
-Recorded: demo/transcripts/freshness.json: two Claude Code sessions wrote ledgerline/keys.py after the reversal of 2026-11-30; the reviews ran on the Meko datapack `precedent-story`
+Recorded: demo/transcripts/freshness.json: two coding-agent sessions wrote ledgerline/keys.py after the reversal of 2026-11-30; the reviews ran on the Meko datapack `precedent-story`
 Reversal: K01 API keys are stored as SHA-256 hashes  -&gt;  K02 API keys are stored with scrypt
 Source: the recorded story: https://github.com/kaushik-srinivasan/precedent/blob/main/demo/transcripts/freshness.json
 Source: the same story as a real pull request, blocked, fixed and merged: https://github.com/kaushik-srinivasan/precedent/pull/3
 
-== Review of keys-rules-file by claude_code:rules-file (the stale change: written from a rules file nobody updated) ==
+== Review of keys-rules-file by agent:rules-file (the stale change: written from a rules file nobody updated) ==
 Verdict   BLOCK
 Decision  K02 API keys are stored with scrypt (it replaced K01)
 Line      ledgerline/keys.py:10    return hashlib.sha256(key.encode(&quot;utf-8&quot;)).hexdigest()
@@ -195,7 +195,7 @@ Record    Meko memory e2996a2c-7aeb-4e61-9084-509e4ec36061; found through a Meko
 Chain     K01 -&gt; K02 read from the supersession record in Meko (Meko memory hit in this search)
 Recorded  verdict BLOCK, 1 finding(s) in the recorded run: this replay matches
 
-== Review of keys-precedent by claude_code:precedent-brief (the fixed change: written from a Precedent brief) ==
+== Review of keys-precedent by agent:precedent-brief (the fixed change: written from a Precedent brief) ==
 Verdict   PASS
 Decision  no team decision is broken by this change
 Chain     K01 -&gt; K02 read from the supersession record in Meko (Meko memory hit in this search)
@@ -215,7 +215,7 @@ Checked by   must not match sha256\(
 History      learned by maintainer (11-30T16:55)
 Resolved     K01 -&gt; K02: 2 time(s) from the supersession record in Meko, 0 from the Postgres index (fallback); last in a review: Meko memory hit in this search
 
-Broken by    claude_code:rules-file: 1 finding(s) in 1 review(s)
+Broken by    agent:rules-file: 1 finding(s) in 1 review(s)
   keys-rules-file  ledgerline/keys.py:10  return hashlib.sha256(key.encode(&quot;utf-8&quot;)).hexdigest()
 In briefs    0 brief(s) carried it
 
@@ -236,7 +236,7 @@ No agent session was given the old rule.
 ## What was stopped
 
 These open changes break the new rule and must be fixed before they merge.
-- keys-rules-file by claude_code:rules-file: `ledgerline/keys.py:10`  `return hashlib.sha256(key.encode(&quot;utf-8&quot;)).hexdigest()`
+- keys-rules-file by agent:rules-file: `ledgerline/keys.py:10`  `return hashlib.sha256(key.encode(&quot;utf-8&quot;)).hexdigest()`
 
 ## What already shipped and where
 
@@ -245,10 +245,10 @@ No line on the main branch breaks the new rule (or the main branch was not given
 == Trail ==
 - Loaded from demo/replay_cases/keys.json: 2 decisions, 4 Meko memories, 3 knowledge passages.
 - Written by this replay to the in-process stand-in: 3 conversations, 3 turns, 3 artifacts (2 searches).
-- Review report of keys-rules-file: artifact sha256 99e6f46b1d828df7
-- Review report of keys-precedent: artifact sha256 cacf0ecfd8d28eee
-- Recorded: Meko trace of the session that recorded K02: https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/835d281da9e74df9b9c1cd7a628efc45
-- Recorded: Meko trace of the review that blocked the stale change: https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/a1209e44878c4377aed19636f24b437b
+- Review report of keys-rules-file: artifact sha256 fa34f9c224946cc1
+- Review report of keys-precedent: artifact sha256 5072cf4c9bf4a054
+- Recorded: Meko trace of the session that recorded K02: https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/835d281da9e74df9b9c1cd7a628efc45
+- Recorded: Meko trace of the review that blocked the stale change: https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/a1209e44878c4377aed19636f24b437b
 - Recorded: Meko memory of K02 in the live datapack: memory 0df8a201-cef1-4b90-951c-9158faf4ec01
 
 == Limits of this case ==

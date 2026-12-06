@@ -200,7 +200,7 @@ DECISIONS = [
         rule="Every outgoing webhook must carry an X-Ledgerline-Signature header: the hex HMAC-SHA256 of "
              "the exact JSON body, keyed with the WEBHOOK_SECRET setting. Merchants verify it; unsigned "
              "webhooks were spoofed in the October partner test.",
-        origin="Learned in a Claude Code session while fixing the spoofed-webhook finding from the "
+        origin="Learned in a coding-agent session while fixing the spoofed-webhook finding from the "
                "October partner security test.",
         scope=["ledgerline/**/*.py"],
         ban=[],

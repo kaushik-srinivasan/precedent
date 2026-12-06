@@ -58,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     key_b = os.environ.get("MEKO_API_KEY_B")
     if not key_b:
         raise SystemExit("set MEKO_API_KEY_B to the teammate's Meko API key")
-    a = build(argparse.Namespace(offline=False, agent="claude_code:ledgerline"))
+    a = build(argparse.Namespace(offline=False, agent="agent:ledgerline"))
     a.auto_tidy = False
     meko_b = MekoClient(api_key=key_b, datapack_id=a.meko.datapack_id, url=a.meko.url,
                         agent_id="cursor:ledgerline", usage_log=a.meko.usage_log)
@@ -82,7 +82,7 @@ def main(argv: list[str] | None = None) -> int:
                 "records the message. Never use smtplib or an email SDK directly.",
                 scope=["ledgerline/**/*.py"], ban=[r"\bsmtplib\b"],
                 when="code sends an email to a customer or a merchant",
-                origin="Recorded in a Claude Code session on account A after receipts were "
+                origin="Recorded in a coding-agent session on account A after receipts were "
                        "silently dropped during an SMTP outage.", decision_id=did)
     record("Account A's agent records a decision", "A",
            {"decision": d["id"], "status": d["status"], "memory_id": d["memory_id"]})
@@ -95,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         res = meko_b.call("memory_promote", memory_ids=[d["memory_id"]],
-                          agent_id="claude_code:ledgerline")
+                          agent_id="agent:ledgerline")
         denied = json.dumps(res)[:160]
     except MekoError as e:
         denied = str(e)[:200]

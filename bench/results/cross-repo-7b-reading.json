@@ -4,7 +4,7 @@
  "read_on": "2026-12-02 (UTC)",
  "true_by_construction": "the `synced_files` arm is given only old rules (nobody copies the change into repository B); that it lacks the new rule is the set-up, not a finding",
  "nothing_is_pooled": true,
- "reported_next_to": "Experiment 7's Aider result (bench/results/cross-repo-reading.json, by_tool.aider), which stays on record; nothing is pooled with it or with Claude Code's",
+ "reported_next_to": "Experiment 7's Aider result (bench/results/cross-repo-reading.json, by_tool.aider), which stays on record; nothing is pooled with it",
  "before_the_block": {
   "tidy_dry_run": {
    "seen": 90,

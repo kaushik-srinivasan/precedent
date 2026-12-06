@@ -131,7 +131,7 @@ def main(argv: list[str] | None = None) -> int:
             if r.get("agent_ok"):
                 done.add((r["agent"], r["model"], r["arm"], r["task"]))
     agent_id = f"{args.agent}:{args.model.split('/')[-1]}"
-    env = {"OPENCODE_DISABLE_CLAUDE_CODE": "1"}
+    env: dict = {}
     failures = 0
     for tid in args.tasks.split(","):
         task = BY_ID[tid]

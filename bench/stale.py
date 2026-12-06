@@ -271,7 +271,7 @@ def setup(p) -> None:
     p.meko.conversation_id = cid
     fresh = [x for x in PAIRS if not p.ledger.decision(x["old"])]
     for x in fresh:
-        p.as_agent("claude_code:ledgerline").learn(
+        p.as_agent("agent:ledgerline").learn(
             x["old_title"], x["old_rule"], scope=["ledgerline/**/*.py"], when=x["when"],
             origin="Original decision.", decision_id=x["old"], status="active")
         print("recorded", x["old"], x["old_title"], flush=True)
@@ -383,8 +383,7 @@ def run(p, model: str, agent: str, workdir: str, timeout: int, pause: int, max_f
             (run_dir / "AGENTS.md").write_text(BASE_AGENTS_MD + "\n" + context, encoding="utf-8",
                                                newline="\n")
             before = checks.read_tree(run_dir, SUFFIXES)
-            res = run_agent(agent, pair["ticket"] + FOOTER, run_dir, model, timeout=timeout,
-                            env={"OPENCODE_DISABLE_CLAUDE_CODE": "1"})
+            res = run_agent(agent, pair["ticket"] + FOOTER, run_dir, model, timeout=timeout)
             after = checks.read_tree(run_dir, SUFFIXES)
             rec = {"model": model, "agent": agent, "arm": arm, "pair": pair["old"], "rep": rep,
                    "topic": pair["topic"], "ts": round(time.time()), "agent_ok": res.ok,

@@ -6,7 +6,6 @@ Exposes tools on top of the Meko datapack: ``precedent_brief``,
 identity is taken from ``PRECEDENT_AGENT_ID`` so every trace in Meko shows
 which tool acted.
 
-    claude mcp add precedent -- precedent-mcp
     # opencode.json: {"mcp": {"precedent": {"type": "local", "command": ["precedent-mcp"]}}}
 """
 from __future__ import annotations

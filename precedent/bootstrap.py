@@ -31,7 +31,7 @@ SKIP = {".git", "node_modules", ".venv", "venv", "__pycache__", "build", "dist",
 ADR_DIR = re.compile(r"(^|/)(adrs?|decisions|architecture-decisions)(/|$)", re.I)
 ADR_NAME = re.compile(r"(^|/)(adr[-_ ]?)?(\d{1,4})[-_ ].+\.(md|rst|txt)$", re.I)
 GUIDE_NAME = re.compile(r"(contributing|coding[-_ ]?style|style[-_ ]?guide|code[-_ ]?style|"
-                        r"conventions|guidelines|agents|claude)[\w.-]*\.(md|rst|txt)$", re.I)
+                        r"conventions|guidelines|agents)[\w.-]*\.(md|rst|txt)$", re.I)
 RULE = re.compile(
     r"\b(must( not)?|never|always|do not|don't|should( not)?|shouldn't|avoid|prefer|"
     r"is required|are required|not allowed|instead of|rather than)\b", re.I)

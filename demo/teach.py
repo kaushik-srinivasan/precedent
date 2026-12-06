@@ -1,6 +1,6 @@
 """Record the remaining session-learned decisions of the demo project.
 
-    python -m demo.teach D08:claude_code:ledgerline D11:opencode-big:ledgerline [--promote D08]
+    python -m demo.teach D08:agent:ledgerline D11:opencode-big:ledgerline [--promote D08]
 
 Each argument is ``<decision id>:<agent identity>``; the decision text comes
 from demo/standards/decisions.json. (D12 is taught by demo/story.py.)

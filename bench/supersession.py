@@ -109,7 +109,7 @@ def setup(p, log=print) -> None:
                                   when_cap=pair["when"][0].upper() + pair["when"][1:]),
                        encoding="utf-8", newline="\n")
         p.meko.upload_knowledge(doc, cid)
-        d = p.as_agent("claude_code:ledgerline").learn(
+        d = p.as_agent("agent:ledgerline").learn(
             pair["old_title"], pair["old_rule"], scope=["ledgerline/**/*.py"], when=pair["when"],
             origin="Original decision.", decision_id=pair["old"], status="active")
         log(f"recorded {d['id']} {pair['old_title']}")

@@ -1,7 +1,7 @@
 """Rules-file drift across tools: what staleness costs when a team uses several coding tools.
 
 A team's repository carries one rules file per tool: AGENTS.md (Codex, OpenCode),
-CLAUDE.md (Claude Code), .cursorrules (Cursor) and
+RULES.md (a per-repo agent rules file), .cursorrules (Cursor) and
 .github/copilot-instructions.md (Copilot). All four start with the same
 fifteen rules. The team then reverses each of the fifteen decisions, and each
 reversal is written into exactly ONE of the four files (whoever made the
@@ -16,10 +16,9 @@ the ticket, so the brief has to win against a stale native file.
 
 Pre-registered as Experiment 4 in docs/PREREG.md.
 
-    python -m bench.drift --prepare DIR --agent claude_code      # session folders and prompts
-    python -m bench.drift --grade DIR --agent claude_code        # after the sessions have run
+    python -m bench.drift --prepare DIR --agent NAME             # session folders and prompts
+    python -m bench.drift --grade DIR --agent NAME               # after the sessions have run
     python -m bench.drift --model google/gemini-3.5-flash-lite   # one headless OpenCode run per ticket
-    python -m bench.drift --model MODEL --agent claude_code      # the same with headless Claude Code
     python -m bench.drift --report
 """
 from __future__ import annotations
@@ -37,9 +36,9 @@ from . import stale
 ROOT = stale.ROOT
 RESULTS = ROOT / "bench" / "results" / "drift.jsonl"
 TEMPLATE = ROOT / "demo" / "ledgerline"
-TOOLS = {"agents_md": "AGENTS.md", "claude_md": "CLAUDE.md", "cursorrules": ".cursorrules",
+TOOLS = {"agents_md": "AGENTS.md", "rules_file": "RULES.md", "cursorrules": ".cursorrules",
          "copilot": ".github/copilot-instructions.md"}
-TOOL_NAMES = {"agents_md": "Codex / OpenCode (AGENTS.md)", "claude_md": "Claude Code (CLAUDE.md)",
+TOOL_NAMES = {"agents_md": "Codex / OpenCode (AGENTS.md)", "rules_file": "a per-repo agent rules file",
               "cursorrules": "Cursor (.cursorrules)", "copilot": "Copilot (copilot-instructions.md)"}
 ARMS = tuple(TOOLS) + ("precedent",)
 HEAD = ("# ledgerline\n\nA small invoicing service. Python 3, standard library only.\n"
@@ -157,17 +156,14 @@ def grade(root: Path, agent: str, model: str) -> int:
 # The rules file each headless engine loads by itself, and the arms in which it may stay
 # under its own name: the arm of the tool that reads it, and for AGENTS.md the Precedent arm,
 # which is handed AGENTS.md by design.
-NATIVE = {"opencode": ("AGENTS.md", ("agents_md", "precedent")),
-          "claude_code": ("CLAUDE.md", ("claude_md",)),
-          "claude-code": ("CLAUDE.md", ("claude_md",))}
+NATIVE = {"opencode": ("AGENTS.md", ("agents_md", "precedent"))}
 
 
 def hide_native(ws: Path, arm: str, agent: str) -> str | None:
     """Keep the engine's own rules file out of an arm that is handed another tool's file.
 
-    OpenCode loads AGENTS.md by itself and Claude Code loads CLAUDE.md by itself. In an arm
-    that is handed a different file, the engine's own file is kept on disk under a neutral
-    name (``docs-AGENTS.md``, ``docs-CLAUDE.md``), so the agent is not given two rules files
+    OpenCode loads AGENTS.md by itself. In an arm that is handed a different file, the
+    engine's own file is kept on disk under a neutral name (``docs-AGENTS.md``), so the agent is not given two rules files
     by its tool. Returns the file the engine still loads by itself in this arm, or None.
     """
     name, keep = NATIVE.get(agent, NATIVE["opencode"])
@@ -278,7 +274,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.prepare:
         return prepare(Path(args.prepare), args.agent)
     if args.grade:
-        return grade(Path(args.grade), args.agent, args.model or "claude-code-session")
+        return grade(Path(args.grade), args.agent, args.model or "hand-driven-session")
     if not args.model:
         ap.error("--model is required to run")
     return run(args.model, args.agent, args.workdir, args.timeout, args.pause, args.max_failures)

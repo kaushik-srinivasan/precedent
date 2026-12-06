@@ -110,8 +110,8 @@ def test_brief_is_small_traced_and_recorded(p):
 
 
 def test_decision_learned_by_one_agent_reaches_another(p):
-    claude = p.as_agent("claude_code:ledgerline")
-    d = claude.learn("Webhooks are HMAC-signed",
+    agent = p.as_agent("agent:ledgerline")
+    d = agent.learn("Webhooks are HMAC-signed",
                      "Every outgoing webhook must carry an X-Ledgerline-Signature header with an "
                      "HMAC-SHA256 of the body.", require=["X-Ledgerline-Signature"],
                      trigger="(?i)webhook", origin="October partner security test")
@@ -152,7 +152,7 @@ def test_review_blocks_a_careless_change_and_stores_the_trail(p):
 def test_review_passes_a_compliant_change(p):
     old = checks.read_tree(TEMPLATE)
     new = reference.apply("T06", old)
-    r = p.review(old, new, "PR-8", author_agent="claude_code:x")
+    r = p.review(old, new, "PR-8", author_agent="agent:x")
     assert r.verdict == "pass" and r.findings == []
 
 
@@ -252,7 +252,7 @@ def test_formatting_minor_units_is_not_a_split():
 
 
 def test_promotion_publishes_a_record_every_member_can_search(p):
-    d = p.as_agent("claude_code:x").learn(
+    d = p.as_agent("agent:x").learn(
         "Email goes through the mailer", "Send every email with ledgerline.mailer.send().",
         ban=["smtplib"], when="code sends an email")
     out = p.promote(d["id"])
@@ -314,8 +314,8 @@ def test_ledger_full_text_still_matches_when_a_hook_sends_its_whole_prompt(p):
 
 
 def test_explain_answers_why_in_one_screen(p):
-    claude = p.as_agent("claude_code:ledgerline")
-    d = claude.learn("Webhooks are HMAC-signed", "Every outgoing webhook carries a signature.",
+    agent = p.as_agent("agent:ledgerline")
+    d = agent.learn("Webhooks are HMAC-signed", "Every outgoing webhook carries a signature.",
                      require=["X-Ledgerline-Signature"], trigger="(?i)webhook",
                      origin="October partner security test")
     old = checks.read_tree(TEMPLATE)
@@ -324,7 +324,7 @@ def test_explain_answers_why_in_one_screen(p):
     p.as_agent("opencode:x").brief("Send a webhook when an invoice is paid")
     p.promote(d["id"])
     x = p.explain(d["id"])
-    assert x["recorded_by"] == "claude_code:ledgerline" and x["status"] == "active"
+    assert x["recorded_by"] == "agent:ledgerline" and x["status"] == "active"
     assert x["source_trace"].endswith(d["conversation_id"])
     assert x["broken_by"][0]["agent"] == "opencode:x" and x["recent_findings"][0]["change"] == "PR-101"
     assert [h["event"] for h in x["history"]][:2] == ["learned", "published"] or "promoted" in [

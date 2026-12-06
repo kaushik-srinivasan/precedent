@@ -20,7 +20,7 @@ all live in one datapack on Meko Cloud.
 | Artifacts | `artifact_put` | `meko.py: put_artifact`, `core.py: review` | Review reports, content-addressed; the hash is kept in the ledger |
 | Self-learning loop | `selflearning_status`, `selflearning_query_log`, `selflearning_verify` | `core.py: gaps, verify_gap` | Which agent searches fell short, and proof that added context fixed them |
 | Postgres in the datapack (AMP) | `amp_core_budget`, `amp_cluster_list`, `amp_cluster_create`, `amp_compute_list`, then SQL over `psycopg` | `cli.py: cmd_init`, `ledger.py` | The decision ledger: supersession, scope, checks, findings, token ledger |
-| Multiple agent connections | `agent_id` on every call | everywhere | `claude_code:ledgerline`, `opencode-deepseek:ledgerline`, `opencode-big:ledgerline`, `aider:tool-a`, `claude_code:security-lead`, `precedent:reviewer`, `maintainer` all read and write one datapack |
+| Multiple agent connections | `agent_id` on every call | everywhere | `agent:ledgerline`, `opencode-deepseek:ledgerline`, `opencode-big:ledgerline`, `aider:tool-a`, `agent:security-lead`, `precedent:reviewer`, `maintainer` all read and write one datapack |
 
 30 distinct Meko tools are called by the shipped code (`tests/test_integrations.py` counts the
 call sites and compares them with this table).
@@ -46,7 +46,7 @@ reversals of the datapack `precedent-supersession` were backfilled with
 from Meko and 0 from the fallback
 ([supersession-backfill-check.json](../bench/results/supersession-backfill-check.json)).
 Experiment 7 ran before the backfill and was resolved from the fallback throughout. Experiment
-7b ran after it, with a second vendor's tool (Aider) in another repository: in Experiment 7b's nine briefs, 25 of 25 superseded hits were resolved from Meko's own record and 0 from the ledger fallback
+7b ran after it, with Aider in another repository: in Experiment 7b's nine briefs, 25 of 25 superseded hits were resolved from Meko's own record and 0 from the ledger fallback
 (10 from a knowledge hit of the brief's own search, 8 from a memory hit of it, 7 by the lookup of the record's id line;
 [cross-repo-7b-reading.json](../bench/results/cross-repo-7b-reading.json)). Reversals
 in the other experiment and demo datapacks made before the record existed still have none
@@ -57,10 +57,9 @@ Meko's Postgres does here, and the check on a real datapack are in
 
 ## Why not a synced rules file, and what Meko's Postgres does here
 
-We ran that control (Experiment 6, pre-registered; [METRICS.md](METRICS.md)). For a session already
-mid-task, a hook re-reading a rules file that was kept in sync does this too: 0 of 15 sessions shipped the old rule.
-No Meko call was made in that arm. So the case for Meko here is not "a synced file cannot reach a
-running session": with a re-read hook, in Claude Code, it can. What follows is what this build uses
+Known limit: in a since-withdrawn experiment, a hook that re-reads a synced rules file performed as well as
+Precedent. Until it is re-run (addendum 2026-12-06), assume this alternative may match Precedent. So the case for
+Meko here is not "a synced file cannot reach a running session": with a re-read hook, it may. What follows is what this build uses
 Meko for beyond that, each true of this build and no wider:
 
 1. **One memory when the rules files are not in sync.** A reversal recorded once reaches every tool's
@@ -68,7 +67,7 @@ Meko for beyond that, each true of this build and no wider:
    A synced file per tool needs every file synced and, for sessions in flight, a hook in every tool;
    Aider has no prompt hook (Experiment 5b delivered the notice through a file the tool loads).
 2. **What Meko's memory gives.** One memory that tools from different vendors read and write (run for this
-   project: Claude Code, Aider and OpenCode; Codex and Cursor have setup files only and were not run); a
+   project: Aider and OpenCode; Codex and Cursor have setup files only and were not run); a
    decision trace stored for every brief and every review; and collective memory as the human gate: a person
    promotes what every agent gets.
 3. **What Meko's Postgres does here.** It holds the enforcement ledger. The decision ledger lives in the Meko
@@ -99,7 +98,7 @@ Where each is in the code: `precedent/ledger.py` (the tables; `Ledger.from_env` 
 A reversal opens a recall. The ledger (in the datapack's Postgres) lists the sessions whose
 brief carried the old decision, each with its Meko conversation, the open changes that break
 the new decision and the merged lines written to the old one. A listed session is told on its
-next prompt (Claude Code's prompt hook, the `precedent_recall_notice` MCP tool, or a file the
+next prompt (a prompt hook, the `precedent_recall_notice` MCP tool, or a file the
 tool loads), and `precedent recall <old id>` prints the receipt. Which sessions were briefed is
 read from the ledger only; the briefs and reviews it points to are Meko conversations. On
 GitHub the same re-review runs for open pull requests:
@@ -120,7 +119,7 @@ schema. These are the ones the shipped code names:
 | `precedent-backstage` | `bench/history.py` | Backstage's ADRs in merge order, with the reversal recorded at its place |
 | `precedent-django-style` | `bench/realrepo.py` | Decisions proposed from Django's coding-style guide |
 | `precedent-writeback` | `bench/write_back.py` | The write-back experiment |
-| `precedent-live-demo` | `demo/live.py`, `demo/recall_tool.py`, the live two-tool clip | The live run, and Experiments 5 (second run) and 5b, each in its own ledger schema |
+| `precedent-live-demo` | `demo/live.py`, `demo/recall_tool.py` | The live run and Experiment 5b, each in its own ledger schema |
 
 ## Blending Postgres with the context
 
@@ -157,7 +156,7 @@ turns; Precedent reports Meko's own before and after numbers and does not comput
 
 ## Sharing and collaboration
 
-- A decision recorded from a Claude Code session was enforced by the review agent minutes
+- A decision recorded from a coding-agent session was enforced by the review agent minutes
   later and followed by an OpenCode session running a different model, with no prompt
   mentioning it (`demo/story.py`).
 - One decision (`D15`) was recorded by an OpenCode session calling the `precedent_learn` MCP

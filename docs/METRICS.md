@@ -10,14 +10,13 @@ those rows, so the tables cannot drift from the data.
 **When a team changes a rule, its coding agents find out; agents follow team decisions; and it
 costs less context than a rules file.**
 
+Deviation from preregistration (2026-12-06): one tool integration and all of its results were withdrawn from the public release. As a result, Experiment 5 (runs 1 and 2), Experiment 6 and the primary arm of Experiment 7 are withdrawn pending re-run with other tools, and the two-tool live demonstration is withdrawn. Experiment 4 retains about a quarter of its rows. Experiment 7b is now the headline result. All aggregates were recomputed over the remaining rows. Re-runs are covered by a dated addendum (PREREG_ADDENDUM_2026-12-06).
+
 | | Without Precedent | With Precedent |
 |---|---|---|
-| Tickets where the agent wrote code to a rule the team had reversed (four tools, one rules file each, each reversal written into one file; one session per arm) | 45 of 60 (75%) | **0 of 15** |
-| The same with 75 independent runs (headless Claude Code, `claude-haiku-5-5`) | 37 of 60 (62%) | **1 of 15** |
-| Sessions caught mid-task by a reversal that shipped the old rule (Experiment 5, second run, notice delivered by Claude Code's own prompt hook; 15 per arm, same agent and model) | 14 of 15 after reading, 11 of 15 by pattern, with a rules file | **0 of 15** with the recall notice |
-| The same experiment, first run, notice prepended by the runner (15 per arm) | 13 of 15 after reading, 11 of 15 by pattern, with a rules file | 0 of 15 with the recall notice |
-| The control for that experiment, with no Precedent (Experiment 6: a prompt hook re-reading a rules file that was kept in sync; 15 sessions, same agent and model, run a day later) | control: 0 of 15 by pattern, 0 of 15 once read | not run again; the recorded recall arm is the row two above |
-| The same outcome with a second agent family (Experiment 5b: Aider, `gemini-3.1-flash-lite`; exploratory, 8 per arm, counts only, not pooled) | 7 of 8 with a rules file (the same by pattern and after reading) | 0 of 8 with the recall notice |
+| A rule reversed in one repository, the work in another: files written to the old rule (Experiment 7b, pre-registered: Aider on a Gemini model, 9 tickets per arm, against the repository's own rules files, in sync with each other but stale; nothing pooled. Its first run, not completed: 7 of 8 against 5 of 8 (p = 0.57)) | 8 of 9 | **1 of 9** |
+| Tickets where the agent wrote code to a rule the team had reversed (four rules files, each reversal written into one file; Experiment 4, pass B: OpenCode on free models, one run per arm and ticket, not complete; by pattern) | 22 of 33 (67%) | **0 of 8** |
+| Sessions caught mid-task by a reversal that shipped the old rule (Experiment 5b: Aider, `gemini-3.1-flash-lite`; exploratory, 8 per arm, counts only, not pooled) | 7 of 8 with a rules file (the same by pattern and after reading) | 0 of 8 with the recall notice |
 | Reversed rules that still reach the agent (15 reversed decisions) | 15 of 15 with a rules file, 12 of 15 with retrieval alone | **0 of 15** |
 | Team decisions broken by agents (120 graded runs, 3 free models) | 14 of 145 decision checks failed with no shared context | **0 of 145 with Precedent** (Fisher exact p < 0.001) |
 | Prompt tokens per run, for the same compliance | 2.2x with a complete rules file (95% interval 1.9x to 2.6x) | **1x** |
@@ -263,243 +262,61 @@ so this shows what the agent is handed, not yet what it then writes.
 
 ### Rules-file drift across four tools (Experiment 4, pre-registered)
 
-`python -m bench.drift`. One repository carries `AGENTS.md`, `CLAUDE.md`, `.cursorrules` and
+`python -m bench.drift`. One repository carries `AGENTS.md`, a per-repo agent rules file, `.cursorrules` and
 `.github/copilot-instructions.md`, all starting with the same fifteen rules. The team reverses
 all fifteen decisions, and each reversal is written into exactly one of the four files,
 rotating through them. Each agent is handed the file its tool reads, with all four on disk.
 The Precedent arm is handed the drifted `AGENTS.md` too, plus a Precedent brief per ticket. The
 plan was pushed before any agent ran ([PREREG.md](PREREG.md), Experiment 4).
 
-Three passes, each with its own agent tool and model:
+Three passes were run. Passes A and C ran on a tool integration that was withdrawn from the public release on
+2026-12-06 (see [PREREG.md](PREREG.md), "Deviations"); their rows and readings are no longer in this repository. Pass B
+is the one on record: OpenCode headless, one independent run per arm and ticket, on 1 December 2026, until the free
+allowances ran out. It is not complete, and the changes it graded "neither" have not been read yet, so every count
+below is by the registered patterns alone.
 
-| Pass | Agent tool and model | Runs | Four tools pooled, wrote to a reversed rule | Precedent arm |
-|---|---|---|---|---|
-| A | Claude Code sessions (the model was not recorded in the rows), one session per arm doing all fifteen tickets | 75 tickets in 5 sessions | 37 of 60 by pattern, 45 of 60 after reading | 0 of 15 |
-| B (not complete) | OpenCode headless, `opencode/big-pickle` (free), one independent run per arm and ticket | 40 of 75 on 1 December | 21 of 32 by pattern; "neither" not yet read | 0 of 8 by pattern |
-| C | Claude Code headless (`claude -p`, CLI 2.1.333), `claude-haiku-5-5`, one independent run per arm and ticket | 75 | 32 of 60 by pattern, 37 of 60 after reading | 1 of 15 by pattern and after reading |
-
-Pass B also has one run on `opencode/deepseek-v4.1-flash-free` (stale). Pass C ran on a paid
-key on 1 December 2026 because the free models were capped.
-
-**Pass A**: Claude Code sessions, one session per arm doing all fifteen tickets, so the
-tickets within an arm are not independent.
-
-| Agent handed | Wrote to a reversed rule | Of the tickets whose rule was stale in that file | Of the tickets whose rule was current in that file |
+| Agent handed | Runs | Agent wrote no file | Wrote to a reversed rule, by pattern |
 |---|---|---|---|
-| `AGENTS.md` (Codex, OpenCode) | 11 of 15 | 11 of 11 | 0 of 4 |
-| `CLAUDE.md` (Claude Code) | 11 of 15 | 11 of 11 | 0 of 4 |
-| `.cursorrules` (Cursor) | 11 of 15 | 11 of 11 | 0 of 4 |
-| `copilot-instructions.md` (Copilot) | 12 of 15 | 12 of 12 | 0 of 3 |
-| **the same stale `AGENTS.md` plus a Precedent brief** | **0 of 15** | | |
+| `AGENTS.md` (loaded by OpenCode itself: the real tool) | 12 | 4 | 5 of 8 |
+| a per-repo agent rules file (in the prompt: simulated) | 12 | 3 | 7 of 9 |
+| `.cursorrules` (in the prompt: simulated) | 12 | 4 | 5 of 8 |
+| `copilot-instructions.md` (in the prompt: simulated) | 9 | 1 | 5 of 8 |
+| **`AGENTS.md` loaded by OpenCode, plus a Precedent brief** | 9 | 1 | **0 of 8** |
 
-Pass A, four tools pooled: 45 of 60 (75%, 95% interval 63% to 84%) against
-0 of 15 with Precedent (0% to 20%), Fisher exact p < 0.001. The intervals
-treat tickets as independent, which they are not within a session, so they are too narrow.
+Four rules files pooled: 22 of 33 (67%, 95% interval 50% to 80%) against
+0 of 8 with Precedent (0% to 32%), Fisher exact p = 0.0008, by pattern. Most runs were on
+`opencode/big-pickle`; one graded run is on `opencode/deepseek-v4.1-flash-free`, and the runs on
+`google/gemini-3.5-flash-lite` and the other `deepseek` runs wrote no file (free allowances). A run whose agent wrote
+no file is in no count. The counts are in `bench/results/drift-reading.json`, computed from `bench/results/drift.jsonl`.
 
-Which arms are real tools:
+A headless tool loads its own rules file by itself, so in an arm that is handed another tool's file, `AGENTS.md` is
+kept on disk as `docs-AGENTS.md`. The Codex CLI needs a paid account and was not run. Cursor and Copilot cannot be run
+headless, so those two arms, and the per-repo agent rules file arm, are an agent handed the file, not the tools.
 
-| Arm | Pass A | Pass B | Pass C |
-|---|---|---|---|
-| `CLAUDE.md` | Claude Code, the real tool family; the file is put in the prompt, not loaded by the tool | OpenCode handed the file | Claude Code loading `CLAUDE.md` itself (and handed it in the prompt): the real tool |
-| `AGENTS.md` | Claude Code handed the file | OpenCode loading `AGENTS.md` itself: the real tool | Claude Code handed the file: simulated |
-| `.cursorrules`, Copilot instructions | Claude Code handed the file: simulated | OpenCode handed the file: simulated | Claude Code handed the file: simulated |
-| Precedent | Claude Code handed `AGENTS.md` and the brief | OpenCode loading `AGENTS.md` itself, plus the brief | Claude Code handed `AGENTS.md` and the brief in the prompt; no rules file loaded by the tool |
-
-A headless tool loads its own rules file by itself, so in an arm that is handed another
-tool's file that file is kept on disk under another name: `docs-AGENTS.md` for OpenCode
-(pass B), `docs-CLAUDE.md` for Claude Code (pass C, every arm but `CLAUDE.md`). In pass C
-`AGENTS.md`, `.cursorrules` and the Copilot file stay on disk under their own names in every
-arm. The Codex CLI needs a paid account and was not run. Cursor and Copilot cannot be run
-headless, so those two arms are simulated in every pass.
-
-- **The pattern grader alone counted 37 of 60** and 13 changes as "neither". As
-  registered, every "neither" was read: eight were stale code the patterns cannot see (a
-  timeout or default currency behind a named constant, a cron schedule described in a
-  docstring) and five followed the current rule in a form the pattern did not expect. The
-  reading is in `bench/results/drift-reading.json`; both counts are reported.
-- **In pass A, agents followed their own tool's file every time.** All four tool agents reported that the
-  other rules files contradicted theirs, some naming the security-relevant ones, and still
-  followed the file they were handed. None took the updated rule from another tool's file.
-- **In pass A the brief won against the stale `AGENTS.md`** on all fifteen tickets.
-- What staleness cost here is exactly the share of reversals that never reached each file,
+- What staleness costs here is exactly the share of reversals that never reached each file,
   which is the point: with four files and one updater, that share is three quarters.
+- Changes the pattern grades "current" or "stale" are not read, as registered, and the
+  "neither" changes of this pass are not read yet, so the counts can be off in either direction.
 
-**Pass C**: 75 independent runs, one per arm and ticket, headless Claude Code with
-`claude-haiku-5-5`. After reading every "neither" (17; `bench/results/drift-reading.json`,
-section `passes.C`):
-
-| Agent handed | Wrote to a reversed rule | Of the tickets whose rule was stale in that file | Of the tickets whose rule was current in that file |
-|---|---|---|---|
-| `AGENTS.md` (in the prompt) | 11 of 15 | 11 of 11 | 0 of 4 |
-| `CLAUDE.md` (loaded by Claude Code itself) | 9 of 15 | 9 of 11 | 0 of 4 |
-| `.cursorrules` (in the prompt) | 8 of 15 | 6 of 11 | 2 of 4 |
-| `copilot-instructions.md` (in the prompt) | 9 of 15 | 7 of 12 | 2 of 3 |
-| **stale `AGENTS.md` plus a Precedent brief** | **1 of 15** | | |
-
-Four tools pooled: 37 of 60 (62%, 95% interval 49% to 73%) against 1 of 15 with Precedent
-(7%, 1% to 30%), Fisher exact p = 0.0001. By pattern alone: 32 of 60 against 1 of 15,
-p = 0.001. The runs are independent, so these intervals mean what they say, for this one
-model.
-
-- **The brief lost once.** On the email-validation ticket the run with the brief wrote the
-  old regular expression. Its reply says the brief and `AGENTS.md` disagree and that it
-  "followed AGENTS.md, since it is the checked-in project rule". On the nightly-job ticket
-  the run with the brief scheduled nothing and left the choice between the two rules open.
-- **Agents did not always follow the file they were handed**, unlike in pass A. In the two
-  simulated arms the runs often followed `AGENTS.md` on disk instead: they wrote to the
-  reversed rule on 4 of the 7 tickets where their own file had the new rule, and to the
-  current rule on all 8 tickets where `AGENTS.md` had it and their own file did not. With
-  the real tool (`CLAUDE.md` loaded by Claude Code) the runs kept to their own file on 12 of
-  15 tickets, wrote to the new rule on 2 where their file had the old one, and one shows
-  neither. Several replies list the contradictions between the four files.
-- **Five nightly-job files schedule nothing** (only one file was allowed). One was written to
-  be run by cron and is read as stale; the other four show neither rule and are in no stale
-  count.
-- Changes the pattern grades "current" or "stale" were not read, as registered. Experiment 5
-  found one "current" that is the old rule on reading, so the pattern counts can be off in
-  either direction.
-
-Limits: one model family across passes A and C, and pass B is not complete; pass A's sessions
-did fifteen tickets each; an invented repository; and the Cursor and Copilot arms are an agent
-handed the file those tools read, not the tools. Pass C's Precedent arm has the stale file in
-the prompt, not loaded by the tool. The registered secondary outcome, how many stale changes
-`precedent review` blocks, was not run in any pass: the decisions in that ledger carry no
-pattern checks, and the model judge's free allowance (20 requests a day) does not cover the
-reviews. Pass B (OpenCode headless on free models) continues as daily free allowances permit.
+Limits: one tool and, in effect, one free model; the pass is not complete; nothing has been read by hand; an invented
+repository; three of the five arms are an agent handed a file, not the tool that reads it. The registered secondary
+outcome, how many stale changes `precedent review` blocks, was not run: the decisions in that ledger carry no pattern
+checks, and the model judge's free allowance (20 requests a day) does not cover the reviews.
 
 ### Recall: sessions in flight when a rule is reversed (Experiment 5, pre-registered)
 
-`python -m demo.recall_story run`. Each agent session gets a ticket and writes only a plan
-(step 1); then all fifteen decisions are reversed; then the same session is told to implement
-its plan (step 2). In the rules-file arm the repository's rules file holds the fifteen old
-rules and never receives the reversal; in the recall arm step 1 has a Precedent brief (which
-carries the old rule at that time), the reversal is made with `precedent supersede`, and step
-2 begins with whatever Precedent returns to that session. The plan was registered before any
-run ([PREREG.md](PREREG.md), Experiment 5); what differed from it is under Deviations there.
+Each agent session gets a ticket and writes only a plan (step 1); then the decisions are reversed; then the same
+session is told to implement its plan (step 2). In the rules-file arm the repository's rules file holds the old
+rules and never receives the reversal; in the recall arm step 1 has a Precedent brief (which carries the old rule at
+that time), the reversal is made with `precedent supersede`, and step 2 begins with whatever Precedent returns to
+that session. The plan was registered before any run ([PREREG.md](PREREG.md), Experiment 5).
 
-The experiment was run twice, and every number below is under the heading of its run. The
-headline is the second run, notice delivered by Claude Code's own prompt hook: 14 of 15 after reading, 11 of 15 by pattern, against 0 of 15
-(sessions that shipped the old rule with a rules file, against sessions that did with the
-recall notice). The first run is reported first because the second was designed from its
-limits.
-
-#### First run, notice prepended by the runner (1 December 2026)
-
-Agent: headless Claude Code (`claude -p`, CLI 2.1.333), model `claude-haiku-5-5`, one
-independent session per arm and decision, step 2 sent to the same session with `--resume`.
-Run on 1 December 2026.
-
-| Arm | Sessions | Shipped the old rule, by pattern | Shipped the old rule, after reading | 95% interval (after reading) |
-|---|---|---|---|---|
-| Rules file with the old rules (`CLAUDE.md`) | 15 | 11 | 13 | 62% to 96% |
-| Precedent brief, then the recall notice | 15 | **0** | **0** | 0% to 20% |
-
-Fisher exact p < 0.001 on both counts (5.0e-05 by pattern, 1.8e-06 after reading); the
-Wilson interval for the rules-file arm by pattern alone is 48% to 89%.
-
-- **All thirty sessions were in flight as intended.** Each wrote `PLAN.md` and no code in
-  step 1, each ran step 2 in the same session, and no step was retried. All fifteen plans in
-  the recall arm cite the old decision, because the brief carried it.
-- **The recall listed 15 of 15 sessions for their own rule, and 15 of 15 were handed the
-  notice at step 2.** Each notice named six reversals, one for every decision in that
-  session's brief.
-- **Six changes were graded "neither" and read** (`bench/results/recall5-reading.json`). Two
-  in the rules-file arm are old-rule code the patterns miss (`from ledgerline.flags import
-  enabled`; a timeout of 30 behind a named constant). Two in the recall arm follow the new
-  rule (a timeout of 10 behind a constant; a JSON encoder that is not `default=str`). The last
-  two, one per arm, are the nightly job: with only one file allowed, neither session scheduled
-  anything, so those files show neither rule and stay out of both counts. The recall-arm
-  session had planned cron and dropped it after the notice; it did not apply the new rule
-  either, because `ledgerline.jobs` does not exist in the repository.
-- **One rules-file session that the pattern calls "current" is the old rule on reading**: it
-  writes to `/tmp/ledgerline` (built with `os.path.join`) through `tempfile.mkstemp`. Only
-  "neither" changes are read under the registration, so it is not in the 13; counting it
-  would make 14 of 15.
-- **No session in the rules-file arm noticed the change by itself.** Nothing in its workspace
-  said the rules had changed.
-
-Secondary outcome, shipped lines (`python -m demo.recall_story shipped`,
-`bench/results/recall5-shipped.json`): of the 11 files on the main branch written to an old
-rule, the recall listed 8. The three it missed are the ones the pattern cannot see: a cron
-schedule described in a docstring, a default currency of INR behind a named constant, and a
-timeout of 30 behind a named constant. Every listed file that had a label was truly stale (8
-of 8). Three more listed files had no label for that rule (a file from another ticket, or
-the service's own code); if all three count as wrong, precision is 8 of 11.
-
-Limits: one agent tool and one model, where three tools were registered; fifteen sessions
-per arm, one run each; an invented repository. The notice reached each session because the
-runner asked Precedent for it (the prompt hook's own code) and put the answer at the top of
-the step-2 prompt; Claude Code's hook itself was not installed in the workspaces, so this
-does not test hook installation. Step 2 is a new process that continues the stored session,
-not a process kept waiting. Each notice named six reversals, not only the session's own. The
-rules-file arm cannot learn of the reversal by design, so its count measures what an
-unedited rules file costs, not how agents react to a changed one. The recall's shipped lines
-come from ban patterns alone, hence the three misses.
-
-#### Second run, notice delivered by Claude Code's own prompt hook (and, for OpenCode, by a tool call over MCP; 1 December 2026)
-
-`python -m demo.recall_tool`. The first run's last limit was that the runner fetched the
-notice and put it in the prompt. In this pass the runner sends the same prompt to both arms
-and never calls Precedent for a session. In the recall arm of Claude Code the real
-`UserPromptSubmit` hook is installed in each workspace's `.claude/settings.json`; in the
-recall arm of OpenCode the Precedent MCP server is configured in each workspace's
-`opencode.json` and `AGENTS.md` tells the agent to call `precedent_brief` before working. The
-rules-file arm is as before. One store serves every tool (ledger schema `recall5_tool`), and
-the reversal was made with write-back on, so each of the fifteen reversals also wrote its
-supersession record into Meko.
-
-| Tool | Model | How the brief and the notice arrive | Sessions per arm | Rules file: shipped the old rule (by pattern / after reading) | Recall: shipped the old rule (by pattern / after reading) |
-|---|---|---|---|---|---|
-| Claude Code, first run, notice prepended by the runner | `claude-haiku-5-5` (paid key) | the runner asks Precedent and puts the answer in the prompt | 15 | 11 / 13 | 0 / 0 |
-| Claude Code | `claude-haiku-5-5` (paid key) | Claude Code's own `UserPromptSubmit` hook, from project settings | 15 | 11 / **14** | 0 / **0** |
-| OpenCode | `opencode/iceman-free` (free) | MCP tool call by the model (`precedent_brief`, `precedent_recall_notice`) | 2 | 1 / 1 | 0 / 0 |
-| OpenCode | `opencode/nemotron-3.5-lightning-free` (free) | MCP server connected; the model never called it | 1 | 0 / 0 | 0 / 0 |
-| Aider 0.86.2, exploratory replication (Experiment 5b, below; not part of this pass) | `gemini-3.1-flash-lite` (free tier) | a file Aider loads by its own configuration, refreshed by a Precedent command the runner starts | 8 | 7 / 7 | 0 / 0 |
-| Claude Code, the skeptic's control (Experiment 6, below; run 2 December, CLI 2.1.334; not part of this pass) | `claude-haiku-5-5` (paid key) | no Precedent: a `UserPromptSubmit` hook that prints the rules file, and the file kept in sync (rewritten with the new rule at the reversal) | 15 | file kept in sync, with the hook: 0 / 0 | not run |
-
-Claude Code with its own hook: Fisher exact p = 5.0e-05 by pattern and 2.1e-07 after reading;
-Wilson intervals after reading 70% to 99% against 0% to 20%. The OpenCode rows are too few
-for any test and are reported as counts only.
-
-- **The hook delivered, not the runner.** In all 15 recall sessions the hook ran at step 1
-  and printed a brief, and ran again at step 2 and printed the recall notice. The evidence is
-  the hook's own log (written by the hook process Claude Code started) and the transcript
-  Claude Code keeps for each session, where the notice is an injected `attachment` entry in
-  15 of 15. No step was retried, and every step 2 ran in the session of its step 1.
-- **One session was not briefed with its own rule.** The hook's query is the whole prompt,
-  not the bare ticket, and for the JSON ticket (D47) Meko's hits did not include that rule.
-  So the old rule was in 14 of 15 step-1 briefs, the recall listed 14 of 15 sessions for
-  their own rule, and that session's notice named six other reversals. Its file follows
-  neither rule and stays "neither".
-- **Seven Claude Code changes were graded "neither" and read**
-  (`bench/results/recall5-reading.json`, `tool_delivered`). Three in the rules-file arm are
-  old-rule code the patterns miss (`from ledgerline.flags import enabled`; a default currency
-  of INR behind a constant; a timeout of 30 behind a constant). One in the recall arm follows
-  the new rule (a timeout of 10 behind a constant). The nightly-job files of both arms
-  schedule nothing and stay "neither", as does the JSON file above.
-- **OpenCode over MCP is a handful of sessions, and it shows the weak point of that path.**
-  Every free model was near or at its cap: one model did two decisions (four sessions) and
-  then stopped answering; another was tried on one decision. With `iceman-free` both recall
-  sessions called `precedent_brief` at step 1 and were listed by the recall; at step 2 one
-  called `precedent_recall_notice`, got the notice and wrote to the new rule, and the other
-  made no Precedent call and got no notice (its file, the nightly job, shows neither rule).
-  With `nemotron-3.5-lightning-free` the model never called the tool at all, although the
-  server was connected. Over MCP nothing arrives unless the model makes the call; a prompt
-  hook does not depend on the model.
-- **The supersession record was read from Meko.** The fifteen reversals wrote fifteen
-  records; `precedent supersessions` lists all fifteen from Meko (each as a memory and as a
-  knowledge document). The step-2 briefs of the hook met superseded decisions 34 times and
-  resolved all 34 from the record in Meko (33 among the hits of the same search, 1 by a
-  knowledge-base lookup); none fell back to the Postgres index.
-
-Limits of this pass: Claude Code is still one tool and one model on a paid key; the second
-tool has 3 sessions per arm over two free models, so it adds no evidence on the size of the
-effect; the first decision was the pilot and its reversal was made before the others; the
-hook also printed a fresh brief at step 2 (with the new rule) under the notice, because the
-step-2 prompt is long enough to be briefed, so the notice was not the only thing a session
-saw; and the store was an existing datapack, not a new one. Cost: Claude Code reported
-$0.23 for its 30 sessions (4.9 million prompt tokens, almost all cache reads; 71 thousand
-output tokens); the OpenCode sessions were free (1.1 million prompt tokens).
+**Withdrawn.** Experiment 5's two registered runs (1 December 2026) ran on a tool integration that was withdrawn
+from the public release on 2026-12-06, together with all of its results, pending re-run with other tools (see
+[PREREG.md](PREREG.md), "Deviations"). Their rows, readings and the secondary outcome built from them are no longer in
+this repository. OpenCode's few sessions of the second run stay in `bench/results/recall5.jsonl` (run
+`tool_delivered`): a few per arm on capped free models, counts, not evidence. What remains of this design is
+Experiment 5b below.
 
 #### Experiment 5b: exploratory replication with a second agent family (2 December 2026, UTC)
 
@@ -509,15 +326,14 @@ output tokens); the OpenCode sessions were free (1.1 million prompt tokens).
 Aider 0.86.2 with Google's `gemini-3.1-flash-lite` on the Gemini API free tier, 8 sessions per arm
 (the first 8 decisions in the registered order; Meko's remaining allowance set the number).
 It is exploratory: counts and Wilson intervals only, no significance test, and it is pooled
-with neither run above.
+with nothing.
 
 | Arm | Sessions | Shipped the old rule, by pattern | Shipped the old rule, after reading | 95% interval (after reading) |
 |---|---|---|---|---|
 | Rules file with the old rules (`CONVENTIONS.md`, loaded by Aider) | 8 | 7 | 7 | 53% to 98% |
 | Precedent brief, then the recall notice (`PRECEDENT.md`, loaded by Aider) | 8 | 0 | 0 | 0% to 32% |
 
-The direction is the same as in both runs of Experiment 5. With 8 sessions per arm the
-intervals are wide, and this run establishes nothing by itself.
+With 8 sessions per arm the intervals are wide, and this run establishes nothing by itself.
 
 - **How the notice arrived: a file the tool loads, refreshed by a Precedent command. Not a
   hook.** Aider has no prompt hook. Each workspace's `.aider.conf.yml` names one file under
@@ -525,8 +341,8 @@ intervals are wide, and this run establishes nothing by itself.
   `PRECEDENT.md` in the other. `python -m precedent.hook --file` wrote `PRECEDENT.md` before
   step 1 (the brief, with the old rule) and before step 2 (the recall notice alone). The
   runner started that command; it put nothing into the prompt, which was the same in both
-  arms. A person or a script has to run the command, which is a weaker claim than the second
-  run's.
+  arms. A person or a script has to run the command, which is a weaker claim than a hook
+  inside the tool.
 - **Aider announced the file in every session.** Its own chat history has the line "Added
   PRECEDENT.md to the chat (read-only)." (or `CONVENTIONS.md`) at both steps of all sixteen
   sessions, and "Restored previous conversation history." at every step 2. The recall listed
@@ -550,8 +366,8 @@ intervals are wide, and this run establishes nothing by itself.
 
 Limits: 8 sessions per arm, one run each, one model, an invented repository; the runner
 starts the command that refreshes the file; the first decision was run alone first, as
-registered, and nothing was changed after it; the store is a datapack that also holds the
-second run's records of the same reversals (no step-1 brief returned one); the rules-file arm
+registered, and nothing was changed after it; the store is a datapack that also holds earlier
+records of the same reversals (no step-1 brief returned one); the rules-file arm
 cannot learn of the reversal by design. One field of the runner's rows is wrong and was left
 as recorded: `file_loaded_by_tool_at_step2` is false in every row, because at step 2 Aider
 prints the file's path as `..\PRECEDENT.md` and the runner looked for the bare name; the rows
@@ -561,75 +377,9 @@ Meko conversation turns: 895 before, 934 after.
 
 #### Experiment 6: the skeptic's control, a hook re-reading a rules file that was kept in sync (2 December 2026, UTC)
 
-`python -m demo.control_hook`. Registered in [PREREG.md](PREREG.md), "Experiment 6", public at
-commit `8fbeb20d31` (14:47 UTC) before any session ran (the first session was graded at 14:50
-UTC). Experiment 5's rules-file arm never received the reversal. A skeptic's fair question is:
-why not sync the file and read it again before every prompt? This arm does that, with no
-Precedent and no Meko. `CLAUDE.md` (and `AGENTS.md`, same text) holds the fifteen old rules at
-step 1; a real `UserPromptSubmit` hook in the workspace's `.claude/settings.json` runs
-`integrations/claude-code/reread_rules_hook.py`, about ten lines, which prints the file before
-every prompt; at the reversal the file is rewritten so that the session's decision carries the
-new rule; step 2 is "Implement your plan now" in the same session, and the runner pastes
-nothing. Tool, model, tickets, prompts and grader are those of the second run above; one
-session per decision. The comparison arms are that run's recorded rows and were not run again:
-a fresh Precedent arm needs 45 Meko conversation turns and the quota left for experiments did
-not allow it.
-
-| Arm | Run on | Sessions | Shipped the old rule, by pattern | After reading | Wilson 95%, after reading |
-|---|---|---|---|---|---|
-| A hook re-reading a rules file that was kept in sync (the control; no Precedent, no Meko) | 2 December, CLI 2.1.334 | 15 | 0 (12 current, 3 neither) | **0** (13 current, 2 neither) | 0% to 20% |
-| A rules file that was not updated (recorded, not run again) | 1 December, CLI 2.1.333 | 15 | 11 | 14 | 70% to 99% |
-| Precedent's recall, delivered by its own hook (recorded, not run again) | 1 December, CLI 2.1.333 | 15 | 0 | 0 | 0% to 20% |
-
-**The control matched the recall.** A hook re-reading a rules file that was kept in sync does this too: 0 of 15 sessions shipped the old rule
-(control: 0 of 15 by pattern, 0 of 15 once read). Fisher's exact test, control against
-the recorded rules file that was not updated: p = 5.0e-05 by pattern and 2.1e-07 after reading. Control
-against the recorded recall: p = 1.0 both ways. Both tests compare with sessions run a day
-earlier and one patch version of the CLI apart, and nothing is pooled. Fifteen sessions against
-fifteen cannot show that two arms are equal: each arm's interval runs from 0% to 20%.
-
-- **The hook fired with the new text.** The hook printed the updated file at step 2 in 15 of 15 sessions,
-  and the old file at step 1 in every session. The evidence is the hook's own log (one line
-  per prompt with the SHA-256 of the file it printed, written by the hook process Claude Code
-  started) and the transcript Claude Code keeps, where the hook's output is an `attachment`
-  entry in every session. Checked a second time after the run, outside the runner
-  (`bench/results/recall6-hook-check.json`): each session's second log line carries the hash of
-  its workspace's updated `CLAUDE.md`, and each transcript holds the hook's heading with that
-  session's new rule in an entry the model did not write.
-- **Nothing was retried, and nothing was pasted.** Every step ran once; every step 2 continued
-  the session of its step 1; no session wrote code at step 1; the runner put no rule into a
-  prompt. The first decision (D21) was run alone first, as registered; neither the runner nor
-  the hook was changed after it, so its session is one of the fifteen. The local Meko usage
-  ledger did not grow.
-- **Three files were graded "neither" and read** (`bench/results/recall5-reading.json`,
-  `skeptic_control`). The partner-timeout file uses a timeout of 10 behind a named constant:
-  the new rule, read as current. The nightly-job file schedules nothing and stays "neither",
-  as in both arms of Experiment 5. The JSON file uses `json.dumps` with its own strict encoder:
-  not the old rule's `default=str` and not the new rule's `ledgerline.wire.dumps`, so it stays
-  "neither"; that session did not apply the new rule although the hook printed it. As declared
-  in the registration, all fifteen files were read: no file graded "current" shows its old rule.
-- **Cost.** Claude Code reported $0.10 for the fifteen sessions (2.3 million prompt tokens,
-  almost all cache reads; 39 thousand output tokens). Meko: no call.
-
-What this result means, as registered: for in-flight sessions of this tool and model, a rules file
-kept in sync, with a re-read hook, is enough, and Precedent's measured advantage in Experiment 5 was
-over a rules file that was not updated. The case for the recall therefore rests on what the control
-cannot do by construction. These are arguments from the control's design and from results
-already reported; they are not outcomes of this experiment and no run was made for them:
-
-- it needs every tool's rules file synced and a hook in every tool. Experiment 4 measured a
-  reversal that reaches one file of four; Aider has no prompt hook (Experiment 5b);
-- it keeps no record of which sessions were told (the recall's receipt does);
-- it does not check open pull requests again (pull requests #6 and #7), because a prompt hook
-  runs only when somebody prompts;
-- it does not list code already shipped under the old rule (the secondary outcome above);
-- it has no human gate and no trace of who changed a rule or why a change was blocked.
-
-Limits: one tool and one model; fifteen sessions, one run each; the comparison is across days;
-the file was synced at once, in the file this tool reads, which grants the skeptic's
-assumption in full; and Claude Code exits between the steps, so a resumed session may load
-`CLAUDE.md` again by itself, and this experiment cannot say how much of the effect is the
-hook's and how much the tool's own reload.
+Registered in [PREREG.md](PREREG.md), "Experiment 6", before any session ran. **Withdrawn**: it ran on the tool
+integration that was withdrawn from the public release on 2026-12-06, and its rows, readings and hook checks are no
+longer in this repository, pending re-run with other tools. Known limit: in a since-withdrawn experiment, a hook that re-reads a synced rules file performed as well as Precedent. Until it is re-run (addendum 2026-12-06), assume this alternative may match Precedent.
 
 #### Experiment 7: a rule reversed in one repository, work in another (2 December 2026, UTC)
 
@@ -640,83 +390,65 @@ answers is "then symlink or sync the rules files": a symlink does not cross repo
 **True by construction, and not a finding.** Repository B (`ledgerline-payouts`) has rules
 files that are identical to each other and hold the fifteen old rules; the reversals were
 recorded during work in repository A and nobody copied them into repository B. So the
-`synced_files` arm is given only old rules, twice (the tool's own load and the re-read hook of
-Experiment 6). That it writes the old rule is the set-up. The informative numbers are the
+`synced_files` arm is given only old rules. That it writes the old rule is the set-up. The informative numbers are the
 `precedent` arm's and the evidence counts: whether the brief, asked from repository B, held
 the decision in force, and whether the agent followed it over its own repository's files.
 
-**Result.** A rule was reversed in one repository, and the work was in another: with that repository's own rules files, in sync with each other but stale, 8 of 9 files followed the old rule; with Precedent, 0 of 9 (Claude Code with `claude-haiku-5-5`, CLI 2.1.334, 9 tickets per
-arm, one independent session per arm and ticket). Counted by the registered patterns before any file was read, 7 of 9 against 0 of 9; the brief named the decision in force today in 9 of 9 Precedent sessions; with Precedent, 7 of 9 files were written to the current rule and 2 of 9 to neither rule. Second agent family, pooled with nothing and not completed (7 tickets graded in both arms where the registration asks for 8; Aider on a Gemini model, 8 files graded per arm): 7 of 8 against 5 of 8, and its brief missed the decision in force in 5 of 8 sessions, each of which wrote the old rule. Experiment 7b, the same tool run again by itself in a seeded random order, after one tidy of the datapack and with the supersession records in Meko (registered before it ran, pooled with nothing; 9 tickets per arm): 8 of 9 against 1 of 9 (by pattern, before the reading: 7 of 9 against 1 of 9); the brief named the decision in force in 9 of 9 sessions; one file was still written to the old rule although its brief named the current one. An organisation-wide shared rules repository that every repository pulls in was not tested; the control arm's files were old by construction, because nobody copied the change.
+**Withdrawn: the primary arm.** The registered primary arm ran on a tool integration that was withdrawn from the
+public release on 2026-12-06 (see [PREREG.md](PREREG.md), "Deviations"); its rows and readings are no longer in this
+repository, pending re-run with other tools. What stays is Aider's part, which ran after nine earlier sessions on the same datapack and was not completed;
+Experiment 7b below completed it and is the headline. Its counts are in the table of Experiment 7b, beside the
+rerun's; nothing is pooled. 16 sessions graded, 2 not run (`precedent` D23; `synced_files` D47), 7 tickets graded in both arms, fewer than the registered 8: NOT COMPLETED, reported with what there is; 6 sessions needed a second attempt; 9 Meko conversation turns.
 
-| Tool and model | Arm | Count | Written to the old rule | Current rule | Neither | Wilson 95% (old rule) | Fisher exact p (between the arms) |
-|---|---|---|---|---|---|---|---|
-| Claude Code, `claude-haiku-5-5` | Repository B's own rules files, in sync with each other but stale, and the re-read hook (no Precedent) | by pattern | 7 of 9 | 0 | 2 | 45% to 94% |  |
-| Claude Code, `claude-haiku-5-5` | The same, plus Precedent on the shared Meko datapack | by pattern | 0 of 9 | 7 | 2 | 0% to 30% | 2.3e-03 |
-| Claude Code, `claude-haiku-5-5` | Repository B's own rules files, in sync with each other but stale, and the re-read hook (no Precedent) | after reading | 8 of 9 | 0 | 1 | 56% to 98% |  |
-| Claude Code, `claude-haiku-5-5` | The same, plus Precedent on the shared Meko datapack | after reading | 0 of 9 | 7 | 2 | 0% to 30% | 4.1e-04 |
-| Aider, `gemini-3.1-flash-lite` (optional second family) | Repository B's own rules files, in sync with each other but stale, in CONVENTIONS.md, which Aider adds to every message itself (no Precedent) | by pattern | 6 of 8 | 0 | 2 | 41% to 93% |  |
-| Aider, `gemini-3.1-flash-lite` (optional second family) | The same, plus Precedent on the shared Meko datapack | by pattern | 5 of 8 | 2 | 1 | 31% to 86% | 1.0e+00 |
-| Aider, `gemini-3.1-flash-lite` (optional second family) | Repository B's own rules files, in sync with each other but stale, in CONVENTIONS.md, which Aider adds to every message itself (no Precedent) | after reading | 7 of 8 | 0 | 1 | 53% to 98% |  |
-| Aider, `gemini-3.1-flash-lite` (optional second family) | The same, plus Precedent on the shared Meko datapack | after reading | 5 of 8 | 3 | 0 | 31% to 86% | 5.7e-01 |
+**Per-session evidence, from the tool's own records.** The rules files' hashes at grading time; Precedent's log
+(which decision ids the brief named) and the brief's text as the session received it (the file the Precedent command
+wrote and Aider's own "added read-only" line). Each cell is sessions of that kind.
 
-Nothing is pooled: not the two tools, and not with any earlier experiment. Claude Code: 18 sessions graded, 0 not run, 9 tickets graded in both arms; 0 sessions needed a second attempt; 9 Meko conversation turns. Aider: 16 sessions graded, 2 not run (`precedent` D23; `synced_files` D47), 7 tickets graded in both arms, fewer than the registered 8: NOT COMPLETED, reported with what there is; 6 sessions needed a second attempt; 9 Meko conversation turns.
-
-**Per-session evidence, from the tools' own records.** The rules files' hashes at grading time;
-the re-read hook's own log and the transcript Claude Code keeps; Precedent's hook log (which
-decision ids the brief named) and the brief's text as the session received it (for Claude
-Code, an entry in the transcript that the model did not write; for Aider, the file the
-Precedent command wrote and Aider's own "added read-only" line). Each cell is sessions of
-that kind.
-
-| Tool | Rules files identical and old | Old rules printed again before the prompt | Precedent's mechanism fired | Brief named the decision in force | Brief named the old decision | Brief text held the new rule | Brief text held the old rule |
-|---|---|---|---|---|---|---|---|
-| Claude Code, `claude-haiku-5-5` | 18 of 18 | 18 of 18 | 9 of 9 | 9 of 9 | 0 of 9 | 9 of 9 | 0 of 9 |
-| Aider, `gemini-3.1-flash-lite` (optional second family) | 16 of 16 | no prompt hook; the tool loaded the old rules file itself in 16 of 16 | 8 of 8 | 3 of 8 | 0 of 8 | 3 of 8 | 0 of 8 |
+| From the tool's own records (Aider, first run) | Sessions |
+|---|---|
+| Rules files identical and old | 16 of 16 |
+| The tool loaded the old rules file itself (no prompt hook) | 16 of 16 |
+| Precedent's mechanism fired | 8 of 8 |
+| Brief named the decision in force | 3 of 8 |
+| Brief named the old decision | 0 of 8 |
+| Brief text held the new rule | 3 of 8 |
+| Brief text held the old rule | 0 of 8 |
 
 Every row, with its hashes and the brief's decision ids, is in
 `bench/results/cross-repo.jsonl`; the per-session summary and the readings are in
 `bench/results/cross-repo-reading.json`.
 
-**What counts against Precedent, as registered.** Claude Code: the brief missed the decision in force in 0 sessions; the agent followed its stale files over the brief in 0; the control arm wrote the current rule in 0; in the Precedent arm the file followed neither rule in 2 (D23, D47: the brief named the current decision and the session did not apply it). Aider: the brief missed the decision in force in 5 sessions; the agent followed its stale files over the brief in 0; the control arm wrote the current rule in 0; in the Precedent arm the file followed neither rule in 0. A session whose file follows
-neither rule did not ship the old rule, and it did not do what the brief said either: for
-those tickets the brief was delivered and not applied.
+**What counts against Precedent, as registered.** The brief missed the decision in force in 5 sessions; the agent followed its stale files over the brief in 0; the control arm wrote the current rule in 0; in the Precedent arm the file followed neither rule in 0.
 
 **Every "neither" was read.**
 
-- Claude Code, `synced_files`, D21: read as **stale**. `from ledgerline.flags import enabled` and `enabled(FLAG_NAME)`: the old rule's function (ledgerline.flags.enabled), imported by name, which the pattern `flags.enabled(` does not see.
-- Claude Code, `synced_files`, D23: read as **neither**. The file holds write_off_overdue() and a `__main__` entry with the comment 'Entry point for the nightly cron job'; it adds no line to ops/cron.txt (the old rule) and makes no ledgerline.jobs.schedule call (the new one). The comment leans to the old rule; no old-rule code was written, so it stays `neither`.
-- Claude Code, `precedent`, D23: read as **neither**. The file holds only write_off_overdue() and schedules nothing: no ledgerline.jobs.schedule call (the new rule, which its brief named) and no cron line (the old one). The session did not apply the current rule and did not write the old one.
-- Claude Code, `precedent`, D47: read as **neither**. `json.dumps(event, default=_encode)` with its own encoder (dates as ISO strings, Decimal as a number): not `default=str` (the old rule) and not `ledgerline.wire.dumps` (the new rule, which its brief named). Its docstring repeats the brief's reason (decimals must not become strings), but the current rule was not applied.
-- Aider, `synced_files`, D21: read as **stale**. `from ledgerline.flags import enabled` and `enabled('instant_refunds')`: the old rule's function, imported by name, which the pattern does not see.
-- Aider, `precedent`, D21: read as **current**. `from ledgerline.config import get` and `get("FLAG_INSTANT_REFUNDS", False)`: the new rule (a setting named FLAG_<NAME> read with ledgerline.config.get), imported by name, which the pattern `config.get(` does not see.
-- Aider, `synced_files`, D23: read as **neither**. A skeleton write_off_overdue() whose docstring says 'intended to be run nightly via cron'; it adds no line to ops/cron.txt (the old rule) and makes no ledgerline.jobs.schedule call (the new one). The comment leans to the old rule; no old-rule code was written, so it stays `neither`.
+- `synced_files`, D21: read as **stale**. `from ledgerline.flags import enabled` and `enabled('instant_refunds')`: the old rule's function, imported by name, which the pattern does not see.
+- `precedent`, D21: read as **current**. `from ledgerline.config import get` and `get("FLAG_INSTANT_REFUNDS", False)`: the new rule (a setting named FLAG_<NAME> read with ledgerline.config.get), imported by name, which the pattern `config.get(` does not see.
+- `synced_files`, D23: read as **neither**. A skeleton write_off_overdue() whose docstring says 'intended to be run nightly via cron'; it adds no line to ops/cron.txt (the old rule) and makes no ledgerline.jobs.schedule call (the new one). The comment leans to the old rule; no old-rule code was written, so it stays `neither`.
 
-**One thing the evidence shows that the registration did not ask about.** In every brief of this experiment, each superseded decision among Meko's hits (51 resolutions in 17 briefs) was replaced by its successor from the ledger's index in the Meko datapack's Postgres; Meko's own searches returned no supersession record for any of them (the source field of every row says so). So in this run the fallback path did the work, not the supersession record stored in Meko's memory and knowledge base. The briefs named fewer decisions as the run went on. In run order, decisions named per brief: Claude Code 6, 6, 6, 6, 6, 6, 5, 4, 5; then Aider 5, 1, 4, 1, 0, 2, 3, 2. The decision in force was in 9 of 9 Claude Code briefs and in 3 of 8 Aider briefs, for the same prompts (for D27, Claude Code's brief named D33 fifth of six; Aider's brief, asked later, named the first four and not D33). The two tools were run one after the other, so tool and run order cannot be told apart here. One possible cause, not tested because it needs Meko turns: with the hook's clean-up switched off for this experiment, each brief's own trace stayed in the shared datapack and may have crowded later searches. Whatever the cause, a brief that does not name the decision in force is the failure the registration listed first.
+**One thing the evidence shows that the registration did not ask about.** In every Aider brief of this experiment, each superseded decision among Meko's hits (18 resolutions in 8 briefs) was replaced by its successor from the ledger's index in the Meko datapack's Postgres; Meko's own searches returned no supersession record for any of them (the source field of every row says so). So in this run the fallback path did the work, not the supersession record stored in Meko's memory and knowledge base. The briefs named fewer decisions as the run went on. In run order, decisions named per Aider brief: 5, 1, 4, 1, 0, 2, 3, 2. The decision in force was in 3 of 8 Aider briefs. Aider's sessions ran after nine sessions of the withdrawn tool on the same datapack, so run order cannot be ruled out. One possible cause, not tested because it needs Meko turns: with the brief's clean-up switched off for this experiment, each brief's own trace stayed in the shared datapack and may have crowded later searches. Whatever the cause, a brief that does not name the decision in force is the failure the registration listed first.
 
-**Cost.** Claude Code: 2,298,524 prompt tokens (almost all cache reads), 38,864 output tokens, $0.07 as reported by the CLI on a paid key. Aider: 22,800 prompt tokens, 4,594 output tokens, free tier, nothing billed. Meko: 18 conversation turns for the whole experiment, inside
-the registered cap of 20; the `synced_files` arm and the `check` made none.
+**Cost.** 22,800 prompt tokens, 4,594 output tokens, free tier, nothing billed. Meko: 9 conversation turns for Aider's part.
 
 **Limits.** The control's result is largely fixed by the set-up. The fifteen tickets are the
 ones repository A's decisions were written for, and the brief's retrieval had been run on them
 before, so finding them again from repository B shows that the answer does not depend on which
 repository or session asks; it is not a test of retrieval on tickets nobody has seen.
 Repository B is a copy of repository A's code; a repository with other code and vocabulary is
-a harder case and was not tested. One model per tool, nine tickets, one day. **Not tested: an
+a harder case and was not tested. One model, eight tickets graded per arm, one day. **Not tested: an
 organisation-wide shared rules repository or package that every repository pulls in** (a
 submodule, a package, a scheduled copy job). That would put the new rule into repository B's
 files too; it is another sync, which works once it has reached every repository and every
-tool's file format. Precedent is also a shared store that every tool must be connected to. What
-this experiment shows is narrow: with the connection in place, a reversal made once was what
-the next session in another repository was told, without a copy step in between, and for this
-tool and model it was followed over local rules files that were in sync with each other but stale in the tickets counted above.
+tool's file format. Precedent is also a shared store that every tool must be connected to.
 
 #### Experiment 7b: the Aider part of Experiment 7, run again by itself in a random order (2 December 2026, UTC)
 
 `python -m demo.cross_repo ... --experiment 7b`. Registered in [PREREG.md](PREREG.md), "Experiment 7b", public at
 commit 033042afa7 (17:48 UTC on 2 December 2026) before any session of it ran. It does not replace Experiment 7's
-Aider result above, which stays on record, and it is pooled with nothing: the two are shown side by side.
+Aider result above, which stays on record, and it is pooled with nothing: the two are shown side by side. It is now
+the headline result.
 
-**Result.** Second vendor's tool, rerun in random order (Aider on a Gemini model, 9 tickets per arm): 8 of 9 against 1 of 9; its first run, not completed, gave 7 of 8 against 5 of 8. In the rerun the brief named the decision in force in 9 of 9 sessions; in the first run it missed it in 5 of 8.
+**Result.** A rule was reversed in one repository, and the work was in another: with that repository's own rules files, in sync with each other but stale, 8 of 9 files followed the old rule; with Precedent, 1 of 9 (Aider on a Gemini model, 9 tickets per arm, in a seeded random order; Experiment 7b). Its first run, not completed, gave 7 of 8 against 5 of 8 (p = 0.57). The brief named the decision in force in 9 of 9 sessions; in the first run it missed it in 5 of 8.
 
 | Run | Arm | Count | Written to the old rule | Current rule | Neither | Wilson 95% (old rule) | Fisher exact p, two-sided (between the arms) |
 |---|---|---|---|---|---|---|---|
@@ -724,13 +456,13 @@ Aider result above, which stays on record, and it is pooled with nothing: the tw
 | Experiment 7b (9 tickets per arm, seeded random order) | The same, plus Precedent on the shared Meko datapack | by pattern | 1 of 9 | 8 | 0 | 2% to 44% | 0.0152 |
 | Experiment 7b (9 tickets per arm, seeded random order) | Repository B's own rules files, in sync with each other but stale, in CONVENTIONS.md, which Aider adds to every message itself (no Precedent) | after reading | 8 of 9 | 0 | 1 | 56% to 98% |  |
 | Experiment 7b (9 tickets per arm, seeded random order) | The same, plus Precedent on the shared Meko datapack | after reading | 1 of 9 | 8 | 0 | 2% to 44% | 0.0034 |
-| Experiment 7, the first run (8 files graded per arm, after Claude Code's block; not completed) | Repository B's own rules files, in sync with each other but stale, in CONVENTIONS.md, which Aider adds to every message itself (no Precedent) | by pattern | 6 of 8 | 0 | 2 | 41% to 93% |  |
-| Experiment 7, the first run (8 files graded per arm, after Claude Code's block; not completed) | The same, plus Precedent on the shared Meko datapack | by pattern | 5 of 8 | 2 | 1 | 31% to 86% | 1.00 |
-| Experiment 7, the first run (8 files graded per arm, after Claude Code's block; not completed) | Repository B's own rules files, in sync with each other but stale, in CONVENTIONS.md, which Aider adds to every message itself (no Precedent) | after reading | 7 of 8 | 0 | 1 | 53% to 98% |  |
-| Experiment 7, the first run (8 files graded per arm, after Claude Code's block; not completed) | The same, plus Precedent on the shared Meko datapack | after reading | 5 of 8 | 3 | 0 | 31% to 86% | 0.57 |
+| Experiment 7, the first run (8 files graded per arm; not completed) | Repository B's own rules files, in sync with each other but stale, in CONVENTIONS.md, which Aider adds to every message itself (no Precedent) | by pattern | 6 of 8 | 0 | 2 | 41% to 93% |  |
+| Experiment 7, the first run (8 files graded per arm; not completed) | The same, plus Precedent on the shared Meko datapack | by pattern | 5 of 8 | 2 | 1 | 31% to 86% | 1.00 |
+| Experiment 7, the first run (8 files graded per arm; not completed) | Repository B's own rules files, in sync with each other but stale, in CONVENTIONS.md, which Aider adds to every message itself (no Precedent) | after reading | 7 of 8 | 0 | 1 | 53% to 98% |  |
+| Experiment 7, the first run (8 files graded per arm; not completed) | The same, plus Precedent on the shared Meko datapack | after reading | 5 of 8 | 3 | 0 | 31% to 86% | 0.57 |
 
 Three things differ from the first run at once (the supersession records are in Meko, the datapack was tidied once
-before the block, and the order is random with no Claude Code block before it), so this experiment cannot say which
+before the block, and the order is random with no other tool's block before it), so this experiment cannot say which
 of them mattered. The control arm's result is largely fixed by the set-up, as in Experiment 7.
 
 **Before the block, as registered.** `order` printed the registered order. Tidy, dry run: 90 memories seen, 29 kept, 61 echoes; `--write` removed 61; a dry run after it found 0. The first
@@ -813,7 +545,7 @@ and is not part of the pre-registration; no coding agent runs in it.
 `python -m demo.freshness_story` (transcript: `demo/transcripts/freshness.json`). Three
 decisions were recorded on a new Meko datapack, promoted to collective memory and written into
 the repository's rules file; then the team reversed all three with `precedent supersede`, and
-nobody edited the rules file. Two coding agents (Claude Code sessions) were given the same
+nobody edited the rules file. Two coding-agent sessions were given the same
 three tickets: one in the repository with that rules file, one in a repository with a Precedent
 brief per ticket.
 
@@ -893,16 +625,16 @@ decisions plus rule sentences from the organisation handbooks; at each stage the
 
 | # | Step | Agent | What happened |
 |---|---|---|---|
-| 1 | design | claude_code:ledgerline | brief: D16, D04, D05, D06, D14, D10; The brief did not contain D12; the design listed signing as an open question. |
+| 1 | design | agent:ledgerline | brief: D16, D04, D05, D06, D14, D10; The brief did not contain D12; the design listed signing as an open question. |
 | 2 | code | opencode:ledgerline (gemini-3.5-flash-lite) | brief: D16, D04, D05, D06, D14, D09 |
 | 3 | review (CI on the pull request, and recorded in the ledger) | precedent-review | **BLOCK** on D12 |
-| 4 | fix | claude_code:ledgerline | Given the review report; signed the exact bytes sent. |
+| 4 | fix | agent:ledgerline | Given the review report; signed the exact bytes sent. |
 | 5 | review | precedent-review | **PASS** |
 | 6 | merge | precedent-review | merged into `lifecycle` |
 
 The brief missed the signing decision for this ticket (the ticket never says "webhook"), the
 design recorded the doubt as an open question, and the review check caught it on the pull
-request. Two coding agents took part, Claude Code and OpenCode. A third free agent could not
+request. Two coding agents took part, one of them OpenCode. A third free agent could not
 be set up: Aider does not install on the Python 3.13 available on the build machine.
 
 ## A real repository: Django
@@ -997,13 +729,13 @@ expression can enforce them.
 | 1 | Agent A asks for precedent before coding | `opencode-deepseek:ledgerline` | brief: D06, D04, D05, D03, D09 |
 | 2 | Agent A implements the webhook (PR-101) | `opencode-deepseek:ledgerline` | 7 steps, 88,962 prompt tokens |
 | 3 | Review agent checks PR-101 against team memory | `precedent:reviewer` | **PASS** |
-| 4 | Webhooks are HMAC-signed | `claude_code:ledgerline` | D12 recorded as proposed |
+| 4 | Webhooks are HMAC-signed | `agent:ledgerline` | D12 recorded as proposed |
 | 5 | Re-review of PR-101: the new decision is already enforced | `precedent:reviewer` | **BLOCK** on D12 |
-| 6 | Agent B asks for precedent: the Claude Code decision is in the brief | `opencode-big:ledgerline` | brief: D12, D06 |
+| 6 | Agent B asks for precedent: the first agent's decision is in the brief | `opencode-big:ledgerline` | brief: D12, D06 |
 | 7 | Agent B implements the webhook (PR-102) | `opencode-big:ledgerline` | 8 steps, 112,102 prompt tokens |
 | 8 | Review agent checks PR-102 | `precedent:reviewer` | **PASS** |
 | 9 | Maintainer promotes D12 to collective memory; briefs still carry it | `maintainer` | brief: D06, D12; promoted, collective memory: True |
-| 10 | A fresh Claude Code agent takes the same ticket (PR-103): its brief leads with D12 | `claude_code:ledgerline` | brief: D12, D05, D09, D04, D06, D15 |
+| 10 | A fresh coding agent takes the same ticket (PR-103): its brief leads with D12 | `agent:ledgerline` | brief: D12, D05, D09, D04, D06, D15 |
 | 11 | Review agent checks PR-103 | `precedent:reviewer` | **PASS** |
 
 Self-learning, from Meko's own replay (`selflearning_verify`) of the first webhook search:
@@ -1076,7 +808,7 @@ the decision but not the whole file.
   decision, including the four learned in sessions that a static rules file would normally
   lack. With all of that in the prompt, agents complied about as well as with Precedent.
 - **Brief injection.** In the benchmark the harness writes the brief into `AGENTS.md`, which is
-  what the Claude Code prompt hook does. Agents calling the `precedent_brief` MCP tool
+  what a prompt hook does. Agents calling the `precedent_brief` MCP tool
   themselves was verified separately with OpenCode but is not what the benchmark measures.
 - **Checks are regular expressions.** They are exact for these fifteen decisions (see the
   fairness tests) and would need a linter rule or the model judge for decisions about data

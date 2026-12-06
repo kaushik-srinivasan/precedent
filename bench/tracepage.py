@@ -25,7 +25,7 @@ PROJECTS = [
      "the story in the guided demo and the video."),
     # schema, label, datapack name, what the project is
     (None, "ledgerline", "precedent-ledgerline",
-     "The demo service. Changes were written by coding agents (OpenCode with free models, Claude Code)."),
+     "The demo service. Changes were written by coding agents (among them OpenCode with free models)."),
     ("django", "Django", "precedent-django-style",
      "Django's 60 latest commits reviewed against five rules quoted from its own coding-style guide."),
     ("supersession", "Reversed-decision test set", "precedent-supersession",
@@ -141,6 +141,8 @@ def main(argv: list[str] | None = None) -> int:
     first = ["The reversal story", "ledgerline", "Backstage", "Django"]
     projects.sort(key=lambda c: first.index(c["label"]) if c["label"] in first else 9)
     data = {"projects": projects}
+    # datapack ids are not published (redacted 2026-12-06); trace links keep their shape
+    data = json.loads(re.sub(r"datapacks/[0-9a-f-]{36}", "datapacks/datapack-id-redacted", json.dumps(data)))
     Path(args.data).write_text(json.dumps(data, indent=1), encoding="utf-8")
     template = (ROOT / "bench" / "trace.template.html").read_text(encoding="utf-8")
     html = template.replace("/*DATA*/null", json.dumps(data).replace("</", "<\\/"))

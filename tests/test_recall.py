@@ -28,7 +28,7 @@ def _reverse(p):
 
 def test_a_briefed_session_is_listed_and_told_in_its_next_brief_and_nobody_else_is():
     p = _p()
-    alice, bob = p.as_agent("codex:alice"), p.as_agent("claude_code:bob")
+    alice, bob = p.as_agent("codex:alice"), p.as_agent("agent:bob")
     first = alice.brief(TASK)
     assert "K01" in first.decision_ids and "Recall notice" not in first.text
     new = _reverse(p)
@@ -44,7 +44,7 @@ def test_a_briefed_session_is_listed_and_told_in_its_next_brief_and_nobody_else_
                   "SHA-256 is too fast", "Reversed by maintainer on"):
         assert words in again.text
     assert "Recall notice" not in bob.brief(TASK).text
-    assert bob.recall_notice("claude_code:bob") is None
+    assert bob.recall_notice("agent:bob") is None
     assert "K01" in p.recall_notice("someone-else", conversation_id=first.conversation_id)
 
 

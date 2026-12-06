@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Precedent: try a ticket</title>
-<meta name="description" content="When your team changes a rule, your AI coding agents find out. Try a ticket and see.">
+<meta name="description" content="When your team changes a rule, your coding agents find out. Try a ticket and see.">
 <style>
 :root{--bg:#f7f7f9;--card:#fff;--ink:#16181d;--mute:#5d6470;--line:#dfe2e8;--accent:#4338ca;--red:#b42318;--redbg:#fef3f2;--green:#067647;--greenbg:#ecfdf3;--code:#101828;--codeink:#e4e7ec;--hlr:#5c1d17;--hlg:#0f3d26}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--ink:#eceef2;--mute:#9aa3b2;--line:#2a2f38;--accent:#a5b4fc;--red:#fda29b;--redbg:#3a1512;--green:#75e0a7;--greenbg:#0c2a1c;--code:#0b0d11}}
@@ -54,9 +54,9 @@ a{color:var(--accent)}
 <div class="wrap">
   <h1>Precedent</h1>
   <p class="pitch"><b>{{LEAD_CLAIM}}</b></p>
-  <p class="num"><b>Measured across repositories</b> (Experiments 7 and 7b, pre-registered). {{E7_BOTH}}</p>
-  <p class="more"><b>On record.</b> One vendor's tool is blocked by a rule another vendor's tool just recorded: Aider and Claude Code on one Meko memory (a live recording, and an exploratory experiment). A green pull request turned red with no new commit when the rule changed on main (<a href="https://github.com/kaushik-srinivasan/precedent/pull/6">pull request 6</a>; red check runs on <a href="https://github.com/kaushik-srinivasan/precedent/pull/7/checks">pull request 7</a>). A <a href="recall.html">receipt</a> names who was told. <b>Limits:</b> {{LIMITS_LINE}} (<a href="https://github.com/kaushik-srinivasan/precedent/blob/main/docs/DETAILS.md#honest-limits">honest limits</a>).</p>
-  <p class="more small"><b>The one number.</b> {{PLAIN_RESULT}} ({{PLAIN_SOURCE}}.) With no reversal, {{BASE_FILE}}. <b>Limits: what a simple hook also does.</b> For a session already mid-task in one repository, {{CONTROL}} (our own control, Experiment 6), the same as Precedent's recall. That recall was measured against a rules file that was not updated ({{RUN2}}): with a rules file, <b>{{E5_FILE}} of {{E5_N}}</b> shipped the old rule; with Precedent's recall notice, <b>{{E5_REC}} of {{E5_N}}</b>.</p>
+  <p class="num"><b>Measured across repositories</b> (Experiment 7b, pre-registered). {{E7_BOTH}}</p>
+  <p class="more"><b>On record.</b> A green pull request turned red with no new commit when the rule changed on main (<a href="https://github.com/kaushik-srinivasan/precedent/pull/6">pull request 6</a>; red check runs on <a href="https://github.com/kaushik-srinivasan/precedent/pull/7/checks">pull request 7</a>). A <a href="recall.html">receipt</a> names who was told. <b>Limits:</b> {{LIMITS_LINE}}. {{KNOWN_LIMIT}} (<a href="https://github.com/kaushik-srinivasan/precedent/blob/main/docs/DETAILS.md#honest-limits">honest limits</a>).</p>
+  <p class="more small"><b>The drift number.</b> {{PLAIN_RESULT}} ({{PLAIN_SOURCE}}.) With no reversal, {{BASE_FILE}}. <b>Exploratory, one tool.</b> {{E5B_C}}.</p>
 
   <div class="step">1 · Pick a task for the agent</div>
   <div class="row" id="tickets"></div>
@@ -73,8 +73,8 @@ a{color:var(--accent)}
   </div>
 
   <div class="step">What is going on</div>
-  <p class="plain">Teams give each AI coding tool its own file of rules. Then a rule changes, one file gets updated, and agents on the other tools keep following the old rule. Precedent keeps the team's decisions in one shared memory (built on <a href="https://mekodata.ai">Meko</a>) that knows which rule replaced which. Try it below: nothing to install.</p>
-  <p class="plain">Pre-registered before any agent ran. 95% intervals: 63% to 84% for the four tools pooled, 0% to 20% with Precedent. So far the agents are Claude Code sessions, one per arm, each handed the file its tool reads; the Claude Code arm is the real tool family, the Codex/OpenCode, Cursor and Copilot arms are an agent handed those tools' files. Independent runs on free models are queued behind daily free allowances.</p>
+  <p class="plain">Teams give each coding tool its own file of rules. Then a rule changes, one file gets updated, and agents on the other tools keep following the old rule. Precedent keeps the team's decisions in one shared memory (built on <a href="https://mekodata.ai">Meko</a>) that knows which rule replaced which. Try it below: nothing to install.</p>
+  <p class="plain">Pre-registered before any agent ran. The pass on record ran OpenCode headless on free models, one independent run per arm and ticket; it is not complete and is counted by the registered patterns. The <code>AGENTS.md</code> arm is the real tool; the other rules-file arms are an agent handed those files. More runs on free models are queued behind daily free allowances.</p>
 
   <div class="step">Measured</div>
   <div class="tiles" id="tiles"></div>

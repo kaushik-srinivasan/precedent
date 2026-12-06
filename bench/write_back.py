@@ -131,7 +131,7 @@ def setup(p, data: dict) -> None:
     p.meko.conversation_id = cid
     fresh = [x for x in pairs if not p.ledger.decision(x["old"])]
     for x in fresh:
-        p.as_agent("claude_code:ledgerline").learn(
+        p.as_agent("agent:ledgerline").learn(
             x["old_title"], x["old_rule"], scope=["ledgerline/**/*.py"], when=x["when"],
             origin="Original decision.", decision_id=x["old"], status="active")
         print("recorded", x["old"], x["old_title"], flush=True)

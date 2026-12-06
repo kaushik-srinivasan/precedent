@@ -18,84 +18,76 @@ from precedent.cli import build
 from .report import ARM_NAME, ARM_ORDER, load, markdown, summarise
 
 ROOT = Path(__file__).resolve().parent.parent
-# The README's first screen (cc15a, after the comparison with the best-scoring pack): one claim sentence with its
-# proofs inline, then this block: the cross-repository result for BOTH tools as measured (Experiment 7). The picture
-# follows, then README_MORE: the per-criterion table, whose rows carry the evidence on record (pull request #6, the
-# block across two vendors' tools, the open-source catch), and ONE line of limits that links docs/DETAILS.md.
-README_BLOCK = """**Across repositories** (Experiments 7 and 7b, pre-registered). {{E7_BOTH_SHORT}} ([method](docs/METRICS.md) · [other numbers](docs/DETAILS.md#the-other-numbers))
+# The README's first screen: one claim sentence, then this block: the cross-repository result (Experiment 7b, with the
+# first run's counts beside it, as registered). The picture precedes it; then README_MORE: ONE line of limits that links
+# docs/DETAILS.md and carries the known limit, and the per-criterion table whose rows carry the evidence on record.
+README_BLOCK = """**Across repositories** (Experiment 7b, pre-registered). {{E7_BOTH_SHORT}} ([method](docs/METRICS.md) · [other numbers](docs/DETAILS.md#the-other-numbers))
 """
 
-README_MORE = """**[Limits](docs/DETAILS.md#honest-limits):** {{LIMITS_LINE}}.
+README_MORE = """**[Limits](docs/DETAILS.md#honest-limits):** {{LIMITS_LINE}}. {{KNOWN_LIMIT}}
 
 | Judging criterion | Where to look |
 |---|---|
 | Use of Meko (30%) | [One datapack for every agent](docs/MEKO_USAGE.md): knowledge base, memory, collective memory, traced conversations, artifacts, self-learning ({{SL_LOW}} to {{SL_HIGH}} on a replayed search), the ledger in its Postgres ([diagram](docs/meko-brain.svg)) |
 | Impact and usefulness (25%) | [PR #6]({{PR6_URL}}) went from green to red with no new commit ([red status run]({{PR6_RUN}}) · [checks]({{PR6_CHECKS}}) · [evidence](bench/results/pr6-evidence.json); red check runs: [PR #7]({{PR7_CHECKS}})). A real merged change, [Backstage #{{OSS_PULL}}]({{OSS_URL}}), is {{OSS_VERDICT}} ([replay, no key](https://kaushik-srinivasan.github.io/precedent/replay.html)) |
-| Technical execution (20%) | Aider and Claude Code on one Meko memory: the file Aider wrote, untouched, is blocked by Claude Code's reversal ([transcript](demo/transcripts/two_tools_live.json) · [Experiment 5b](docs/DETAILS.md#the-other-numbers), exploratory); offline tests, [registered experiments](docs/PREREG.md) |
+| Technical execution (20%) | One Meko datapack shared by two repositories: a rule reversed in one reaches the brief in the other ([Experiment 7b](docs/METRICS.md)); [Experiment 5b](docs/DETAILS.md#the-other-numbers), exploratory; offline tests, [registered experiments](docs/PREREG.md) |
 | Innovation (15%) | A [decision ledger](docs/ARCHITECTURE.md) beside vector memory: what replaced what, recalls, [who was told](docs/DETAILS.md#what-the-data-shows-precedent-on-meko-adds) |
-| Presentation (10%) | [Replay, no key](https://kaushik-srinivasan.github.io/precedent/replay.html) · [guided demo](https://kaushik-srinivasan.github.io/precedent/) · [trace page](https://kaushik-srinivasan.github.io/precedent/trace.html) · [video script](VIDEO_SCRIPT.md) · [live frame](docs/two-tools-block.jpg) |
+| Presentation (10%) | [Replay, no key](https://kaushik-srinivasan.github.io/precedent/replay.html) · [guided demo](https://kaushik-srinivasan.github.io/precedent/) · [trace page](https://kaushik-srinivasan.github.io/precedent/trace.html) · [video script](VIDEO_SCRIPT.md) |
 """
 
-# DETAILS.md opens the way the README does: the claim, the cross-repository result for both tools as measured, what
-# is on record, the parts of Meko by name, and where every limit is.
-DETAILS_LEAD = """**{{LEAD_CLAIM}}** Old rules stop reaching your agents, and code written to an old rule is stopped in
+# DETAILS.md opens the way the README does: the claim, the cross-repository result as measured, what is on record, the
+# parts of Meko by name, and where every limit is.
+DETAILS_LEAD = """{{DEVIATION}}
+
+**{{LEAD_CLAIM}}** Old rules stop reaching your agents, and code written to an old rule is stopped in
 review, with the reason.
 
-**Measured across repositories** (Experiments 7 and 7b, pre-registered; [METRICS.md](METRICS.md)). {{E7_BOTH}}
+**Measured across repositories** (Experiment 7b, pre-registered; [METRICS.md](METRICS.md)). {{E7_BOTH}}
 
-**On record, below:** a block across two vendors' tools, and [pull request #6]({{PR6_URL}}), which turned red with no new
-commit. **On Meko:** one datapack serves every agent, through its knowledge base, memory, collective memory, traced
-conversations, artifacts, self-learning ({{SL_LOW}} to {{SL_HIGH}} on a replayed search) and the ledger in its Postgres
-([how each part is used](#how-precedent-uses-each-part-of-meko)). **Limits:** every one is under
-[Honest limits](#honest-limits), with our own control (Experiment 6) and both runs of the second tool in full.
+**On record, below:** [pull request #6]({{PR6_URL}}), which turned red with no new commit, and a real merged change in
+Backstage that the review blocks. **On Meko:** one datapack serves every agent, through its knowledge base, memory,
+collective memory, traced conversations, artifacts, self-learning ({{SL_LOW}} to {{SL_HIGH}} on a replayed search) and the
+ledger in its Postgres ([how each part is used](#how-precedent-uses-each-part-of-meko)). **Limits:** every one is under
+[Honest limits](#honest-limits), with the known limit the withdrawn control left and both runs of Aider in full.
 """
 
-# Where Precedent stands next to a synced rules file or a shared rules repository (cc16): what that approach does well
-# (our own control), what it did not cover in what we measured, and what was not tested. No claim beyond the experiments.
+# Where Precedent stands next to a synced rules file or a shared rules repository: what that approach may do (the
+# known limit), what it did not cover in what we measured, and what was not tested. No claim beyond the experiments.
 DETAILS_BESIDE = """## Works with a shared rules repository; covers what it cannot
 
 Many teams already keep their agents' rules in one synced file or in a shared rules repository, sometimes with a
-hook that re-reads it. Precedent does not ask you to drop that: in Experiments 4 and 7 the agents briefed by
-Precedent worked with the repository's own rules files still in place. This section says what we measured about
+hook that re-reads it. Precedent does not ask you to drop that: in Experiments 4 and 7b the agents briefed by
+Precedent worked with the repository's own rules files still in place. This section says what we know about
 that approach, what it did not cover in what we measured, and what we did not test.
 
-**What it does well (measured).** For an agent session already mid-task when a rule is reversed, {{CONTROL}}
-(Experiment 6, our own control, registered before it ran: Claude Code with one model and a prompt hook that re-reads
-a rules file rewritten the moment the rule changes; no Precedent, no Meko). On that outcome it did the same as
-Precedent's recall in Experiment 5 ({{E5_RUN2}}). For in-flight sessions of that tool, a rules file kept in sync, with a re-read
-hook is enough.
+**What it may do as well.** {{KNOWN_LIMIT}}
 
 **What it did not cover, in what we measured.**
 
 - **Files not in sync across tools (Experiment 4).** {{PLAIN_RESULT}} ({{PLAIN_SOURCE}}.)
-- **A rule changed in another repository (Experiments 7 and 7b, both tools).** {{E7_BOTH}} The control arm's files
-  were old by construction: nobody copied the change into the second repository.
+- **A rule changed in another repository (Experiment 7b, with Experiment 7's own Aider run).** {{E7_BOTH}} The control
+  arm's files were old by construction: nobody copied the change into the second repository.
 - **Pull requests already open.** [Pull request #6]({{PR6_URL}}): {{PR6}}, with no new commit. One pull request on
   record, not an experiment.
-- **Lines already shipped.** In Experiment 5's secondary outcome {{SHIPPED}} (run offline on the stand-in for Meko).
 - **A record of who was told.** The [recall receipt](https://kaushik-srinivasan.github.io/precedent/recall.html) names
-  the sessions that were given the old rule. Shown, not measured against the control.
+  the sessions that were given the old rule. Shown, not measured.
 - **A human gate.** A decision an agent learns is recorded as a proposal; a person promotes it to Meko's collective
-  memory, and an exception to a rule needs a written reason (`precedent appeal`). Shown, not measured against the control.
+  memory, and an exception to a rule needs a written reason (`precedent appeal`). Shown, not measured.
 
 **What was NOT tested.** An organisation-wide shared rules repository or package that every repository pulls in, and
-pre-commit hooks as such (the hook in Experiment 6 is a prompt hook inside one coding tool, not a commit hook). Either
-may close some of the gaps above. We have no data on them and make no claim about them; `precedent bootstrap`
-reading such a repository's documents was not tried either. The counts are small and from one or two tools and
-models each: [Honest limits](#honest-limits).
+pre-commit hooks as such. Either may close some of the gaps above. We have no data on them and make no claim about
+them; `precedent bootstrap` reading such a repository's documents was not tried either. The counts are small and from
+one tool and model each: [Honest limits](#honest-limits).
 """
 
-# What the README's first screen carried until cc12 and no longer does: every other number, with its label.
+# Every number that is not on the README's first screen, with its label.
 DETAILS_OTHER = """## The other numbers
 
-The README's first screen carries the cross-repository result for both tools and the evidence on record. These are the numbers, each with its label.
+The README's first screen carries the cross-repository result and the evidence on record. These are the numbers, each with its label.
 
-- **The drift result, both passes.** {{PLAIN_RESULT}} ({{PLAIN_SOURCE}}.)
-- **Experiment 6, the skeptic's control, both counts.** {{CONTROL_C}} (control: {{K_PAT}} of {{K_N}} by pattern, {{K_READ}} of {{K_N}} once read; Wilson interval {{K_LO}}% to {{K_HI}}%; the hook printed the updated file at step 2 in {{K_HOOK}} of {{K_N}} sessions). Fisher exact against the recorded arms of Experiment 5, which ran a day earlier: p = {{K_P_FILE_PAT}} by pattern and {{K_P_FILE_READ}} after reading against the rules file that was not updated; p = {{K_P_REC}} against Precedent's recall.
-- **Experiment 7, a rule reversed in one repository, work in another.** {{E7_C}} ({{X7_TOOL}} with `{{X7_MODEL}}`, {{X7_N}} tickets per arm; registered before any session ran). {{E7_DETAIL}} [Method and every reading](METRICS.md).
-- **Experiment 5, a rules file that was not updated against the recall.** {{E5_RUN2_C}}. {{PLAIN_5B}}
-- **A second agent family.** An {{E5B}}.
-- **Shipped lines.** In Experiment 5's secondary outcome {{SHIPPED}} (run offline on the stand-in for Meko; the three it missed are ones a pattern cannot see).
+- **Experiment 7b and Experiment 7's own Aider run.** {{X7B_DETAIL}} [Method and every reading](METRICS.md).
+- **The drift result.** {{PLAIN_RESULT}} ({{PLAIN_SOURCE}}.)
+- **Experiment 5b, a rules file that was not updated against the recall.** An {{E5B}}.
 - **With no reversal,** {{BASE_FILE}}.
 - **Prompt cost.** {{PROMPT_COST}}: {{BASE_FILE}}.
 - **One real open-source catch.** [Backstage #{{OSS_PULL}}]({{OSS_URL}}), a real merged change written to a rule reversed {{OSS_DAYS}} full days earlier: {{OSS_VERDICT}}, {{OSS_NEW}} new line; a rules file frozen before the reversal: {{OSS_FROZEN}} lines flagged.
@@ -106,29 +98,19 @@ Tables, drift and the judging criteria follow below; every caveat is under [Hone
 
 DETAILS_BLOCK = """| | Without Precedent | With Precedent |
 |---|---|---|
-| **Tickets where the agent wrote code to a rule the team had reversed** (four tools, one rules file each, each reversal written into one file) | {{DR_STALE}} of {{DR_N}} ({{DR_PCT}}%) | **{{DR_PREC}} of {{DR_PREC_N}}** |
+| **Tickets where the agent wrote code to a rule the team had reversed** (four rules files, each reversal written into one file; pass B, by pattern) | {{DRB_STALE}} of {{DRB_N}} ({{DRB_PCT}}%) | **{{DRB_PREC}} of {{DRB_PREC_N}}** |
 | **Team decisions broken by agents** ({{ALL_RUNS}} graded runs, {{ALL_MODELS}} free models) | {{A_NONE}} decision checks failed with no shared context | **{{A_PREC}} with Precedent** (p {{P_NP_ALL}}) |
 | **Prompt tokens per run, for the same compliance** | {{SP_RATIO}}x with a complete rules file | **1x** |
 
-- **Rules files drift; the ledger does not.** A team uses four coding tools, each with its own
-  rules file. Fifteen decisions are reversed and each reversal is written into one of the four
-  files, as happens when whoever made the change updates the file of the tool they use.
-  Agents handed their tool's file wrote code to a reversed rule on {{DR_STALE}} of {{DR_N}}
-  tickets: every ticket whose rule was stale in their own file, although the updated rule was
-  in another file in the same repository and the agents noticed the contradiction. The agent
-  that also got a Precedent brief wrote to the current rule on {{DR_PREC_N}} of {{DR_PREC_N}},
-  with the same stale `AGENTS.md` in front of it (pre-registered; Fisher exact p < 0.001;
-  Claude Code sessions, one session per arm). A later pass of 75 independent runs (headless
-  Claude Code, `claude-haiku-5-5`) gave {{DRC_STALE}} of {{DRC_N}} against {{DRC_PREC}} of {{DRC_PREC_N}} (p = 0.0001): one run with
-  the brief followed the stale `AGENTS.md` instead, and runs handed another tool's file often
-  followed `AGENTS.md` on disk, not their own. The free-model pass is not complete.
-- **A reversal reaches work that is already under way.** Fifteen sessions per arm wrote a
-  plan, the rule was reversed, and the same session was told to implement. Counted: sessions
-  that shipped the old rule with a rules file, against sessions that did with the recall notice.
-  {{E5_RUN2_C}}.
-  {{E5_RUN1_C}}.
-  Pre-registered; one agent tool and model, headless Claude Code with `claude-haiku-5-5`;
-  Fisher exact p < 0.001 in both runs.
+- **Rules files drift; the ledger does not.** A team keeps four rules files: `AGENTS.md`, a per-repo agent rules file,
+  `.cursorrules` and the Copilot instructions. Fifteen decisions are reversed and each reversal is written into one of
+  the four files, as happens when whoever made the change updates the file of the tool they use. In the pass on
+  record (OpenCode headless on free models, one independent run per arm and ticket, not complete), agents handed one
+  of those files wrote code to a reversed rule on {{DRB_STALE}} of {{DRB_N}} graded tickets, against {{DRB_PREC}} of {{DRB_PREC_N}} for the
+  agent that also got a Precedent brief with the same stale `AGENTS.md` in front of it (pre-registered; counted by
+  the registered patterns, Fisher exact p = {{DRB_P}}; the changes graded "neither" have not been read yet).
+- **A reversal reaches work that is already under way.** {{E5B_C}} (Experiment 5b, exploratory, Aider on a free
+  Gemini model). The registered runs of Experiment 5 were withdrawn with the tool integration they ran on.
 - **The stale rule never reaches the agent.** {{FC_N}} decisions were reversed. The old rule was still in what the
   agent was handed {{FC_FILE}} times out of {{FC_N}} with a rules file, {{FC_RET}} of {{FC_N}} with
   Meko's hits used as they come, and {{FC_PREC}} of {{FC_N}} with Precedent, which resolves every hit
@@ -151,7 +133,7 @@ DETAILS_BLOCK = """| | Without Precedent | With Precedent |
   a grader error. It also caught a stale timeout hidden behind a named constant that the
   pattern had passed.
 - **One ticket, design to merge:** [pull request #2](https://github.com/kaushik-srinivasan/precedent/pull/2)
-  was designed by a Claude Code agent from its brief, implemented by an OpenCode agent, blocked
+  was designed by one coding agent from its brief, implemented by an OpenCode agent, blocked
   by the review check for an unsigned webhook, fixed and merged.
 - **A rule changed while a pull request was open:** [pull request #6]({{PR6_URL}}) is one
   commit (`{{PR6_SHA}}`). {{PR6_C}}
@@ -164,7 +146,7 @@ DETAILS_BLOCK = """| | Without Precedent | With Precedent |
   ([pr7-evidence.json](../bench/results/pr7-evidence.json), as the public API returned it).
 - **Two people, two accounts:** a teammate's separate Meko account gets the decision in its
   brief and is blocked by it in review ([docs/MEKO_USAGE.md](MEKO_USAGE.md)).
-- **Learn once, apply everywhere:** a decision recorded from a Claude Code session was enforced
+- **Learn once, apply everywhere:** a decision recorded from one coding-agent session was enforced
   by the review agent minutes later, then followed, unprompted, by an OpenCode agent on another
   model ([transcript](../demo/transcripts/story.json)).
 - **Meko's self-learning loop:** the first webhook search scored 0.21 (weak) in Meko's search
@@ -175,23 +157,11 @@ came back null is listed under [Honest limits](#honest-limits).
 
 ### Caveats for the three README results
 
-- **Row 1, Experiment 5.** Headless Claude Code (`claude-haiku-5-5`, paid key), {{R5T_N}} sessions
-  per arm, run twice; the counts are sessions that shipped the old rule with a rules file,
-  against sessions that did with the recall notice.
-  {{E5_RUN2_C}}
-  (the hook was installed in each workspace; the by-pattern count is the registered one, the
-  other is after every unclear file was read).
-  {{E5_RUN1_C}}
-  (no hook was installed). Both runs: one tool and one model.
-  {{E5B_C}}
-  (Experiment 5b, registered before it ran: Aider {{B_VERSION}} with Google's `{{B_MODEL}}` on the free
-  tier; the notice is in a file Aider loads by its own configuration, refreshed by a Precedent
-  command that the runner starts, so this is not a hook; counts and Wilson intervals only
-  ({{B_FILE_LO}}% to {{B_FILE_HI}}% against {{B_REC_LO}}% to {{B_REC_HI}}%), no test, pooled with nothing). OpenCode over MCP got through only
-  {{R5T_OC_N}} sessions per arm on capped free models: counts, not evidence.
-  The store was an existing datapack because the account could not create another, and
-  global instructions and hooks were kept out of every arm. Deviations:
-  [PREREG](PREREG.md), "Experiment 5, second pass" and "Experiment 5b".
+- **Row 1, Experiment 7b.** Aider {{X7R_CLI}} with Google's `{{X7R_MODEL}}` on the free tier, nine tickets per arm, run
+  in a seeded random order after one tidy of the datapack and with the supersession records in Meko. Its first run
+  (Experiment 7's own Aider part) was not completed and is always quoted beside it; the rerun changed three things
+  at once, so we cannot say which of them made the difference. Experiment 7's primary arm was withdrawn with the tool
+  integration it ran on. Deviations: [PREREG](PREREG.md), "Deviations".
 - **Row 2, the Backstage catch.** One case, found by searching the pull requests merged after
   the reversal. It is not pre-registered and it is outside Experiment 3's sample and window,
   so that experiment's count does not change. `precedent review` ran offline on the in-process
@@ -200,9 +170,8 @@ came back null is listed under [Honest limits](#honest-limits).
   `node-fetch`, and a maintainer could call the line a justified exception. Nothing was posted
   on the repository. More: [One real catch on a real repository](#one-real-catch-on-a-real-repository).
   Run it without a key: `precedent replay --case backstage`.
-- **Row 3, drift.** Two passes, both shown. The first, one session per arm: {{DR_STALE}} of {{DR_N}} against
-  {{DR_PREC}} of {{DR_PREC_N}}. The second, {{DRC_RUNS}} independent runs: {{DRC_STALE}} of {{DRC_N}} against {{DRC_PREC}} of {{DRC_PREC_N}}; the one
-  briefed run followed the stale `AGENTS.md`. The free-model pass is not complete.
+- **Row 3, drift.** One pass on record, pass B: OpenCode headless on free models, not complete, {{DRB_STALE}} of {{DRB_N}}
+  against {{DRB_PREC}} of {{DRB_PREC_N}} by the registered patterns, with no "neither" read yet. Passes A and C were withdrawn.
 - **Row 2, the baseline with no reversal.** Two different baselines, never to be mixed.
   {{BASE_NONE}}
   (an agent given nothing). And {{BASE_FILE}};
@@ -215,7 +184,6 @@ METERS = {"context_searches": 1000, "kb_searches": 1000, "memory_searches": 1000
 
 
 def _extra_values() -> dict:
-    from .stats import wilson
 
     """Figures from the experiments that have their own result files."""
     res = ROOT / "bench" / "results"
@@ -229,30 +197,15 @@ def _extra_values() -> dict:
     out.update(J_EXC=j["backstage"]["exceptions"], J_WAIVED=j["backstage"]["exceptions_waived"],
                J_LEFT=j["backstage"]["blocking_after_judge"], J_CTRL=j["ledgerline"]["lines"],
                J_CTRL_KEPT=j["ledgerline"]["real_breaks_kept"])
-    d = json.loads((res / "drift-reading.json").read_text("utf-8"))
-    t = d["after_reading"]
-    out.update(DR_STALE=d["tools_pooled_stale"], DR_N=d["tools_pooled_n"],
-               DR_PCT=round(100 * d["tools_pooled_stale"] / d["tools_pooled_n"]),
-               DR_LO=round(100 * wilson(d["tools_pooled_stale"], d["tools_pooled_n"])[0]),
-               DR_HI=round(100 * wilson(d["tools_pooled_stale"], d["tools_pooled_n"])[1]),
-               DR_PREC_HI=round(100 * wilson(t["precedent"]["stale"], t["precedent"]["n"])[1]),
-               DR_RAW=d["by_pattern_alone"]["tools_pooled_stale"],
-               DR_PREC=t["precedent"]["stale"], DR_PREC_N=t["precedent"]["n"],
-               **{f"DR_{k.upper()}": f"{v['stale']} of {v['n']}" for k, v in t.items()})
-    c = d["passes"]["C"]
-    out.update(DRC_STALE=c["after_reading"]["tools_pooled_stale"], DRC_N=c["after_reading"]["tools_pooled_n"],
-               DRC_PREC=c["after_reading"]["precedent_stale"], DRC_PREC_N=c["after_reading"]["precedent_n"],
-               DRC_RUNS=c["runs"])
-    r5 = json.loads((res / "recall5-reading.json").read_text("utf-8"))
-    out.update(R5_FILE=r5["after_reading"]["rules_file"]["stale"], R5_N=r5["after_reading"]["rules_file"]["n"],
-               R5_REC=r5["after_reading"]["recall"]["stale"], R5_REC_N=r5["after_reading"]["recall"]["n"],
-               R5_RAW=r5["by_pattern_alone"]["rules_file"]["stale"])
-    runs = (r5.get("tool_delivered") or {}).get("runs") or []
-    if runs:
-        out.update(R5T_FILE=runs[0]["after_reading"]["rules_file"]["stale"],
-                   R5T_REC=runs[0]["after_reading"]["recall"]["stale"],
-                   R5T_N=runs[0]["n_per_arm"], R5T_OC_N=sum(r["n_per_arm"] for r in runs[1:]))
-        out["R5T_RAW"] = runs[0]["by_pattern_alone"]["rules_file"]["stale"]
+    d = json.loads((res / "drift-reading.json").read_text("utf-8"))["by_pattern_alone"]      # Experiment 4, pass B
+    out.update(DRB_STALE=d["tools_pooled_stale"], DRB_N=d["tools_pooled_n"],
+               DRB_PCT=round(100 * d["tools_pooled_stale"] / d["tools_pooled_n"]),
+               DRB_LO=round(100 * d["wilson_95_tools"][0]), DRB_HI=round(100 * d["wilson_95_tools"][1]),
+               DRB_PREC=d["precedent_stale"], DRB_PREC_N=d["precedent_n"], DRB_PREC_HI=round(100 * d["wilson_95_precedent"][1]),
+               DRB_P=f"{d['fisher_p']:.4f}",
+               **{f"DRB_{k.upper()}": f"{v['stale']} of {v['n']}" for k, v in d["arms"].items()},
+               **{f"DRB_{k.upper()}_RUNS": v["runs"] for k, v in d["arms"].items()},
+               **{f"DRB_{k.upper()}_MISSING": v["missing"] for k, v in d["arms"].items()})
     oss = json.loads((res / "oss-catch.json").read_text("utf-8"))
     found = oss["review"]["findings"]
     out.update(OSS_PULL=oss["change"]["pull"], OSS_URL=oss["change"]["url"],
@@ -275,7 +228,7 @@ def _x7b_values() -> dict:
     arms = (("synced_files", "Repository B's own rules files, in sync with each other but stale, in CONVENTIONS.md, which Aider adds to every message itself (no Precedent)"), ("precedent", "The same, plus Precedent on the shared Meko datapack"))
     rows = []
     for label, tool in ((f"Experiment 7b ({t['n_per_arm']} tickets per arm, seeded random order)", t),
-                        (f"Experiment 7, the first run ({first['n_per_arm']} files graded per arm, after Claude Code's block; not completed)", first)):
+                        (f"Experiment 7, the first run ({first['n_per_arm']} files graded per arm; not completed)", first)):
         for how, lab in (("by_pattern_alone", "by pattern"), ("after_reading", "after reading")):
             c = tool[how]
             for arm, arm_name in arms:
@@ -319,7 +272,7 @@ def _x7b_values() -> dict:
                                "Superseded hits resolved from Meko's record / from the ledger fallback", "File announced as read-only by Aider",
                                "Echoes among Meko's memory candidates"], sess),
         "X7B_ITEMS": "\n".join(items), "X7B_AGAINST": against,
-        "X7B_RESULT": claims.e7_rerun(claims.E7_FRONT_R) + ". " + claims.e7_rerun(claims.E7_FRONT_R_BRIEF) + ".",
+        "X7B_RESULT": claims.e7_both_tools(True, True),
         "X7B_RESOLUTION": claims.e7_resolution(capital=True),
         "X7B_NOTES": " ".join(rd["notes"].values()),
         "X7B_DEVIATIONS": " ".join(rd["deviations"]),
@@ -332,59 +285,39 @@ def _x7b_values() -> dict:
 
 
 def _x7_values() -> dict:
-    """Experiment 7 (cross-repository): tables and sentences for METRICS.md and DETAILS.md, from the reading file."""
-    from bench import claims
+    """Experiment 7's own Aider run (the first run, not completed): tables for METRICS.md, from the reading file.
+    The primary arm of Experiment 7 was withdrawn (deviation of 2026-12-06)."""
     rd = json.loads((ROOT / "bench" / "results" / "cross-repo-reading.json").read_text("utf-8"))
-    arms = (("synced_files", "Repository B's own rules files, in sync with each other but stale, and the re-read hook (no Precedent)"),
-            ("precedent", "The same, plus Precedent on the shared Meko datapack"))
-    pct = lambda pair: f"{round(100 * pair[0])}% to {round(100 * pair[1])}%"
-    rows, ev_rows, items, tools_txt, usage_txt, against = [], [], [], [], [], []
-    for key, t in rd["by_tool"].items():
-        name = f"{t['tool_name']}, `{t['model'].split('/')[-1]}`" + (" (optional second family)" if t["optional_second_family"] else "")
-        for how, lab in (("by_pattern_alone", "by pattern"), ("after_reading", "after reading")):
-            c = t[how]
-            for arm, arm_name in arms:
-                a = c[arm]
-                if t["optional_second_family"]:      # Aider has no prompt hook: the tool loads CONVENTIONS.md into every message itself
-                    arm_name = arm_name.replace("and the re-read hook", "in CONVENTIONS.md, which Aider adds to every message itself")
-                rows.append([name, arm_name, lab, f"{a['stale']} of {a['n']}", a["current"], a["neither"],
-                             pct(c["wilson_95_stale_share"][arm]), f"{c['fisher_p']:.1e}" if arm == "precedent" else ""])
-        e = t["evidence"]
-        loaded = sum(bool(r.get("rules_file_loaded_by_tool")) for r in t["per_session"])
-        ev_rows.append([name, e["rules_files_identical_and_old"],
-                        f"no prompt hook; the tool loaded the old rules file itself in {loaded} of {len(t['per_session'])}" if t["optional_second_family"]
-                        else e.get("reread_hook_fired_with_the_old_text", "n/a"),
-                        e["precedent_mechanism_fired"], e["brief_has_the_current_decision"], e["brief_has_the_old_decision"],
-                        e["brief_text_seen_by_the_session_holds_the_new_rule"], e["brief_text_seen_by_the_session_holds_the_old_rule"]])
-        for i in t["items"]:
-            items.append(f"- {t['tool_name']}, `{i['arm']}`, {i['pair']}: read as **{i['read_as']}**. {i['why'][:1].upper() + i['why'][1:]}.")
-        nr = t["sessions_not_run"]
-        tools_txt.append(f"{t['tool_name']}: {t['sessions_graded']} sessions graded, {len(nr)} not run"
-                         + (" (" + "; ".join(f"`{x['arm']}` {x['pair']}" for x in nr) + ")" if nr else "")
-                         + f", {t['tickets_graded_in_both_arms']} tickets graded in both arms"
-                         + ("" if t["completed"] else ", fewer than the registered 8: NOT COMPLETED, reported with what there is")
-                         + f"; {t['attempts']['sessions_with_a_second_attempt']} sessions needed a second attempt; {t['meko_turns']} Meko conversation turns")
-        u = t["usage"]
-        usage_txt.append(f"{t['tool_name']}: {u.get('input_tokens', 0) + u.get('cache_read_tokens', 0) + u.get('cache_write_tokens', 0):,} prompt tokens"
-                         + (f" (almost all cache reads), {u.get('output_tokens', 0):,} output tokens, ${u['cost_usd']:.2f} as reported by the CLI on a paid key"
-                            if "cost_usd" in u else f", {u.get('output_tokens', 0):,} output tokens, free tier, nothing billed"))
-        ag = t["against_precedent_after_reading"]
-        against.append(f"{t['tool_name']}: the brief missed the decision in force in {len(ag['brief_missed_the_current_decision'])} sessions"
-                       f"; the agent followed its stale files over the brief in {len(ag['followed_the_stale_files_over_the_brief'])}"
-                       f"; the control arm wrote the current rule in {len(ag['control_wrote_the_current_rule'])}"
-                       f"; in the Precedent arm the file followed neither rule in {len(ag['precedent_arm_neither_the_current_rule_not_applied'])}"
-                       + (" (" + ", ".join(ag["precedent_arm_neither_the_current_rule_not_applied"]) + ": the brief named the current decision and the session did not apply it)"
-                          if ag["precedent_arm_neither_the_current_rule_not_applied"] else ""))
-    x = claims.X7
+    t = rd["by_tool"]["aider"]
+    e = t["evidence"]
+    loaded = sum(bool(r.get("rules_file_loaded_by_tool")) for r in t["per_session"])
+    ev = [["Rules files identical and old", e["rules_files_identical_and_old"]],
+          ["The tool loaded the old rules file itself (no prompt hook)", f"{loaded} of {len(t['per_session'])}"],
+          ["Precedent's mechanism fired", e["precedent_mechanism_fired"]],
+          ["Brief named the decision in force", e["brief_has_the_current_decision"]],
+          ["Brief named the old decision", e["brief_has_the_old_decision"]],
+          ["Brief text held the new rule", e["brief_text_seen_by_the_session_holds_the_new_rule"]],
+          ["Brief text held the old rule", e["brief_text_seen_by_the_session_holds_the_old_rule"]]]
+    items = [f"- `{i['arm']}`, {i['pair']}: read as **{i['read_as']}**. {i['why'][:1].upper() + i['why'][1:]}." for i in t["items"]]
+    nr = t["sessions_not_run"]
+    sessions = (f"{t['sessions_graded']} sessions graded, {len(nr)} not run"
+                + (" (" + "; ".join(f"`{x['arm']}` {x['pair']}" for x in nr) + ")" if nr else "")
+                + f", {t['tickets_graded_in_both_arms']} tickets graded in both arms"
+                + ("" if t["completed"] else ", fewer than the registered 8: NOT COMPLETED, reported with what there is")
+                + f"; {t['attempts']['sessions_with_a_second_attempt']} sessions needed a second attempt; {t['meko_turns']} Meko conversation turns.")
+    u = t["usage"]
+    ag = t["against_precedent_after_reading"]
+    against = (f"The brief missed the decision in force in {len(ag['brief_missed_the_current_decision'])} sessions"
+               f"; the agent followed its stale files over the brief in {len(ag['followed_the_stale_files_over_the_brief'])}"
+               f"; the control arm wrote the current rule in {len(ag['control_wrote_the_current_rule'])}"
+               f"; in the Precedent arm the file followed neither rule in {len(ag['precedent_arm_neither_the_current_rule_not_applied'])}"
+               + (" (" + ", ".join(ag["precedent_arm_neither_the_current_rule_not_applied"]) + ": the brief named the current decision and the session did not apply it)"
+                  if ag["precedent_arm_neither_the_current_rule_not_applied"] else "") + ".")
     return {
-        "X7_TABLE": table(["Tool and model", "Arm", "Count", "Written to the old rule", "Current rule", "Neither", "Wilson 95% (old rule)", "Fisher exact p (between the arms)"], rows),
-        "X7_EVIDENCE": table(["Tool", "Rules files identical and old", "Old rules printed again before the prompt", "Precedent's mechanism fired",
-                              "Brief named the decision in force", "Brief named the old decision", "Brief text held the new rule", "Brief text held the old rule"], ev_rows),
-        "X7_ITEMS": "\n".join(items), "X7_SESSIONS": ". ".join(tools_txt) + ".", "X7_USAGE": ". ".join(usage_txt) + ".",
-        "X7_AGAINST": ". ".join(against) + ".",
-        "E7": claims.e7_sentence(), "E7_C": claims.e7_sentence(capital=True), "E7_DETAIL": claims.e7_detail(),
-        "X7_TOOL": x["tool"], "X7_MODEL": x["model"], "X7_N": x["n"], "X7_CLI": x["cli"].split()[0],
-        "X7_TURNS": sum(t["meko_turns"] for t in rd["by_tool"].values()),
+        "X7_EVIDENCE": table(["From the tool's own records (Aider, first run)", "Sessions"], ev),
+        "X7_ITEMS": "\n".join(items), "X7_SESSIONS": sessions,
+        "X7_USAGE": f"{u.get('input_tokens', 0):,} prompt tokens, {u.get('output_tokens', 0):,} output tokens, free tier, nothing billed.",
+        "X7_AGAINST": against, "X7_TURNS": t["meko_turns"],
         "X7_NOTES": " ".join(rd.get("notes", {}).values()),
     }
 
@@ -591,6 +524,15 @@ def extra_values(p: dict, arm_name: dict, arm_order: list) -> dict:
     return out
 
 
+def _x7r_row() -> str:
+    """The headline table's row for Experiment 7b, with its first run beside it (nothing pooled)."""
+    from bench import claims
+    x = claims.X7R
+    return (f"| A rule reversed in one repository, the work in another: files written to the old rule (Experiment 7b, "
+            f"pre-registered: Aider on a Gemini model, {x['n']} tickets per arm, against {claims.E7_CONTROL_SHORT}; nothing pooled. "
+            f"{claims.e7_rerun(claims.E7_R_CARD[1])}) | {x['s']} of {x['n']} | **{x['p']} of {x['n']}** |")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--label", default="main")
@@ -730,23 +672,18 @@ def main(argv: list[str] | None = None) -> int:
     }
     from bench import claims          # the run labels and the two baseline sentences: one wording, kept there
     values.update(
-        RUN1=claims.RUN1, RUN2=claims.RUN2, RUN1_C=claims.cap(claims.RUN1), RUN2_C=claims.cap(claims.RUN2),
-        E5_RUN1_C=claims.e5_sentence(1, capital=True), E5_RUN2_C=claims.e5_sentence(2, capital=True),
-        E5_RUN2=claims.e5_sentence(2),
         BASE_NONE=claims.baseline_none(values["A_NONE"], values["A_PREC"]),
         BASE_FILE=claims.baseline_file(values["A_STUFFED"]),
         BASE_FILE_C=claims.baseline_file(values["A_STUFFED"], capital=True),
         PLAIN_RESULT=claims.plain_result(), HOOK=claims.HOOK, PLAIN_SOURCE=claims.plain_source(),
-        PLAIN_SOURCE_SHORT=claims.plain_source().split(';')[0], CONTROL=claims.control_sentence(),
-        CONTROL_C=claims.control_sentence(capital=True), SHIPPED=claims.shipped_sentence(), PLAIN_E5=claims.plain_e5(),
-        K_N=claims.N['kn'], K_PAT=claims.N['kcp'], K_READ=claims.N['kc'], K_LO=claims.N['k_ci'][0], K_HI=claims.N['k_ci'][1],
-        K_HOOK=claims.N['k_hook'], K_P_FILE_PAT=claims.N['k_p_file_pat'], K_P_FILE_READ=claims.N['k_p_file_read'],
-        K_P_REC=claims.N['k_p_rec_read'], K_CUR=claims.N['k_cur'], K_NEI=claims.N['k_nei'], K_CURP=claims.N['k_curp'],
-        K_NEIP=claims.N['k_neip'], K_COST=claims.N['k_cost'], K_CLI=claims.N['k_cli'], PLAIN_5B=claims.plain_5b(), PR6=claims.pr6_sentence(), PR6_C=claims.pr6_sentence(capital=True),
+        PLAIN_SOURCE_SHORT=claims.plain_source().split(';')[0], DEVIATION=claims.DEVIATION, KNOWN_LIMIT=claims.KNOWN_LIMIT,
+        X7B_DETAIL=claims.e7_detail(), X7R_CLI=claims.X7R["cli"], X7R_MODEL=claims.X7R["model"],
+        PR6=claims.pr6_sentence(), PR6_C=claims.pr6_sentence(capital=True),
         PR6_URL=claims.N["pr6"]["url"], PR6_RUN=claims.N["pr6"]["run"], PR6_CHECKS=claims.N["pr6"]["checks"],
         PR6_DAY=claims.N["pr6"]["day"], PR6_SHA=claims.N["pr6"]["sha"][:10], PR6_MAIN_SHA=claims.N["pr6"]["main_sha"][:10],
         PR7=claims.pr7_sentence(), PR7_URL=claims.N["pr7"]["url"], PR7_CHECKS=claims.N["pr7"]["checks"],
         E7_BOTH=claims.e7_both_tools(), E7_BOTH_SHORT=claims.e7_both_tools(rerun=False), LIMITS_LINE=claims.LIMITS_LINE, LEAD_CLAIM=claims.LEAD_CLAIM,
+        X7R_ROW=_x7r_row(),
         SL_LOW=claims.N["sl_low"], SL_HIGH=claims.N["sl_high"], PROMPT_COST=claims.prompt_cost_sentence())
     b = claims.N                      # Experiment 5b, the exploratory replication: read from the reading file by bench/claims.py
     values.update(
@@ -755,9 +692,6 @@ def main(argv: list[str] | None = None) -> int:
         B_FILE_LO=b["b_file_ci"][0], B_FILE_HI=b["b_file_ci"][1], B_REC_LO=b["b_rec_ci"][0], B_REC_HI=b["b_rec_ci"][1],
         B_MODEL=b["b_model"], B_VERSION=b["b_version"], B_ANNOUNCED=b["b_announced"], B_LISTED=b["b_listed"])
     assert values["A_STUFFED"] == values["A_PREC"], "'in both arms' needs the two arms to be equal"
-    r = claims.run_numbers()
-    assert (r[2]["file"], r[2]["filep"], r[2]["rec"], r[1]["file"], r[1]["filep"], r[1]["rec"]) == (
-        values["R5T_FILE"], values["R5T_RAW"], values["R5T_REC"], values["R5_FILE"], values["R5_RAW"], values["R5_REC"])
     template = (ROOT / "bench" / "METRICS.template.md").read_text(encoding="utf-8")
     targets = {ROOT / "docs" / "METRICS.md": template}
     for extra in (ROOT / "README.md", ROOT / "docs" / "MEKO_USAGE.md"):

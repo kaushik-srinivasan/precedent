@@ -17,7 +17,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".venv", "node_modules", ".precedent",
-             ".opencode", ".claude"}
+             ".opencode"}
 
 
 @dataclass

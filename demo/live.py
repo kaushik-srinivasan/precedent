@@ -52,7 +52,7 @@ def main() -> int:
     s = STORIES[0]
     old_id, new_id = f"L{run}A", f"L{run}B"
     say(f"# Live run {run} on Meko datapack `{DATAPACK}` ({p.meko.datapack_id})\n")
-    p.as_agent("claude_code:ledgerline").learn(
+    p.as_agent("agent:ledgerline").learn(
         s["old_title"], s["old_rule"], scope=["ledgerline/**/*.py"], when=s["when"],
         origin=s["old_origin"], decision_id=old_id, status="active")
     say(f"1. An agent session recorded **{old_id}**: {s['old_title']}.")

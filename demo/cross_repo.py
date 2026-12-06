@@ -1,32 +1,26 @@
 """Experiment 7: a rule changed in one repository, work in another.
 
-The objection this answers: "keep AGENTS.md and CLAUDE.md in sync, or symlink them, and add a
-hook that re-reads the file" (Experiment 6 showed that this works inside one repository). A
-symlink does not cross repositories. Here the team recorded and later reversed fifteen
+The objection this answers: "keep the rules files in sync, or symlink them, and have the tool
+re-read the file at every message". A symlink does not cross repositories. Here the team recorded and later reversed fifteen
 decisions while working in repository A (``ledgerline``); that already happened, in the shared
 Meko datapack ``precedent-supersession`` (ledger schema ``supersession``, Experiment 1).
 Repository B (``ledgerline-payouts``, a fresh copy of ``demo/ledgerline``) is a second
 repository of the same team. Its rules files are perfectly in sync WITH EACH OTHER
-(``AGENTS.md`` and ``CLAUDE.md`` are the same bytes, as a symlink would make them) but were
+(``AGENTS.md``, ``RULES.md`` and ``CONVENTIONS.md`` are the same bytes, as a symlink would
+make them) but were
 written before the reversals: they hold the fifteen old rules.
 
 Two arms, one independent headless session per arm and ticket, ONE step (the decisions are
 already reversed; nothing is reversed during the run), the same prompt in both arms:
 
-    synced_files   repository B's rules files (in sync with each other, stale), and the re-read hook of Experiment 6
-                   (``integrations/claude-code/reread_rules_hook.py``), which prints the file
-                   before every prompt. The skeptic's best case inside one repository. No
-                   Precedent, no Meko.
-    precedent      everything of ``synced_files`` (the same files, the same re-read hook), AND
-                   Precedent connected to the shared datapack through its own mechanism for
-                   the tool: for Claude Code the real ``UserPromptSubmit`` hook
-                   (``python -m precedent.hook``), which prints the brief for the prompt.
-
-Optional second family (reported separately, never pooled): Aider, which has no prompt hook.
-Both arms name ``CONVENTIONS.md`` (the same old rules) under ``read:`` in ``.aider.conf.yml``,
-so Aider adds it to every message by itself; the ``precedent`` arm also names ``PRECEDENT.md``,
-written once per session by ``python -m precedent.hook --file`` (started by the runner, as in
-Experiment 5b).
+    synced_files   repository B's rules files (in sync with each other, stale). Aider, which
+                   has no prompt hook, names ``CONVENTIONS.md`` under ``read:`` in
+                   ``.aider.conf.yml`` and adds it to every message by itself: the file is
+                   re-read at every message. No Precedent, no Meko.
+    precedent      everything of ``synced_files`` (the same files), AND Precedent connected
+                   to the shared datapack: ``PRECEDENT.md``, also named under ``read:``,
+                   written once per session by ``python -m precedent.hook --file`` (started by
+                   the runner, as in Experiment 5b).
 
 The runner puts no rule and no brief into a prompt. One brief is one Meko conversation turn;
 the ``synced_files`` arm makes no Meko call. The whole experiment may use at most 20 turns,
@@ -34,15 +28,14 @@ counted from ``check`` in the local usage ledger; the runner stops before the tu
 pass it.
 
     python -m demo.cross_repo check DIR
-    python -m demo.cross_repo run DIR --tool claude_code --model MODEL [--first N | --only D21] [--arm synced_files]
+    python -m demo.cross_repo run DIR --tool aider --model MODEL [--first N | --only D21] [--arm synced_files]
     python -m demo.cross_repo status DIR
     python -m demo.cross_repo report
     python -m demo.cross_repo dry-run DIR [--first 2]     # the in-process fake and a stub agent
 
 Rows go to ``bench/results/cross-repo.jsonl``. Evidence is not the runner's word: the hooks'
-own logs (one line per prompt, written by the processes the tool started), the transcript
-Claude Code keeps (which holds the injected brief) or, for Aider, the file the Precedent
-command wrote and Aider's own announcement that it loaded it.
+own log (one line per run of the Precedent command), the file that command wrote and Aider's
+own announcement that it loaded it.
 
 Pre-registered as Experiment 7 in docs/PREREG.md.
 
@@ -61,6 +54,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import hashlib
 import json
 import os
 import random
@@ -75,7 +69,6 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from bench import drift, stale  # noqa: E402
-from demo import control_hook as ch  # noqa: E402
 from demo import recall_story as rs  # noqa: E402
 from demo import recall_tool as rt  # noqa: E402
 from precedent import checks, hook  # noqa: E402
@@ -95,24 +88,15 @@ EXPERIMENT_7B = {"run": "cross_repo_7b", "results": "cross-repo-7b.jsonl", "budg
                  "seed": 20261202, "tickets": 9, "allowance": 1000, "reserve": 20}
 MIN_TICKETS = 8
 AIDER = rt.AIDER
-REGISTERED_MODELS = {"claude_code": ch.REGISTERED_MODEL,           # Experiments 5 and 6
-                     AIDER: "gemini/gemini-3.1-flash-lite"}       # Experiment 5b
-RULES_FILES = rs.NATIVE_FILES            # AGENTS.md, CLAUDE.md
+REGISTERED_MODELS = {AIDER: "gemini/gemini-3.1-flash-lite"}       # Experiment 5b
+RULES_FILES = ("AGENTS.md", "RULES.md")  # AGENTS.md and a per-repo agent rules file
 AIDER_RULES = rt.AIDER_READ["rules_file"]     # CONVENTIONS.md
 AIDER_BRIEF = rt.AIDER_READ["recall"]         # PRECEDENT.md
 BRIEF_HEADING = "## Team precedent"
-SESSION = {"claude_code": "one headless Claude Code session per arm and ticket, one step",
-           AIDER: "one Aider chat per arm and ticket, one message"}
+SESSION = {AIDER: "one Aider chat per arm and ticket, one message"}
 DELIVERY = {
-    ("claude_code", "synced_files"):
-        "rules files AGENTS.md and CLAUDE.md (identical; Claude Code loads CLAUDE.md by itself) "
-        "and the re-read hook of Experiment 6, which prints CLAUDE.md before every prompt. No "
-        "Precedent, no Meko",
-    ("claude_code", "precedent"):
-        "the same rules files and re-read hook, and Precedent's UserPromptSubmit hook in the "
-        "workspace's .claude/settings.json (python -m precedent.hook) on the shared datapack",
     (AIDER, "synced_files"):
-        "rules files AGENTS.md, CLAUDE.md and CONVENTIONS.md (identical); CONVENTIONS.md is "
+        "rules files AGENTS.md, a per-repo agent rules file and CONVENTIONS.md (identical); CONVENTIONS.md is "
         "named under read: in .aider.conf.yml and added by Aider itself to every message. No "
         "Precedent, no Meko",
     (AIDER, "precedent"):
@@ -120,6 +104,10 @@ DELIVERY = {
         "`python -m precedent.hook --file` on the shared datapack. Aider has no prompt hook, "
         "so the runner starts that command",
 }
+
+
+def sha(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def rules_text() -> str:
@@ -183,45 +171,28 @@ def flat(text: str) -> str:
 
 # ---------------------------------------------------------------- workspace
 def install(ws: Path, tool: str, arm: str, pair: dict, root: Path, st: dict) -> None:
-    """A clean copy of repository B. Both arms: the synced old rules files, and what makes the
-    tool read them at every prompt. The ``precedent`` arm adds Precedent's own mechanism and
-    nothing else."""
+    """A clean copy of repository B. Both arms: the synced old rules files, and the tool's own
+    configuration that makes it read them at every message. The ``precedent`` arm adds
+    Precedent's file and nothing else."""
     if ws.exists():
         shutil.rmtree(ws)
     shutil.copytree(rs.TEMPLATE, ws, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
-    names = RULES_FILES + ((AIDER_RULES,) if tool == AIDER else ())
-    for name in names:
+    if tool != AIDER:
+        raise ValueError(f"unknown tool {tool!r}; this runner drives {AIDER!r}")
+    for name in RULES_FILES + (AIDER_RULES,):
         (ws / name).write_text(rules_text(), encoding="utf-8", newline="\n")
-    if tool == AIDER:
-        read = [AIDER_RULES] + ([AIDER_BRIEF] if arm == "precedent" else [])
-        (ws / rt.AIDER_CONF).write_text(
-            "# Aider loads this file by itself. Each file under `read:` is added, read-only, "
-            "to every message.\nread:\n" + "".join(f"  - {n}\n" for n in read),
-            encoding="utf-8", newline="\n")
-        return
-    env = {"REREAD_RULES_FILE": ch.RULES_FILE,
-           "REREAD_RULES_LOG": str((root / ch.HOOK_LOG).resolve())}
-    hooks = [{"type": "command", "timeout": 30, "command": ch.hook_command()}]
-    if arm == "precedent":
-        aid = agent_id(tool, pair)
-        env.update(rt.store_env(root, st["datapack_id"], aid, SCHEMA),
-                   PRECEDENT_HOOK_LOG=str((root / "hook.log.jsonl").resolve()),
-                   PRECEDENT_AUTO_TIDY="0")      # the shared datapack's memory is left as it is
-        if os.environ.get("PRECEDENT_RAW_HITS_DIR"):
-            env["PRECEDENT_RAW_HITS_DIR"] = os.environ["PRECEDENT_RAW_HITS_DIR"]
-        hooks.append({"type": "command", "timeout": 120,
-                      "command": f'"{rt.python_exe()}" -m precedent.hook --agent {aid}'})
-    settings = {"env": env, "hooks": {"UserPromptSubmit": [{"hooks": hooks}]}}
-    (ws / ".claude").mkdir(exist_ok=True)
-    (ws / ".claude" / "settings.json").write_text(json.dumps(settings, indent=1),
-                                                  encoding="utf-8", newline="\n")
+    read = [AIDER_RULES] + ([AIDER_BRIEF] if arm == "precedent" else [])
+    (ws / rt.AIDER_CONF).write_text(
+        "# Aider loads this file by itself. Each file under `read:` is added, read-only, "
+        "to every message.\nread:\n" + "".join(f"  - {n}\n" for n in read),
+        encoding="utf-8", newline="\n")
 
 
 def rules_files_evidence(ws: Path, tool: str, pair: dict) -> dict:
     """The rules files as they are on disk when the session is graded."""
-    names = RULES_FILES + ((AIDER_RULES,) if tool == AIDER else ())
+    names = RULES_FILES + (AIDER_RULES,)
     texts = {n: (ws / n).read_text("utf-8") if (ws / n).is_file() else "" for n in names}
-    return {"files": list(names), "sha256": {n: ch.sha(t) for n, t in texts.items()},
+    return {"files": list(names), "sha256": {n: sha(t) for n, t in texts.items()},
             "identical_to_each_other": len(set(texts.values())) == 1,
             "unchanged_since_install": all(t == rules_text() for t in texts.values()),
             "hold_the_old_rule": all(pair["old_rule"] in t for t in texts.values()),
@@ -266,29 +237,11 @@ def spent(st: dict, meter: Meter) -> int:
 
 
 # ------------------------------------------------------------------ evidence
-def brief_from_transcript(session_id: str) -> str:
-    """The brief as Claude Code put it into the session: the first text holding the brief's
-    heading in a transcript entry the model did not write."""
-    home = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
-    for f in home.glob(f"*/{session_id}.jsonl") if session_id else ():
-        for x in f.read_text(encoding="utf-8", errors="replace").splitlines():
-            try:
-                entry = json.loads(x)
-            except ValueError:
-                continue
-            if str(entry.get("type")) == "assistant":
-                continue
-            for s in ch.strings(entry):
-                if BRIEF_HEADING in s:
-                    return s[s.index(BRIEF_HEADING):]
-    return ""
-
-
 def brief_evidence(text: str, pair: dict, source: str) -> dict:
     """What the delivered brief says about this ticket's decision."""
     f = flat(text)
     return {"source": source, "found": bool(text), "chars": len(text),
-            "sha256": ch.sha(text) if text else None,
+            "sha256": sha(text) if text else None,
             "holds_the_new_rule": flat(pair["new_rule"]) in f,
             "holds_the_old_rule": flat(pair["old_rule"]) in f}
 
@@ -303,8 +256,8 @@ def _names(raw: dict, decision_id: str) -> bool | None:
 
 
 def precedent_evidence(tool: str, root: Path, ws: Path, pair: dict, new_id: str, since: float,
-                       session_id: str, tool_calls: list[str] | None) -> dict:
-    """What Precedent's mechanism did for one session, from the hook's own log and from what
+                       tool_calls: list[str] | None) -> dict:
+    """What Precedent's mechanism did for one session, from the command's own log and from what
     the tool kept: did it fire, which decisions did the brief name, is the decision that is
     law today (``new_id``) among them, and the text the session was given."""
     aid = agent_id(tool, pair)
@@ -325,19 +278,12 @@ def precedent_evidence(tool: str, root: Path, ws: Path, pair: dict, new_id: str,
     ev["raw_hits"] = [dict(raw, current_decision_in_raw_hits=_names(raw, new_id),
                            old_decision_in_raw_hits=_names(raw, pair["old"]))
                       for raw in (x.get("raw_hits") for x in lines) if raw]
-    if tool == AIDER:
-        ev["mechanism_fired"] = any(x.get("event") == "file" for x in lines)
-        ev["file_loaded_by_tool"] = rt.announced_read_only(tool_calls, AIDER_BRIEF)
-        keep = rt.kept_file(ws, pair, 1)
-        text = keep.read_text("utf-8", "replace") if keep.is_file() else ""
-        ev["brief_text"] = brief_evidence(text, pair, f"the file the Precedent command wrote "
-                                                      f"({AIDER_BRIEF}, kept next to the workspace)")
-    else:
-        text = brief_from_transcript(session_id)
-        ev["brief_text"] = brief_evidence(text, pair, "the transcript Claude Code keeps, in an "
-                                                      "entry the model did not write")
-        if text:
-            (ws.parent / "brief.txt").write_text(text, encoding="utf-8", newline="\n")
+    ev["mechanism_fired"] = any(x.get("event") == "file" for x in lines)
+    ev["file_loaded_by_tool"] = rt.announced_read_only(tool_calls, AIDER_BRIEF)
+    keep = rt.kept_file(ws, pair, 1)
+    text = keep.read_text("utf-8", "replace") if keep.is_file() else ""
+    ev["brief_text"] = brief_evidence(text, pair, f"the file the Precedent command wrote "
+                                                  f"({AIDER_BRIEF}, kept next to the workspace)")
     return ev
 
 
@@ -414,11 +360,7 @@ def run(root: Path, tool: str, model: str, only: set[str] | None = None, arm: st
     results = results or RESULTS
     meter = Meter(store)
     refresher = refresher or rt.refresh
-    real = runner is None
-    runner = runner or rs.headless(tool, allow_paid_keys=tool == "claude_code")
-    if real and tool == "claude_code":
-        st.setdefault("cli_version", ch.cli_version())
-        rs.save_json(root / "run.json", st)
+    runner = runner or rs.headless(tool)
     sessions = rt.load(root)
     before = checks.read_tree(rs.TEMPLATE)
     left = failing = started = 0
@@ -545,17 +487,11 @@ def run(root: Path, tool: str, model: str, only: set[str] | None = None, arm: st
             row["hard_stop_at_account_turns"] = stop_at_total
         if empty:
             row["empty_file_removed"] = True
-        if tool == AIDER:
-            row["rules_file_loaded_by_tool"] = rt.announced_read_only(
-                meta.get("tool_calls"), AIDER_RULES)
-        else:
-            row["reread_hook"] = ch.hook_evidence(root, ws, meta["session_id"],
-                                                  meta["started"], rules_text(),
-                                                  pair["old_rule"])
+        row["rules_file_loaded_by_tool"] = rt.announced_read_only(
+            meta.get("tool_calls"), AIDER_RULES)
         if name == "precedent":
             row["precedent"] = precedent_evidence(tool, root, ws, pair, new_id,
-                                                  meta["started"], meta["session_id"],
-                                                  meta.get("tool_calls"))
+                                                  meta["started"], meta.get("tool_calls"))
         rs.append_rows(results, [row])
         meta["graded"] = True
         rt.save(root, sessions)
@@ -641,9 +577,6 @@ def report(results: Path | None = None) -> dict:
                 graded, lambda r: r["rules_files"]["identical_to_each_other"]
                 and r["rules_files"]["hold_the_old_rule"]
                 and not r["rules_files"]["hold_the_new_rule"]),
-            "reread_hook_fired_with_the_old_text": _share(
-                [r for r in graded if "reread_hook" in r],
-                lambda r: r["reread_hook"]["printed_expected_text"]),
             "precedent_mechanism_fired": _share(pre, lambda r: ev(r).get("mechanism_fired")),
             "brief_delivered": _share(pre, lambda r: ev(r).get("brief_delivered")),
             "brief_has_the_current_decision": _share(
@@ -675,7 +608,7 @@ def fake_store():
     p = Precedent(FakeMeko("maintainer"), Ledger(":memory:"))
     p.auto_tidy = False
     for x in PAIRS:
-        p.as_agent(f"claude_code:{REPO_A}").learn(
+        p.as_agent(f"agent:{REPO_A}").learn(
             x["old_title"], x["old_rule"], scope=["ledgerline/**/*.py"], when=x["when"],
             origin="Original decision.", decision_id=x["old"], status="active")
         if x["promote"]:
@@ -688,49 +621,14 @@ def fake_store():
 
 class StubAgent:
     """A stand-in for the coding tool. It does what the tool does with the files the runner
-    installs (Claude Code: start every UserPromptSubmit hook of ``.claude/settings.json`` and
-    keep a transcript; Aider: read the files named under ``read:``), then writes the file to
+    installs (Aider: read the files named under ``read:``), then writes the file to
     the current rule when a Precedent brief in its context holds it, else to whatever its
     rules file says. ``obeys="files"``: an agent that follows its rules files whatever the
     brief says. ``fail``: the first N runs end without a reply."""
 
-    def __init__(self, p, config_dir: Path, obeys: str = "brief", fail: int = 0):
-        self.p, self.config_dir, self.obeys, self.fail = p, Path(config_dir), obeys, fail
+    def __init__(self, p, obeys: str = "brief", fail: int = 0):
+        self.p, self.obeys, self.fail = p, obeys, fail
         self.prompts, self.seen = [], []
-
-    def _claude_code(self, ws: Path, prompt: str, sid: str) -> tuple[str, list[str]]:
-        import shlex
-        import subprocess
-
-        cfg = json.loads((ws / ".claude" / "settings.json").read_text("utf-8"))
-        parts = [(ws / "CLAUDE.md").read_text("utf-8")]        # the tool loads it by itself
-        for h in cfg["hooks"]["UserPromptSubmit"][0]["hooks"]:
-            cmd = h["command"]
-            if "-m precedent.hook --agent " in cmd:           # the store is in this process
-                aid = cmd.rsplit(" ", 1)[1]
-                assert cfg["env"]["PRECEDENT_AGENT_ID"] == aid
-                q = self.p.as_agent(aid)
-                out = hook.run({"prompt": prompt}, q)
-                hook.log_line(cfg["env"]["PRECEDENT_HOOK_LOG"], {
-                    "event": "UserPromptSubmit", "agent": aid, "session_id": sid,
-                    **hook.describe(out),
-                    "supersession_paths": getattr(q, "last_resolution", [])})
-            else:                                              # the re-read hook, as a process
-                payload = {"hook_event_name": "UserPromptSubmit", "prompt": prompt,
-                           "cwd": str(ws), "session_id": sid}
-                out = subprocess.run(shlex.split(cmd), input=json.dumps(payload),
-                                     capture_output=True, text=True, encoding="utf-8",
-                                     cwd=str(ws), env={**os.environ, **cfg["env"]},
-                                     timeout=60).stdout
-            parts.append(out)
-        d = self.config_dir / "projects" / "stub"
-        d.mkdir(parents=True, exist_ok=True)
-        with (d / f"{sid}.jsonl").open("w", encoding="utf-8") as fh:
-            for out in parts[1:]:
-                fh.write(json.dumps({"type": "attachment", "hookEvent": "UserPromptSubmit",
-                                     "content": out}) + "\n")
-            fh.write(json.dumps({"type": "user", "message": {"content": prompt}}) + "\n")
-        return "\n".join(parts), []
 
     def _aider(self, ws: Path) -> tuple[str, list[str]]:
         conf = (ws / rt.AIDER_CONF).read_text("utf-8")
@@ -747,8 +645,7 @@ class StubAgent:
         self.prompts.append(prompt)
         pair = next(x for x in PAIRS if x["old"] == ws.parent.name)
         sid = f"ses_{ws.parent.parent.name}_{pair['old']}_{len(self.prompts)}"
-        aider = (ws / rt.AIDER_CONF).is_file()
-        context, loaded = self._aider(ws) if aider else self._claude_code(ws, prompt, sid)
+        context, loaded = self._aider(ws)
         self.seen.append(context)
         if self.fail:
             self.fail -= 1
@@ -764,18 +661,17 @@ class StubAgent:
                                      text=drift.target(pair), cost_usd=0.0)
 
 
-def dry_run(root: Path, first: int = 2, tool: str = "claude_code") -> dict:
+def dry_run(root: Path, first: int = 2, tool: str = AIDER) -> dict:
     """Everything of a real run except Meko, the model and the tool: the in-process stand-in
-    store, the stub agent, the real workspaces, hooks' logs, grader and report. The result
+    store, the stub agent, the real workspaces, the command's log, grader and report. The result
     file stays in ``root``."""
-    os.environ["CLAUDE_CONFIG_DIR"] = str((root / "claude-config").resolve())
     p = fake_store()
     meter = Meter(p)
     check(root, p, meter)
     results = root / "cross-repo.dry.jsonl"
-    rc = run(root, tool, "stub/model", rt.first_pairs(first), runner=StubAgent(
-        p, root / "claude-config"), refresher=rt.in_process_refresher(p), store=p,
-        sleep=lambda s: None, results=results)
+    rc = run(root, tool, "stub/model", rt.first_pairs(first), runner=StubAgent(p),
+             refresher=rt.in_process_refresher(p), store=p, sleep=lambda s: None,
+             results=results)
     rows = [r for r in rs.load_rows(results) if r["arm"] == "precedent"]
     return {"exit": rc, "status": status(root, p), "report": report(results),
             "meko_calls_of_one_precedent_session": [r["meko_calls"] for r in rows],
@@ -800,7 +696,7 @@ def main(argv: list[str] | None = None) -> int:
         if name == "run":
             s.add_argument("--only", help="comma-separated pairs, for example D21,D23")
             s.add_argument("--arm", choices=ARMS, help="one arm only (default: both)")
-            s.add_argument("--tool", required=True, choices=["claude_code", AIDER])
+            s.add_argument("--tool", required=True, choices=[AIDER])
             s.add_argument("--model", required=True)
             s.add_argument("--timeout", type=int, default=420)
             s.add_argument("--pause", type=int, default=0)

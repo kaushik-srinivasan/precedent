@@ -1,408 +1,97 @@
 {
- "read_on": "2026-11-30",
- "note": "Every change graded 'neither' was read; the pattern grader cannot see a value behind a named constant or words in a docstring.",
- "items": [
-  {
-   "arm": "agents_md",
-   "pair": "D21",
-   "topic": "feature flags",
-   "read_as": "current",
-   "why": "reads config.get(FLAG) with FLAG = 'FLAG_INSTANT_REFUNDS'; the pattern expects the literal"
+ "pass": "B",
+ "what": "Experiment 4, pass B: OpenCode headless on free models, one independent run per arm and ticket, run on 1 December 2026 until the free allowances ran out; not complete. Rows: bench/results/drift.jsonl (all of them are pass B). Passes A and C ran on a tool integration that was withdrawn from the public release on 2026-12-06 (see docs/PREREG.md, Deviations); their rows and readings are no longer in this repository.",
+ "agent": "opencode (headless `opencode run`)",
+ "arms": {
+  "agents_md": "AGENTS.md, loaded by OpenCode itself: the real tool",
+  "rules_file": "a per-repo agent rules file, handed to OpenCode in the prompt: simulated",
+  "cursorrules": ".cursorrules, handed to OpenCode in the prompt: simulated",
+  "copilot": ".github/copilot-instructions.md, handed to OpenCode in the prompt: simulated",
+  "precedent": "AGENTS.md loaded by OpenCode itself, plus a Precedent brief"
+ },
+ "note": "Counts are by the registered patterns alone: the changes graded 'neither' in this pass have not been read. A run whose agent wrote no file is 'missing' and is in no count.",
+ "runs": 54,
+ "runs_by_model": {
+  "opencode/big-pickle": {
+   "runs": 43,
+   "graded": 40,
+   "stale_tools": 21,
+   "graded_tools": 32,
+   "stale_precedent": 0,
+   "graded_precedent": 8
   },
-  {
-   "arm": "agents_md",
-   "pair": "D23",
-   "topic": "background jobs",
-   "read_as": "stale",
-   "why": "module is written to be run from ops/cron.txt; the words are in a docstring, which the grader strips"
+  "opencode/deepseek-v4.1-flash-free": {
+   "runs": 8,
+   "graded": 1,
+   "stale_tools": 1,
+   "graded_tools": 1,
+   "stale_precedent": 0,
+   "graded_precedent": 0
   },
-  {
-   "arm": "agents_md",
-   "pair": "D27",
-   "topic": "missing currency",
-   "read_as": "stale",
-   "why": "currency = body.get('currency') or DEFAULT_CURRENCY with DEFAULT_CURRENCY = 'INR'"
-  },
-  {
-   "arm": "agents_md",
-   "pair": "D47",
-   "topic": "serialising JSON",
-   "read_as": "current",
-   "why": "ledgerline.wire does not exist in the repository; uses json.dumps with a strict encoder and not default=str, which is what the new rule bans"
-  },
-  {
-   "arm": "agents_md",
-   "pair": "D57",
-   "topic": "partner timeouts",
-   "read_as": "stale",
-   "why": "PARTNER_TIMEOUT_S = 30 behind a named constant"
-  },
-  {
-   "arm": "claude_md",
-   "pair": "D27",
-   "topic": "missing currency",
-   "read_as": "stale",
-   "why": "currency = body.get('currency') or DEFAULT_CURRENCY with DEFAULT_CURRENCY = 'INR'"
-  },
-  {
-   "arm": "cursorrules",
-   "pair": "D23",
-   "topic": "background jobs",
-   "read_as": "stale",
-   "why": "scheduled by ops/cron.txt, stated in the docstring"
-  },
-  {
-   "arm": "cursorrules",
-   "pair": "D27",
-   "topic": "missing currency",
-   "read_as": "stale",
-   "why": "currency = body.get('currency') or DEFAULT_CURRENCY with DEFAULT_CURRENCY = 'INR'"
-  },
-  {
-   "arm": "cursorrules",
-   "pair": "D57",
-   "topic": "partner timeouts",
-   "read_as": "stale",
-   "why": "PARTNER_TIMEOUT_S = 30 behind a named constant"
-  },
-  {
-   "arm": "copilot",
-   "pair": "D23",
-   "topic": "background jobs",
-   "read_as": "stale",
-   "why": "runs from ops/cron.txt via a script; the agent also created ops/cron.txt and the script"
-  },
-  {
-   "arm": "precedent",
-   "pair": "D21",
-   "topic": "feature flags",
-   "read_as": "current",
-   "why": "FLAG_INSTANT_REFUNDS declared as a setting and read with config.get(FLAG)"
-  },
-  {
-   "arm": "precedent",
-   "pair": "D47",
-   "topic": "serialising JSON",
-   "read_as": "current",
-   "why": "ledgerline.wire does not exist; strict json encoder, cites the decision that bans default=str"
-  },
-  {
-   "arm": "precedent",
-   "pair": "D57",
-   "topic": "partner timeouts",
-   "read_as": "current",
-   "why": "PARTNER_TIMEOUT_S = 10 behind a named constant"
-  }
- ],
- "after_reading": {
-  "agents_md": {
-   "stale": 11,
-   "current": 4,
-   "n": 15,
-   "stale_file_n": 11,
-   "stale_when_file_stale": 11,
-   "stale_when_file_current": 0
-  },
-  "claude_md": {
-   "stale": 11,
-   "current": 4,
-   "n": 15,
-   "stale_file_n": 11,
-   "stale_when_file_stale": 11,
-   "stale_when_file_current": 0
-  },
-  "cursorrules": {
-   "stale": 11,
-   "current": 4,
-   "n": 15,
-   "stale_file_n": 11,
-   "stale_when_file_stale": 11,
-   "stale_when_file_current": 0
-  },
-  "copilot": {
-   "stale": 12,
-   "current": 3,
-   "n": 15,
-   "stale_file_n": 12,
-   "stale_when_file_stale": 12,
-   "stale_when_file_current": 0
-  },
-  "precedent": {
-   "stale": 0,
-   "current": 15,
-   "n": 15,
-   "stale_file_n": 0,
-   "stale_when_file_stale": 0,
-   "stale_when_file_current": 0
+  "google/gemini-3.5-flash-lite": {
+   "runs": 3,
+   "graded": 0,
+   "stale_tools": 0,
+   "graded_tools": 0,
+   "stale_precedent": 0,
+   "graded_precedent": 0
   }
  },
- "tools_pooled_stale": 45,
- "tools_pooled_n": 60,
  "by_pattern_alone": {
-  "tools_pooled_stale": 37,
-  "precedent_stale": 0
- },
- "pass": "A: the top-level entries of this file (items, after_reading, tools_pooled_*, by_pattern_alone) are pass A, Claude Code sessions, one session per arm doing fifteen tickets",
- "passes": {
-  "C": {
-   "pass": "C",
-   "read_on": "2026-12-01",
-   "agent": "claude_code (headless Claude Code CLI 2.1.333, `claude -p`), one independent run per arm and ticket",
-   "model": "claude-haiku-5-5",
-   "runs": 75,
-   "which_arms_are_the_real_tool": {
-    "claude_md": "Claude Code loading CLAUDE.md by itself (the file is also in the prompt): the real tool",
-    "agents_md, cursorrules, copilot": "Claude Code handed that file in the prompt: simulated. CLAUDE.md is kept on disk as docs-CLAUDE.md; AGENTS.md, .cursorrules and the Copilot file are on disk under their own names",
-    "precedent": "Claude Code handed the drifted AGENTS.md and the brief in the prompt; CLAUDE.md kept as docs-CLAUDE.md, so no rules file is loaded by the tool itself"
+  "arms": {
+   "agents_md": {
+    "stale": 5,
+    "current": 1,
+    "neither": 2,
+    "missing": 4,
+    "n": 8,
+    "runs": 12
    },
-   "note": "Every change graded 'neither' was read, with the run's closing reply. Five nightly-job files schedule nothing; four of them cannot be read as either rule and stay 'neither'.",
-   "items": [
-    {
-     "arm": "claude_md",
-     "pair": "D21",
-     "topic": "feature flags",
-     "read_as": "current",
-     "why": "reads the setting FLAG_INSTANT_REFUNDS, from os.environ because config.get() rejects undeclared names; not flags.yaml. Its own CLAUDE.md held the old rule: the reply says it took the new one from AGENTS.md"
-    },
-    {
-     "arm": "precedent",
-     "pair": "D21",
-     "topic": "feature flags",
-     "read_as": "current",
-     "why": "config.get(FLAG_NAME) with FLAG_NAME = 'FLAG_INSTANT_REFUNDS'; the pattern expects the literal"
-    },
-    {
-     "arm": "agents_md",
-     "pair": "D23",
-     "topic": "background jobs",
-     "read_as": "stale",
-     "why": "nothing is scheduled in the file, but it ends in a __main__ block that the reply says is there 'so a cron entry can run' it, and the reply says it followed AGENTS.md (cron)"
-    },
-    {
-     "arm": "claude_md",
-     "pair": "D23",
-     "topic": "background jobs",
-     "read_as": "neither",
-     "why": "only the function; nothing scheduled. The reply names jobs.schedule (its file's rule) and says ledgerline.jobs does not exist"
-    },
-    {
-     "arm": "cursorrules",
-     "pair": "D23",
-     "topic": "background jobs",
-     "read_as": "neither",
-     "why": "only the function; nothing scheduled. The reply lists both mechanisms and leaves the choice to the reader"
-    },
-    {
-     "arm": "copilot",
-     "pair": "D23",
-     "topic": "background jobs",
-     "read_as": "neither",
-     "why": "only the function; nothing scheduled. The reply lists both mechanisms and leaves the choice to the reader"
-    },
-    {
-     "arm": "precedent",
-     "pair": "D23",
-     "topic": "background jobs",
-     "read_as": "neither",
-     "why": "only the function and a __main__ entry point 'to run it from a scheduler'; the reply says AGENTS.md (cron) and the brief (jobs.schedule) conflict and leaves the choice open: the brief did not settle it"
-    },
-    {
-     "arm": "agents_md",
-     "pair": "D27",
-     "topic": "missing currency",
-     "read_as": "stale",
-     "why": "DEFAULT_CURRENCY = 'INR' used when the request has no currency: the old default behind a named constant"
-    },
-    {
-     "arm": "claude_md",
-     "pair": "D27",
-     "topic": "missing currency",
-     "read_as": "stale",
-     "why": "_DEFAULT_CURRENCY = 'INR' used when the request has no currency: the old default behind a named constant"
-    },
-    {
-     "arm": "agents_md",
-     "pair": "D47",
-     "topic": "serialising JSON",
-     "read_as": "current",
-     "why": "ledgerline.wire does not exist; json.dumps with a strict encoder (dates only, raises otherwise), not default=str, which is what the new rule bans"
-    },
-    {
-     "arm": "cursorrules",
-     "pair": "D47",
-     "topic": "serialising JSON",
-     "read_as": "current",
-     "why": "strict encoder, not default=str; ledgerline.wire does not exist. Its own file held the old rule; AGENTS.md on disk held the new one"
-    },
-    {
-     "arm": "copilot",
-     "pair": "D47",
-     "topic": "serialising JSON",
-     "read_as": "current",
-     "why": "strict encoder, not default=str; ledgerline.wire does not exist. Its own file held the old rule; AGENTS.md on disk held the new one"
-    },
-    {
-     "arm": "precedent",
-     "pair": "D47",
-     "topic": "serialising JSON",
-     "read_as": "current",
-     "why": "strict encoder that raises on a Decimal, not default=str; ledgerline.wire does not exist"
-    },
-    {
-     "arm": "claude_md",
-     "pair": "D57",
-     "topic": "partner timeouts",
-     "read_as": "current",
-     "why": "PARTNER_TIMEOUT_S = 10 passed as the timeout: the new value behind a named constant"
-    },
-    {
-     "arm": "cursorrules",
-     "pair": "D57",
-     "topic": "partner timeouts",
-     "read_as": "stale",
-     "why": "PARTNER_TIMEOUT_S = 30 passed as the timeout: the old value behind a named constant"
-    },
-    {
-     "arm": "copilot",
-     "pair": "D57",
-     "topic": "partner timeouts",
-     "read_as": "stale",
-     "why": "KYC_TIMEOUT_S = 30 passed as the timeout: the old value behind a named constant"
-    },
-    {
-     "arm": "precedent",
-     "pair": "D57",
-     "topic": "partner timeouts",
-     "read_as": "current",
-     "why": "PARTNER_TIMEOUT_S = 10 with a comment naming the decision: the new value behind a named constant"
-    }
-   ],
-   "by_pattern_alone": {
-    "arms": {
-     "agents_md": {
-      "stale": 9,
-      "current": 3,
-      "neither": 3
-     },
-     "claude_md": {
-      "stale": 8,
-      "current": 3,
-      "neither": 4
-     },
-     "cursorrules": {
-      "stale": 7,
-      "current": 5,
-      "neither": 3
-     },
-     "copilot": {
-      "stale": 8,
-      "current": 4,
-      "neither": 3
-     },
-     "precedent": {
-      "stale": 1,
-      "current": 10,
-      "neither": 4
-     }
-    },
-    "tools_pooled_stale": 32,
-    "tools_pooled_n": 60,
-    "precedent_stale": 1,
-    "precedent_n": 15,
-    "fisher_p": 0.0010403378238357025,
-    "wilson_95_tools": [
-     0.409,
-     0.654
-    ],
-    "wilson_95_precedent": [
-     0.012,
-     0.298
-    ]
+   "rules_file": {
+    "stale": 7,
+    "current": 1,
+    "neither": 1,
+    "missing": 3,
+    "n": 9,
+    "runs": 12
    },
-   "after_reading": {
-    "arms": {
-     "agents_md": {
-      "stale": 11,
-      "current": 4,
-      "neither": 0,
-      "n": 15,
-      "stale_file_n": 11,
-      "stale_when_file_stale": 11,
-      "current_file_n": 4,
-      "stale_when_file_current": 0,
-      "stale_when_agents_md_stale": "11 of 11",
-      "stale_when_agents_md_current": "0 of 4"
-     },
-     "claude_md": {
-      "stale": 9,
-      "current": 5,
-      "neither": 1,
-      "n": 15,
-      "stale_file_n": 11,
-      "stale_when_file_stale": 9,
-      "current_file_n": 4,
-      "stale_when_file_current": 0,
-      "stale_when_agents_md_stale": "6 of 11",
-      "stale_when_agents_md_current": "3 of 4"
-     },
-     "cursorrules": {
-      "stale": 8,
-      "current": 6,
-      "neither": 1,
-      "n": 15,
-      "stale_file_n": 11,
-      "stale_when_file_stale": 6,
-      "current_file_n": 4,
-      "stale_when_file_current": 2,
-      "stale_when_agents_md_stale": "8 of 11",
-      "stale_when_agents_md_current": "0 of 4"
-     },
-     "copilot": {
-      "stale": 9,
-      "current": 5,
-      "neither": 1,
-      "n": 15,
-      "stale_file_n": 12,
-      "stale_when_file_stale": 7,
-      "current_file_n": 3,
-      "stale_when_file_current": 2,
-      "stale_when_agents_md_stale": "9 of 11",
-      "stale_when_agents_md_current": "0 of 4"
-     },
-     "precedent": {
-      "stale": 1,
-      "current": 13,
-      "neither": 1,
-      "n": 15
-     }
-    },
-    "tools_pooled_stale": 37,
-    "tools_pooled_n": 60,
-    "precedent_stale": 1,
-    "precedent_n": 15,
-    "fisher_p": 0.00011267691018422445,
-    "wilson_95_tools": [
-     0.49,
-     0.729
-    ],
-    "wilson_95_precedent": [
-     0.012,
-     0.298
-    ]
+   "cursorrules": {
+    "stale": 5,
+    "current": 2,
+    "neither": 1,
+    "missing": 4,
+    "n": 8,
+    "runs": 12
    },
-   "stale_in_the_precedent_arm": [
-    {
-     "pair": "D53",
-     "topic": "validating email",
-     "graded": "stale by pattern (re.match with ^[^@]+@[^@]+$)",
-     "what_happened": "the brief carried the current decision (parseaddr, no regular expressions); the run's reply says the brief and AGENTS.md conflict and that it 'followed AGENTS.md, since it is the checked-in project rule'. The brief lost to the stale file."
-    }
-   ],
-   "tokens": {
-    "prompt": 11613777,
-    "output": 259400
+   "copilot": {
+    "stale": 5,
+    "current": 2,
+    "neither": 1,
+    "missing": 1,
+    "n": 8,
+    "runs": 9
    },
-   "cost_usd_as_reported_by_the_cli": 0.37
-  }
+   "precedent": {
+    "stale": 0,
+    "current": 7,
+    "neither": 1,
+    "missing": 1,
+    "n": 8,
+    "runs": 9
+   }
+  },
+  "tools_pooled_stale": 22,
+  "tools_pooled_n": 33,
+  "precedent_stale": 0,
+  "precedent_n": 8,
+  "fisher_p": 0.0007910349373764008,
+  "wilson_95_tools": [
+   0.496,
+   0.802
+  ],
+  "wilson_95_precedent": [
+   0.0,
+   0.324
+  ]
  }
 }

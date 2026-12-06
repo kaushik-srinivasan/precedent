@@ -36,20 +36,20 @@ a{color:var(--accent)}
     <div class="q">What the team decided</div><p class="a">Customers' API keys are scrambled with scrypt and a separate random salt for each key before they are stored. The older, faster method (SHA-256) must not be used.</p>
     <div class="q">What it replaced</div><p class="a">Decision K01, "API keys are stored as SHA-256 hashes". K01 stays on record as history and is no longer handed to agents.</p>
     <div class="q">Why</div><p class="a">A security review after a partner's penetration test: SHA-256 is so fast that stolen key hashes can be guessed at billions of tries per second.</p>
-    <div class="q">Who recorded it</div><p class="a">A maintainer, on 30 November 2026. The original K01 came from a Claude Code agent session.</p>
+    <div class="q">Who recorded it</div><p class="a">A maintainer, on 30 November 2026. The original K01 came from a coding-agent session.</p>
     <div class="q">What happened to code that broke it</div><p class="a">An agent working from a rules file nobody had updated wrote the old SHA-256 method. The review blocked that change, named this decision and gave this reason; the agent rewrote it with scrypt and it was merged. See <a href="https://github.com/kaushik-srinivasan/precedent/pull/3">pull request #3</a> and <a href="trace.html">its trail</a>.</p>
   </div>
   <h2 style="font-size:19px;margin:28px 0 8px">Other decisions</h2>
   <p class="lead">The same record <code>precedent explain</code> prints, read from the decision ledger in the Meko datapack.</p>
   <select id="pick" aria-label="Decision"></select>
   <div class="card" id="out"></div>
-  <p class="lead" style="margin-top:18px;font-size:14.5px">Pre-registered before any agent ran. 95% intervals: 63% to 84% for the four tools pooled, 0% to 20% with Precedent. So far the agents are Claude Code sessions, one per arm, each handed the file its tool reads; the Claude Code arm is the real tool family, the Codex/OpenCode, Cursor and Copilot arms are an agent handed those tools' files. Independent runs on free models are queued behind daily free allowances.</p>
+  <p class="lead" style="margin-top:18px;font-size:14.5px">Pre-registered before any agent ran. The pass on record ran OpenCode headless on free models, one independent run per arm and ticket; it is not complete and is counted by the registered patterns. The <code>AGENTS.md</code> arm is the real tool; the other rules-file arms are an agent handed those files. More runs on free models are queued behind daily free allowances.</p>
   <div class="links"><a href="./">Try a ticket</a><a href="trace.html">Every blocked change</a><a href="recall.html">What happened when a rule changed (the receipt)</a><a href="replay.html">Replay, no key needed</a><a href="dashboard.html">Results</a><a href="https://github.com/kaushik-srinivasan/precedent">GitHub</a></div>
 </div>
 <script>
 const $ = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (v == null) continue; if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v); } for (const k of kids.flat(Infinity)) if (k != null) e.append(k); return e; };
 const day = s => s ? new Date(s.replace(' ', 'T') + (s.length <= 16 ? ':00Z' : '')).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : 'an unknown date';
-const who = a => !a ? 'someone' : a === 'maintainer' ? 'a maintainer' : /claude_code/.test(a) ? 'a Claude Code agent session' : /opencode/.test(a) ? 'an OpenCode agent session' : /cursor/.test(a) ? 'a Cursor agent session' : a;
+const who = a => !a ? 'someone' : a === 'maintainer' ? 'a maintainer' : /^agent:/.test(a) ? 'a coding-agent session' : /opencode/.test(a) ? 'an OpenCode agent session' : /cursor/.test(a) ? 'a Cursor agent session' : a;
 fetch('trace.json').then(r => r.json()).then(DATA => {
   const all = [];
   for (const p of DATA.projects) for (const d of Object.values(p.decisions)) all.push({ p, d });

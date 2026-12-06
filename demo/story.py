@@ -25,7 +25,7 @@ from precedent.cli import build
 
 ROOT = Path(__file__).resolve().parent.parent
 TASK = BY_ID["T03"]
-ENV = {"OPENCODE_DISABLE_CLAUDE_CODE": "1"}
+ENV: dict = {}
 
 
 def spec(decision_id: str) -> dict:
@@ -73,7 +73,7 @@ def main(argv: list[str] | None = None) -> int:
             if k in data:
                 print(f"      {k}: {data[k]}", flush=True)
 
-    # 1-3: the first agent builds the feature with what the team knows today
+    # 1-3: the first agent implements the feature with what the team knows today
     b1 = p.as_agent(a_id).brief(TASK["prompt"], title="PR-101 brief: invoice-paid webhook")
     record("Agent A asks for precedent before coding", a_id,
            {"decisions": b1.decision_ids, "tokens": b1.tokens, "baseline_tokens": b1.baseline_tokens,
@@ -91,10 +91,10 @@ def main(argv: list[str] | None = None) -> int:
 
     # 4: meanwhile, a decision is made in ANOTHER tool's session
     d12 = spec("D12")
-    learned = p.as_agent("claude_code:ledgerline").learn(
+    learned = p.as_agent("agent:ledgerline").learn(
         d12["title"], d12["rule"], scope=d12["scope"], ban=d12["ban"], require=d12["require"],
         trigger=d12["trigger"], origin=d12["origin"], decision_id="D12", when=d12.get("when", ""))
-    record("A decision is recorded from a Claude Code session", "claude_code:ledgerline",
+    record("A decision is recorded from a coding-agent session", "agent:ledgerline",
            {"decision": learned["id"], "status": learned["status"], "title": learned["title"],
             "rule": d12["rule"], "memory_id": learned["memory_id"],
             "trace": learned["conversation_id"]})
@@ -109,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # 6-7: a different agent picks the work up and follows it without being told
     b2 = p.as_agent(b_id).brief(TASK["prompt"], title="PR-102 brief: invoice-paid webhook")
-    record("Agent B asks for precedent: the Claude Code decision is in the brief", b_id,
+    record("Agent B asks for precedent: the first agent's decision is in the brief", b_id,
            {"decisions": b2.decision_ids, "tokens": b2.tokens, "match_quality": b2.match_quality,
             "text": b2.text, "trace": b2.conversation_id})
     pr102, run2 = implement(workdir, "PR-102", b2.text, args.agent, args.model_b, args.timeout)

@@ -26,15 +26,15 @@ it".
 | `precedent/checks.py` | Deterministic checks. Comments and docstrings are blanked, and only lines a change **added** are checked, so decisions are never enforced retroactively on legacy code. |
 | `precedent/cli.py` | `precedent ...` for people, CI and any agent that can run a shell command. |
 | `precedent/mcp_server.py` | `precedent-mcp`: eight MCP tools over stdio (`precedent_brief`, `precedent_review`, `precedent_appeal`, `precedent_learn`, `precedent_explain`, `precedent_recall_notice`, `precedent_recall_ack`, `precedent_stats`). |
-| `precedent/hook.py` | `precedent-hook`: a Claude Code `UserPromptSubmit` hook that injects the brief and, after a reversal, the recall notice for that session. |
+| `precedent/hook.py` | `precedent-hook`: a prompt hook (and `--file` mode) that injects the brief and, after a reversal, the recall notice for that session. |
 | `precedent/replay.py` | `precedent replay`: loads a recorded case into the stand-in and an in-memory ledger and runs the real `review`, `explain` and `recall` on it, with no key and no network. |
 | `precedent/bootstrap.py` | `precedent bootstrap`: proposes decisions from a repository's ADRs, guides and review comments. |
-| `precedent/agents.py` | Headless runners for OpenCode, Claude Code and Aider that return each agent's own token usage. |
+| `precedent/agents.py` | Headless runners for OpenCode and Aider that return each agent's own token usage. |
 | `precedent/fake_meko.py` | In-process stand-in for Meko with the result shapes observed from Meko Cloud. Used by the tests and by `--offline`. |
 | `bench/` | The benchmark (ten tickets, three context arms, deterministic grading, a report and a dashboard), the pre-registered experiments, the generated pages, and `claims.py`, the one source of every number said in the README, the video and the deck. |
 | `demo/` | `ledgerline` (the demo repository), `standards/` (15 decisions, 11 ADRs, 20 org documents), `story.py` (the live cross-agent run), `freshness_story.py` (the reversal story), `recall_story.py` and `recall_tool.py` (Experiment 5 and 5b), `live.py` (the one-minute live run), `replay.py`. |
 | `.github/workflows/` | `precedent-review` checks a pull request against the ledger snapshot; `precedent-recall` re-reviews every open pull request when the snapshot changes on `main` and posts a commit status on each. |
-| `tests/` | 265 tests, all offline: the in-process stand-in for Meko and SQLite. |
+| `tests/` | 254 tests, all offline: the in-process stand-in for Meko and SQLite. |
 
 ## Data model
 
@@ -115,8 +115,8 @@ what still comes from Postgres: [DETAILS.md](DETAILS.md#meko-owns-the-supersessi
 1. `supersede` opens a recall: the ledger lists the sessions whose brief carried the old
    decision, the open changes that break the new one, and the merged lines written to the old
    one (`recalls`, `recall_items`).
-2. A session that was told the old rule gets a notice on its next prompt: through the Claude
-   Code prompt hook, through the `precedent_recall_notice` MCP tool, or through a file the tool
+2. A session that was told the old rule gets a notice on its next prompt: through a
+   prompt hook, through the `precedent_recall_notice` MCP tool, or through a file the tool
    loads (Aider). `precedent_recall_ack` or `precedent recall-ack` closes it.
 3. On GitHub, the `precedent-recall` workflow runs when the ledger snapshot changes on `main`,
    re-reviews every open pull request and posts a commit status on each head commit; a pull
@@ -156,7 +156,7 @@ before and after.
   collective promotion flow.
 - **No SDK, no framework.** The package has no required dependencies. `psycopg` is needed only
   for the Postgres ledger and `tiktoken` only for exact context-size counts.
-- **Agent identity everywhere.** `claude_code:<repo>`, `opencode:<repo>` and so on are written
+- **Agent identity everywhere.** `agent:<repo>`, `opencode:<repo>` and so on are written
   to memories, conversations and ledger rows, so a trace always says which tool acted.
 
 ## Limits

@@ -1,7 +1,7 @@
 """Prompt hook: put team precedent in front of the agent automatically.
 
-Claude Code runs ``UserPromptSubmit`` hooks before the model sees a prompt
-and adds whatever the hook prints to the context. This hook asks Precedent
+A coding tool with a prompt hook (a ``UserPromptSubmit`` event) runs it before the model
+sees a prompt and adds whatever the hook prints to the context. This hook asks Precedent
 for a brief and prints it, so the agent follows team decisions without being
 told to look them up. When a decision this agent was briefed with has since
 been reversed, the recall notice comes first, on every prompt (also on one
@@ -10,10 +10,10 @@ It never blocks a prompt: on any failure it prints
 nothing and exits 0.
 
 Set ``PRECEDENT_HOOK_LOG`` to a file to keep the hook's own log: one JSON line per
-prompt (time, agent, Claude Code session id, whether a brief and a recall notice were
+prompt (time, agent, the tool's session id, whether a brief and a recall notice were
 printed, the decision ids in what was printed, or the error).
 
-settings.json:
+hook configuration (JSON):
     {"hooks": {"UserPromptSubmit": [{"hooks": [
         {"type": "command", "command": "precedent-hook"}]}]}}
 
@@ -168,7 +168,7 @@ def main(argv: list[str] | None = None) -> int:
         payload = json.loads(sys.stdin.read() or "{}")
         if not args.agent:
             repo = os.path.basename(str(payload.get("cwd") or os.getcwd()).rstrip("/\\"))
-            args.agent = f"claude_code:{repo}"
+            args.agent = f"agent:{repo}"
         from .cli import build, save_offline
 
         p = build(args)

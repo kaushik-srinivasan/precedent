@@ -12,7 +12,7 @@ WORKFLOW = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "prec
 
 def _briefed_then_reversed():
     p = _p()
-    alice, bob = p.as_agent("codex:alice"), p.as_agent("claude_code:bob")
+    alice, bob = p.as_agent("codex:alice"), p.as_agent("agent:bob")
     alice.brief(TASK)
     _reverse(p)
     return p, alice, bob

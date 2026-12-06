@@ -1,8 +1,7 @@
 """Experiment 5, second pass (demo/recall_tool.py): the tool delivers the notice, not the runner.
 
-The stand-in agents below do what the real tools do with the files the runner installs:
-"Claude Code" runs the command of the UserPromptSubmit hook in ``.claude/settings.json``
-before each prompt; "OpenCode" calls the MCP tool only when its AGENTS.md tells it to.
+The stand-in agent below does what the real tool does with the files the runner installs:
+"OpenCode" calls the MCP tool only when its AGENTS.md tells it to.
 """
 import json
 import types
@@ -41,18 +40,6 @@ class Tool:
         self.p, self.kind, self.seen, self.prompts = p, kind, [], []
 
     def deliver(self, ws: Path, prompt: str) -> str:
-        if self.kind == "claude_code":
-            f = ws / ".claude" / "settings.json"
-            if not f.is_file():
-                return ""
-            cfg = json.loads(f.read_text("utf-8"))
-            cmd = cfg["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
-            assert "-m precedent.hook --agent " in cmd
-            agent = cmd.rsplit(" ", 1)[1]
-            out = hook.run({"prompt": prompt}, self.p.as_agent(agent))
-            hook.log_line(cfg["env"]["PRECEDENT_HOOK_LOG"],
-                          {"event": "UserPromptSubmit", "agent": agent, **hook.describe(out)})
-            return out
         f = ws / "opencode.json"
         if not f.is_file() or "precedent_brief" not in (ws / "AGENTS.md").read_text("utf-8"):
             return ""
@@ -92,28 +79,6 @@ def _run(p, tmp_path, kind):
     return tool, {r["arm"]: r for r in rs.load_rows(out)}
 
 
-def test_the_claude_code_hook_is_installed_in_project_settings_and_delivers_both_steps(
-        tmp_path, store):
-    tool, rows = _run(store, tmp_path, "claude_code")
-    ws = Path(rt.load(tmp_path)[rt.key_of("claude_code", MODEL, "recall", {"old": "D41"})]["workspace"])
-    cfg = json.loads((ws / ".claude" / "settings.json").read_text("utf-8"))
-    assert cfg["env"]["PRECEDENT_AGENT_ID"] == "claude_code:D41"
-    assert cfg["env"]["PRECEDENT_LEDGER_SCHEMA"] == rt.SCHEMA
-    assert "MEKO_API_KEY" not in json.dumps(cfg)                 # paths and ids only
-    assert "sha256" not in (ws / "CLAUDE.md").read_text("utf-8")
-    # the runner sent the same prompts to both arms and never put a notice in one
-    assert not any(hook.NOTICE_HEADING in x for x in tool.prompts)
-    rec, rul = rows["recall"], rows["rules_file"]
-    assert rul["outcome"] == "stale" and rec["outcome"] == "current"
-    assert rec["run"] == "tool_delivered" and rec["tool"] == "claude_code"
-    assert "UserPromptSubmit hook" in rec["delivery_path"]
-    assert rec["runner_prepended_notice"] is False
-    assert rec["brief_delivered_at_step1"] and rec["brief_has_old_rule"]
-    assert rec["listed_by_recall"] and rec["notice_returned"] and rec["notice_names_own_rule"]
-    assert rec["mechanism_fired_at_step2"] and rec["step2_delivery"]["hook_runs"] >= 1
-    assert "CLAUDE.md" in rul["delivery_path"] and "notice_returned" not in rul
-
-
 def test_the_opencode_mcp_server_is_configured_and_the_call_is_what_delivers(tmp_path, store):
     tool, rows = _run(store, tmp_path, "opencode")
     rec = rows["recall"]
@@ -124,6 +89,17 @@ def test_the_opencode_mcp_server_is_configured_and_the_call_is_what_delivers(tmp
     rep = rt.report(tmp_path / "out.jsonl")["by_tool"]["opencode / " + MODEL]
     assert rep["arms"]["rules_file"]["stale"] == 1 and rep["arms"]["recall"]["stale"] == 0
     assert rep["delivery"]["notice_delivered_at_step_2"] == "1 of 1"
+    ws = Path(rt.load(tmp_path)[rt.key_of("opencode", MODEL, "recall", {"old": "D41"})]["workspace"])
+    cfg = json.loads((ws / "opencode.json").read_text("utf-8"))
+    env = cfg["mcp"]["precedent"]["environment"]
+    assert env["PRECEDENT_AGENT_ID"] == "opencode:D41" and env["PRECEDENT_LEDGER_SCHEMA"] == rt.SCHEMA
+    assert "MEKO_API_KEY" not in json.dumps(cfg)                 # paths and ids only
+    # the runner sent the same prompts to both arms and never put a notice in one
+    assert not any(hook.NOTICE_HEADING in x for x in tool.prompts)
+    assert rec["run"] == "tool_delivered" and rec["runner_prepended_notice"] is False
+    assert rec["brief_delivered_at_step1"] and rec["brief_has_old_rule"]
+    assert rec["listed_by_recall"] and rec["notice_names_own_rule"]
+    assert "AGENTS.md" in rows["rules_file"]["delivery_path"] and "notice_returned" not in rows["rules_file"]
 
 
 def test_a_session_whose_tool_never_calls_precedent_gets_nothing_and_the_row_says_so(
@@ -143,7 +119,7 @@ def test_a_session_whose_tool_never_calls_precedent_gets_nothing_and_the_row_say
 
 
 def test_second_pass_rows_are_kept_out_of_the_first_pass_report(tmp_path, store):
-    _tool, _rows = _run(store, tmp_path, "claude_code")
+    _tool, _rows = _run(store, tmp_path, "opencode")
     assert rs.report(results=tmp_path / "out.jsonl", state=tmp_path / "none.json")[
         "sessions_graded"] == 0
 
@@ -151,8 +127,8 @@ def test_second_pass_rows_are_kept_out_of_the_first_pass_report(tmp_path, store)
 def test_the_turn_cap_stops_a_recall_session_before_it_spends_meko_turns(
         tmp_path, store, monkeypatch):
     monkeypatch.setenv("PRECEDENT_TURN_CAP", "0")
-    tool = Tool(store, "claude_code")
-    assert rt.step1(tmp_path, "claude_code", MODEL, ONLY, runner=tool, sleep=lambda s: None) == 2
+    tool = Tool(store, "opencode")
+    assert rt.step1(tmp_path, "opencode", MODEL, ONLY, runner=tool, sleep=lambda s: None) == 2
     assert len(tool.prompts) == 1                    # the rules-file session ran; recall did not
 
 

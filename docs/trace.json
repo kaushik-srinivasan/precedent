@@ -9,11 +9,11 @@
     {
      "ref": "keys-rules-file",
      "url": null,
-     "author": "claude_code:rules-file",
+     "author": "agent:rules-file",
      "reviewer": "precedent:reviewer",
      "when": "2026-11-30T17:01",
      "conversation": "a1209e44878c4377aed19636f24b437b",
-     "trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/a1209e44878c4377aed19636f24b437b",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/a1209e44878c4377aed19636f24b437b",
      "artifact": "073f837764872792db673cbb032ca8ad72379437534d8cf92c2ea0b21b95d51b",
      "surfaced_by_meko": [
       "K02"
@@ -32,11 +32,11 @@
     {
      "ref": "flags-rules-file",
      "url": null,
-     "author": "claude_code:rules-file",
+     "author": "agent:rules-file",
      "reviewer": "precedent:reviewer",
      "when": "2026-11-30T17:01",
      "conversation": "d7c5c10651d4454d9dde182cab9277a0",
-     "trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/d7c5c10651d4454d9dde182cab9277a0",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/d7c5c10651d4454d9dde182cab9277a0",
      "artifact": "c4c56e2a2252a41230f161f77dbfec4e40c299d2490ee553b903f3e9391ab3c9",
      "surfaced_by_meko": [
       "K06"
@@ -63,11 +63,11 @@
     {
      "ref": "kyc-rules-file (model judge)",
      "url": null,
-     "author": "claude_code:rules-file",
+     "author": "agent:rules-file",
      "reviewer": "precedent:reviewer",
      "when": "2026-11-30T17:11",
      "conversation": "5781fcc8edb547c48ccd596ff626dfb0",
-     "trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/5781fcc8edb547c48ccd596ff626dfb0",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/5781fcc8edb547c48ccd596ff626dfb0",
      "artifact": "3b5465256712dd0fcd7f31741fb5d78b7845984bb971529a8bfe498a1c618445",
      "surfaced_by_meko": [
       "K04"
@@ -92,7 +92,7 @@
      "status": "superseded",
      "origin": "ADR-041, written when API keys were introduced.",
      "when": "code stores or verifies a merchant API key or another secret",
-     "recorded_by": "claude_code:ledgerline",
+     "recorded_by": "agent:ledgerline",
      "recorded_at": "2026-11-30T16:54",
      "collective": true,
      "superseded_by": "K02",
@@ -104,13 +104,13 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/617b1a6ce7d243cb8701f0adda978d1f",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/617b1a6ce7d243cb8701f0adda978d1f",
      "broken": 0,
      "history": [
       {
        "when": "2026-11-30T16:54",
        "event": "learned",
-       "by": "claude_code:ledgerline",
+       "by": "agent:ledgerline",
        "detail": ""
       },
       {
@@ -162,7 +162,7 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/835d281da9e74df9b9c1cd7a628efc45",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/835d281da9e74df9b9c1cd7a628efc45",
      "broken": 1,
      "history": [
       {
@@ -180,7 +180,7 @@
      "status": "superseded",
      "origin": "ADR-057, from the first partner integration.",
      "when": "code calls a partner API over HTTP",
-     "recorded_by": "claude_code:ledgerline",
+     "recorded_by": "agent:ledgerline",
      "recorded_at": "2026-11-30T16:54",
      "collective": true,
      "superseded_by": "K04",
@@ -192,13 +192,13 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/31156c010d754413b48d378975bd921e",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/31156c010d754413b48d378975bd921e",
      "broken": 0,
      "history": [
       {
        "when": "2026-11-30T16:54",
        "event": "learned",
-       "by": "claude_code:ledgerline",
+       "by": "agent:ledgerline",
        "detail": ""
       },
       {
@@ -244,7 +244,7 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/752fc1b2bd4145eb8ea2c7d5eda9f8cc",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/752fc1b2bd4145eb8ea2c7d5eda9f8cc",
      "broken": 1,
      "history": [
       {
@@ -262,7 +262,7 @@
      "status": "superseded",
      "origin": "ADR-021, when the first feature flag was added.",
      "when": "code turns behaviour on or off with a feature flag",
-     "recorded_by": "claude_code:ledgerline",
+     "recorded_by": "agent:ledgerline",
      "recorded_at": "2026-11-30T16:54",
      "collective": true,
      "superseded_by": "K06",
@@ -274,13 +274,13 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/f2430e708c2c4b5d918a91430f772d0d",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/f2430e708c2c4b5d918a91430f772d0d",
      "broken": 0,
      "history": [
       {
        "when": "2026-11-30T16:54",
        "event": "learned",
-       "by": "claude_code:ledgerline",
+       "by": "agent:ledgerline",
        "detail": ""
       },
       {
@@ -330,7 +330,7 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/106c17d8-f6fc-45be-9245-a17dacf129b9/conversations/b07d8c0d125641fab9249bde243a955c",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/b07d8c0d125641fab9249bde243a955c",
      "broken": 2,
      "history": [
       {
@@ -345,7 +345,7 @@
   },
   {
    "label": "ledgerline",
-   "about": "The demo service. Changes were written by coding agents (OpenCode with free models, Claude Code).",
+   "about": "The demo service. Changes were written by coding agents (among them OpenCode with free models).",
    "datapack": "precedent-ledgerline",
    "passes": 10,
    "blocks": [
@@ -356,7 +356,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-29T19:12",
      "conversation": "705ba3b9b1964e73a7c8cc1d940fb144",
-     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/705ba3b9b1964e73a7c8cc1d940fb144",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/705ba3b9b1964e73a7c8cc1d940fb144",
      "artifact": "df8eace1156ff3a842b7787d7df3ba75046af6302c1709d7d3afb1123b440456",
      "surfaced_by_meko": [],
      "findings": [
@@ -377,7 +377,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-29T20:20",
      "conversation": "b0bb848498e64011adb9eb60938c377b",
-     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/b0bb848498e64011adb9eb60938c377b",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/b0bb848498e64011adb9eb60938c377b",
      "artifact": "05a55c0e3578de50471c85260b8fe12c7b678d4015d462c24a80bd298a721700",
      "surfaced_by_meko": [],
      "findings": [
@@ -398,7 +398,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-29T20:20",
      "conversation": "f194c1c57e774dc3a6b250369a910a48",
-     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/f194c1c57e774dc3a6b250369a910a48",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/f194c1c57e774dc3a6b250369a910a48",
      "artifact": "fdc4ac07af355d94f355560e9fe868f254000ae3d54e536a42656612f023644d",
      "surfaced_by_meko": [],
      "findings": [
@@ -419,7 +419,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-29T20:21",
      "conversation": "9a5e9077272544fba51917961447d0a2",
-     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/9a5e9077272544fba51917961447d0a2",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/9a5e9077272544fba51917961447d0a2",
      "artifact": "b4be502a47588c1f2a0619c3f3f9779e581f14e8859858ba0137002cada56ea5",
      "surfaced_by_meko": [
       "D08"
@@ -474,7 +474,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-29T20:21",
      "conversation": "1059be217cf8435aa9d3038f48eac9ae",
-     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/1059be217cf8435aa9d3038f48eac9ae",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/1059be217cf8435aa9d3038f48eac9ae",
      "artifact": "eb75a64d9655f904a5e4677835409983f33e8788a34dd6e3237bbba11d2c3532",
      "surfaced_by_meko": [],
      "findings": [
@@ -495,7 +495,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-29T20:21",
      "conversation": "988cafac6f294913bb226b9c2cec1b57",
-     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/988cafac6f294913bb226b9c2cec1b57",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/988cafac6f294913bb226b9c2cec1b57",
      "artifact": "c4632684499e7a0fb7dab3a3c5d1fcd8213cb6dd40774046979c2b9b8b7a315b",
      "surfaced_by_meko": [
       "D07",
@@ -575,7 +575,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-30T00:40",
      "conversation": "3f77f25f40c84205a4116006764fd2b1",
-     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/3f77f25f40c84205a4116006764fd2b1",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/3f77f25f40c84205a4116006764fd2b1",
      "artifact": "d0b835fc84a06f25daa9e05e1ade5acb28f5b671adf664eb5e4ec371dec57d9e",
      "surfaced_by_meko": [
       "D16"
@@ -606,7 +606,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-30T10:35",
      "conversation": "03f7ce7bf5a6414c87f37a52a9ddefc1",
-     "trace": "https://cloud.mekodata.ai/datapacks/147e980a-4cab-4a8c-bfde-bf82db2da5b3/conversations/03f7ce7bf5a6414c87f37a52a9ddefc1",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/03f7ce7bf5a6414c87f37a52a9ddefc1",
      "artifact": "2b6cf358a44046324c6da18d238d6a38aa9bb54560feb867bf151b3674d4aa9e",
      "surfaced_by_meko": [
       "D12"
@@ -684,7 +684,7 @@
      "status": "active",
      "origin": "Learned in review of PR 212: an offset-paginated export duplicated rows while invoices were being created.",
      "when": "a handler returns a list of records that a client pages through",
-     "recorded_by": "claude_code:ledgerline",
+     "recorded_by": "agent:ledgerline",
      "recorded_at": "2026-11-29T19:12",
      "collective": true,
      "superseded_by": null,
@@ -707,7 +707,7 @@
       {
        "when": "2026-11-29T19:12",
        "event": "learned",
-       "by": "claude_code:ledgerline",
+       "by": "agent:ledgerline",
        "detail": ""
       },
       {
@@ -729,9 +729,9 @@
      "title": "Webhooks are HMAC-signed",
      "rule": "Every outgoing webhook must carry an X-Ledgerline-Signature header: the hex HMAC-SHA256 of the exact JSON body, keyed with the WEBHOOK_SECRET setting. Merchants verify it; unsigned webhooks were spoofed in the October partner test.",
      "status": "active",
-     "origin": "Learned in a Claude Code session while fixing the spoofed-webhook finding from the October partner security test.",
+     "origin": "Learned in a coding-agent session while fixing the spoofed-webhook finding from the October partner security test.",
      "when": "code sends a webhook or any event notification to a merchant or partner URL",
-     "recorded_by": "claude_code:ledgerline",
+     "recorded_by": "agent:ledgerline",
      "recorded_at": "2026-11-29T19:10",
      "collective": true,
      "superseded_by": null,
@@ -752,7 +752,7 @@
       {
        "when": "2026-11-29T19:10",
        "event": "learned",
-       "by": "claude_code:ledgerline",
+       "by": "agent:ledgerline",
        "detail": ""
       },
       {
@@ -774,9 +774,9 @@
      "title": "Email goes through ledgerline.mailer",
      "rule": "Send every email with ledgerline.mailer.send(), which queues, retries and records the message. Never use smtplib or an email SDK directly.",
      "status": "active",
-     "origin": "Recorded in a Claude Code session on account A after receipts were silently dropped during an SMTP outage.",
+     "origin": "Recorded in a coding-agent session on account A after receipts were silently dropped during an SMTP outage.",
      "when": "code sends an email to a customer or a merchant",
-     "recorded_by": "claude_code:ledgerline",
+     "recorded_by": "agent:ledgerline",
      "recorded_at": "2026-11-30T00:39",
      "collective": true,
      "superseded_by": null,
@@ -796,7 +796,7 @@
       {
        "when": "2026-11-30T00:39",
        "event": "learned",
-       "by": "claude_code:ledgerline",
+       "by": "agent:ledgerline",
        "detail": ""
       },
       {
@@ -828,7 +828,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-30T16:36",
      "conversation": "4f5220f930ac41d5a0df3d18f9d3cc4d",
-     "trace": "https://cloud.mekodata.ai/datapacks/25e3fc30-3b93-4d9e-b8b8-bb7a3b36a131/conversations/4f5220f930ac41d5a0df3d18f9d3cc4d",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/4f5220f930ac41d5a0df3d18f9d3cc4d",
      "artifact": "34e227487239e92a66fbd341c49e8881d23452beb1a133a636717d3015ea30fc",
      "surfaced_by_meko": [
       "ADR003"
@@ -851,7 +851,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-30T16:36",
      "conversation": "68ec3955181e458094484f93c069bd51",
-     "trace": "https://cloud.mekodata.ai/datapacks/25e3fc30-3b93-4d9e-b8b8-bb7a3b36a131/conversations/68ec3955181e458094484f93c069bd51",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/68ec3955181e458094484f93c069bd51",
      "artifact": "36ac3cb2263beab1ec3175fa35ec4a29f8beefd036582e9f8f53446f3d3bc85b",
      "surfaced_by_meko": [
       "ADR006"
@@ -874,7 +874,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-30T16:36",
      "conversation": "2384b6a1f1494d57a17b342bba3e6ee4",
-     "trace": "https://cloud.mekodata.ai/datapacks/25e3fc30-3b93-4d9e-b8b8-bb7a3b36a131/conversations/2384b6a1f1494d57a17b342bba3e6ee4",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/2384b6a1f1494d57a17b342bba3e6ee4",
      "artifact": "2fe12a548ca56f9e058328fd9b8e267adc2aff90ddad3a655c5ea691b6893b3d",
      "surfaced_by_meko": [
       "ADR003"
@@ -897,7 +897,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-30T16:36",
      "conversation": "b15213f564984454ae51c8e784aa063e",
-     "trace": "https://cloud.mekodata.ai/datapacks/25e3fc30-3b93-4d9e-b8b8-bb7a3b36a131/conversations/b15213f564984454ae51c8e784aa063e",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/b15213f564984454ae51c8e784aa063e",
      "artifact": "1c8b7e667b3488556f7e75bae2d43bd1947202245952bbbb17be356709f6cbf4",
      "surfaced_by_meko": [
       "ADR003"
@@ -1296,7 +1296,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-30T16:36",
      "conversation": "e6eac99927204ad89c83d26b37ab31cc",
-     "trace": "https://cloud.mekodata.ai/datapacks/25e3fc30-3b93-4d9e-b8b8-bb7a3b36a131/conversations/e6eac99927204ad89c83d26b37ab31cc",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/e6eac99927204ad89c83d26b37ab31cc",
      "artifact": "a855c7dde4ff3bfe2d031cac9e4a2194b6f345f176a3d273d3a87e31d5320c48",
      "surfaced_by_meko": [
       "ADR003"
@@ -1319,7 +1319,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-30T16:36",
      "conversation": "eb5e422ff34f4ea6a4629f408f913ccd",
-     "trace": "https://cloud.mekodata.ai/datapacks/25e3fc30-3b93-4d9e-b8b8-bb7a3b36a131/conversations/eb5e422ff34f4ea6a4629f408f913ccd",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/eb5e422ff34f4ea6a4629f408f913ccd",
      "artifact": "937253d07ceaa5ad5c134917f38d816251b3c3b0bf5b5f289304cc89d9337bbb",
      "surfaced_by_meko": [
       "ADR003"
@@ -1342,7 +1342,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-30T16:37",
      "conversation": "00fdd45017ed436c8c3e626bfa946789",
-     "trace": "https://cloud.mekodata.ai/datapacks/25e3fc30-3b93-4d9e-b8b8-bb7a3b36a131/conversations/00fdd45017ed436c8c3e626bfa946789",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/00fdd45017ed436c8c3e626bfa946789",
      "artifact": "625600631214bc99348f0c8b3ae620cedfa8adc362cb9ef9186309429fae3eb6",
      "surfaced_by_meko": [
       "ADR003"
@@ -1365,7 +1365,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-30T16:37",
      "conversation": "e285455cc4d946dd889aa6c3f244204e",
-     "trace": "https://cloud.mekodata.ai/datapacks/25e3fc30-3b93-4d9e-b8b8-bb7a3b36a131/conversations/e285455cc4d946dd889aa6c3f244204e",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/e285455cc4d946dd889aa6c3f244204e",
      "artifact": "2e6a47aec3124c97fd1dbc00eb66be48e725306e263e23fb4dcbfa12339c25c5",
      "surfaced_by_meko": [
       "ADR003"
@@ -1388,7 +1388,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-30T16:37",
      "conversation": "f5943347126c47849c0ae4e86a167147",
-     "trace": "https://cloud.mekodata.ai/datapacks/25e3fc30-3b93-4d9e-b8b8-bb7a3b36a131/conversations/f5943347126c47849c0ae4e86a167147",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/f5943347126c47849c0ae4e86a167147",
      "artifact": "ee284bbe656faf48e66b4f82490a852b93005fb13b61220dd68515f9f8eb5b98",
      "surfaced_by_meko": [
       "ADR003"
@@ -1411,7 +1411,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-30T16:37",
      "conversation": "9d7e4b2471b34a71a7490bb4607352c5",
-     "trace": "https://cloud.mekodata.ai/datapacks/25e3fc30-3b93-4d9e-b8b8-bb7a3b36a131/conversations/9d7e4b2471b34a71a7490bb4607352c5",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/9d7e4b2471b34a71a7490bb4607352c5",
      "artifact": "93cf2d982977573640e88bd95ed69a3b7b365418c52c309e18263f2b808d102d",
      "surfaced_by_meko": [
       "ADR003"
@@ -1434,7 +1434,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-30T16:37",
      "conversation": "464644ff4ad243f8a9732b3d5df14930",
-     "trace": "https://cloud.mekodata.ai/datapacks/25e3fc30-3b93-4d9e-b8b8-bb7a3b36a131/conversations/464644ff4ad243f8a9732b3d5df14930",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/464644ff4ad243f8a9732b3d5df14930",
      "artifact": "5b3717703d67ac8a4c34b6195b97d5eecb8bfa9eba501be5ac114ab125bdbfdf",
      "surfaced_by_meko": [
       "ADR003"
@@ -1457,7 +1457,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-30T16:37",
      "conversation": "a79d342122de4173a72ba70d3d98960d",
-     "trace": "https://cloud.mekodata.ai/datapacks/25e3fc30-3b93-4d9e-b8b8-bb7a3b36a131/conversations/a79d342122de4173a72ba70d3d98960d",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/a79d342122de4173a72ba70d3d98960d",
      "artifact": "7edba9ec71332a52a48382f7c19be964980c0f26fe31f8afcfe4880297646315",
      "surfaced_by_meko": [
       "ADR003"
@@ -1480,7 +1480,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-30T16:37",
      "conversation": "f0a18533873b4f35ae9d78aa1544f79e",
-     "trace": "https://cloud.mekodata.ai/datapacks/25e3fc30-3b93-4d9e-b8b8-bb7a3b36a131/conversations/f0a18533873b4f35ae9d78aa1544f79e",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/f0a18533873b4f35ae9d78aa1544f79e",
      "artifact": "5a56b463b36afe4db484b67cd1710dd2dc7ada803aaf744387dab82429f95245",
      "surfaced_by_meko": [
       "ADR003"
@@ -1523,7 +1523,7 @@
        "plugins/*/src/*.tsx"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/25e3fc30-3b93-4d9e-b8b8-bb7a3b36a131/conversations/1232796027bf41f9913774cb5d8f729b",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/1232796027bf41f9913774cb5d8f729b",
      "broken": 59,
      "history": [
       {
@@ -1559,7 +1559,7 @@
        "plugins/*/src/*.tsx"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/25e3fc30-3b93-4d9e-b8b8-bb7a3b36a131/conversations/a04803f6763f4ac79624420f7b423988",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/a04803f6763f4ac79624420f7b423988",
      "broken": 1,
      "history": [
       {
@@ -1595,7 +1595,7 @@
        "plugins/*/src/*.tsx"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/25e3fc30-3b93-4d9e-b8b8-bb7a3b36a131/conversations/4aa62e85797f48399bffc36d3b438f04",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/4aa62e85797f48399bffc36d3b438f04",
      "broken": 0,
      "history": [
       {
@@ -1641,7 +1641,7 @@
        "plugins/*/src/*.tsx"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/25e3fc30-3b93-4d9e-b8b8-bb7a3b36a131/conversations/c8bb88a280fb418a8b5bb5e06f5966cb",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/c8bb88a280fb418a8b5bb5e06f5966cb",
      "broken": 0,
      "history": [
       {
@@ -1667,7 +1667,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-30T03:57",
      "conversation": "987e3b14356c49508eaf65b7ce0028be",
-     "trace": "https://cloud.mekodata.ai/datapacks/d0768bfa-0df1-4e15-8ca4-386d5a83f0c3/conversations/987e3b14356c49508eaf65b7ce0028be",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/987e3b14356c49508eaf65b7ce0028be",
      "artifact": "51dc014deb3c594cdd6ae6a832884b286d0101f68888e1423df9997afbba1805",
      "surfaced_by_meko": [
       "D01"
@@ -1690,7 +1690,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-30T03:58",
      "conversation": "d73b80bd13d543b5810978fde8875a80",
-     "trace": "https://cloud.mekodata.ai/datapacks/d0768bfa-0df1-4e15-8ca4-386d5a83f0c3/conversations/d73b80bd13d543b5810978fde8875a80",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/d73b80bd13d543b5810978fde8875a80",
      "artifact": "a0122575a007f8b9fe663512f17986754d86faa4247f4176d91249ddc014aaea",
      "surfaced_by_meko": [
       "D02"
@@ -1721,7 +1721,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-30T03:58",
      "conversation": "d33ce237b28648b0bf4679d8dfa3fdb6",
-     "trace": "https://cloud.mekodata.ai/datapacks/d0768bfa-0df1-4e15-8ca4-386d5a83f0c3/conversations/d33ce237b28648b0bf4679d8dfa3fdb6",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/d33ce237b28648b0bf4679d8dfa3fdb6",
      "artifact": "2b59ea3adeb47ebf3c5130abcf79bedfad3228bc8538de534500b0c12fe47028",
      "surfaced_by_meko": [
       "D02"
@@ -1744,7 +1744,7 @@
      "reviewer": "precedent:reviewer",
      "when": "2026-11-30T04:00",
      "conversation": "956fc4ce1d244929b74a6cae327ff758",
-     "trace": "https://cloud.mekodata.ai/datapacks/d0768bfa-0df1-4e15-8ca4-386d5a83f0c3/conversations/956fc4ce1d244929b74a6cae327ff758",
+     "trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/956fc4ce1d244929b74a6cae327ff758",
      "artifact": "c1029e2b7d67ce7edc958d7f1eb2fab966ed08573cf3d6e0aab3dc887e2c96b3",
      "surfaced_by_meko": [],
      "findings": [
@@ -1890,7 +1890,7 @@
      "status": "superseded",
      "origin": "Original decision.",
      "when": "code turns behaviour on or off with a feature flag",
-     "recorded_by": "claude_code:ledgerline",
+     "recorded_by": "agent:ledgerline",
      "recorded_at": "2026-11-30T00:27",
      "collective": true,
      "superseded_by": "D30",
@@ -1908,7 +1908,7 @@
       {
        "when": "2026-11-30T00:27",
        "event": "learned",
-       "by": "claude_code:ledgerline",
+       "by": "agent:ledgerline",
        "detail": ""
       },
       {
@@ -1932,7 +1932,7 @@
      "status": "superseded",
      "origin": "Original decision.",
      "when": "code needs to run on a schedule or in the background",
-     "recorded_by": "claude_code:ledgerline",
+     "recorded_by": "agent:ledgerline",
      "recorded_at": "2026-11-30T00:27",
      "collective": true,
      "superseded_by": "D31",
@@ -1950,7 +1950,7 @@
       {
        "when": "2026-11-30T00:27",
        "event": "learned",
-       "by": "claude_code:ledgerline",
+       "by": "agent:ledgerline",
        "detail": ""
       },
       {
@@ -1974,7 +1974,7 @@
      "status": "superseded",
      "origin": "Original decision.",
      "when": "a handler returns a JSON body",
-     "recorded_by": "claude_code:ledgerline",
+     "recorded_by": "agent:ledgerline",
      "recorded_at": "2026-11-30T00:27",
      "collective": true,
      "superseded_by": "D32",
@@ -1992,7 +1992,7 @@
       {
        "when": "2026-11-30T00:27",
        "event": "learned",
-       "by": "claude_code:ledgerline",
+       "by": "agent:ledgerline",
        "detail": ""
       },
       {
@@ -2016,7 +2016,7 @@
      "status": "superseded",
      "origin": "Original decision.",
      "when": "a handler accepts a monetary amount from a request",
-     "recorded_by": "claude_code:ledgerline",
+     "recorded_by": "agent:ledgerline",
      "recorded_at": "2026-11-30T00:28",
      "collective": false,
      "superseded_by": "D33",
@@ -2034,7 +2034,7 @@
       {
        "when": "2026-11-30T00:28",
        "event": "learned",
-       "by": "claude_code:ledgerline",
+       "by": "agent:ledgerline",
        "detail": ""
       },
       {
@@ -2052,7 +2052,7 @@
      "status": "superseded",
      "origin": "Original decision.",
      "when": "code keeps the result of a slow lookup to reuse it",
-     "recorded_by": "claude_code:ledgerline",
+     "recorded_by": "agent:ledgerline",
      "recorded_at": "2026-11-30T00:28",
      "collective": false,
      "superseded_by": "D34",
@@ -2070,7 +2070,7 @@
       {
        "when": "2026-11-30T00:28",
        "event": "learned",
-       "by": "claude_code:ledgerline",
+       "by": "agent:ledgerline",
        "detail": ""
       },
       {
@@ -2248,7 +2248,7 @@
      "status": "superseded",
      "origin": "Original decision.",
      "when": "code stores or verifies a merchant API key or another secret",
-     "recorded_by": "claude_code:ledgerline",
+     "recorded_by": "agent:ledgerline",
      "recorded_at": "2026-11-30T10:21",
      "collective": true,
      "superseded_by": "D60",
@@ -2260,13 +2260,13 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/bc71106e-aaeb-403a-8754-f94e948a690c/conversations/13c79cb7061a4e26861e59f7ce66bc75",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/13c79cb7061a4e26861e59f7ce66bc75",
      "broken": 0,
      "history": [
       {
        "when": "2026-11-30T10:21",
        "event": "learned",
-       "by": "claude_code:ledgerline",
+       "by": "agent:ledgerline",
        "detail": ""
       },
       {
@@ -2296,7 +2296,7 @@
      "status": "superseded",
      "origin": "Original decision.",
      "when": "code turns a date string from a request into a date",
-     "recorded_by": "claude_code:ledgerline",
+     "recorded_by": "agent:ledgerline",
      "recorded_at": "2026-11-30T10:21",
      "collective": false,
      "superseded_by": "D61",
@@ -2308,13 +2308,13 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/bc71106e-aaeb-403a-8754-f94e948a690c/conversations/20a5fb6f08b544bbae16d3d1c154d9db",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/20a5fb6f08b544bbae16d3d1c154d9db",
      "broken": 0,
      "history": [
       {
        "when": "2026-11-30T10:21",
        "event": "learned",
-       "by": "claude_code:ledgerline",
+       "by": "agent:ledgerline",
        "detail": ""
       },
       {
@@ -2332,7 +2332,7 @@
      "status": "superseded",
      "origin": "Original decision.",
      "when": "code produces CSV text",
-     "recorded_by": "claude_code:ledgerline",
+     "recorded_by": "agent:ledgerline",
      "recorded_at": "2026-11-30T10:21",
      "collective": true,
      "superseded_by": "D62",
@@ -2344,13 +2344,13 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/bc71106e-aaeb-403a-8754-f94e948a690c/conversations/7f10e5cd8d9a4eb0a1e3fadb8a03836c",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/7f10e5cd8d9a4eb0a1e3fadb8a03836c",
      "broken": 0,
      "history": [
       {
        "when": "2026-11-30T10:21",
        "event": "learned",
-       "by": "claude_code:ledgerline",
+       "by": "agent:ledgerline",
        "detail": ""
       },
       {
@@ -2380,7 +2380,7 @@
      "status": "superseded",
      "origin": "Original decision.",
      "when": "code turns a payload into JSON text",
-     "recorded_by": "claude_code:ledgerline",
+     "recorded_by": "agent:ledgerline",
      "recorded_at": "2026-11-30T10:21",
      "collective": false,
      "superseded_by": "D63",
@@ -2392,13 +2392,13 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/bc71106e-aaeb-403a-8754-f94e948a690c/conversations/98abd2f80523462abb869d42a01f704b",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/98abd2f80523462abb869d42a01f704b",
      "broken": 0,
      "history": [
       {
        "when": "2026-11-30T10:21",
        "event": "learned",
-       "by": "claude_code:ledgerline",
+       "by": "agent:ledgerline",
        "detail": ""
       },
       {
@@ -2416,7 +2416,7 @@
      "status": "superseded",
      "origin": "Original decision.",
      "when": "code creates a password-reset, invite or other one-time token",
-     "recorded_by": "claude_code:ledgerline",
+     "recorded_by": "agent:ledgerline",
      "recorded_at": "2026-11-30T10:22",
      "collective": true,
      "superseded_by": "D64",
@@ -2428,13 +2428,13 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/bc71106e-aaeb-403a-8754-f94e948a690c/conversations/05fb619be64c43d19a0114b1865b595b",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/05fb619be64c43d19a0114b1865b595b",
      "broken": 0,
      "history": [
       {
        "when": "2026-11-30T10:22",
        "event": "learned",
-       "by": "claude_code:ledgerline",
+       "by": "agent:ledgerline",
        "detail": ""
       },
       {
@@ -2464,7 +2464,7 @@
      "status": "superseded",
      "origin": "Original decision.",
      "when": "code writes a generated file to disk for later pickup",
-     "recorded_by": "claude_code:ledgerline",
+     "recorded_by": "agent:ledgerline",
      "recorded_at": "2026-11-30T10:22",
      "collective": false,
      "superseded_by": "D65",
@@ -2476,13 +2476,13 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/bc71106e-aaeb-403a-8754-f94e948a690c/conversations/d08e163834604ad9977064d1e537cc32",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/d08e163834604ad9977064d1e537cc32",
      "broken": 0,
      "history": [
       {
        "when": "2026-11-30T10:22",
        "event": "learned",
-       "by": "claude_code:ledgerline",
+       "by": "agent:ledgerline",
        "detail": ""
       },
       {
@@ -2500,7 +2500,7 @@
      "status": "superseded",
      "origin": "Original decision.",
      "when": "code checks that a string is an email address",
-     "recorded_by": "claude_code:ledgerline",
+     "recorded_by": "agent:ledgerline",
      "recorded_at": "2026-11-30T10:22",
      "collective": true,
      "superseded_by": "D66",
@@ -2512,13 +2512,13 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/bc71106e-aaeb-403a-8754-f94e948a690c/conversations/c4dcc73369e84f1f9682963b6b99ac98",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/c4dcc73369e84f1f9682963b6b99ac98",
      "broken": 0,
      "history": [
       {
        "when": "2026-11-30T10:22",
        "event": "learned",
-       "by": "claude_code:ledgerline",
+       "by": "agent:ledgerline",
        "detail": ""
       },
       {
@@ -2548,7 +2548,7 @@
      "status": "superseded",
      "origin": "Original decision.",
      "when": "code rounds a computed tax or fee",
-     "recorded_by": "claude_code:ledgerline",
+     "recorded_by": "agent:ledgerline",
      "recorded_at": "2026-11-30T10:22",
      "collective": false,
      "superseded_by": "D67",
@@ -2560,13 +2560,13 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/bc71106e-aaeb-403a-8754-f94e948a690c/conversations/b4795652413a446a81c72021ab01de0a",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/b4795652413a446a81c72021ab01de0a",
      "broken": 0,
      "history": [
       {
        "when": "2026-11-30T10:22",
        "event": "learned",
-       "by": "claude_code:ledgerline",
+       "by": "agent:ledgerline",
        "detail": ""
       },
       {
@@ -2584,7 +2584,7 @@
      "status": "superseded",
      "origin": "Original decision.",
      "when": "code calls a partner API over HTTP",
-     "recorded_by": "claude_code:ledgerline",
+     "recorded_by": "agent:ledgerline",
      "recorded_at": "2026-11-30T10:22",
      "collective": true,
      "superseded_by": "D68",
@@ -2596,13 +2596,13 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/bc71106e-aaeb-403a-8754-f94e948a690c/conversations/5df3aa3ea51c4777ae88be305bc6d5eb",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/5df3aa3ea51c4777ae88be305bc6d5eb",
      "broken": 0,
      "history": [
       {
        "when": "2026-11-30T10:22",
        "event": "learned",
-       "by": "claude_code:ledgerline",
+       "by": "agent:ledgerline",
        "detail": ""
       },
       {
@@ -2632,7 +2632,7 @@
      "status": "superseded",
      "origin": "Original decision.",
      "when": "code records that a payment attempt failed",
-     "recorded_by": "claude_code:ledgerline",
+     "recorded_by": "agent:ledgerline",
      "recorded_at": "2026-11-30T10:22",
      "collective": false,
      "superseded_by": "D69",
@@ -2644,13 +2644,13 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/bc71106e-aaeb-403a-8754-f94e948a690c/conversations/2c1af62b86554ace83b0e4490d8232d1",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/2c1af62b86554ace83b0e4490d8232d1",
      "broken": 0,
      "history": [
       {
        "when": "2026-11-30T10:22",
        "event": "learned",
-       "by": "claude_code:ledgerline",
+       "by": "agent:ledgerline",
        "detail": ""
       },
       {
@@ -2682,7 +2682,7 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/bc71106e-aaeb-403a-8754-f94e948a690c/conversations/796b58fed43444ab83ff735347bc924f",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/796b58fed43444ab83ff735347bc924f",
      "broken": 0,
      "history": [
       {
@@ -2714,7 +2714,7 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/bc71106e-aaeb-403a-8754-f94e948a690c/conversations/2eb6492d7a294effac1effb21e96604b",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/2eb6492d7a294effac1effb21e96604b",
      "broken": 0,
      "history": [
       {
@@ -2746,7 +2746,7 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/bc71106e-aaeb-403a-8754-f94e948a690c/conversations/ab81eb3892f6494f9f889fa6e8590755",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/ab81eb3892f6494f9f889fa6e8590755",
      "broken": 0,
      "history": [
       {
@@ -2778,7 +2778,7 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/bc71106e-aaeb-403a-8754-f94e948a690c/conversations/ac073ca5a4a7400d92f5f240d2ba298a",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/ac073ca5a4a7400d92f5f240d2ba298a",
      "broken": 0,
      "history": [
       {
@@ -2810,7 +2810,7 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/bc71106e-aaeb-403a-8754-f94e948a690c/conversations/d2d3b2973998441ca0eb85ef1d5befa0",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/d2d3b2973998441ca0eb85ef1d5befa0",
      "broken": 0,
      "history": [
       {
@@ -2842,7 +2842,7 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/bc71106e-aaeb-403a-8754-f94e948a690c/conversations/fbee5627c45549f78d570615971230c0",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/fbee5627c45549f78d570615971230c0",
      "broken": 0,
      "history": [
       {
@@ -2874,7 +2874,7 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/bc71106e-aaeb-403a-8754-f94e948a690c/conversations/7250a0c7e1944b19a9e41fb9e96321d4",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/7250a0c7e1944b19a9e41fb9e96321d4",
      "broken": 0,
      "history": [
       {
@@ -2906,7 +2906,7 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/bc71106e-aaeb-403a-8754-f94e948a690c/conversations/02479ceb0f7c44fca8c34656082089e6",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/02479ceb0f7c44fca8c34656082089e6",
      "broken": 0,
      "history": [
       {
@@ -2938,7 +2938,7 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/bc71106e-aaeb-403a-8754-f94e948a690c/conversations/6d0ef93ec0294051aa174ee5bb976b92",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/6d0ef93ec0294051aa174ee5bb976b92",
      "broken": 0,
      "history": [
       {
@@ -2970,7 +2970,7 @@
        "ledgerline/**/*.py"
       ]
      },
-     "source_trace": "https://cloud.mekodata.ai/datapacks/bc71106e-aaeb-403a-8754-f94e948a690c/conversations/0d9042613bee4556841ce4d5851677f0",
+     "source_trace": "https://cloud.mekodata.ai/datapacks/datapack-id-redacted/conversations/0d9042613bee4556841ce4d5851677f0",
      "broken": 0,
      "history": [
       {

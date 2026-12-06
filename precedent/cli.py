@@ -434,7 +434,7 @@ def parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="precedent", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--offline", action="store_true", help="use the in-process fake Meko")
-    ap.add_argument("--agent", help="agent identity, e.g. claude_code:ledgerline")
+    ap.add_argument("--agent", help="agent identity, e.g. agent:ledgerline")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     sub = ap.add_subparsers(dest="cmd", required=True)
 

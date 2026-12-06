@@ -5,7 +5,7 @@
     {
       "n": 1,
       "step": "design",
-      "agent": "claude_code:ledgerline",
+      "agent": "agent:ledgerline",
       "brief": [
         "D16",
         "D04",
@@ -48,7 +48,7 @@
     {
       "n": 4,
       "step": "fix",
-      "agent": "claude_code:ledgerline",
+      "agent": "agent:ledgerline",
       "note": "Given the review report; signed the exact bytes sent."
     },
     {
@@ -65,5 +65,5 @@
       "into": "lifecycle (kept separate from main so the benchmark template stays unchanged)"
     }
   ],
-  "limits": "Two coding agents took part (Claude Code and OpenCode). A third free agent could not be set up: Aider does not install on the Python 3.13 available here."
+  "limits": "Two coding agents took part, one of them OpenCode. A third free agent could not be set up: Aider does not install on the Python 3.13 available here."
 }

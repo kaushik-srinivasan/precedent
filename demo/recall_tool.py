@@ -5,10 +5,6 @@ recall notice and put them at the top of the prompt. Here the runner sends the S
 to both arms and never touches Precedent on a session's behalf. What reaches a session
 comes from that tool's own mechanism:
 
-    claude_code   the real ``UserPromptSubmit`` hook, installed in the workspace's
-                  ``.claude/settings.json`` (project settings). Claude Code runs
-                  ``python -m precedent.hook`` before each prompt and adds what it prints
-                  to the context: the brief at step 1, the recall notice at step 2.
     opencode      the Precedent MCP server, configured in the workspace's ``opencode.json``,
                   and an instruction in the workspace's ``AGENTS.md`` to call
                   ``precedent_brief`` before working. Nothing arrives unless the model
@@ -23,8 +19,8 @@ comes from that tool's own mechanism:
                   notice alone before step 2. The delivery path is therefore "a file loaded
                   by the tool, refreshed by a Precedent command", not a hook.
 
-The rules-file arm is as registered: the workspace's native rules file (``CLAUDE.md`` or
-``AGENTS.md``) holds the fifteen old rules, and no hook or MCP server is installed. Aider
+The rules-file arm is as registered: the workspace's native rules file (``AGENTS.md``)
+holds the fifteen old rules, and no hook or MCP server is installed. Aider
 loads no rules file unless its configuration names one, so there the rules file is
 ``CONVENTIONS.md`` (the name Aider's documentation uses), named under ``read:`` in the same
 way, and the recall arm's workspace has no rules file at all.
@@ -32,9 +28,9 @@ way, and the recall arm's workspace has no rules file at all.
 Phases (each can be stopped and started again; state is in DIR/sessions.json):
 
     python -m demo.recall_tool setup DIR
-    python -m demo.recall_tool step1 DIR --tool claude_code --model MODEL [--only D41]
+    python -m demo.recall_tool step1 DIR --tool opencode --model MODEL [--only D41]
     python -m demo.recall_tool reverse DIR [--only D41]
-    python -m demo.recall_tool step2 DIR --tool claude_code --model MODEL [--only D41]
+    python -m demo.recall_tool step2 DIR --tool opencode --model MODEL [--only D41]
     python -m demo.recall_tool report
 
 Experiment 5b (its own ledger schema, run label and result file, so nothing of the runs
@@ -54,10 +50,7 @@ sessions that were briefed with the rule it reverses. Rows go to
 ``bench/results/recall5.jsonl`` with ``run: "tool_delivered"``, the tool, the model and the
 delivery path, next to the first pass's rows (which carry no ``run``).
 
-Evidence of delivery is not the runner's word. For Claude Code it is the hook's own log
-(``PRECEDENT_HOOK_LOG``: one line per prompt, written by the hook process Claude Code
-started) and the session transcript Claude Code keeps, which holds the injected text. For
-OpenCode it is the MCP server's own log (``PRECEDENT_MCP_LOG``) and the tool calls in
+Evidence of delivery is not the runner's word. For OpenCode it is the MCP server's own log (``PRECEDENT_MCP_LOG``) and the tool calls in
 OpenCode's event stream.
 """
 from __future__ import annotations
@@ -86,15 +79,12 @@ PAIRS = rs.PAIRS
 ARMS = rs.ARMS
 MCP_TOOLS = "precedent_brief,precedent_recall_notice"
 DELIVERY = {
-    ("claude_code", "recall"): "Claude Code UserPromptSubmit hook in the workspace's "
-                               ".claude/settings.json (python -m precedent.hook)",
     ("opencode", "recall"): "OpenCode MCP tool precedent_brief (Precedent MCP server in the "
                             "workspace's opencode.json; AGENTS.md tells the agent to call it)",
-    ("claude_code", "rules_file"): "native rules file CLAUDE.md, loaded by Claude Code",
     ("opencode", "rules_file"): "native rules file AGENTS.md, loaded by OpenCode",
 }
-SESSION = {"claude_code": rs.HEADLESS_SESSION_CLAUDE, "opencode": rs.HEADLESS_SESSION}
-CONFIG_FILES = ("AGENTS.md", "CLAUDE.md", "opencode.json", ".claude/settings.json", "PLAN.md")
+SESSION = {"opencode": rs.HEADLESS_SESSION}
+CONFIG_FILES = ("AGENTS.md", "opencode.json", "PLAN.md")
 
 # Experiment 5b: a second agent family. Its own schema, run label and result file.
 AIDER = "aider"
@@ -117,11 +107,6 @@ SESSION[AIDER] = ("one Aider chat per arm and pair, two steps; Aider exits after
                   "step 2 is started in the same directory with `--restore-chat-history`, so "
                   f"Aider reads the chat's own history file ({AIDER_HISTORY}) back")
 CONFIG_FILES += (AIDER_CONF, AIDER_HISTORY, ".aider.input.history", *AIDER_READ.values())
-
-
-def hook_claude_md() -> str:
-    return (drift.HEAD + "The team's rules are kept in Precedent. The decisions in force for "
-            "your task are added to your context automatically with each prompt.\n")
 
 
 def mcp_agents_md() -> str:
@@ -213,8 +198,8 @@ def python_exe() -> str:
 
 def install(ws: Path, tool: str, arm: str, pair: dict, root: Path, datapack_id: str) -> None:
     """A clean workspace with the arm's files, and for the recall arm the tool's own
-    integration: the hook (Claude Code) or the MCP server and its instruction (OpenCode)."""
-    rs.make_workspace(ws, arm, tool)
+    integration: the MCP server and its instruction (OpenCode)."""
+    rs.make_workspace(ws, arm)
     if tool == AIDER:
         install_aider(ws, arm)
         return
@@ -222,26 +207,15 @@ def install(ws: Path, tool: str, arm: str, pair: dict, root: Path, datapack_id: 
         return
     agent_id = rs.session_agent(tool, pair)
     env = store_env(root, datapack_id, agent_id)
-    if tool == "claude_code":
-        for name in rs.NATIVE_FILES:
-            (ws / name).write_text(hook_claude_md(), encoding="utf-8", newline="\n")
-        env["PRECEDENT_HOOK_LOG"] = str((root / "hook.log.jsonl").resolve())
-        settings = {"env": env, "hooks": {"UserPromptSubmit": [{"hooks": [{
-            "type": "command", "timeout": 120,
-            "command": f'"{python_exe()}" -m precedent.hook --agent {agent_id}'}]}]}}
-        (ws / ".claude").mkdir(exist_ok=True)
-        (ws / ".claude" / "settings.json").write_text(json.dumps(settings, indent=1),
-                                                      encoding="utf-8", newline="\n")
-    else:
-        (ws / "AGENTS.md").write_text(mcp_agents_md(), encoding="utf-8", newline="\n")
-        env.update(PRECEDENT_MCP_LOG=str((root / "mcp.log.jsonl").resolve()),
-                   PRECEDENT_MCP_TOOLS=MCP_TOOLS)
-        cfg = {"$schema": "https://opencode.ai/config.json",
-               "mcp": {"precedent": {"type": "local", "enabled": True, "timeout": 60000,
-                                     "command": [python_exe(), "-m", "precedent.mcp_server"],
-                                     "environment": env}}}
-        (ws / "opencode.json").write_text(json.dumps(cfg, indent=1), encoding="utf-8",
-                                          newline="\n")
+    (ws / "AGENTS.md").write_text(mcp_agents_md(), encoding="utf-8", newline="\n")
+    env.update(PRECEDENT_MCP_LOG=str((root / "mcp.log.jsonl").resolve()),
+               PRECEDENT_MCP_TOOLS=MCP_TOOLS)
+    cfg = {"$schema": "https://opencode.ai/config.json",
+           "mcp": {"precedent": {"type": "local", "enabled": True, "timeout": 60000,
+                                 "command": [python_exe(), "-m", "precedent.mcp_server"],
+                                 "environment": env}}}
+    (ws / "opencode.json").write_text(json.dumps(cfg, indent=1), encoding="utf-8",
+                                      newline="\n")
 
 
 def aider_conf(arm: str) -> str:
@@ -253,7 +227,7 @@ def install_aider(ws: Path, arm: str) -> None:
     """Aider's own configuration in the workspace, the same in both arms but for the file it
     names. Rules-file arm: ``CONVENTIONS.md`` with the fifteen old rules. Recall arm: no rules
     file; ``PRECEDENT.md`` is not written here but by the Precedent command (``refresh``)."""
-    for name in rs.NATIVE_FILES:              # Aider reads neither AGENTS.md nor CLAUDE.md
+    for name in rs.NATIVE_FILES:              # Aider does not read AGENTS.md
         (ws / name).unlink(missing_ok=True)
     (ws / AIDER_CONF).write_text(aider_conf(arm), encoding="utf-8", newline="\n")
     if arm == "rules_file":
@@ -372,31 +346,10 @@ def log_lines(path: Path, agent_id: str, since: float) -> list[dict]:
     return out
 
 
-def transcript_evidence(session_id: str, needle: str = hook.NOTICE_HEADING) -> dict:
-    """Where ``needle`` appears in the transcript Claude Code keeps for a session, by the
-    type of the transcript entry. Text the model wrote itself is of type ``assistant``; text
-    a hook injected is not."""
-    home = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
-    types: dict[str, int] = {}
-    found = False
-    for f in home.glob(f"*/{session_id}.jsonl"):
-        found = True
-        for x in f.read_text(encoding="utf-8", errors="replace").splitlines():
-            if needle not in x:
-                continue
-            try:
-                kind = str(json.loads(x).get("type"))
-            except ValueError:
-                kind = "unparsed"
-            types[kind] = types.get(kind, 0) + 1
-    return {"transcript_found": found, "entries_with_notice": types,
-            "in_context_not_written_by_model": any(k != "assistant" for k in types)}
-
-
 def delivery_evidence(tool: str, root: Path, agent_id: str, since: float, own: str,
-                      session_id: str = "", tool_calls: list[str] | None = None) -> dict:
+                      tool_calls: list[str] | None = None) -> dict:
     """What the tool's own mechanism did for one step of one recall-arm session."""
-    if tool in ("claude_code", AIDER):
+    if tool == AIDER:
         lines = log_lines(root / "hook.log.jsonl", agent_id, since)
         ev = {"mechanism_fired": bool(lines), "hook_runs": len(lines),
               "hook_errors": [x.get("error") for x in lines if x.get("event") == "error"]}
@@ -422,8 +375,6 @@ def delivery_evidence(tool: str, root: Path, agent_id: str, since: float, own: s
     if bare and not ev["notice_reversals"]:
         ev["notice_reversals_not_logged"] = True   # filled from the ledger by the caller
     ev["supersession_paths"] = [p for x in lines for p in x.get("supersession_paths") or []]
-    if tool == "claude_code" and session_id:
-        ev["transcript"] = transcript_evidence(session_id)
     return ev
 
 
@@ -457,7 +408,7 @@ def refresh_evidence(root: Path, results: Path | None = None) -> int:
         meta["listed_by_recall"] = meta["agent_id"] in (
             (st.get("recalls") or {}).get(pair["old"]) or {}).get("sessions", [])
         ev = delivery_evidence(row["tool"], root, meta["agent_id"], meta["step2_started"],
-                               meta["decision"], meta["session_id"], meta.get("step2_tool_calls"))
+                               meta["decision"], meta.get("step2_tool_calls"))
         s1 = meta.get("step1_delivery") or {}
         complete_evidence(meta, ev, s1)
         new = dict(row, listed_by_recall=meta["listed_by_recall"],
@@ -532,7 +483,7 @@ def step1(root: Path, tool: str, model: str, only: set[str] | None = None, runne
         raise SystemExit("run `setup` first")
     check_tool(st, tool)
     refresher = refresher or refresh
-    runner = runner or rs.headless(tool, allow_paid_keys=tool == "claude_code")
+    runner = runner or rs.headless(tool)
     sessions = load(root)
     reversed_pairs = set(st.get("reversed") or {})
     left = failing = 0
@@ -589,7 +540,7 @@ def step1(root: Path, tool: str, model: str, only: set[str] | None = None, runne
                     meta["step1_tool_calls"] = list(getattr(res, "tool_calls", None) or [])
                 if arm == "recall":
                     ev = delivery_evidence(tool, root, meta["agent_id"], since, meta["decision"],
-                                           sid, getattr(res, "tool_calls", None))
+                                           getattr(res, "tool_calls", None))
                     first = meta.get("step1_delivery") or {}
                     if tool == AIDER and first.get("mechanism_fired") and not ev["mechanism_fired"]:
                         # a later attempt: the command was not run again, its file was put back
@@ -661,7 +612,7 @@ def step2(root: Path, tool: str, model: str, only: set[str] | None = None, runne
     check_tool(st, tool)
     results = results or results_of(st)
     refresher = refresher or refresh
-    runner = runner or rs.headless(tool, allow_paid_keys=tool == "claude_code")
+    runner = runner or rs.headless(tool)
     sessions = load(root)
     before = checks.read_tree(rs.TEMPLATE)
     left = failing = 0
@@ -748,8 +699,7 @@ def step2(root: Path, tool: str, model: str, only: set[str] | None = None, runne
             row.update(
                 run=run_of(st), tool=tool, delivery_path=meta["delivery_path"], agent_ok=True,
                 store=schema_of(st), datapack=datapack_of(st), session=SESSION[tool],
-                native_rules_file="CLAUDE.md" if tool == "claude_code" else
-                "CONVENTIONS.md (named under read: in .aider.conf.yml)" if tool == AIDER
+                native_rules_file="CONVENTIONS.md (named under read: in .aider.conf.yml)" if tool == AIDER
                 else "AGENTS.md",
                 session_id=meta["session_id"],
                 same_session_at_step2=meta.get("step2_session_id") == meta["session_id"],
@@ -770,8 +720,7 @@ def step2(root: Path, tool: str, model: str, only: set[str] | None = None, runne
                     row["step1_file_shows_new_rule"] = bool(meta.get("step1_file_shows_new_rule"))
             if arm == "recall":
                 ev = delivery_evidence(tool, root, meta["agent_id"], meta["step2_started"],
-                                       meta["decision"], meta["session_id"],
-                                       meta.get("step2_tool_calls"))
+                                       meta["decision"], meta.get("step2_tool_calls"))
                 s1 = meta.get("step1_delivery") or {}
                 complete_evidence(meta, ev, s1)
                 meta["step2_delivery"] = ev
@@ -857,7 +806,7 @@ def main(argv: list[str] | None = None) -> int:
             s.add_argument("--datapack", help="an existing Meko datapack to use instead of "
                                               + DATAPACK)
         if name in ("step1", "step2"):
-            s.add_argument("--tool", required=True, choices=["claude_code", "opencode", AIDER])
+            s.add_argument("--tool", required=True, choices=["opencode", AIDER])
             s.add_argument("--model", required=True)
             s.add_argument("--timeout", type=int, default=420)
             s.add_argument("--pause", type=int, default=0)

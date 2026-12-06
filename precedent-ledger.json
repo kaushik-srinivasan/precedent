@@ -200,7 +200,7 @@
   "origin": "Learned in review of PR 212: an offset-paginated export duplicated rows while invoices were being created.",
   "memory_id": "d62ed5c3-9db8-482a-84c5-a8777afb3bf2",
   "kb_doc": null,
-  "created_by": "claude_code:ledgerline",
+  "created_by": "agent:ledgerline",
   "created_at": "2026-11-29T19:12:56.511023Z",
   "collective": 1,
   "applies_when": "a handler returns a list of records that a client pages through"
@@ -297,10 +297,10 @@
    "\\bhmac\\b"
   ],
   "trigger_rx": "(?i)webhook",
-  "origin": "Learned in a Claude Code session while fixing the spoofed-webhook finding from the October partner security test.",
+  "origin": "Learned in a coding-agent session while fixing the spoofed-webhook finding from the October partner security test.",
   "memory_id": "3f78bf97-b602-4d43-8672-97e8af4c6341",
   "kb_doc": null,
-  "created_by": "claude_code:ledgerline",
+  "created_by": "agent:ledgerline",
   "created_at": "2026-11-29T19:10:32.019858Z",
   "collective": 1,
   "applies_when": "code sends a webhook or any event notification to a merchant or partner URL"
@@ -394,10 +394,10 @@
   ],
   "require": [],
   "trigger_rx": null,
-  "origin": "Recorded in a Claude Code session on account A after receipts were silently dropped during an SMTP outage.",
+  "origin": "Recorded in a coding-agent session on account A after receipts were silently dropped during an SMTP outage.",
   "memory_id": "65cdc8dc-7793-4c66-9d13-ae579dc8e704",
   "kb_doc": null,
-  "created_by": "claude_code:ledgerline",
+  "created_by": "agent:ledgerline",
   "created_at": "2026-11-30T00:39:42.948112Z",
   "collective": 1,
   "applies_when": "code sends an email to a customer or a merchant"
@@ -419,7 +419,7 @@
   "origin": "ADR-041, written when API keys were introduced.",
   "memory_id": "93718615-f93b-4a24-bee1-7d0262256cc0",
   "kb_doc": null,
-  "created_by": "claude_code:ledgerline",
+  "created_by": "agent:ledgerline",
   "collective": 1,
   "applies_when": "code stores or verifies a merchant API key or another secret",
   "created_at": "2026-11-30T16:54:52.026534Z"
@@ -465,7 +465,7 @@
   "origin": "ADR-057, from the first partner integration.",
   "memory_id": "3e2e49e3-ffb3-420d-bc5d-e9bb6a1aa303",
   "kb_doc": null,
-  "created_by": "claude_code:ledgerline",
+  "created_by": "agent:ledgerline",
   "collective": 1,
   "applies_when": "code calls a partner API over HTTP",
   "created_at": "2026-11-30T16:54:53.722232Z"
@@ -511,7 +511,7 @@
   "origin": "ADR-021, when the first feature flag was added.",
   "memory_id": "1ee01f41-1ed4-4ac7-bbd2-0899b53ca9e1",
   "kb_doc": null,
-  "created_by": "claude_code:ledgerline",
+  "created_by": "agent:ledgerline",
   "collective": 1,
   "applies_when": "code turns behaviour on or off with a feature flag",
   "created_at": "2026-11-30T16:54:55.200871Z"
@@ -561,7 +561,7 @@
   "origin": "ADR-051, when the first export was added.",
   "memory_id": null,
   "kb_doc": null,
-  "created_by": "claude_code:ledgerline",
+  "created_by": "agent:ledgerline",
   "collective": 1,
   "applies_when": "code writes a temporary or export file",
   "created_at": "2026-11-30T16:54:52.026534Z"

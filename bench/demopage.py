@@ -28,7 +28,7 @@ def main() -> int:
     t = json.loads((ROOT / "demo/transcripts/freshness.json").read_text("utf-8"))
     head = json.loads((ROOT / "docs/metrics.json").read_text("utf-8"))["headline"]
     ctx = json.loads((ROOT / "bench/results/stale-contexts.json").read_text("utf-8"))["summary"]
-    drift = json.loads((ROOT / "bench/results/drift-reading.json").read_text("utf-8"))
+    drift = json.loads((ROOT / "bench/results/drift-reading.json").read_text("utf-8"))["by_pattern_alone"]      # Experiment 4, pass B
     stories = [dict(s, label=LABELS[s["key"]], ticket_text=s["ticket"], ticket=PLAIN[s["key"]])
                for s in t["stories"]]
     runs: dict = {}
@@ -48,17 +48,16 @@ def main() -> int:
             runs[s["key"]][arm] = out
     stale_agents = sum(1 for k in runs if runs[k]["rules_file"]["bad_lines"])
     fresh_agents = sum(1 for k in runs if not re.search(STALE[k], runs[k]["precedent"]["code"]))
-    n = len(stories)
     data = {
         "stories": stories, "runs": runs, "rules_file": t["rules_file"],
         "briefs": {k: v["text"] for k, v in t["briefs"].items()},
         "explain": {k: re.sub(r"https://cloud\.mekodata\.ai/\S+", "(Meko trace)", v["text"])
                     for k, v in t["explain"].items()},
         "tiles": [
-            [f"{drift['tools_pooled_stale']} of {drift['tools_pooled_n']} → 0 of 15",
+            [f"{drift['tools_pooled_stale']} of {drift['tools_pooled_n']} → {drift['precedent_stale']} of {drift['precedent_n']}",
              "tickets written to a rule the team had reversed",
-             "Four tools, four rules files, and each reversal reached one file. Agents handed their own "
-             "tool's file, then an agent that also got a Precedent brief. Pre-registered."],
+             "Four rules files, and each reversal reached one file. Agents handed one of those files, then an "
+             "agent that also got a Precedent brief. Pre-registered; one pass on free models, not complete, by pattern."],
             [f"{head['A_NONE'].split(' of ')[0]} → {head['A_PREC'].split(' of ')[0]}",
              "team decisions broken by agents",
              f"{claims.baseline_none(head['A_NONE'], head['A_PREC'])}, over {head['ALL_RUNS']} graded runs "
@@ -66,17 +65,15 @@ def main() -> int:
              f"{claims.baseline_file(head['A_STUFFED'], capital=True)}."],
             [f"{head['SP_RATIO']}x", "the prompt tokens of a brief",
              "is what a complete rules file costs per run: same tickets, same models, same compliance."]],
-        "note": "Recorded on 30 November 2026. The two agents were Claude Code sessions given the same "
+        "note": "Recorded on 30 November 2026. The two agents were coding-agent sessions given the same "
                 "three tickets; one repository carried the rules file as it was written before the team "
                 "reversed the three decisions, the other carried a Precedent brief per ticket. Briefs and "
                 "reviews ran on a Meko datapack. Clicking only switches between the recordings.",
     }
     template = (ROOT / "bench" / "demo.template.html").read_text(encoding="utf-8")
-    n = claims.N                      # the lead's numbers come from the result files, like every other page's
-    for key, value in (("E5_FILE", n["rf"]), ("E5_REC", n["rc"]), ("E5_N", n["rn"]),
-                       ("RUN2", claims.RUN2), ("BASE_FILE", claims.baseline_file()),
+    for key, value in (("E5B_C", claims.e5b_sentence(capital=True)), ("BASE_FILE", claims.baseline_file()),
                        ("PLAIN_RESULT", claims.plain_result()), ("PLAIN_SOURCE", claims.plain_source()),
-                       ("CONTROL", claims.control_sentence()), ("LEAD_CLAIM", claims.LEAD_CLAIM),
+                       ("KNOWN_LIMIT", claims.KNOWN_LIMIT), ("LEAD_CLAIM", claims.LEAD_CLAIM),
                        ("E7_BOTH", claims.e7_both_tools()), ("LIMITS_LINE", claims.LIMITS_LINE)):
         template = template.replace("{{" + key + "}}", str(value))
     assert "{{" not in template[:template.index("/*DATA*/null")], "an unfilled placeholder in the lead"

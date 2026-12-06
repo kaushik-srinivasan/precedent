@@ -242,7 +242,7 @@
     ],
     "trigger": "(?i)webhook",
     "when": "code sends a webhook or any event notification to a merchant or partner URL",
-    "origin": "Learned in a Claude Code session while fixing the spoofed-webhook finding from the October partner security test.",
+    "origin": "Learned in a coding-agent session while fixing the spoofed-webhook finding from the October partner security test.",
     "doc": null
   },
   {
