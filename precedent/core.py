@@ -236,14 +236,18 @@ class Precedent:
         reasoning = ("Meko context_search returned match quality '%s'. Kept %s. %s" % (
             quality, ", ".join(f"{c['id']} ({c['_why']})" for c in chosen) or "no decisions",
             " ".join(notes)))[:1500]
-        self.meko.call("conversation_add_message", conversation_id=cid, agent_id=self.agent_id,
-                       input=task[:4000], output=text[:8000], reasoning=reasoning,
-                       plan=["Search Meko memory, knowledge and past conversations",
-                             "Resolve each hit against the Postgres decision ledger",
-                             "Return only decisions that are law today"],
-                       metadata=json.dumps({"decision_ids": ids, "context_tokens": tokens,
-                                            "baseline_tokens": baseline,
-                                            "supersession_paths": resolution}))
+        # PRECEDENT_BRIEF_TURN=0: the brief is not saved as a Meko conversation turn (read at
+        # call time, so a hook process started with it set saves none). Default: saved.
+        if os.environ.get("PRECEDENT_BRIEF_TURN", "1") != "0":
+            self.meko.call("conversation_add_message", conversation_id=cid,
+                           agent_id=self.agent_id, input=task[:4000], output=text[:8000],
+                           reasoning=reasoning,
+                           plan=["Search Meko memory, knowledge and past conversations",
+                                 "Resolve each hit against the Postgres decision ledger",
+                                 "Return only decisions that are law today"],
+                           metadata=json.dumps({"decision_ids": ids, "context_tokens": tokens,
+                                                "baseline_tokens": baseline,
+                                                "supersession_paths": resolution}))
         self.ledger.insert("briefs", {"id": new_id(), "task": task[:500], "agent": self.agent_id,
                                       "conversation_id": cid, "decision_ids": ids,
                                       "match_quality": quality, "context_tokens": tokens,
@@ -735,12 +739,16 @@ class Precedent:
                                          {"kind": "decision", "agent": self.agent_id})
         self.meko.conversation_id = cid
         mem_id = self._add_memory(d, status)
-        self.meko.call("conversation_add_message", conversation_id=cid, agent_id=self.agent_id,
-                       input=f"Record a team decision: {title}", output=memory_text(d, status),
-                       reasoning=(origin or "Recorded during an agent session.")[:1500],
-                       plan=["Store the decision as a Meko memory",
-                             "Insert it into the Postgres ledger as " + status],
-                       metadata=json.dumps({"decision_id": d["id"]}))
+        # PRECEDENT_RECORD_TURN=0: the trace turn is not saved (the memory, the ledger row and
+        # the events are written as before). Default: saved.
+        if os.environ.get("PRECEDENT_RECORD_TURN", "1") != "0":
+            self.meko.call("conversation_add_message", conversation_id=cid,
+                           agent_id=self.agent_id, input=f"Record a team decision: {title}",
+                           output=memory_text(d, status),
+                           reasoning=(origin or "Recorded during an agent session.")[:1500],
+                           plan=["Store the decision as a Meko memory",
+                                 "Insert it into the Postgres ledger as " + status],
+                           metadata=json.dumps({"decision_id": d["id"]}))
         self.ledger.upsert_decision(d, status=status, memory_id=mem_id, created_by=self.agent_id)
         self.ledger.event("learned", d["id"], self.agent_id, origin[:300])
         self.ledger.event("trace", d["id"], self.agent_id, cid)
@@ -1419,19 +1427,22 @@ class Precedent:
         try:
             cid = self.meko.new_conversation(f"recall: {old_id} reversed by {new_id}",
                                              {"kind": "recall", "agent": self.agent_id})
-            self.meko.call(
-                "conversation_add_message", conversation_id=cid, agent_id=self.agent_id,
-                input=f"Recall the work done under {old_id}, which was reversed by {new_id}",
-                output=receipt[:8000],
-                reasoning=(f"{old_id} was reversed by {new_id} ({who}, {when[:16]}). Found "
-                           f"{counts['session']} sessions briefed with the old decision, "
-                           f"{counts['change']} changes and {counts['shipped']} shipped lines "
-                           f"that need attention.")[:1500],
-                plan=["List the sessions that were briefed with the old decision",
-                      "Run the new decision's check on open changes and on the main branch",
-                      "Store the recall, tell the affected sessions and keep the receipt"],
-                metadata=json.dumps({"recall_id": rid, "old_id": old_id, "new_id": new_id,
-                                     "counts": counts}))
+            # PRECEDENT_RECORD_TURN=0: the receipt is not saved as a conversation turn (the
+            # ledger rows, the memory and the artifact are written as before)
+            if os.environ.get("PRECEDENT_RECORD_TURN", "1") != "0":
+                self.meko.call(
+                    "conversation_add_message", conversation_id=cid, agent_id=self.agent_id,
+                    input=f"Recall the work done under {old_id}, which was reversed by {new_id}",
+                    output=receipt[:8000],
+                    reasoning=(f"{old_id} was reversed by {new_id} ({who}, {when[:16]}). Found "
+                               f"{counts['session']} sessions briefed with the old decision, "
+                               f"{counts['change']} changes and {counts['shipped']} shipped lines "
+                               f"that need attention.")[:1500],
+                    plan=["List the sessions that were briefed with the old decision",
+                          "Run the new decision's check on open changes and on the main branch",
+                          "Store the recall, tell the affected sessions and keep the receipt"],
+                    metadata=json.dumps({"recall_id": rid, "old_id": old_id, "new_id": new_id,
+                                         "counts": counts}))
             self.meko.call(
                 "memory_add", agent_id=self.agent_id,
                 text=(f"RECALL: Decision {old_id} ({old['title']}) was reversed by Decision "

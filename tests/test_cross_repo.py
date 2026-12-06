@@ -68,7 +68,7 @@ def test_repository_b_has_the_old_rules_in_sync_with_each_other_and_no_new_rule(
         assert ev["identical_to_each_other"] and ev["hold_the_old_rule"]
         assert not ev["hold_the_new_rule"] and ev["unchanged_since_install"]
     with pytest.raises(ValueError):
-        cr.install(env / "other", "opencode", "synced_files", cr.PAIRS[0], env, st)
+        cr.install(env / "other", "some-other-tool", "synced_files", cr.PAIRS[0], env, st)
 
 
 def test_the_precedent_arm_is_the_control_plus_precedent_s_own_file_and_nothing_else(env, shared):

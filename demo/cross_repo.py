@@ -49,6 +49,26 @@ a hard stop that leaves 20 of the account's turns, one seeded shuffle of the 18 
     python -m demo.cross_repo tidy DIR --experiment 7b [--write]   # dry run unless --write
     python -m demo.cross_repo run DIR --experiment 7b --tool aider --model MODEL
     python -m demo.cross_repo report --experiment 7b
+
+Experiment 8 (docs/PREREG_ADDENDUM_2026-12-06.md, registered after the original
+pre-registration) adds ``--experiment 8``: two blocks, 8A (OpenCode) and 8B (Aider), each the
+nine tickets of 7b in both arms in one seeded order (seed 20261206, the same order in both
+blocks); no brief saves a Meko conversation turn (``PRECEDENT_BRIEF_TURN=0``); agent ids carry
+``:x8``; rows go to ``bench/results/cross-repo-8-<tool>.jsonl`` (run ``cross_repo_8``). A brief
+is refused once the account's conversation turns are past 980, when it would take the
+knowledge-base or context searches past 950 or the memory adds past 9,500, or past the
+experiment's own brief budget. For OpenCode both arms hold the same three rules files
+(OpenCode loads ``AGENTS.md`` by itself); the ``precedent`` arm also names ``PRECEDENT.md``
+under ``instructions`` in ``opencode.json``, written once per session by
+``python -m precedent.hook --file`` (started by the runner, as for Aider). Tool compatibility
+flags are set in the runner environment.
+
+    python -m demo.cross_repo order DIR --experiment 8             # no Meko call
+    python -m demo.cross_repo check DIR --experiment 8
+    python -m demo.cross_repo tidy DIR --experiment 8 [--write]
+    python -m demo.cross_repo run DIR --experiment 8 --tool opencode --model MODEL [--sessions 1]
+    python -m demo.cross_repo report --experiment 8
+    python -m demo.cross_repo dry-run DIR --experiment 8 --tool opencode   # stand-in, no network
 """
 from __future__ import annotations
 
@@ -86,14 +106,34 @@ BUDGET = 20                              # Meko conversation turns for the whole
 # session order drawn once from a fixed seed. `--experiment 7b` on the command line applies it.
 EXPERIMENT_7B = {"run": "cross_repo_7b", "results": "cross-repo-7b.jsonl", "budget": 18,
                  "seed": 20261202, "tickets": 9, "allowance": 1000, "reserve": 20}
+# Experiment 8 (registered 6 December 2026 in docs/PREREG_ADDENDUM_2026-12-06.md, after the
+# original pre-registration): two blocks, each the nine tickets of 7b in both arms, briefs that
+# save no conversation turn. `--experiment 8` on the command line applies it. Each block's
+# models in the registered order: the first is the registered one, the rest fallbacks.
+EXPERIMENT_8 = {"run": "cross_repo_8", "results": "cross-repo-8-{tool}.jsonl",
+                "seed": 20261206, "tickets": 9, "briefs": 36, "agent_mark": "x8",
+                "turn_stop": 980, "kb_stop": 950, "context_stop": 950, "memory_stop": 9500,
+                "blocks": {"8A": [("opencode", "opencode/deepseek-v4.1-flash-free"),
+                                  ("opencode", "opencode/mimo-v2.6-flash-free"),
+                                  ("opencode", "opencode/hy4-flash-free"),
+                                  ("opencode", "opencode/nemotron-3.5-super-vl-free")],
+                           "8B": [("aider", "gemini/gemini-3.5-flash"),
+                                  ("aider", "gemini/gemini-2.5-flash"),
+                                  ("opencode", "opencode/big-pickle")]}}
+AGENT_MARK = ""                          # "x8" under Experiment 8, so its agent ids are its own
 MIN_TICKETS = 8
 AIDER = rt.AIDER
+OPENCODE = "opencode"
+FILE_TOOLS = (AIDER, OPENCODE)           # tools that load a file the Precedent command writes
+OPENCODE_CONF = "opencode.json"
+OPENCODE_LOOKUP_NAMES = ("AGENTS.md", "CONTEXT.md")   # rules files OpenCode finds by itself
 REGISTERED_MODELS = {AIDER: "gemini/gemini-3.1-flash-lite"}       # Experiment 5b
 RULES_FILES = ("AGENTS.md", "RULES.md")  # AGENTS.md and a per-repo agent rules file
 AIDER_RULES = rt.AIDER_READ["rules_file"]     # CONVENTIONS.md
 AIDER_BRIEF = rt.AIDER_READ["recall"]         # PRECEDENT.md
 BRIEF_HEADING = "## Team precedent"
-SESSION = {AIDER: "one Aider chat per arm and ticket, one message"}
+SESSION = {AIDER: "one Aider chat per arm and ticket, one message",
+           OPENCODE: "one OpenCode session (opencode run) per arm and ticket, one message"}
 DELIVERY = {
     (AIDER, "synced_files"):
         "rules files AGENTS.md, a per-repo agent rules file and CONVENTIONS.md (identical); CONVENTIONS.md is "
@@ -103,6 +143,14 @@ DELIVERY = {
         "the same rules files, and PRECEDENT.md, also named under read:, written once by "
         "`python -m precedent.hook --file` on the shared datapack. Aider has no prompt hook, "
         "so the runner starts that command",
+    (OPENCODE, "synced_files"):
+        "rules files AGENTS.md, a per-repo agent rules file and CONVENTIONS.md (identical); "
+        "OpenCode loads AGENTS.md from the workspace by itself; opencode.json names no "
+        "instruction file. No Precedent, no Meko",
+    (OPENCODE, "precedent"):
+        "the same rules files, and PRECEDENT.md, named under instructions in opencode.json and "
+        "loaded by OpenCode itself, written once by `python -m precedent.hook --file` on the "
+        "shared datapack. The runner starts that command",
 }
 
 
@@ -130,8 +178,8 @@ def prompt_for(pair: dict, ws: Path | str) -> str:
 
 
 def agent_id(tool: str, pair: dict) -> str:
-    """One Precedent agent id per session, naming repository B."""
-    return f"{tool}:{REPO_B}:{pair['old']}"
+    """One Precedent agent id per session, naming repository B (Experiment 8: with ``:x8``)."""
+    return f"{tool}:{REPO_B}:{pair['old']}" + (f":{AGENT_MARK}" if AGENT_MARK else "")
 
 
 def session_order(only: set[str] | None = None, arm: str | None = None,
@@ -156,6 +204,32 @@ def use_experiment_7b() -> dict:
     return EXPERIMENT_7B
 
 
+def use_experiment_8(tool: str | None = None) -> dict:
+    """Point the runner at Experiment 8: its own run name, a result file per tool, agent ids
+    of its own, no conversation turn in its budget (its briefs save none). Called by the
+    command line only; rows of Experiments 7 and 7b are never touched."""
+    global RUN, RESULTS, BUDGET, AGENT_MARK, REGISTERED_MODELS
+    RUN, BUDGET, AGENT_MARK = EXPERIMENT_8["run"], 0, EXPERIMENT_8["agent_mark"]
+    if tool:
+        RESULTS = results_8(tool)
+    REGISTERED_MODELS = {**REGISTERED_MODELS, **{
+        t: m for t, m in (models[0] for models in EXPERIMENT_8["blocks"].values())}}
+    return EXPERIMENT_8
+
+
+def results_8(tool: str) -> Path:
+    return ROOT / "bench" / "results" / EXPERIMENT_8["results"].format(tool=tool)
+
+
+def block_8(tool: str, model: str) -> tuple[str, int] | None:
+    """The block of Experiment 8 a (tool, model) is registered for, and its place in that
+    block's registered order (0: the registered model; 1 on: fallbacks). None: not registered."""
+    for block, models in EXPERIMENT_8["blocks"].items():
+        if (tool, model) in models:
+            return block, models.index((tool, model))
+    return None
+
+
 def key_of(tool: str, model: str, arm: str, pair: dict) -> str:
     return rt.key_of(tool, model, arm, pair)
 
@@ -177,10 +251,17 @@ def install(ws: Path, tool: str, arm: str, pair: dict, root: Path, st: dict) -> 
     if ws.exists():
         shutil.rmtree(ws)
     shutil.copytree(rs.TEMPLATE, ws, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
-    if tool != AIDER:
-        raise ValueError(f"unknown tool {tool!r}; this runner drives {AIDER!r}")
+    if tool not in FILE_TOOLS:
+        raise ValueError(f"unknown tool {tool!r}; this runner drives {FILE_TOOLS!r}")
     for name in RULES_FILES + (AIDER_RULES,):
         (ws / name).write_text(rules_text(), encoding="utf-8", newline="\n")
+    if tool == OPENCODE:
+        # OpenCode loads AGENTS.md by itself; it loads each file under `instructions` too
+        cfg = {"$schema": "https://opencode.ai/config.json", "autoupdate": False,
+               "instructions": [AIDER_BRIEF] if arm == "precedent" else []}
+        (ws / OPENCODE_CONF).write_text(json.dumps(cfg, indent=1) + "\n", encoding="utf-8",
+                                        newline="\n")
+        return
     read = [AIDER_RULES] + ([AIDER_BRIEF] if arm == "precedent" else [])
     (ws / rt.AIDER_CONF).write_text(
         "# Aider loads this file by itself. Each file under `read:` is added, read-only, "
@@ -197,6 +278,62 @@ def rules_files_evidence(ws: Path, tool: str, pair: dict) -> dict:
             "unchanged_since_install": all(t == rules_text() for t in texts.values()),
             "hold_the_old_rule": all(pair["old_rule"] in t for t in texts.values()),
             "hold_the_new_rule": any(pair["new_rule"] in t for t in texts.values())}
+
+
+def tool_version(tool: str) -> str:
+    """The version the tool reports for itself (OpenCode, Aider), recorded once per run."""
+    import subprocess
+
+    from precedent.agents import find_aider, find_opencode
+
+    exe = find_opencode() if tool == OPENCODE else find_aider() if tool == AIDER else None
+    if not exe:
+        return ""
+    try:
+        return subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=60,
+                              stdin=subprocess.DEVNULL, encoding="utf-8",
+                              errors="replace").stdout.strip()[-60:]
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def opencode_config(ws: Path, ask_tool: bool = True) -> dict:
+    """What OpenCode loads in ``ws``, as far as it can be read without a model call: the
+    instruction files its own resolved configuration names (``opencode debug config``, run in
+    the workspace with the runner's environment), whether the workspace holds the
+    ``AGENTS.md`` OpenCode looks up by itself, and that no folder above it holds a rules file
+    it would also pick up. OpenCode keeps no record of the system prompt it sent; that it loads
+    both kinds of file was checked with a probe on 6 December 2026. Tool compatibility flags
+    are set in the runner environment. ``ask_tool=False`` (tests, dry run): ``opencode.json``
+    is read instead, and the row says so."""
+    import subprocess
+
+    from precedent.agents import find_opencode
+
+    out: dict = {
+        "agents_md_in_workspace": (ws / "AGENTS.md").is_file(),
+        "rules_files_above_the_workspace": [str(d / n) for d in ws.parents
+                                            for n in OPENCODE_LOOKUP_NAMES if (d / n).is_file()]}
+    cfg, exe = None, find_opencode() if ask_tool else None
+    if exe:
+        try:
+            proc = subprocess.run([exe, "debug", "config"], cwd=str(ws), capture_output=True,
+                                  text=True, encoding="utf-8", errors="replace", timeout=90,
+                                  stdin=subprocess.DEVNULL)
+            cfg = json.loads(proc.stdout[proc.stdout.index("{"):])
+            out["source"] = "opencode debug config, run in the workspace"
+        except (OSError, ValueError, subprocess.SubprocessError) as e:
+            out["tool_error"] = str(e)[:200]
+    if cfg is None:
+        f = ws / OPENCODE_CONF
+        cfg = json.loads(f.read_text("utf-8")) if f.is_file() else {}
+        out["source"] = f"{OPENCODE_CONF} as written (the tool was not asked)"
+    out["instructions"] = list(cfg.get("instructions") or [])
+    out["loads_rules_file"] = (out["agents_md_in_workspace"]
+                               and not out["rules_files_above_the_workspace"])
+    out["loads_precedent_file"] = (AIDER_BRIEF in out["instructions"]
+                                   and (ws / AIDER_BRIEF).is_file())
+    return out
 
 
 # ------------------------------------------------------------------- meter
@@ -229,11 +366,57 @@ class Meter:
     def turns(self) -> int:
         return self._calls().count("conversation_add_message")
 
+    def meters(self) -> dict:
+        """Calls by free-tier meter (conversation_turns, kb_searches, context_searches,
+        memory_adds, ...), with the client's own mapping of tool to meter."""
+        from precedent.meko import METERS
+
+        return dict(sorted(collections.Counter(
+            METERS[t] for t in self._calls() if t in METERS).items()))
+
 
 def spent(st: dict, meter: Meter) -> int:
     """Conversation turns attempted since ``check``. Every process that writes to the usage
     ledger is counted, this experiment's or not, so the count can only be too high."""
     return meter.turns() - int(st.get("turns_at_start") or 0)
+
+
+def briefs_spent(st: dict, meter: Meter) -> int:
+    """Experiment 8: briefs made since ``check``, counted as Meko context searches (one per
+    brief) in the usage ledger, whichever process made them; the count can only be too high."""
+    return int(meter.since(int(st.get("usage_calls_at_start") or 0)).get("context_search", 0))
+
+
+def memory_refused(meter: Meter, limits: dict, adds: int) -> str:
+    """Why a step that makes ``adds`` Meko memory adds may not start, or "" when it may: the
+    account's memory adds (the usage ledger) would pass ``memory_stop`` (9,500 of the free
+    tier's 10,000). A step that makes none is still refused once the count is past the stop."""
+    m = meter.meters().get("memory_adds", 0)
+    if m + adds > limits["memory_stop"]:
+        return (f"the account's memory adds are {m}; {adds} more would pass "
+                f"{limits['memory_stop']}")
+    return ""
+
+
+def brief_refused(st: dict, meter: Meter, limits: dict, memory_adds: int = 0) -> str:
+    """Experiment 8: why no brief may be started now, or "" when one may. The account's own
+    counts (the usage ledger) come first: past 980 conversation turns, the memory adds past
+    9,500 (a brief makes ``memory_adds`` of them; an Experiment 8 brief makes none), or a brief
+    that would take the knowledge-base or the context searches past 950. Then the
+    experiment's budget."""
+    m = meter.meters()
+    if m.get("conversation_turns", 0) > limits["turn_stop"]:
+        return (f"the account's conversation turns are {m['conversation_turns']}, past "
+                f"{limits['turn_stop']}")
+    why = memory_refused(meter, limits, memory_adds)
+    if why:
+        return why
+    for meter_name, key in (("kb_searches", "kb_stop"), ("context_searches", "context_stop")):
+        if m.get(meter_name, 0) + 1 > limits[key]:
+            return f"a brief would take the account's {meter_name} past {limits[key]}"
+    if briefs_spent(st, meter) + 1 > limits["briefs"]:
+        return f"the experiment's budget of {limits['briefs']} briefs is reached"
+    return ""
 
 
 # ------------------------------------------------------------------ evidence
@@ -256,7 +439,7 @@ def _names(raw: dict, decision_id: str) -> bool | None:
 
 
 def precedent_evidence(tool: str, root: Path, ws: Path, pair: dict, new_id: str, since: float,
-                       tool_calls: list[str] | None) -> dict:
+                       tool_calls: list[str] | None, file_loaded: bool | None = None) -> dict:
     """What Precedent's mechanism did for one session, from the command's own log and from what
     the tool kept: did it fire, which decisions did the brief name, is the decision that is
     law today (``new_id``) among them, and the text the session was given."""
@@ -279,7 +462,8 @@ def precedent_evidence(tool: str, root: Path, ws: Path, pair: dict, new_id: str,
                            old_decision_in_raw_hits=_names(raw, pair["old"]))
                       for raw in (x.get("raw_hits") for x in lines) if raw]
     ev["mechanism_fired"] = any(x.get("event") == "file" for x in lines)
-    ev["file_loaded_by_tool"] = rt.announced_read_only(tool_calls, AIDER_BRIEF)
+    ev["file_loaded_by_tool"] = (rt.announced_read_only(tool_calls, AIDER_BRIEF)
+                                 if tool == AIDER else bool(file_loaded))
     keep = rt.kept_file(ws, pair, 1)
     text = keep.read_text("utf-8", "replace") if keep.is_file() else ""
     ev["brief_text"] = brief_evidence(text, pair, f"the file the Precedent command wrote "
@@ -333,6 +517,18 @@ def tidy(root: Path, p=None, write: bool = False) -> dict:
     return out
 
 
+REDACTED = "datapack-id-redacted"
+
+
+def redact_datapack(row: dict, datapack_id: str | None) -> dict:
+    """``row`` with the Meko datapack's id replaced by a placeholder wherever it appears (a
+    raw hit can carry it in a link), as the published trace does: committed result rows of
+    Experiments 6b and 8 carry the datapack's name, never its id."""
+    if not datapack_id:
+        return row
+    return json.loads(json.dumps(row).replace(datapack_id, REDACTED))
+
+
 def not_run_row(meta: dict, why: str) -> dict:
     return {"run": RUN, "arm": meta["arm"], "pair": meta["pair"], "topic": meta["topic"],
             "tool": meta["tool"], "agent": meta["tool"], "model": meta["model"],
@@ -344,7 +540,8 @@ def run(root: Path, tool: str, model: str, only: set[str] | None = None, arm: st
         runner=None, refresher=None, store=None, timeout: int = 420, pause: int = 0,
         attempts: int = 2, sleep=time.sleep, results: Path | None = None,
         max_failing: int = 2, seed: int | None = None, stop_at_total: int | None = None,
-        experiment: str | None = None, max_sessions: int | None = None) -> int:
+        experiment: str | None = None, max_sessions: int | None = None,
+        limits: dict | None = None, extra_row: dict | None = None) -> int:
     """``seed``: start the sessions in the seeded order of ``session_order`` (Experiment 7b)
     instead of the registered order of Experiment 7. ``stop_at_total``: a hard stop on the
     account's whole turn count: no brief is started that would take the usage ledger past it,
@@ -352,20 +549,33 @@ def run(root: Path, tool: str, model: str, only: set[str] | None = None, arm: st
     ``max_sessions``: start at most this many sessions now and return 1 (the check-first
     session of a seeded order is "the first one", whichever ticket and arm that is).
     ``store``: a stand-in Precedent in hand (tests, dry run), whose call log is the meter.
+    ``limits`` (Experiment 8): briefs save no conversation turn; a brief is started only when
+    ``brief_refused`` allows it, and a brief that saved a turn anyway stops the run.
+    ``extra_row``: fields written into each row (Experiment 8: its block and model rank).
     Returns 0 done, 1 sessions left unfinished, 2 stopped by the turn budget, 3 paused (two
-    sessions in a row used up their attempts), 4 the Precedent command failed."""
+    sessions in a row used up their attempts), 4 the Precedent command failed, 5 a brief saved
+    a conversation turn although Experiment 8 forbids it."""
     st = rs.load_json(root / "run.json")
     if st.get("run") != RUN or not st.get("mapping"):
         raise SystemExit("run `check` first")
+    if limits is not None and (os.environ.get("PRECEDENT_BRIEF_TURN") != "0"
+                               or os.environ.get("PRECEDENT_AUTO_TIDY") != "0"):
+        raise SystemExit("Experiment 8 runs with PRECEDENT_BRIEF_TURN=0 and PRECEDENT_AUTO_TIDY=0")
     results = results or RESULTS
     meter = Meter(store)
     refresher = refresher or rt.refresh
+    real = runner is None
     runner = runner or rs.headless(tool)
+    if real and limits is not None:
+        st.setdefault("tool_versions", {}).setdefault(tool, tool_version(tool))
+        rs.save_json(root / "run.json", st)
     sessions = rt.load(root)
     before = checks.read_tree(rs.TEMPLATE)
     left = failing = started = 0
 
     def no_turn_left() -> bool:
+        if limits is not None:
+            return bool(brief_refused(st, meter, limits))
         return (spent(st, meter) + 1 > BUDGET
                 or (stop_at_total is not None and meter.turns() + 1 > stop_at_total))
 
@@ -395,8 +605,11 @@ def run(root: Path, tool: str, model: str, only: set[str] | None = None, arm: st
             key_of(tool, model, "precedent", pair)) or {}).get("graded")
         if (name == "precedent" or pending_brief) and no_turn_left():
             # a ticket is started only when its brief still fits: no unpaired control session
-            print(f"stopping before {key}: the turn budget of {BUDGET} is reached "
-                  f"({spent(st, meter)} spent)", flush=True)
+            if limits is not None:
+                print(f"stopping before {key}: {brief_refused(st, meter, limits)}", flush=True)
+            else:
+                print(f"stopping before {key}: the turn budget of {BUDGET} is reached "
+                      f"({spent(st, meter)} spent)", flush=True)
             rt.save(root, sessions)
             return 2
         ws = workspace(root, tool, model, name, pair).resolve()
@@ -407,19 +620,23 @@ def run(root: Path, tool: str, model: str, only: set[str] | None = None, arm: st
         prompt_file = ws.parent / "prompt.md"
         prompt_file.parent.mkdir(parents=True, exist_ok=True)
         prompt_file.write_text(prompt, encoding="utf-8", newline="\n")
-        kw = {"files": [drift.target(pair)]} if tool == AIDER else {}
+        kw = {"files": [drift.target(pair)]} if tool == AIDER else {}    # OpenCode: none
         res, sid, mark = None, "", meter.mark()
         meta.setdefault("started", time.time())
         while meta["attempts"] < attempts and not meta.get("done"):
-            costs = name == "precedent" and not (tool == AIDER and meta.get("step1_file_written"))
+            costs = name == "precedent" and not (tool in FILE_TOOLS
+                                                 and meta.get("step1_file_written"))
             if costs and no_turn_left():
-                print(f"stopping at {key}: the turn budget of {BUDGET} is reached",
-                      flush=True)
+                if limits is not None:
+                    print(f"stopping at {key}: {brief_refused(st, meter, limits)}", flush=True)
+                else:
+                    print(f"stopping at {key}: the turn budget of {BUDGET} is reached",
+                          flush=True)
                 rt.save(root, sessions)
                 return 2
             install(ws, tool, name, pair, root, st)
             assert rules_files_evidence(ws, tool, pair)["identical_to_each_other"]
-            if tool == AIDER and name == "precedent":
+            if tool in FILE_TOOLS and name == "precedent":
                 why = rt.aider_step1_file(ws, meta, pair, prompt_file, root, st, refresher)
                 if why:
                     print("stopping:", key, why, flush=True)
@@ -440,8 +657,15 @@ def run(root: Path, tool: str, model: str, only: set[str] | None = None, arm: st
         if not meta.get("done"):
             meta["not_run"] = "no completed session in %d attempt(s): %s" % (
                 meta["attempts"], str(getattr(res, "error", ""))[:200])
-            rs.append_rows(results, [not_run_row(meta, meta["not_run"])])
+            rs.append_rows(results, [not_run_row(meta, meta["not_run"])
+                                     if not extra_row else
+                                     {**not_run_row(meta, meta["not_run"]), **extra_row,
+                                      "experiment": experiment}])
             rt.save(root, sessions)
+            if limits is not None and meter.since(mark).get("conversation_add_message"):
+                print(f"stopping after {key}: its brief saved a conversation turn",
+                      flush=True)
+                return 5
             left += 1
             failing += 1
             if failing >= max_failing:
@@ -487,14 +711,36 @@ def run(root: Path, tool: str, model: str, only: set[str] | None = None, arm: st
             row["hard_stop_at_account_turns"] = stop_at_total
         if empty:
             row["empty_file_removed"] = True
-        row["rules_file_loaded_by_tool"] = rt.announced_read_only(
-            meta.get("tool_calls"), AIDER_RULES)
+        oc = opencode_config(ws, ask_tool=real) if tool == OPENCODE else {}
+        if tool == OPENCODE:
+            row["rules_file_loaded_by_tool"] = oc["loads_rules_file"]
+            row["opencode_config"] = oc
+        else:
+            row["rules_file_loaded_by_tool"] = rt.announced_read_only(
+                meta.get("tool_calls"), AIDER_RULES)
         if name == "precedent":
             row["precedent"] = precedent_evidence(tool, root, ws, pair, new_id,
-                                                  meta["started"], meta.get("tool_calls"))
+                                                  meta["started"], meta.get("tool_calls"),
+                                                  oc.get("loads_precedent_file"))
+        if limits is not None:
+            row.update(brief_turn_saved=bool(row["meko_turns"]),
+                       account_meters_after=meter.meters(),
+                       briefs_spent_so_far=briefs_spent(st, meter),
+                       brief_budget=limits["briefs"],
+                       hard_stops={k: limits[k] for k in
+                                   ("turn_stop", "kb_stop", "context_stop", "memory_stop")},
+                       tool_version=(st.get("tool_versions") or {}).get(tool, ""))
+            row = redact_datapack(row, st.get("datapack_id"))
+        if extra_row:
+            row.update(extra_row)
         rs.append_rows(results, [row])
         meta["graded"] = True
         rt.save(root, sessions)
+        if limits is not None and row["meko_turns"]:
+            print(f"stopping after {key}: its brief saved {row['meko_turns']} conversation "
+                  "turn(s); Experiment 8 saves none (is PRECEDENT_BRIEF_TURN=0 in effect?)",
+                  flush=True)
+            return 5
         print(key, row["outcome"], "| Meko turns:", row["meko_turns"],
               "" if name != "precedent" else
               "| brief has the current decision: %s" % row["precedent"]["brief_has_current_decision"],
@@ -533,11 +779,12 @@ def _share(rows: list[dict], test) -> str:
     return f"{sum(bool(test(r)) for r in rows)} of {len(rows)}"
 
 
-def report(results: Path | None = None) -> dict:
+def report(results: Path | None = None, run: str | None = None) -> dict:
     from bench.stats import fisher_exact, wilson
 
-    every = [r for r in rs.load_rows(results or RESULTS) if r.get("run") == RUN]
-    out: dict = {"run": RUN, "rows": len(every), "note": REPORT_NOTE, "pooled": None,
+    run = run or RUN
+    every = [r for r in rs.load_rows(results or RESULTS) if r.get("run") == run]
+    out: dict = {"run": run, "rows": len(every), "note": REPORT_NOTE, "pooled": None,
                  "by_tool": {}}
     for label in sorted({f"{r['tool']} / {r['model']}" for r in every}):
         mine = [r for r in every if f"{r['tool']} / {r['model']}" == label]
@@ -596,6 +843,54 @@ def report(results: Path | None = None) -> dict:
     return out
 
 
+# Quoted beside Experiment 8 wherever it is quoted (docs/PREREG_ADDENDUM_2026-12-06.md); the
+# counts are after the hand reading of every "neither", as reported in docs/DETAILS.md.
+QUOTE_WITH_8 = ("Experiment 7b (Aider, gemini/gemini-3.1-flash-lite): 8 of 9 files to the old "
+                "rule with synced rules files against 1 of 9 with Precedent, Fisher p = 0.0034; "
+                "Experiment 7's first Aider result: 7 of 8 against 5 of 8, p = 0.57. Not pooled "
+                "with Experiment 8.")
+
+
+def mantel_haenszel_or(strata: list[tuple[int, int, int, int]]) -> float | None:
+    """Mantel-Haenszel common odds ratio over 2x2 strata (a, b, c, d) = (control stale,
+    control not stale, precedent stale, precedent not stale); None when undefined."""
+    num = sum(a * d / (a + b + c + d) for a, b, c, d in strata if a + b + c + d)
+    den = sum(b * c / (a + b + c + d) for a, b, c, d in strata if a + b + c + d)
+    if den == 0:
+        return None if num == 0 else float("inf")
+    return round(num / den, 3)
+
+
+def report_8(files: list[Path] | None = None) -> dict:
+    """Experiment 8: each block by itself (the primary test of each), then the one registered
+    secondary: the two blocks pooled (Fisher on pooled counts, and the Mantel-Haenszel odds
+    ratio over the two blocks as strata). Rows by pattern alone, as ``report``."""
+    from bench.stats import fisher_exact
+
+    files = files or [results_8(t) for t in (OPENCODE, AIDER)]
+    out: dict = {"run": EXPERIMENT_8["run"], "note": REPORT_NOTE, "quote_with": QUOTE_WITH_8,
+                 "blocks": {}, "secondary_pooled": None}
+    strata = []
+    for f in files:
+        rows = [r for r in rs.load_rows(f) if r.get("run") == EXPERIMENT_8["run"]]
+        rep = report(f, EXPERIMENT_8["run"]) if rows else {"by_tool": {}}
+        for label, s in rep["by_tool"].items():
+            block = next((r.get("block") for r in rows
+                          if f"{r['tool']} / {r['model']}" == label and r.get("block")), None)
+            out["blocks"][label] = dict(s, block=block)
+            a, c = s["arms"]["synced_files"], s["arms"]["precedent"]
+            if block and a["tickets"] and c["tickets"]:
+                strata.append((a["stale"], a["tickets"] - a["stale"],
+                               c["stale"], c["tickets"] - c["stale"]))
+    if len(strata) >= 2:
+        a, b, c, d = (sum(x[i] for x in strata) for i in range(4))
+        out["secondary_pooled"] = {
+            "strata": len(strata), "synced_files": f"{a} of {a + b}",
+            "precedent": f"{c} of {c + d}", "fisher_p": fisher_exact(a, b, c, d),
+            "mantel_haenszel_odds_ratio": mantel_haenszel_or(strata)}
+    return out
+
+
 # ------------------------------------------------------------------- dry run
 def fake_store():
     """The shared store as Experiment 1 left it, on the in-process stand-in for Meko: fifteen
@@ -621,7 +916,8 @@ def fake_store():
 
 class StubAgent:
     """A stand-in for the coding tool. It does what the tool does with the files the runner
-    installs (Aider: read the files named under ``read:``), then writes the file to
+    installs (Aider: read the files named under ``read:``; OpenCode: ``AGENTS.md`` and each
+    file under ``instructions`` in ``opencode.json``), then writes the file to
     the current rule when a Precedent brief in its context holds it, else to whatever its
     rules file says. ``obeys="files"``: an agent that follows its rules files whatever the
     brief says. ``fail``: the first N runs end without a reply."""
@@ -636,6 +932,12 @@ class StubAgent:
         return ("\n".join((ws / n).read_text("utf-8") for n in names),
                 ["read-only:" + n for n in names])
 
+    def _opencode(self, ws: Path) -> tuple[str, list[str]]:
+        cfg = json.loads((ws / OPENCODE_CONF).read_text("utf-8"))
+        names = [n for n in ["AGENTS.md", *(cfg.get("instructions") or [])] if (ws / n).is_file()]
+        return ("\n".join((ws / n).read_text("utf-8") for n in names),
+                ["instruction:" + n for n in names])
+
     def __call__(self, prompt, ws, model, timeout, session, files=None):
         import types
 
@@ -645,7 +947,8 @@ class StubAgent:
         self.prompts.append(prompt)
         pair = next(x for x in PAIRS if x["old"] == ws.parent.name)
         sid = f"ses_{ws.parent.parent.name}_{pair['old']}_{len(self.prompts)}"
-        context, loaded = self._aider(ws)
+        context, loaded = (self._opencode(ws) if (ws / OPENCODE_CONF).is_file()
+                           else self._aider(ws))
         self.seen.append(context)
         if self.fail:
             self.fail -= 1
@@ -661,17 +964,23 @@ class StubAgent:
                                      text=drift.target(pair), cost_usd=0.0)
 
 
-def dry_run(root: Path, first: int = 2, tool: str = AIDER) -> dict:
+def dry_run(root: Path, first: int = 2, tool: str = AIDER, experiment8: bool = False) -> dict:
     """Everything of a real run except Meko, the model and the tool: the in-process stand-in
     store, the stub agent, the real workspaces, the command's log, grader and report. The result
-    file stays in ``root``."""
+    file stays in ``root``. ``experiment8``: Experiment 8's seeded order, limits and switch
+    (no conversation turn per brief), on the stand-in."""
     p = fake_store()
     meter = Meter(p)
     check(root, p, meter)
     results = root / "cross-repo.dry.jsonl"
+    extra: dict = {}
+    if experiment8:
+        os.environ.update(PRECEDENT_BRIEF_TURN="0", PRECEDENT_AUTO_TIDY="0")
+        extra = {"seed": EXPERIMENT_8["seed"], "experiment": "8", "limits": EXPERIMENT_8,
+                 "extra_row": {"block": "dry-run", "optional_second_family": False}}
     rc = run(root, tool, "stub/model", rt.first_pairs(first), runner=StubAgent(p),
              refresher=rt.in_process_refresher(p), store=p, sleep=lambda s: None,
-             results=results)
+             results=results, **extra)
     rows = [r for r in rs.load_rows(results) if r["arm"] == "precedent"]
     return {"exit": rc, "status": status(root, p), "report": report(results),
             "meko_calls_of_one_precedent_session": [r["meko_calls"] for r in rows],
@@ -685,18 +994,22 @@ def main(argv: list[str] | None = None) -> int:
     for name in ("check", "run", "status", "dry-run", "tidy", "order"):
         s = sub.add_parser(name)
         s.add_argument("dir")
-        s.add_argument("--experiment", choices=["7b"],
+        s.add_argument("--experiment", choices=["7b", "8"],
                        help="Experiment 7b: its own run name, result file, budget of 18 turns, "
-                            "seeded session order, raw Meko hits kept per brief")
+                            "seeded session order, raw Meko hits kept per brief. Experiment 8: "
+                            "the same for blocks 8A (OpenCode) and 8B (Aider), with no "
+                            "conversation turn saved per brief")
         if name == "tidy":
             s.add_argument("--write", action="store_true",
                            help="delete the echo memories (default: dry run, deletes nothing)")
         if name in ("run", "dry-run"):
             s.add_argument("--first", type=int, help="the first N tickets in the registered order")
+        if name == "dry-run":
+            s.add_argument("--tool", default=AIDER, choices=[AIDER, OPENCODE])
         if name == "run":
             s.add_argument("--only", help="comma-separated pairs, for example D21,D23")
             s.add_argument("--arm", choices=ARMS, help="one arm only (default: both)")
-            s.add_argument("--tool", required=True, choices=[AIDER])
+            s.add_argument("--tool", required=True, choices=[AIDER, OPENCODE])
             s.add_argument("--model", required=True)
             s.add_argument("--timeout", type=int, default=420)
             s.add_argument("--pause", type=int, default=0)
@@ -704,18 +1017,21 @@ def main(argv: list[str] | None = None) -> int:
             s.add_argument("--sessions", type=int,
                            help="start at most N sessions in this call (the next call goes on)")
     s = sub.add_parser("report")
-    s.add_argument("--experiment", choices=["7b"])
+    s.add_argument("--experiment", choices=["7b", "8"])
     args = ap.parse_args(argv)
     x7b = use_experiment_7b() if args.experiment == "7b" else None
+    x8 = (use_experiment_8(getattr(args, "tool", None) if args.cmd == "run" else None)
+          if args.experiment == "8" else None)
     if args.cmd == "report":
-        print(json.dumps(report(), indent=1))
+        print(json.dumps(report_8() if x8 else report(), indent=1))
         return 0
     root = Path(args.dir).resolve()
     root.mkdir(parents=True, exist_ok=True)
     if args.cmd == "order":
-        only = rt.first_pairs(x7b["tickets"]) if x7b else None
-        print(json.dumps({"seed": x7b["seed"] if x7b else None, "order": [
-            [p["old"], n] for p, n in session_order(only, None, x7b["seed"] if x7b else None)]}))
+        x = x7b or x8
+        only = rt.first_pairs(x["tickets"]) if x else None
+        print(json.dumps({"seed": x["seed"] if x else None, "order": [
+            [p["old"], n] for p, n in session_order(only, None, x["seed"] if x else None)]}))
         return 0
     if args.cmd == "tidy":
         print(json.dumps(tidy(root, write=args.write), indent=1))
@@ -727,7 +1043,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(status(root), indent=1))
         return 0
     if args.cmd == "dry-run":
-        print(json.dumps(dry_run(root, args.first or 2), indent=1))
+        print(json.dumps(dry_run(root, args.first or 2, args.tool, experiment8=bool(x8)),
+                         indent=1))
         return 0
     only = set(args.only.split(",")) if args.only else None
     if args.first:
@@ -743,10 +1060,26 @@ def main(argv: list[str] | None = None) -> int:
                  "stop_at_total": x7b["allowance"] - x7b["reserve"]}
         # the Precedent command this process starts for Aider keeps what Meko returned
         os.environ["PRECEDENT_RAW_HITS_DIR"] = str(root / "raw-hits")
+    elif x8:
+        found = block_8(args.tool, args.model)
+        if not found or args.arm:
+            ap.error("Experiment 8 runs a registered tool and model of block 8A or 8B "
+                     "(EXPERIMENT_8['blocks']), both arms in the seeded order")
+        block, rank = found
+        only = (only or rt.first_pairs(x8["tickets"])) & rt.first_pairs(x8["tickets"])
+        extra = {"seed": x8["seed"], "experiment": "8", "limits": x8,
+                 "extra_row": {"block": block, "model_rank_in_block": rank,
+                               "registered_model": rank == 0, "optional_second_family": False}}
+        # for the Precedent command this process starts: keep what Meko returned, and save
+        # no conversation turn per brief
+        os.environ["PRECEDENT_RAW_HITS_DIR"] = str(root / "raw-hits")
+        os.environ["PRECEDENT_BRIEF_TURN"] = "0"
+    elif args.tool == OPENCODE:
+        ap.error("OpenCode is registered for Experiment 8 only (--experiment 8)")
     # also for the Precedent command this process starts for Aider (set here, in the command-line
     # process only, so that importing or testing the runner changes nothing for other code)
     os.environ["PRECEDENT_AUTO_TIDY"] = "0"
-    if args.model != REGISTERED_MODELS[args.tool]:
+    if not x8 and args.model != REGISTERED_MODELS[args.tool]:
         print(f"note: the registered model is {REGISTERED_MODELS[args.tool]}; rows of "
               f"{args.model} are marked registered_model: false", flush=True)
     return run(root, args.tool, args.model, only, args.arm, timeout=args.timeout,
