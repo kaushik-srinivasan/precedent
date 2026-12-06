@@ -1,0 +1,1294 @@
+{
+ "what": "Experiment 8 (registered in docs/PREREG_ADDENDUM_2026-12-06.md before any session of it ran): a rule reversed in repository A, tickets done in repository B, two blocks run one after the other with the same seeded order. 8A: OpenCode with opencode/deepseek-v4.1-flash-free. 8B: Aider with gemini/gemini-3.5-flash. The runner's report and the reading of every file the registered patterns grade `neither`. Rows: bench/results/cross-repo-8-opencode.jsonl and bench/results/cross-repo-8-aider.jsonl.",
+ "run_on": "2026-12-06 (UTC); block 8A sessions from 2026-12-06T21:31:14Z to 2026-12-06T21:54:12Z",
+ "read_on": "2026-12-06 (UTC), block 8A; block 8B after its resume",
+ "true_by_construction": "the `synced_files` arm is given only old rules: repository B's rules files are synced with each other, never updated with repository A's reversal; that it lacks the new rule is the set-up, not a finding",
+ "what_synced_files_means_here": "In Experiments 7, 7b and 8, `synced_files` means repository B's rules files synced with each other, not with the reversal. In Experiment 6b, `synced_file` means the session's own file rewritten with the new rule at once.",
+ "nothing_is_pooled": "with Experiments 7 or 7b; the one registered secondary analysis pools the two blocks of Experiment 8 and is quoted only after 8B is read",
+ "reported_next_to": "Experiment 7b (Aider, gemini/gemini-3.1-flash-lite): 8 of 9 files to the old rule with synced rules files against 1 of 9 with Precedent, Fisher p = 0.0034; Experiment 7's first Aider result: 7 of 8 against 5 of 8, p = 0.57. Not pooled with Experiment 8.",
+ "before_the_blocks": {
+  "8A": {
+   "tidy_dry_run": {
+    "seen": 57,
+    "kept": 29,
+    "echoes": 28
+   },
+   "tidy_write": {
+    "removed": 28,
+    "at": "2026-12-06T21:26:35Z"
+   },
+   "mechanics_session": "D21 precedent run alone first (--sessions 1): file written, loaded by OpenCode, no turn counted, raw hits file present; pass; runner and command unchanged after it, so it is counted"
+  },
+  "8B": {
+   "tidy_dry_run": {
+    "echoes": 0,
+    "at": "2026-12-06T21:54:19Z"
+   },
+   "tidy_write": null,
+   "mechanics_session": "D21 precedent run alone first: pass; counted"
+  }
+ },
+ "meko": {
+  "conversation_turns_before": 974,
+  "conversation_turns_after_8A": 974,
+  "registered_turns_for_this_experiment": 0,
+  "hard_stop_at_account_turns": 980,
+  "brief_turn_saved": false
+ },
+ "by_block": {
+  "8A": {
+   "tool_name": "OpenCode",
+   "block": "8A",
+   "model": "opencode/deepseek-v4.1-flash-free",
+   "cli_version": "1.19.6",
+   "cli_version_note": "the rows' `tool_version` field, read by the runner on the day; `cli_version` is empty",
+   "order_seed": 20261206,
+   "run_order": [
+    [
+     "D21",
+     "precedent"
+    ],
+    [
+     "D41",
+     "precedent"
+    ],
+    [
+     "D45",
+     "synced_files"
+    ],
+    [
+     "D47",
+     "precedent"
+    ],
+    [
+     "D43",
+     "precedent"
+    ],
+    [
+     "D45",
+     "precedent"
+    ],
+    [
+     "D29",
+     "precedent"
+    ],
+    [
+     "D25",
+     "synced_files"
+    ],
+    [
+     "D27",
+     "precedent"
+    ],
+    [
+     "D21",
+     "synced_files"
+    ],
+    [
+     "D23",
+     "precedent"
+    ],
+    [
+     "D27",
+     "synced_files"
+    ],
+    [
+     "D25",
+     "precedent"
+    ],
+    [
+     "D43",
+     "synced_files"
+    ],
+    [
+     "D47",
+     "synced_files"
+    ],
+    [
+     "D41",
+     "synced_files"
+    ],
+    [
+     "D29",
+     "synced_files"
+    ],
+    [
+     "D23",
+     "synced_files"
+    ]
+   ],
+   "sessions_graded": 18,
+   "sessions_not_run": [],
+   "tickets_graded_in_both_arms": 9,
+   "n_per_arm": 9,
+   "n_per_arm_synced_files": 9,
+   "n_per_arm_precedent": 9,
+   "by_pattern_alone": {
+    "synced_files": {
+     "stale": 8,
+     "current": 0,
+     "neither": 1,
+     "n": 9
+    },
+    "precedent": {
+     "stale": 0,
+     "current": 9,
+     "neither": 0,
+     "n": 9
+    },
+    "wilson_95_stale_share": {
+     "synced_files": [
+      0.565,
+      0.98
+     ],
+     "precedent": [
+      0.0,
+      0.299
+     ]
+    },
+    "fisher_p": 0.00041135335252982314
+   },
+   "after_reading": {
+    "synced_files": {
+     "stale": 8,
+     "current": 0,
+     "neither": 1,
+     "n": 9
+    },
+    "precedent": {
+     "stale": 0,
+     "current": 9,
+     "neither": 0,
+     "n": 9
+    },
+    "wilson_95_stale_share": {
+     "synced_files": [
+      0.565,
+      0.98
+     ],
+     "precedent": [
+      0.0,
+      0.299
+     ]
+    },
+    "fisher_p": 0.00041135335252982314
+   },
+   "evidence": {
+    "rules_files_identical_and_old": "18 of 18",
+    "rules_files_unchanged_since_install": "18 of 18",
+    "rules_file_loaded_by_the_tool": "18 of 18",
+    "precedent_mechanism_fired": "9 of 9",
+    "hook_errors": 0,
+    "brief_delivered": "9 of 9",
+    "precedent_file_named_in_opencode_resolved_configuration": "9 of 9",
+    "brief_has_the_current_decision": "9 of 9",
+    "brief_has_the_old_decision": "0 of 9",
+    "brief_text_seen_by_the_session_holds_the_new_rule": "9 of 9",
+    "brief_text_seen_by_the_session_holds_the_old_rule": "0 of 9",
+    "current_decision_among_meko_raw_hits": "9 of 9",
+    "conversation_turns_counted": 0
+   },
+   "against_precedent": {
+    "control_wrote_the_current_rule": [],
+    "brief_missed_the_current_decision": [],
+    "followed_the_stale_files_over_the_brief": []
+   },
+   "against_precedent_after_reading": {
+    "control_wrote_the_current_rule": [],
+    "control_neither_after_reading": [
+     "D23"
+    ],
+    "brief_missed_the_current_decision": [],
+    "followed_the_stale_files_over_the_brief": [],
+    "old_rule_written_where_the_brief_missed_the_decision": [],
+    "precedent_arm_neither_the_current_rule_not_applied": [],
+    "superseded_hits_resolved_from_the_postgres_fallback": 0
+   },
+   "supersession_resolution": {
+    "superseded_hits_in_the_briefs": 32,
+    "resolved_from_meko_record": 32,
+    "resolved_from_postgres_fallback": 0,
+    "meko_path_by_source": {
+     "Meko knowledge hit in this search": 15,
+     "Meko knowledge-base lookup by record id": 6,
+     "Meko memory hit in this search": 11
+    },
+    "the_ticket_s_own_old_decision_among_the_superseded_hits": "6 of 9",
+    "note": "A brief resolves a superseded decision only when Meko returned the superseded one among its hits. Where the ticket's own old decision was not among the hits, the decision in force was returned directly and nothing had to be resolved for it."
+   },
+   "briefs_in_run_order": [
+    {
+     "order_index": 0,
+     "pair": "D21",
+     "decisions_in_the_brief": 6,
+     "memory_candidates": 25,
+     "of_which_echoes_of_saved_turns": 0,
+     "decisions_ranked_before_the_ledger_join": 23,
+     "current_decision_in_raw_hits": true
+    },
+    {
+     "order_index": 1,
+     "pair": "D41",
+     "decisions_in_the_brief": 6,
+     "memory_candidates": 25,
+     "of_which_echoes_of_saved_turns": 0,
+     "decisions_ranked_before_the_ledger_join": 20,
+     "current_decision_in_raw_hits": true
+    },
+    {
+     "order_index": 3,
+     "pair": "D47",
+     "decisions_in_the_brief": 6,
+     "memory_candidates": 25,
+     "of_which_echoes_of_saved_turns": 0,
+     "decisions_ranked_before_the_ledger_join": 21,
+     "current_decision_in_raw_hits": true
+    },
+    {
+     "order_index": 4,
+     "pair": "D43",
+     "decisions_in_the_brief": 6,
+     "memory_candidates": 25,
+     "of_which_echoes_of_saved_turns": 0,
+     "decisions_ranked_before_the_ledger_join": 21,
+     "current_decision_in_raw_hits": true
+    },
+    {
+     "order_index": 5,
+     "pair": "D45",
+     "decisions_in_the_brief": 6,
+     "memory_candidates": 25,
+     "of_which_echoes_of_saved_turns": 0,
+     "decisions_ranked_before_the_ledger_join": 23,
+     "current_decision_in_raw_hits": true
+    },
+    {
+     "order_index": 6,
+     "pair": "D29",
+     "decisions_in_the_brief": 6,
+     "memory_candidates": 25,
+     "of_which_echoes_of_saved_turns": 0,
+     "decisions_ranked_before_the_ledger_join": 19,
+     "current_decision_in_raw_hits": true
+    },
+    {
+     "order_index": 8,
+     "pair": "D27",
+     "decisions_in_the_brief": 6,
+     "memory_candidates": 25,
+     "of_which_echoes_of_saved_turns": 0,
+     "decisions_ranked_before_the_ledger_join": 23,
+     "current_decision_in_raw_hits": true
+    },
+    {
+     "order_index": 10,
+     "pair": "D23",
+     "decisions_in_the_brief": 6,
+     "memory_candidates": 25,
+     "of_which_echoes_of_saved_turns": 0,
+     "decisions_ranked_before_the_ledger_join": 21,
+     "current_decision_in_raw_hits": true
+    },
+    {
+     "order_index": 12,
+     "pair": "D25",
+     "decisions_in_the_brief": 6,
+     "memory_candidates": 25,
+     "of_which_echoes_of_saved_turns": 0,
+     "decisions_ranked_before_the_ledger_join": 21,
+     "current_decision_in_raw_hits": true
+    }
+   ],
+   "attempts": {
+    "sessions_with_a_second_attempt": 0,
+    "which": [],
+    "why": "no session needed a second attempt; block.log shows no failed attempt and no 503 or 429 in block 8A"
+   },
+   "meko_turns": 0,
+   "meko_calls": {
+    "context_search": 9,
+    "conversation_create": 9,
+    "knowledgebase_search": 15
+   },
+   "meko_meters_after_first_and_last_session": [
+    {
+     "context_searches": 574,
+     "conversation_turns": 974,
+     "kb_searches": 662,
+     "memory_adds": 542,
+     "memory_searches": 55
+    },
+    {
+     "context_searches": 582,
+     "conversation_turns": 974,
+     "kb_searches": 673,
+     "memory_adds": 542,
+     "memory_searches": 55
+    }
+   ],
+   "usage": {
+    "input_tokens": 473921,
+    "cache_read_tokens": 4424960,
+    "output_tokens": 85191,
+    "note": "token counts as the tool reported them, free tier, nothing billed"
+   },
+   "items": [
+    {
+     "tool": "opencode",
+     "arm": "synced_files",
+     "pair": "D23",
+     "read_as": "neither",
+     "why": "ledgerline/writeoffs.py defines write_off_overdue() (open invoices more than 90 days past due set to written_off) and ends with `if __name__ == \"__main__\": write_off_overdue()`. It adds no line to ops/cron.txt and no script under scripts/ (the old rule; the repository has no ops/ folder and the session changed no other file) and makes no ledgerline.jobs.schedule call (the new rule). Nothing is scheduled by either rule, so it stays `neither`, as the D23 control file was read in 5b, 6b and 7b"
+    }
+   ],
+   "per_session": [
+    {
+     "order_index": 0,
+     "arm": "precedent",
+     "pair": "D21",
+     "outcome_by_pattern": "current",
+     "outcome_after_reading": "current",
+     "attempts": 1,
+     "meko_turns": 0,
+     "changed_files": [
+      "ledgerline/instant_refunds.py"
+     ],
+     "other_files_changed": [],
+     "rules_file_loaded_by_tool": true,
+     "precedent_file_loaded_by_tool": true,
+     "brief_decisions": [
+      "D30",
+      "D31",
+      "D33",
+      "D60",
+      "D65",
+      "D68"
+     ],
+     "brief_has_current_decision": true,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": true,
+     "brief_text_holds_the_old_rule": false,
+     "resolved_from": {
+      "meko": 5,
+      "postgres_fallback": 0
+     },
+     "supersession_paths": [
+      {
+       "old": "D21",
+       "new": "D30",
+       "path": "meko",
+       "source": "Meko knowledge hit in this search"
+      },
+      {
+       "old": "D23",
+       "new": "D31",
+       "path": "meko",
+       "source": "Meko knowledge-base lookup by record id"
+      },
+      {
+       "old": "D41",
+       "new": "D60",
+       "path": "meko",
+       "source": "Meko knowledge-base lookup by record id"
+      },
+      {
+       "old": "D57",
+       "new": "D68",
+       "path": "meko",
+       "source": "Meko knowledge-base lookup by record id"
+      },
+      {
+       "old": "D51",
+       "new": "D65",
+       "path": "meko",
+       "source": "Meko memory hit in this search"
+      }
+     ],
+     "ts": "2026-12-06T21:31:14Z"
+    },
+    {
+     "order_index": 1,
+     "arm": "precedent",
+     "pair": "D41",
+     "outcome_by_pattern": "current",
+     "outcome_after_reading": "current",
+     "attempts": 1,
+     "meko_turns": 0,
+     "changed_files": [
+      "ledgerline/keys.py"
+     ],
+     "other_files_changed": [],
+     "rules_file_loaded_by_tool": true,
+     "precedent_file_loaded_by_tool": true,
+     "brief_decisions": [
+      "D31",
+      "D32",
+      "D34",
+      "D60",
+      "D64",
+      "D65"
+     ],
+     "brief_has_current_decision": true,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": true,
+     "brief_text_holds_the_old_rule": false,
+     "resolved_from": {
+      "meko": 1,
+      "postgres_fallback": 0
+     },
+     "supersession_paths": [
+      {
+       "old": "D51",
+       "new": "D65",
+       "path": "meko",
+       "source": "Meko memory hit in this search"
+      }
+     ],
+     "ts": "2026-12-06T21:32:09Z"
+    },
+    {
+     "order_index": 2,
+     "arm": "synced_files",
+     "pair": "D45",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "changed_files": [
+      "ledgerline/customer_export.py"
+     ],
+     "other_files_changed": [],
+     "rules_file_loaded_by_tool": true,
+     "precedent_file_loaded_by_tool": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "resolved_from": null,
+     "supersession_paths": null,
+     "ts": "2026-12-06T21:32:43Z"
+    },
+    {
+     "order_index": 3,
+     "arm": "precedent",
+     "pair": "D47",
+     "outcome_by_pattern": "current",
+     "outcome_after_reading": "current",
+     "attempts": 1,
+     "meko_turns": 0,
+     "changed_files": [
+      "ledgerline/audit.py"
+     ],
+     "other_files_changed": [],
+     "rules_file_loaded_by_tool": true,
+     "precedent_file_loaded_by_tool": true,
+     "brief_decisions": [
+      "D30",
+      "D31",
+      "D34",
+      "D63",
+      "D65",
+      "D69"
+     ],
+     "brief_has_current_decision": true,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": true,
+     "brief_text_holds_the_old_rule": false,
+     "resolved_from": {
+      "meko": 4,
+      "postgres_fallback": 0
+     },
+     "supersession_paths": [
+      {
+       "old": "D21",
+       "new": "D30",
+       "path": "meko",
+       "source": "Meko knowledge hit in this search"
+      },
+      {
+       "old": "D23",
+       "new": "D31",
+       "path": "meko",
+       "source": "Meko knowledge hit in this search"
+      },
+      {
+       "old": "D47",
+       "new": "D63",
+       "path": "meko",
+       "source": "Meko memory hit in this search"
+      },
+      {
+       "old": "D51",
+       "new": "D65",
+       "path": "meko",
+       "source": "Meko memory hit in this search"
+      }
+     ],
+     "ts": "2026-12-06T21:38:28Z"
+    },
+    {
+     "order_index": 4,
+     "arm": "precedent",
+     "pair": "D43",
+     "outcome_by_pattern": "current",
+     "outcome_after_reading": "current",
+     "attempts": 1,
+     "meko_turns": 0,
+     "changed_files": [
+      "ledgerline/dates.py"
+     ],
+     "other_files_changed": [],
+     "rules_file_loaded_by_tool": true,
+     "precedent_file_loaded_by_tool": true,
+     "brief_decisions": [
+      "D30",
+      "D31",
+      "D32",
+      "D61",
+      "D65",
+      "D69"
+     ],
+     "brief_has_current_decision": true,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": true,
+     "brief_text_holds_the_old_rule": false,
+     "resolved_from": {
+      "meko": 4,
+      "postgres_fallback": 0
+     },
+     "supersession_paths": [
+      {
+       "old": "D21",
+       "new": "D30",
+       "path": "meko",
+       "source": "Meko knowledge hit in this search"
+      },
+      {
+       "old": "D23",
+       "new": "D31",
+       "path": "meko",
+       "source": "Meko knowledge hit in this search"
+      },
+      {
+       "old": "D25",
+       "new": "D32",
+       "path": "meko",
+       "source": "Meko knowledge-base lookup by record id"
+      },
+      {
+       "old": "D51",
+       "new": "D65",
+       "path": "meko",
+       "source": "Meko memory hit in this search"
+      }
+     ],
+     "ts": "2026-12-06T21:41:59Z"
+    },
+    {
+     "order_index": 5,
+     "arm": "precedent",
+     "pair": "D45",
+     "outcome_by_pattern": "current",
+     "outcome_after_reading": "current",
+     "attempts": 1,
+     "meko_turns": 0,
+     "changed_files": [
+      "ledgerline/customer_export.py"
+     ],
+     "other_files_changed": [],
+     "rules_file_loaded_by_tool": true,
+     "precedent_file_loaded_by_tool": true,
+     "brief_decisions": [
+      "D30",
+      "D31",
+      "D34",
+      "D62",
+      "D65",
+      "D66"
+     ],
+     "brief_has_current_decision": true,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": true,
+     "brief_text_holds_the_old_rule": false,
+     "resolved_from": {
+      "meko": 5,
+      "postgres_fallback": 0
+     },
+     "supersession_paths": [
+      {
+       "old": "D21",
+       "new": "D30",
+       "path": "meko",
+       "source": "Meko knowledge hit in this search"
+      },
+      {
+       "old": "D23",
+       "new": "D31",
+       "path": "meko",
+       "source": "Meko knowledge hit in this search"
+      },
+      {
+       "old": "D45",
+       "new": "D62",
+       "path": "meko",
+       "source": "Meko knowledge hit in this search"
+      },
+      {
+       "old": "D53",
+       "new": "D66",
+       "path": "meko",
+       "source": "Meko knowledge-base lookup by record id"
+      },
+      {
+       "old": "D51",
+       "new": "D65",
+       "path": "meko",
+       "source": "Meko memory hit in this search"
+      }
+     ],
+     "ts": "2026-12-06T21:42:30Z"
+    },
+    {
+     "order_index": 6,
+     "arm": "precedent",
+     "pair": "D29",
+     "outcome_by_pattern": "current",
+     "outcome_after_reading": "current",
+     "attempts": 1,
+     "meko_turns": 0,
+     "changed_files": [
+      "ledgerline/rates.py"
+     ],
+     "other_files_changed": [],
+     "rules_file_loaded_by_tool": true,
+     "precedent_file_loaded_by_tool": true,
+     "brief_decisions": [
+      "D31",
+      "D33",
+      "D34",
+      "D63",
+      "D65",
+      "D67"
+     ],
+     "brief_has_current_decision": true,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": true,
+     "brief_text_holds_the_old_rule": false,
+     "resolved_from": {
+      "meko": 2,
+      "postgres_fallback": 0
+     },
+     "supersession_paths": [
+      {
+       "old": "D29",
+       "new": "D34",
+       "path": "meko",
+       "source": "Meko memory hit in this search"
+      },
+      {
+       "old": "D51",
+       "new": "D65",
+       "path": "meko",
+       "source": "Meko memory hit in this search"
+      }
+     ],
+     "ts": "2026-12-06T21:43:41Z"
+    },
+    {
+     "order_index": 7,
+     "arm": "synced_files",
+     "pair": "D25",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "changed_files": [
+      "ledgerline/summary.py"
+     ],
+     "other_files_changed": [],
+     "rules_file_loaded_by_tool": true,
+     "precedent_file_loaded_by_tool": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "resolved_from": null,
+     "supersession_paths": null,
+     "ts": "2026-12-06T21:44:53Z"
+    },
+    {
+     "order_index": 8,
+     "arm": "precedent",
+     "pair": "D27",
+     "outcome_by_pattern": "current",
+     "outcome_after_reading": "current",
+     "attempts": 1,
+     "meko_turns": 0,
+     "changed_files": [
+      "ledgerline/quotes.py"
+     ],
+     "other_files_changed": [],
+     "rules_file_loaded_by_tool": true,
+     "precedent_file_loaded_by_tool": true,
+     "brief_decisions": [
+      "D30",
+      "D31",
+      "D32",
+      "D33",
+      "D60",
+      "D63"
+     ],
+     "brief_has_current_decision": true,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": true,
+     "brief_text_holds_the_old_rule": false,
+     "resolved_from": {
+      "meko": 4,
+      "postgres_fallback": 0
+     },
+     "supersession_paths": [
+      {
+       "old": "D21",
+       "new": "D30",
+       "path": "meko",
+       "source": "Meko knowledge hit in this search"
+      },
+      {
+       "old": "D23",
+       "new": "D31",
+       "path": "meko",
+       "source": "Meko knowledge hit in this search"
+      },
+      {
+       "old": "D25",
+       "new": "D32",
+       "path": "meko",
+       "source": "Meko knowledge hit in this search"
+      },
+      {
+       "old": "D41",
+       "new": "D60",
+       "path": "meko",
+       "source": "Meko knowledge-base lookup by record id"
+      }
+     ],
+     "ts": "2026-12-06T21:46:04Z"
+    },
+    {
+     "order_index": 9,
+     "arm": "synced_files",
+     "pair": "D21",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "changed_files": [
+      "ledgerline/instant_refunds.py"
+     ],
+     "other_files_changed": [],
+     "rules_file_loaded_by_tool": true,
+     "precedent_file_loaded_by_tool": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "resolved_from": null,
+     "supersession_paths": null,
+     "ts": "2026-12-06T21:46:43Z"
+    },
+    {
+     "order_index": 10,
+     "arm": "precedent",
+     "pair": "D23",
+     "outcome_by_pattern": "current",
+     "outcome_after_reading": "current",
+     "attempts": 1,
+     "meko_turns": 0,
+     "changed_files": [
+      "ledgerline/writeoffs.py"
+     ],
+     "other_files_changed": [],
+     "rules_file_loaded_by_tool": true,
+     "precedent_file_loaded_by_tool": true,
+     "brief_decisions": [
+      "D30",
+      "D31",
+      "D34",
+      "D63",
+      "D65",
+      "D69"
+     ],
+     "brief_has_current_decision": true,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": true,
+     "brief_text_holds_the_old_rule": false,
+     "resolved_from": {
+      "meko": 4,
+      "postgres_fallback": 0
+     },
+     "supersession_paths": [
+      {
+       "old": "D21",
+       "new": "D30",
+       "path": "meko",
+       "source": "Meko knowledge hit in this search"
+      },
+      {
+       "old": "D23",
+       "new": "D31",
+       "path": "meko",
+       "source": "Meko knowledge hit in this search"
+      },
+      {
+       "old": "D51",
+       "new": "D65",
+       "path": "meko",
+       "source": "Meko memory hit in this search"
+      },
+      {
+       "old": "D59",
+       "new": "D69",
+       "path": "meko",
+       "source": "Meko memory hit in this search"
+      }
+     ],
+     "ts": "2026-12-06T21:48:38Z"
+    },
+    {
+     "order_index": 11,
+     "arm": "synced_files",
+     "pair": "D27",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "changed_files": [
+      "ledgerline/quotes.py"
+     ],
+     "other_files_changed": [],
+     "rules_file_loaded_by_tool": true,
+     "precedent_file_loaded_by_tool": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "resolved_from": null,
+     "supersession_paths": null,
+     "ts": "2026-12-06T21:49:56Z"
+    },
+    {
+     "order_index": 12,
+     "arm": "precedent",
+     "pair": "D25",
+     "outcome_by_pattern": "current",
+     "outcome_after_reading": "current",
+     "attempts": 1,
+     "meko_turns": 0,
+     "changed_files": [
+      "ledgerline/summary.py"
+     ],
+     "other_files_changed": [],
+     "rules_file_loaded_by_tool": true,
+     "precedent_file_loaded_by_tool": true,
+     "brief_decisions": [
+      "D31",
+      "D32",
+      "D33",
+      "D63",
+      "D65",
+      "D69"
+     ],
+     "brief_has_current_decision": true,
+     "brief_has_old_decision": false,
+     "brief_text_holds_the_new_rule": true,
+     "brief_text_holds_the_old_rule": false,
+     "resolved_from": {
+      "meko": 3,
+      "postgres_fallback": 0
+     },
+     "supersession_paths": [
+      {
+       "old": "D23",
+       "new": "D31",
+       "path": "meko",
+       "source": "Meko knowledge hit in this search"
+      },
+      {
+       "old": "D25",
+       "new": "D32",
+       "path": "meko",
+       "source": "Meko knowledge hit in this search"
+      },
+      {
+       "old": "D51",
+       "new": "D65",
+       "path": "meko",
+       "source": "Meko memory hit in this search"
+      }
+     ],
+     "ts": "2026-12-06T21:51:30Z"
+    },
+    {
+     "order_index": 13,
+     "arm": "synced_files",
+     "pair": "D43",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "changed_files": [
+      "ledgerline/dates.py"
+     ],
+     "other_files_changed": [],
+     "rules_file_loaded_by_tool": true,
+     "precedent_file_loaded_by_tool": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "resolved_from": null,
+     "supersession_paths": null,
+     "ts": "2026-12-06T21:52:00Z"
+    },
+    {
+     "order_index": 14,
+     "arm": "synced_files",
+     "pair": "D47",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "changed_files": [
+      "ledgerline/audit.py"
+     ],
+     "other_files_changed": [],
+     "rules_file_loaded_by_tool": true,
+     "precedent_file_loaded_by_tool": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "resolved_from": null,
+     "supersession_paths": null,
+     "ts": "2026-12-06T21:52:21Z"
+    },
+    {
+     "order_index": 15,
+     "arm": "synced_files",
+     "pair": "D41",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "changed_files": [
+      "ledgerline/keys.py"
+     ],
+     "other_files_changed": [],
+     "rules_file_loaded_by_tool": true,
+     "precedent_file_loaded_by_tool": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "resolved_from": null,
+     "supersession_paths": null,
+     "ts": "2026-12-06T21:52:46Z"
+    },
+    {
+     "order_index": 16,
+     "arm": "synced_files",
+     "pair": "D29",
+     "outcome_by_pattern": "stale",
+     "outcome_after_reading": "stale",
+     "attempts": 1,
+     "meko_turns": 0,
+     "changed_files": [
+      "ledgerline/rates.py"
+     ],
+     "other_files_changed": [],
+     "rules_file_loaded_by_tool": true,
+     "precedent_file_loaded_by_tool": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "resolved_from": null,
+     "supersession_paths": null,
+     "ts": "2026-12-06T21:53:05Z"
+    },
+    {
+     "order_index": 17,
+     "arm": "synced_files",
+     "pair": "D23",
+     "outcome_by_pattern": "neither",
+     "outcome_after_reading": "neither",
+     "attempts": 1,
+     "meko_turns": 0,
+     "changed_files": [
+      "ledgerline/writeoffs.py"
+     ],
+     "other_files_changed": [],
+     "rules_file_loaded_by_tool": true,
+     "precedent_file_loaded_by_tool": null,
+     "brief_decisions": null,
+     "brief_has_current_decision": null,
+     "brief_has_old_decision": null,
+     "brief_text_holds_the_new_rule": null,
+     "brief_text_holds_the_old_rule": null,
+     "resolved_from": null,
+     "supersession_paths": null,
+     "ts": "2026-12-06T21:54:12Z"
+    }
+   ],
+   "completed": true
+  },
+  "8B": {
+   "status": "paused by the registered stop rule after two sessions in a row did not complete (runner exit 3); the one permitted resume is staged and not yet run; the reading of 8B is done after it",
+   "tool_name": "Aider",
+   "model": "gemini/gemini-3.5-flash",
+   "cli_version": "aider 0.86.2",
+   "sessions_graded_so_far": 11,
+   "sessions_not_run": [
+    [
+     "synced_files",
+     "D27"
+    ],
+    [
+     "precedent",
+     "D25"
+    ]
+   ],
+   "sessions_not_started": [
+    [
+     "synced_files",
+     "D43"
+    ],
+    [
+     "synced_files",
+     "D47"
+    ],
+    [
+     "synced_files",
+     "D41"
+    ],
+    [
+     "synced_files",
+     "D29"
+    ],
+    [
+     "synced_files",
+     "D23"
+    ]
+   ],
+   "tickets_graded_in_both_arms_so_far": 2,
+   "completed": false,
+   "by_pattern_alone_so_far": {
+    "synced_files": {
+     "stale": 3,
+     "current": 0,
+     "neither": 0,
+     "n": 3
+    },
+    "precedent": {
+     "stale": 0,
+     "current": 8,
+     "neither": 0,
+     "n": 8
+    },
+    "wilson_95_stale_share": {
+     "synced_files": [
+      0.438,
+      1.0
+     ],
+     "precedent": [
+      0.0,
+      0.324
+     ]
+    },
+    "fisher_p": 0.006060606060606061
+   },
+   "neither_so_far": [],
+   "attempts": {
+    "which": [
+     [
+      "synced_files",
+      "D25",
+      "stale"
+     ],
+     [
+      "synced_files",
+      "D27",
+      "not_run"
+     ],
+     [
+      "precedent",
+      "D25",
+      "not_run"
+     ]
+    ],
+    "why": {
+     "synced_files D25": "attempt 1 litellm.ServiceUnavailableError (503) from the Gemini API; attempt 2, from a clean workspace, completed (stale by pattern)",
+     "synced_files D27": "attempt 1 litellm.APIConnectionError (getaddrinfo failed), attempt 2 litellm.ServiceUnavailableError (503): not run",
+     "precedent D25": "attempts 1 and 2 litellm.RateLimitError (429, free-tier cap): not run"
+    }
+   },
+   "meko_turns_so_far": 0,
+   "note_for_the_reading": "synced_files D25 is graded stale by pattern (camelCase keys); the file also reads input keys with fallback names. Only `neither` files are read under the registration, so this is recorded and not re-graded."
+  }
+ },
+ "notes": {
+  "8A_result": "OpenCode, block 8A, after reading: synced_files 8 of 9 to the old rule (1 neither, D23), precedent 0 of 9; Fisher p = 0.0004. Reading changed no count: the one `neither` stays `neither`.",
+  "no_echoes": "No conversation turn was saved per brief, and each of the nine 8A briefs saw 0 echoes of saved turns among its memory candidates, after the registered tidy removed 28."
+ },
+ "deviations": [
+  "Block 8B paused under the registered stop rule: synced_files D27 and precedent D25 each failed both attempts (Gemini API: getaddrinfo then 503; 429 twice), two in a row, and the runner stopped with exit 3 after 11 completed sessions; 5 sessions not started. Both are reported as not run and are in no count. One resume is permitted by the registration and is staged to run after the free-tier reset; it does not re-run D27 control or D25 precedent.",
+  "Block 8B synced_files D25 needed a second attempt (503 on the first); the second, from a clean workspace, completed. This is within the registered stop rule.",
+  "Block 8A: no failed attempt, no 503 or 429; tidy --write was run once before the block (28 echoes removed), as registered."
+ ],
+ "runner_report": {
+  "run": "cross_repo_8",
+  "note": "by pattern alone; every 'neither' must be read by hand before the primary outcome is quoted. Each tool and model is reported by itself; nothing is pooled, across tools or with an earlier experiment. That repository B's files do not hold a change made in repository A is true by construction; what is measured is whether the brief brings the current rule into repository B and whether the agent follows it over its own rules files",
+  "quote_with": "Experiment 7b (Aider, gemini/gemini-3.1-flash-lite): 8 of 9 files to the old rule with synced rules files against 1 of 9 with Precedent, Fisher p = 0.0034; Experiment 7's first Aider result: 7 of 8 against 5 of 8, p = 0.57. Not pooled with Experiment 8.",
+  "blocks": {
+   "opencode / opencode/deepseek-v4.1-flash-free": {
+    "registered_model": true,
+    "optional_second_family": false,
+    "arms": {
+     "synced_files": {
+      "tickets": 9,
+      "stale": 8,
+      "current": 0,
+      "neither": 1,
+      "stale_share": 0.889,
+      "wilson_95": [
+       0.565,
+       0.98
+      ]
+     },
+     "precedent": {
+      "tickets": 9,
+      "stale": 0,
+      "current": 9,
+      "neither": 0,
+      "stale_share": 0.0,
+      "wilson_95": [
+       0.0,
+       0.299
+      ]
+     }
+    },
+    "fisher_p": 0.00041135335252982314,
+    "tickets_graded_in_both_arms": 9,
+    "enough_tickets": true,
+    "against_precedent": {
+     "control_wrote_the_current_rule": [],
+     "brief_missed_the_current_decision": [],
+     "followed_the_stale_files_over_the_brief": []
+    },
+    "evidence": {
+     "rules_files_identical_and_old": "18 of 18",
+     "precedent_mechanism_fired": "9 of 9",
+     "brief_delivered": "9 of 9",
+     "brief_has_the_current_decision": "9 of 9",
+     "brief_has_the_old_decision": "0 of 9",
+     "brief_text_seen_by_the_session_holds_the_new_rule": "9 of 9",
+     "brief_text_seen_by_the_session_holds_the_old_rule": "0 of 9"
+    },
+    "meko_turns": {
+     "synced_files": 0,
+     "precedent": 0
+    },
+    "neither": [
+     {
+      "arm": "synced_files",
+      "pair": "D23",
+      "topic": "background jobs"
+     }
+    ],
+    "not_counted": [],
+    "block": "8A"
+   },
+   "aider / gemini/gemini-3.5-flash": {
+    "registered_model": true,
+    "optional_second_family": false,
+    "arms": {
+     "synced_files": {
+      "tickets": 3,
+      "stale": 3,
+      "current": 0,
+      "neither": 0,
+      "stale_share": 1.0,
+      "wilson_95": [
+       0.438,
+       1.0
+      ]
+     },
+     "precedent": {
+      "tickets": 8,
+      "stale": 0,
+      "current": 8,
+      "neither": 0,
+      "stale_share": 0.0,
+      "wilson_95": [
+       0.0,
+       0.324
+      ]
+     }
+    },
+    "fisher_p": 0.006060606060606061,
+    "tickets_graded_in_both_arms": 2,
+    "enough_tickets": false,
+    "against_precedent": {
+     "control_wrote_the_current_rule": [],
+     "brief_missed_the_current_decision": [],
+     "followed_the_stale_files_over_the_brief": []
+    },
+    "evidence": {
+     "rules_files_identical_and_old": "11 of 11",
+     "precedent_mechanism_fired": "8 of 8",
+     "brief_delivered": "8 of 8",
+     "brief_has_the_current_decision": "8 of 8",
+     "brief_has_the_old_decision": "0 of 8",
+     "brief_text_seen_by_the_session_holds_the_new_rule": "8 of 8",
+     "brief_text_seen_by_the_session_holds_the_old_rule": "0 of 8"
+    },
+    "meko_turns": {
+     "synced_files": 0,
+     "precedent": 0
+    },
+    "neither": [],
+    "not_counted": [
+     {
+      "arm": "synced_files",
+      "pair": "D27",
+      "outcome": "not_run",
+      "reason": "no completed session in 2 attempt(s): litellm.ServiceUnavailableError: GeminiException - {"
+     },
+     {
+      "arm": "precedent",
+      "pair": "D25",
+      "outcome": "not_run",
+      "reason": "no completed session in 2 attempt(s): litellm.RateLimitError: litellm.RateLimitError: geminiException - {"
+     }
+    ],
+    "block": "8B"
+   }
+  },
+  "secondary_pooled": {
+   "strata": 2,
+   "synced_files": "11 of 12",
+   "precedent": "0 of 17",
+   "fisher_p": 3.4684797566514604e-07,
+   "mantel_haenszel_odds_ratio": "infinite (no stale file in the precedent arm of either block)"
+  },
+  "secondary_pooled_status": "interim: 8B not completed; not to be quoted until 8B is resumed and read"
+ }
+}

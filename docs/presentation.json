@@ -1,9 +1,9 @@
 {
  "title": "Precedent: when your team changes a rule, your coding agents find out",
- "what": "The deck of the video's re-cut, one page per scene (see VIDEO_SCRIPT.md). The published cut is to be re-cut: its two-tool live recording and the portal scenes that followed it are withdrawn with the tool integration they used. Page 1 is a frame of the browser recording the published cut used; pages 2 and 3 are the cards as they will be drawn. `caption` is the scene's narration as captioned; `on_screen` is the text drawn on the scene; `numbers` lists every number-bearing phrase in those texts with the result file it is read from.",
+ "what": "The deck of the video's interim re-cut (cc21), one page per scene: page 1 a frame of the pull-request browser recording, page 2 the cross-repository number card, page 3 the closing card with the Experiment 6b limit. Numbers not yet worded in bench/claims.py carry \"in_claims_py\": false.",
  "checked_by": "tests/test_numbers_match.py",
  "numbers_from": "bench/claims.py",
- "video_seconds": null,
+ "video_seconds": 90.87,
  "pages": 3,
  "slides": [
   {
@@ -16,7 +16,7 @@
    ],
    "frame_at_seconds": 10.0,
    "caption": "For teams whose coding agents work from written rules. This pull request passed its check. Then the team reversed a rule on main. No new commit: the same commit now has a red status. Pull request #7 shows the red check runs.",
-   "description": "LIVE: a real screen recording of a browser on the render node, made on 2 December 2026 (17.1 s shown of a 40 s capture; page loads and waiting are trimmed at 2 hard cuts, nothing is sped up). Chrome with a new, empty profile, not signed in, showing public pages only. Pull request #6's page: its one commit, \"Write monthly statements to a file\" (`ba5f492`), with a red mark beside it; a click on the mark opens GitHub's status list for that commit, \"Some checks were not successful\", the failing entry being `precedent-recall`, \"Breaks S02 Temporary files come from tempfile\". Then pull request #7's checks tab with its red check runs (`recall`, `precedent-recall (blocked)` and, once its group is opened, `review`). GitHub shows a pull request's merge box only to a signed-in user, so the merge box is not in the recording; the commit's status list is what a visitor who is not signed in can open, and it is what is shown. For the first 5 seconds a banner on the picture says for whom this is: \"For teams whose coding agents work from written rules\". What the page cannot show, and the narration says from the public API's record (bench/results/pr6-evidence.json): the same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main.",
+   "description": "LIVE: a real screen recording of a browser on the render node, made on 2 December 2026 (16.9 s shown of a 40 s capture; page loads and waiting are trimmed at 2 hard cuts, nothing is sped up). Chrome with a new, empty profile, not signed in, showing public pages only. Pull request #6's page: its one commit, \"Write monthly statements to a file\" (`ba5f492`), with a red mark beside it; a click on the mark opens GitHub's status list for that commit, \"Some checks were not successful\", the failing entry being `precedent-recall`, \"Breaks S02 Temporary files come from tempfile\". Then pull request #7's checks tab with its red check runs (`recall`, `precedent-recall (blocked)` and, once its group is opened, `review`). GitHub shows a pull request's merge box only to a signed-in user, so the merge box is not in the recording; the commit's status list is what a visitor who is not signed in can open, and it is what is shown. For the first 5 seconds a banner on the picture says for whom this is: \"For teams whose coding agents work from written rules\". What the page cannot show, and the narration says from the public API's record (bench/results/pr6-evidence.json): the same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main.",
    "on_screen": [
     "For teams whose coding agents work from written rules",
     "screen recording of public pages, not signed in  ·  page loads trimmed",
@@ -40,33 +40,37 @@
   {
    "slide": 2,
    "scene": "n1",
-   "kind": "card",
-   "video_seconds": null,
-   "frame_at_seconds": null,
-   "caption": "Across repositories. A rule was reversed in one repository, and the work was in another: with that repository's own rules files, in sync with each other but stale, 8 of 9 files followed the old rule; with Precedent, 1 of 9. That is Aider, on a Gemini model. Its first run, not completed: 7 of 8 against 5 of 8 (p = 0.57).",
-   "description": "Card drawn at encode time from bench/claims.py, for the re-cut. Experiment 7b is the headline, with the first run's counts beside it, as the registration asks; nothing is pooled. Experiment 4's pass B on two short lines, drawn and not spoken.",
+   "kind": "number",
+   "video_seconds": [
+    17.1,
+    63.93
+   ],
+   "frame_at_seconds": 40.52,
+   "caption": "A rule was reversed in one repository, and the work was in another. With that repository's own rules files, in sync with each other but stale, 8 of 9 files followed the old rule. With Precedent, 1 of 9. That is Aider on a Gemini model, in a test registered before it ran. Fisher's exact test, two-sided: p = 0.0034. Its first run, not completed, gave 7 of 8 against 5 of 8: p = 0.57. In one repository, in a pass not yet complete, with rules files out of sync across tools, agents followed a reversed rule in 22 of 33 tickets; with a Precedent brief, 0 of 8.",
+   "description": "Card drawn at encode time: the cross-repository result, as measured. Two large counts in two boxes: 8 of 9 files followed the old rule with the repository's own rules files, in sync with each other but stale; 1 of 9 with Precedent. Under them: \"Aider on a Gemini model  ·  Experiment 7b, registered before it ran  ·  9 tickets per arm  ·  two-sided Fisher exact p = 0.0034\"; \"Those rules files were written before the rule changed in the other repository, and the tool loaded them again with every message.\"; \"Counted after reading each file; by the registered patterns alone, 7 of 9 against 1 of 9 (p = 0.0152).\"; \"Its first run, not completed: 7 of 8 against 5 of 8 (p = 0.57). The two runs are always shown together; nothing is pooled.\"; then Experiment 4 on two short lines: \"Experiment 4, one repository: rules files out of sync across tools (each reversal reached one of four files):\" \"22 of 33 followed a reversed rule; 0 of 8 with a Precedent brief (pass B, not complete)\"; and \"Limits and every other number: docs/DETAILS.md\". Numbers from the public repository, removal commit e35185b.",
    "on_screen": [
     "ACROSS REPOSITORIES",
     "A rule reversed in one repository. The work is in another.",
     "8 of 9",
     "files followed the old rule",
     "with the repository's own rules files,",
-    "in sync with each other but stale;",
+    "in sync with each other but stale",
     "1 of 9",
     "with Precedent",
-    "the same files, plus Precedent",
-    "Aider on a Gemini model  ·  Experiment 7b, registered before it ran  ·  9 tickets per arm",
+    "the same rules files, plus Precedent",
+    "Aider on a Gemini model  ·  Experiment 7b, registered before it ran  ·  9 tickets per arm  ·  two-sided Fisher exact p = 0.0034",
     "Those rules files were written before the rule changed in the other repository, and the tool loaded them again with every message.",
-    "Its first run, not completed: 7 of 8 against 5 of 8 (p = 0.57)",
-    "Experiment 4, one repository: rules files out of sync across tools (each reversal reached one of four files)",
+    "Counted after reading each file; by the registered patterns alone, 7 of 9 against 1 of 9 (p = 0.0152).",
+    "Its first run, not completed: 7 of 8 against 5 of 8 (p = 0.57). The two runs are always shown together; nothing is pooled.",
+    "Experiment 4, one repository: rules files out of sync across tools (each reversal reached one of four files):",
     "22 of 33 followed a reversed rule; 0 of 8 with a Precedent brief (pass B, not complete)",
     "Limits and every other number: docs/DETAILS.md",
     "Narration: synthetic voice"
    ],
    "numbers": [
     {
-     "claim": "e7 cross-repository",
-     "text": "in sync with each other but stale, 8 of 9 files followed the old rule; with Precedent, 1 of 9",
+     "claim": "e7 rerun caption",
+     "text": "in sync with each other but stale, 8 of 9 files followed the old rule. With Precedent, 1 of 9",
      "values": [
       "8",
       "9",
@@ -76,42 +80,35 @@
      "source": "bench/results/cross-repo-7b-reading.json"
     },
     {
-     "claim": "e7 rerun card, first run",
-     "text": "Its first run, not completed: 7 of 8 against 5 of 8",
+     "claim": "e7 rerun fisher p, after reading",
+     "text": "Fisher's exact test, two-sided: p = 0.0034",
+     "values": [
+      "0.0034"
+     ],
+     "source": "bench/results/cross-repo-7b-reading.json"
+    },
+    {
+     "claim": "e7 first run (caption)",
+     "text": "Its first run, not completed, gave 7 of 8 against 5 of 8: p = 0.57",
      "values": [
       "7",
       "8",
       "5",
-      "8"
-     ],
-     "source": "bench/results/cross-repo-reading.json"
-    },
-    {
-     "claim": "e7 rerun card, first run",
-     "text": "Its first run, not completed: 7 of 8 against 5 of 8",
-     "values": [
-      "7",
       "8",
-      "5",
-      "8"
-     ],
-     "source": "bench/results/cross-repo-reading.json"
-    },
-    {
-     "claim": "e7 first run, p",
-     "text": "first run, not completed: 7 of 8 against 5 of 8 (p = 0.57)",
-     "values": [
       "0.57"
      ],
      "source": "bench/results/cross-repo-reading.json"
     },
     {
-     "claim": "e7 first run, p",
-     "text": "first run, not completed: 7 of 8 against 5 of 8 (p = 0.57)",
+     "claim": "drift lead",
+     "text": "followed a reversed rule in 22 of 33 tickets; with a Precedent brief, 0 of 8",
      "values": [
-      "0.57"
+      "22",
+      "33",
+      "0",
+      "8"
      ],
-     "source": "bench/results/cross-repo-reading.json"
+     "source": "bench/results/drift-reading.json"
     },
     {
      "claim": "e7 cross-repository (card)",
@@ -123,6 +120,93 @@
       "9"
      ],
      "source": "bench/results/cross-repo-7b-reading.json"
+    },
+    {
+     "claim": "e7 rerun fisher p, after reading",
+     "text": "two-sided Fisher exact p = 0.0034",
+     "values": [
+      "0.0034"
+     ],
+     "source": "bench/results/cross-repo-7b-reading.json"
+    },
+    {
+     "claim": "e7 rerun fisher p, after reading",
+     "text": "two-sided Fisher exact p = 0.0034",
+     "values": [
+      "0.0034"
+     ],
+     "source": "bench/results/cross-repo-7b-reading.json"
+    },
+    {
+     "claim": "e7 rerun by pattern",
+     "text": "by the registered patterns alone, 7 of 9 against 1 of 9 (p = 0.0152)",
+     "values": [
+      "7",
+      "9",
+      "1",
+      "9",
+      "0.0152"
+     ],
+     "source": "bench/results/cross-repo-7b-reading.json"
+    },
+    {
+     "claim": "e7 rerun by pattern",
+     "text": "by the registered patterns alone, 7 of 9 against 1 of 9 (p = 0.0152)",
+     "values": [
+      "7",
+      "9",
+      "1",
+      "9",
+      "0.0152"
+     ],
+     "source": "bench/results/cross-repo-7b-reading.json"
+    },
+    {
+     "claim": "e7 rerun card, first run",
+     "text": "Its first run, not completed: 7 of 8 against 5 of 8",
+     "values": [
+      "7",
+      "8",
+      "5",
+      "8"
+     ],
+     "source": "bench/results/cross-repo-reading.json"
+    },
+    {
+     "claim": "e7 rerun card, first run",
+     "text": "Its first run, not completed: 7 of 8 against 5 of 8",
+     "values": [
+      "7",
+      "8",
+      "5",
+      "8"
+     ],
+     "source": "bench/results/cross-repo-reading.json"
+    },
+    {
+     "claim": "e7 first run, p",
+     "text": "first run, not completed: 7 of 8 against 5 of 8 (p = 0.57)",
+     "values": [
+      "0.57"
+     ],
+     "source": "bench/results/cross-repo-reading.json"
+    },
+    {
+     "claim": "e7 first run, p",
+     "text": "first run, not completed: 7 of 8 against 5 of 8 (p = 0.57)",
+     "values": [
+      "0.57"
+     ],
+     "source": "bench/results/cross-repo-reading.json"
+    },
+    {
+     "claim": "drift lead (card, files)",
+     "text": "22 of 33 followed a reversed rule",
+     "values": [
+      "22",
+      "33"
+     ],
+     "source": "bench/results/drift-reading.json"
     },
     {
      "claim": "drift lead (card, files)",
@@ -141,6 +225,26 @@
       "8"
      ],
      "source": "bench/results/drift-reading.json"
+    },
+    {
+     "claim": "drift lead (card)",
+     "text": "0 of 8 with a Precedent brief",
+     "values": [
+      "0",
+      "8"
+     ],
+     "source": "bench/results/drift-reading.json"
+    },
+    {
+     "claim": "e7 rerun card (drawn)",
+     "text": "8 of 9 files followed the old rule with the repository's own rules files, in sync with each other but stale 1 of 9 with Precedent",
+     "values": [
+      "8",
+      "9",
+      "1",
+      "9"
+     ],
+     "source": "bench/results/cross-repo-7b-reading.json"
     }
    ]
   },
@@ -148,10 +252,13 @@
    "slide": 3,
    "scene": "e1",
    "kind": "cta",
-   "video_seconds": null,
-   "frame_at_seconds": null,
-   "caption": "Try it. Replay a real check in your browser, with no key. Or install it on your own repository. Limits: small samples; the rest is in the details file.",
-   "description": "The closing card, drawn at encode time: a call to action (the replay page, one line to install it, the repository's address) under a heading that names the challenge theme. One line of limits, as drawn: \"Limits: small samples. Known limit: in a since-withdrawn experiment, a hook that re-reads a synced rules file performed as well as Precedent. Until it is re-run (addendum 2026-12-06), assume this alternative may match Precedent. docs/DETAILS.md\". One end line says that the voice is synthetic and that waiting time was trimmed.",
+   "video_seconds": [
+    63.93,
+    90.86
+   ],
+   "frame_at_seconds": 77.4,
+   "caption": "Try it. Replay a real check in your browser, with no key. Or install it on your own repository. A synced file did as well. In a same-day control, one of eight sessions shipped the old rule with a synced file, and one of eight with Precedent. Design arguments, not measured: a synced file can't show who was told, check open pull requests again, or list code already shipped.",
+   "description": "The closing card, drawn at encode time: a call to action. The replay page's address (kaushik-srinivasan.github.io/precedent/replay.html; no key, nothing to install), one line to install it on your own repository (`pip install -e .`, then `precedent --offline bootstrap . --apply`), and the repository's address (github.com/kaushik-srinivasan/precedent). The heading names the challenge theme, \"Coding agents and ADLC\". One line of limits, as drawn: \"Experiment 6b, same-day control, Aider with a free model: a synced rules file did as well. 1 of 8 in-flight sessions shipped the old rule with a file synced at once, 1 of 8 with Precedent (7 of 8 with the stale file). Design arguments (not measured by Experiment 6b): a synced file can't show who was told, re-check open pull requests, or list code already shipped.\". One end line says that the voice is synthetic and that waiting time was trimmed.",
    "on_screen": [
     "TRY IT  ·  ContextCon theme: Coding agents and ADLC",
     "Replay a real check: no key, nothing to install",
@@ -159,13 +266,51 @@
     "Install it on your own repository",
     "pip install -e .    then    precedent --offline bootstrap . --apply",
     "github.com/kaushik-srinivasan/precedent",
-    "Limits: small samples. Known limit: in a since-withdrawn experiment, a hook that re-reads a synced rules file",
-    "performed as well as Precedent. Until it is re-run (addendum 2026-12-06), assume this alternative may match",
-    "Precedent. docs/DETAILS.md",
+    "Experiment 6b, same-day control, Aider with a free model: a synced rules file did as well.",
+    "1 of 8 in-flight sessions shipped the old rule with a file synced at once, 1 of 8 with Precedent (7 of 8 with the stale file).",
+    "Design arguments (not measured by Experiment 6b): a synced file can't show who was told, re-check open pull requests, or list code already shipped.",
     "Synthetic voice; waiting time was trimmed; nothing was sped up; one model per tool.",
     "Narration: synthetic voice"
    ],
-   "numbers": []
+   "numbers": [
+    {
+     "claim": "e6b deck card (spoken)",
+     "text": "In a same-day control, one of eight sessions shipped the old rule with a synced file, and one of eight with Precedent",
+     "values": [
+      "one",
+      "eight",
+      "one",
+      "eight"
+     ],
+     "source": "bench/results/skeptic-6b-reading.json"
+    },
+    {
+     "claim": "e6b deck card",
+     "text": "1 of 8 in-flight sessions shipped the old rule with a file synced at once, 1 of 8 with Precedent (7 of 8 with the stale file)",
+     "values": [
+      "1",
+      "8",
+      "1",
+      "8",
+      "7",
+      "8"
+     ],
+     "source": "bench/results/skeptic-6b-reading.json"
+    },
+    {
+     "claim": "e6b deck card",
+     "text": "1 of 8 in-flight sessions shipped the old rule with a file synced at once, 1 of 8 with Precedent (7 of 8 with the stale file)",
+     "values": [
+      "1",
+      "8",
+      "1",
+      "8",
+      "7",
+      "8"
+     ],
+     "source": "bench/results/skeptic-6b-reading.json"
+    }
+   ]
   }
  ]
 }

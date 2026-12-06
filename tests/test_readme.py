@@ -5,8 +5,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WIDTH = 110          # characters of text on one rendered line of a GitHub README
-MOST = 31            # rendered text lines above the closing row of links (25, plus the deviation note of 2026-12-06,
-                     # which is said word for word, and the known limit on the limits line)
+MOST = 32            # rendered text lines above the closing row of links (25, plus the deviation note of 2026-12-06,
+                     # which is said word for word, and the known limit on the limits line; one more since the note
+                     # says that Experiment 6 was re-run as Experiment 6b and the limit carries 6b's counts)
 
 
 def visible(md: str) -> str:
@@ -55,7 +56,7 @@ def test_readme_is_one_screen_and_keeps_its_parts():
              "**Across repositories** (Experiment 7b", "<!-- measured:end -->", "**Try it, no key:**", "<!-- numbers:start -->",
              "**[Limits](docs/DETAILS.md#honest-limits):**", "| Judging criterion | Where to look |",
              "| Use of Meko (30%) |", "| Impact and usefulness (25%) |", "| Technical execution (20%) |", "| Innovation (15%) |",
-             "| Presentation (10%) |", "<!-- numbers:end -->", "**Already sync a rules file", "**More ways to run it.**", "**Built on Meko"]
+             "| Presentation (10%) |", "<!-- numbers:end -->", "**More ways to run it.**", "**Built on Meko"]
     at = [text.index(m) for m in marks]
     assert at == sorted(at), [m for m, x, y in zip(marks, at, at[1:]) if x > y]
     from bench import claims, finalize
@@ -97,7 +98,9 @@ def test_readme_is_one_screen_and_keeps_its_parts():
     # few hedge words on the first screen
     assert not re.search(r"\b(may|might|likely|somewhat|perhaps|roughly|arguably|probably|possibly)\b", visible(first), re.I)
     # the first screen is the opener, the picture with its caption, the measured result and one command: few lines of text
-    assert rendered_lines(first) <= 9, rendered_lines(first)
+    # 11 since Experiment 8A (2026-12-06): the measured block also says 8A, 8B's status and the edge, precisely; the
+    # limits line and the "Already sync" line gave the lines back, so the whole page keeps its budget (MOST)
+    assert rendered_lines(first) <= 11, rendered_lines(first)
     (try_it,) = [b for b in blocks if b.startswith("**Try it, no key:**")]
     for part in ("`pip install -e .`", "`precedent replay --case backstage`", "replay.html"):
         assert part in try_it, part
@@ -117,8 +120,15 @@ def test_readme_is_one_screen_and_keeps_its_parts():
         assert part in result, part
     assert "{{E7_BOTH_SHORT}}" in finalize.README_BLOCK and "{{LIMITS_LINE}}" in finalize.README_MORE
     assert "{{PR6_URL}}" in finalize.README_MORE and "{{SL_LOW}}" in finalize.README_MORE
-    # every "N of M" on the README is Experiment 7b's and its first run's; nothing else
-    want = [f"{x['s']} of {x['n']}", f"{x['p']} of {x['n']}", f"{xb['s']} of {xb['n']}", f"{xb['p']} of {xb['n']}"]
+    # Experiment 8A beside 7b, 8B only as paused, and the edge said precisely, with Experiment 6b's counts; the edge's
+    # words link to the section on a shared rules repository (where the "Already sync" line used to point)
+    assert claims.E8A_SENTENCE in visible(result) and claims.EDGE in visible(result) and "pooled" not in visible(result)
+    assert "](docs/DETAILS.md#works-with-a-shared-rules-repository-covers-what-it-cannot)" in result
+    # every "N of M" on the README is Experiment 7b's and its first run's, then 8A's, then Experiment 6b's; nothing else
+    k, e8 = claims.X6B, claims.X8
+    want = [f"{x['s']} of {x['n']}", f"{x['p']} of {x['n']}", f"{xb['s']} of {xb['n']}", f"{xb['p']} of {xb['n']}",
+            f"{e8['s']} of {e8['n']}", f"{e8['p']} of {e8['n']}",
+            f"{k['s']} of {k['n']}", f"{k['p']} of {k['n']}", f"{k['u']} of {k['n']}"]
     assert re.findall(r"\d+ of \d+", visible(text)) == want, "another number is on the README"
     assert not re.search(r"\d\d:\d\d UTC|\d+ full days|\d+ offline tests|\d+ tests\b", text) and "by pattern" not in text
     assert "|" not in visible(text[:text.index("<!-- numbers:start -->")]), "no table on the first screen"
@@ -148,19 +158,17 @@ def test_readme_is_one_screen_and_keeps_its_parts():
         assert part in table["Innovation (15%)"], part
     for part in ("replay.html", "trace.html", "VIDEO_SCRIPT.md"):
         assert part in table["Presentation (10%)"], part
-    # ONE line of limits, with the known limit word for word (2026-12-06), linking the section that holds every limit
+    # ONE line of limits, linking the section that holds every limit; Experiment 6b's counts are in the measured block
     (limits,) = [r for r in text.splitlines() if r.startswith("**[Limits](")]
-    assert limits == f"**[Limits](docs/DETAILS.md#honest-limits):** {claims.LIMITS_LINE}. {claims.KNOWN_LIMIT}"
-    assert len(visible(limits)) <= 3 * WIDTH, "the limits are a short paragraph on the front page; the section says the rest"
-    assert "a hook that re-reads a synced rules file performed as well as Precedent" in limits
+    assert limits == f"**[Limits](docs/DETAILS.md#honest-limits):** {claims.LIMITS_LINE}; {claims.README_LIMIT}"
+    assert len(visible(limits)) <= WIDTH, "the limits are one line on the front page; the section says the rest"
+    assert "a rules file updated at once did as well as Precedent" in limits
     # the deviation note, word for word, before the closing row of links
     (note,) = [b for b in blocks if b.startswith("**Deviation from preregistration (2026-12-06):**")]
     assert visible(note) == claims.DEVIATION and blocks.index(note) == len(blocks) - 2
     assert text.count("#honest-limits") == 1 and "Limits: what a simple hook also does" not in text
-    # next to a shared rules repository: one line, no number, linking the section that says what was and was not tested
-    (beside,) = [b for b in blocks if b.startswith("**Already sync a rules file")]
-    assert "docs/DETAILS.md#works-with-a-shared-rules-repository-covers-what-it-cannot" in beside and not re.search(r"\d", visible(beside))
-    assert "what we did not test" in beside and len(visible(beside)) <= WIDTH
+    # next to a shared rules repository: the edge sentence links the section that says what was and was not tested
+    assert text.count("docs/DETAILS.md#works-with-a-shared-rules-repository-covers-what-it-cannot") == 1
     assert "\n## Works with a shared rules repository; covers what it cannot\n" in details
     # how to try it: the replay with no key and no Meko call, the offline minute, the live run on Meko
     steps = try_it + " " + next(b for b in blocks if b.startswith("**More ways to run it.**"))
@@ -177,7 +185,7 @@ def test_readme_is_one_screen_and_keeps_its_parts():
     assert f"**{claims.LEAD_CLAIM}**" in lead and claims.e7_both_tools() in lead and "{{" not in lead
     assert lead.split("\n", 1)[1].startswith(claims.DEVIATION), "DETAILS opens on the deviation note"
     for part in ("Experiment 7b, pre-registered", "/pull/6)", "self-learning",
-                 "collective memory", "#honest-limits", "the known limit the withdrawn control left", "both runs of Aider"):
+                 "collective memory", "#honest-limits", "the known limit Experiment 6b measured", "both runs of Aider"):
         assert part in lead, part
     heads = ["<!-- lead:start -->", "\n## What a synced rules file does not do\n",
              "\n## What the data shows Precedent on Meko adds\n", "\n## Limits: what a simple hook also does\n",
@@ -189,7 +197,8 @@ def test_readme_is_one_screen_and_keeps_its_parts():
                  claims.plain_result(), "#limits-what-a-simple-hook-also-does", "Experiment 7b"):
         assert part in opening, part
     control = details[at[3]:at[4]]                 # the known limit, under its own title
-    assert claims.KNOWN_LIMIT in control and "may be enough" in control and "withdrawn" in control
+    assert claims.KNOWN_LIMIT in control and "withdrawn control" in control and claims.SYNCED_FILE_DESIGN in control
+    assert "<!-- e6b:start -->" in control and "Design arguments, not measured by Experiment 6b" in control
     assert "Said first" not in details and "said-first" not in details
     assert "#what-calls-meko-and-what-does-not" in text
     # every number that is not on the first screen is in DETAILS.md, generated, each with its label
@@ -211,7 +220,7 @@ def test_readme_is_one_screen_and_keeps_its_parts():
     assert "### Caveats for the three README results" in details and "\n## Honest limits\n" in details
     assert "Impact and usefulness (25%)" in details
     limits = " ".join(details[details.index("\n## Honest limits\n"):details.index("\n## Licence")].split())
-    for kept in ("caveats-for-the-three-readme-results", "one small exploratory run", "may do as well for sessions in flight", "SQLite", "pre-registered",
+    for kept in ("caveats-for-the-three-readme-results", "one small exploratory run", "did as well for sessions in flight", "SQLite", "pre-registered",
                  "one case found by search", "synthetic", "re-cut", "recorded cases", "mostly a null",
                  claims.KNOWN_LIMIT, "its first run did not show the effect", "three ways at once",
                  f"{xb['s']} of {xb['n']} against {xb['p']} of {xb['n']}", "confounded with run order", "Experiment 7b",

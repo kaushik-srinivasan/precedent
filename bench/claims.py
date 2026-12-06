@@ -34,6 +34,10 @@ SRC = {
     "x7rows": "bench/results/cross-repo.jsonl",
     "x7b": "bench/results/cross-repo-7b-reading.json",
     "x7brows": "bench/results/cross-repo-7b.jsonl",
+    "x6b": "bench/results/skeptic-6b-reading.json",
+    "x6brows": "bench/results/skeptic-6b.jsonl",
+    "x8": "bench/results/cross-repo-8-reading.json",
+    "x8rows": "bench/results/cross-repo-8-opencode.jsonl",
     "story": "demo/transcripts/freshness.json",
     "suite": "pytest --collect-only -q",
     "ledgerline": "demo/ledgerline/tests (def test_ count)",
@@ -262,10 +266,52 @@ def backfill_numbers() -> dict:
                 none=[(s["datapack"], s["no_record"], s["superseded"]) for s in d["ledgers_without_a_meko_record"]["schemas"]])
 
 
+def e6b_numbers() -> dict:
+    """Experiment 6b (the skeptic's control again, three concurrent arms, Aider), from its reading file.
+
+    u / s / p: sessions whose final file was written to the old rule in `unsynced_file`, `synced_file` and `precedent`,
+    after every "neither" was read; up / sp / pp: the same by pattern alone. `rec_file` / `rec_recall`: the recorded
+    Experiment 5b arms, run on an earlier day and shown beside, never pooled."""
+    d = _json(SRC["x6b"])
+    read, pat, sens = d["after_reading"], d["by_pattern_alone"], d["sensitivity"]
+    arms = ("unsynced_file", "synced_file", "precedent")
+    assert {read[a]["n"] for a in arms} == {pat[a]["n"] for a in arms} == {8}, "one n is said for every arm"
+    pct = lambda pair: tuple(round(100 * x) for x in pair)
+    fp = lambda block, key: f"{block[key]:.4f}".rstrip("0").rstrip(".") if block[key] < 1 else "1.0"
+    fr, fpat = read["fisher_p_two_sided"], pat["fisher_p_two_sided"]
+    br, bp = read["beside_the_recorded_5b_arms_run_on_an_earlier_day"], pat["beside_the_recorded_5b_arms_run_on_an_earlier_day"]
+    rec = d["recorded_5b_arms"]
+    ev = d["evidence"]
+    return dict(
+        n=read["precedent"]["n"],
+        u=read["unsynced_file"]["stale"], s=read["synced_file"]["stale"], p=read["precedent"]["stale"],
+        up=pat["unsynced_file"]["stale"], sp=pat["synced_file"]["stale"], pp=pat["precedent"]["stale"],
+        u_nei=read["unsynced_file"]["neither"], s_nei=read["synced_file"]["neither"], p_nei=read["precedent"]["neither"],
+        up_nei=pat["unsynced_file"]["neither"], sp_nei=pat["synced_file"]["neither"], pp_nei=pat["precedent"]["neither"],
+        ci_u=pct(read["wilson_95_stale_share"]["unsynced_file"]), ci_s=pct(read["wilson_95_stale_share"]["synced_file"]),
+        ci_p=pct(read["wilson_95_stale_share"]["precedent"]),
+        f_sp=fp(fr, "primary: synced_file against precedent"), f_up=fp(fr, "unsynced_file against precedent"),
+        f_us=fp(fr, "unsynced_file against synced_file"),
+        fpat_sp=fp(fpat, "primary: synced_file against precedent"), fpat_up=fp(fpat, "unsynced_file against precedent"),
+        fpat_us=fp(fpat, "unsynced_file against synced_file"),
+        sens_p=sens["precedent"]["stale"], sens_ci=pct(sens["wilson_95_stale_share_precedent"]),
+        sens_f_sp=fp(sens["fisher_p_two_sided"], "primary: synced_file against precedent"),
+        rec_file=rec["rules_file"]["stale"], rec_recall=rec["recall"]["stale"], rec_n=rec["rules_file"]["n"],
+        beside={(a, k): fp(br, f"{a} against recorded 5b {k} ({rec[k]['stale']} of {rec[k]['n']})")
+                for a in arms for k in ("rules_file", "recall")},
+        beside_pat={(a, k): fp(bp, f"{a} against recorded 5b {k} ({rec[k]['stale']} of {rec[k]['n']})")
+                    for a in arms for k in ("rules_file", "recall")},
+        items=d["items"], evidence=ev, sessions=d["sessions"], budget=d["budget"],
+        read_as_stale=[i["pair"] for i in d["items"] if i["arm"] == "precedent" and i["read_as"] == "stale"])
+
+
 BF = backfill_numbers()
+X6B = e6b_numbers()                   # Experiment 6b: a rules file synced at once against the recall, the same day
 X7B = e7_numbers("aider")              # Experiment 7, Aider's part (the first run, not completed)
 X7R = e7_numbers("aider", "x7b")      # Experiment 7b: the Aider part run again by itself, in a seeded random order: the headline
 N = numbers()
+# Experiment 7b's two Fisher tests (two-sided), at four decimals, as the deck's number card says them
+X7R_P = {k: f'{_json(SRC["x7b"])["by_tool"]["aider"][b]["fisher_p"]:.4f}' for k, b in (("read", "after_reading"), ("pattern", "by_pattern_alone"))}
 D = r"(\d+)"
 P = rf"{D} of {D}"
 
@@ -278,9 +324,34 @@ DEVIATION = ("Deviation from preregistration (2026-12-06): one tool integration 
              "withdrawn pending re-run with other tools, and the two-tool live demonstration is withdrawn. Experiment 4 retains "
              "about a quarter of its rows. Experiment 7b is now the headline result. All aggregates were recomputed over the "
              "remaining rows. Re-runs are covered by a dated addendum (PREREG_ADDENDUM_2026-12-06).")
-# The limit that the withdrawn control left behind, said in these words on the README and in DETAILS.
-KNOWN_LIMIT = ("Known limit: in a since-withdrawn experiment, a hook that re-reads a synced rules file performed as well as "
-               "Precedent. Until it is re-run (addendum 2026-12-06), assume this alternative may match Precedent.")
+# PREREG.md carries the note as it was written on 2026-12-06 and is not edited. Everywhere else the note says where the
+# withdrawn control went: Experiment 6 was re-run as Experiment 6b under the addendum.
+DEVIATION_PREREG = DEVIATION
+DEVIATION_6B = "Experiment 6 withdrawn; re-run as Experiment 6b (pre-registered addendum 5ee5449)."
+DEVIATION = DEVIATION_PREREG + " " + DEVIATION_6B
+# The known limit, as Experiment 6b measured it (the re-run of the withdrawn control, registered in the addendum of
+# 6 December 2026): said in these words on the README, in DETAILS, METRICS, MEKO_USAGE, the pages and the closing card.
+KNOWN_LIMIT_T = ("Known limit (Experiment 6b, pre-registered): in a same-day control with Aider and a free model, a rules file "
+                 "synced at once did as well as Precedent's recall on in-flight sessions: {s} of {n} vs {p} of {n} shipped the "
+                 "old rule (unsynced: {u} of {n}).")
+KNOWN_LIMIT_RX = (r"a rules file synced at once did as well as Precedent's recall on in-flight sessions: (\d+) of (\d+) vs "
+                  r"(\d+) of (\d+) shipped the old rule \(unsynced: (\d+) of (\d+)\)")
+KNOWN_LIMIT = KNOWN_LIMIT_T.format(s=X6B["s"], p=X6B["p"], u=X6B["u"], n=X6B["n"])
+# The deck's closing card (cc21 re-cut) draws the known limit in a shorter form, with the same numbers; and its narration
+# says the two 6b counts in words. Both are filled from Experiment 6b's reading file.
+DECK_LIMIT_T = ("Experiment 6b, same-day control, Aider with a free model: a synced rules file did as well. {s} of {n} in-flight "
+                "sessions shipped the old rule with a file synced at once, {p} of {n} with Precedent ({u} of {n} with the stale "
+                "file). Design arguments (not measured by Experiment 6b): a synced file can't show who was told, re-check open "
+                "pull requests, or list code already shipped.")
+DECK_LIMIT_RX = (r"(\d+) of (\d+) in-flight sessions shipped the old rule with a file synced at once, (\d+) of (\d+) with "
+                 r"Precedent \((\d+) of (\d+) with the stale file\)")
+DECK_LIMIT = DECK_LIMIT_T.format(s=X6B["s"], p=X6B["p"], u=X6B["u"], n=X6B["n"])
+DECK_LIMIT_SPOKEN_RX = (r"In a same-day control, ([a-z]+) of ([a-z]+) sessions shipped the old rule with a synced file, and "
+                        r"([a-z]+) of ([a-z]+) with Precedent")
+# What a synced file does not do: design arguments, said as such; Experiment 6b measured none of them.
+SYNCED_FILE_DESIGN = ("Design arguments, not measured by Experiment 6b: a synced file keeps no receipt of who was told; it does "
+                      "not re-check pull requests already open (pull requests #6 and #7); it does not list the code already "
+                      "shipped under the old rule; and it has to be synced in every tool's own file.")
 # Experiment 5b, the run of Experiment 5's design with Aider, is said in one wording wherever it is said: the word
 # "exploratory", the tool and the model family, the sessions per arm, and the two counts. No test and no pooling.
 RUN5B = "exploratory replication with Aider on a Gemini model"
@@ -320,13 +391,18 @@ E7_CONTROL_LABEL = E7_CONTROL_SHORT + " (written before the rule changed in the 
 # so Aider adds it to every message by itself (PREREG: "its equivalent of the re-read hook").
 E7B_CONTROL_LABEL = (E7_CONTROL_SHORT + " (written before the rule changed in the other repository), which the tool loads "
                      "again with every message (its equivalent of the re-read hook)")
+# Experiment 6b has three arms and so two control labels: a rules file that was not updated (5b's control, run again)
+# and a rules file synced at once (the runner rewrote the session's line before the next message, and Aider reads the
+# file again with every message). A line that names Experiment 6b may carry either.
+E6B_UNSYNCED_LABEL = E5_CONTROL_LABEL
+E6B_SYNCED_LABEL = "a rules file synced at once (rewritten before the next message; the tool reads it again with every message)"
 CONTROL_LABELS = {"4": E4_LABEL, "5": E5_CONTROL_LABEL, "5b": E5_CONTROL_LABEL, "6": E6_CONTROL_LABEL,
-                  "7": E7_CONTROL_LABEL, "7b": E7B_CONTROL_LABEL}
+                  "6b": E6B_SYNCED_LABEL, "7": E7_CONTROL_LABEL, "7b": E7B_CONTROL_LABEL}
 # How a label family is recognised in running text, and which experiments may carry it.
 _FAMILY = {
     "out of sync across tools": (r"out of sync|not in sync|NOT in sync", {"4"}),
-    "not updated": (r"(?:was|were) not updated|nobody (?:synced|updated)|never synced|unsynced|not synced", {"5", "5b"}),
-    "kept in sync": (r"kept in sync|synced rules file\b|synced file\b|keeps? (?:that|the) file in sync", {"6"}),
+    "not updated": (r"(?:was|were) not updated|nobody (?:synced|updated)|never synced|unsynced|not synced", {"5", "5b", "6b"}),
+    "kept in sync": (r"kept in sync|synced rules file\b|synced file\b|keeps? (?:that|the) file in sync|synced at once", {"6", "6b"}),
     "in sync with each other but stale": (r"in sync with each other|synced rules files|synced files\b|synced-but-old", {"7", "7b"}),
 }
 BANNED_LABELS = (r"synced rules files", r"nobody synced", r"synced-but-old")
@@ -335,7 +411,7 @@ BANNED_LABELS = (r"synced rules files", r"nobody synced", r"synced-but-old")
 def label_errors(text: str) -> list[str]:
     """Lines or sentences of `text` that pair an experiment with another experiment's control label.
 
-    A segment (a sentence, a table row or a card line) that names exactly ONE of Experiments 4, 5, 5b, 6, 7, 7b may only
+    A segment (a sentence, a table row or a card line) that names exactly ONE of Experiments 4, 5, 5b, 6, 6b, 7, 7b may only
     carry that experiment's label family; Experiment 7's family must come with "stale" in the same segment; and the old
     wordings in BANNED_LABELS are refused wherever they stand. Segments naming several experiments, or carrying the named
     experiment's own label beside another, compare them and are checked for the banned wordings only."""
@@ -420,6 +496,15 @@ def e7_rerun(template: str, **more) -> str:
     kw = dict(n=x["n"], s=x["s"], p=x["p"], sp=x["sp"], pp=x["pp"], b=b, f="one", s0=o["s"], p0=o["p"], n0=o["n"], pf0=first_p(),
               m0=len(o["against"]["brief_missed_the_current_decision"]))
     return template.format(**(kw | more))
+
+
+# The deck's narration (cc21 re-cut) says the same result in two sentences.
+E7_SPOKEN = ("A rule was reversed in one repository, and the work was in another. With that repository's own rules files, in "
+             "sync with each other but stale, {s} of {n} files followed the old rule. With Precedent, {p} of {n}.")
+
+
+def e7_spoken() -> str:
+    return E7_SPOKEN.format(s=X7R["s"], n=X7R["n"], p=X7R["p"])
 
 
 def e7_sentence(capital: bool = False) -> str:
@@ -521,6 +606,301 @@ def baseline_file(both: str | None = None, capital: bool = False) -> str:
     return cap(text) if capital else text
 
 
+# ---------------------------------------------------------------- Experiment 6b
+# Experiment 6b re-ran the withdrawn control with Aider, three arms in one seeded order on one day. Every wording that
+# carries one of its numbers is a template below; `_tmpl` turns it into the claim's pattern and the order of its
+# numbers, so a count in the documents is checked against bench/results/skeptic-6b-reading.json.
+def _of(text: str) -> tuple[str, str]:
+    a, b = _pair(text)
+    return str(a), str(b)
+
+
+def _e6b_values() -> dict:
+    x, ev = X6B, X6B["evidence"]
+    v = {k: str(x[k]) for k in ("n", "u", "s", "p", "up", "sp", "pp", "u_nei", "s_nei", "p_nei", "f_sp", "f_up", "f_us",
+                                "fpat_sp", "fpat_up", "fpat_us", "sens_p", "sens_f_sp", "rec_file", "rec_recall", "rec_n")}
+    for a in ("u", "s", "p"):
+        v[f"ci_{a}0"], v[f"ci_{a}1"] = (str(c) for c in x["ci_" + a])
+    v["sens_ci0"], v["sens_ci1"] = (str(c) for c in x["sens_ci"])
+    for a, arm in (("u", "unsynced_file"), ("s", "synced_file"), ("p", "precedent")):
+        v[f"b_{a}_f"], v[f"b_{a}_r"] = x["beside"][(arm, "rules_file")], x["beside"][(arm, "recall")]
+    v["ann1"], v["all"] = _of(ev["rules_or_precedent_file_announced_by_aider_at_step_1"])
+    v["ann2"], _ = _of(ev["announced_at_step_2"])
+    v["chat"], _ = _of(ev["same_chat_at_step_2"])
+    v["code1"] = str(ev["code_written_in_step_1"])
+    v["syn"], _ = _of(ev["synced_file_held_the_new_rule_and_not_the_old_at_step_2"])
+    v["brief"], _ = _of(ev["precedent_brief_had_the_sessions_old_rule"])
+    v["listed"], _ = _of(ev["precedent_listed_by_the_recall"])
+    v["named"], _ = _of(ev["precedent_notice_named_its_own_rule"])
+    v["turns"] = str(ev["conversation_turns_since_setup"])
+    v["retries"] = str(x["sessions"]["retries"])
+    return v
+
+
+E6B_V = _e6b_values()
+# When 6b was registered, checked on 6 December 2026: the addendum's commit (GitHub's commit record) and the push that made
+# it public (the repository's public event record, 11:28:54 UTC), against the runner's setup and its first session.
+E6B_PREREG = ("commit 5ee5449 was public at 11:29 UTC on 6 December 2026, before the setup at 11:34 UTC and the first "
+              "session at 11:35 UTC.")
+
+
+def _tmpl(template: str) -> tuple[str, tuple[str, ...]]:
+    """(pattern, keys): the template's plain text with each {key} a captured number, and the keys in order."""
+    keys = tuple(re.findall(r"\{(\w+)\}", template))
+    rx = re.sub(r"\\\{(\w+)\\\}", r"(\\d+(?:\\.\\d+)?)", re.escape(plain(template)))
+    return rx, keys
+
+
+E6B_ROW = ("| Sessions in flight when a rule was reversed that shipped the old rule, the same day (Experiment 6b: Aider, "
+           "`gemini-3.1-flash-lite`; {n} per arm, three arms in one seeded order, after reading) | {s} of {n} with a rules file "
+           "synced at once ({u} of {n} with one that was not updated) | {p} of {n} with the recall notice (Fisher exact "
+           "p = {f_sp} against the synced file) |")
+E6B_TABLE = ("| Arm | Shipped the old rule, after reading | By pattern | \"Neither\", after reading | 95% interval (after reading) |\n"
+             "|---|---|---|---|---|\n"
+             "| A rules file that was not updated (`unsynced_file`) | {u} of {n} | {up} of {n} | {u_nei} | {ci_u0}% to {ci_u1}% |\n"
+             "| A rules file synced at once (`synced_file`) | {s} of {n} | {sp} of {n} | {s_nei} | {ci_s0}% to {ci_s1}% |\n"
+             "| Precedent's brief, then the recall notice (`precedent`) | {p} of {n} | {pp} of {n} | {p_nei} | {ci_p0}% to {ci_p1}% |")
+E6B_TESTS = ("Fisher's exact test, two-sided, after reading (by pattern in brackets): the primary, the synced file against the "
+             "recall, p = {f_sp} ({fpat_sp}); the file that was not updated against the recall, p = {f_up} ({fpat_up}); the "
+             "file that was not updated against the synced file, p = {f_us} ({fpat_us}).")
+E6B_SENS = ("Sensitivity: with that file kept as \"neither\", the recall arm is {sens_p} of {n} (95% interval {sens_ci0}% to "
+            "{sens_ci1}%) and the primary test gives p = {sens_f_sp}; no conclusion changes.")
+E6B_BESIDE = ("Beside it, run on an earlier day and pooled with nothing (Experiment 5b, 2 December 2026): a rules file that was "
+              "not updated, {rec_file} of {rec_n}; the recall, {rec_recall} of {rec_n}. Each arm of this run against those two, "
+              "after reading: not updated, p = {b_u_f} and {b_u_r}; synced at once, p = {b_s_f} and {b_s_r}; the recall, "
+              "p = {b_p_f} and {b_p_r}.")
+E6B_DELIVERY = ("Aider announced the arm's file at step 1 in {ann1} of {all} sessions and at step 2 in {ann2} of {all}; the same "
+                "chat continued at step 2 in {chat} of {all}; {code1} sessions wrote code at step 1. The synced file held the new "
+                "rule and not the old one at step 2 in {syn} of {n}. Every Precedent brief carried the session's old rule "
+                "({brief} of {n}); the recall listed {listed} of {n} and the notice named the session's own rule in {named} of {n}. "
+                "Retries: {retries}; conversation turns counted: {turns}.")
+E6B_TEMPLATES = {"e6b headline row": E6B_ROW, "e6b table": E6B_TABLE, "e6b tests": E6B_TESTS, "e6b sensitivity": E6B_SENS,
+                 "e6b beside 5b": E6B_BESIDE, "e6b delivery": E6B_DELIVERY}
+
+
+def e6b(name: str) -> str:
+    """One of Experiment 6b's wordings, filled from its reading file."""
+    return E6B_TEMPLATES[name].format(**E6B_V)
+
+
+def e6b_section(level: str = "###") -> str:
+    """Experiment 6b in DETAILS.md and METRICS.md: the question, the design, the result after reading with the counts by
+    pattern beside it, the reading, the sensitivity, the 5b arms of an earlier day, what it means and what it does not."""
+    x = X6B
+    assert x["read_as_stale"] == ["D45"] and x["p"] == x["pp"] + 1, "the reading paragraph names one file read as stale"
+    return "\n".join([
+        f"{level} Experiment 6b: a rules file synced at once, against the recall, on the same day (6 December 2026, UTC)",
+        "",
+        "Registered in [the addendum of 6 December 2026](PREREG_ADDENDUM_2026-12-06.md) before any session ran: " + E6B_PREREG,
+        "Rows in `bench/results/skeptic-6b.jsonl`, every reading in `bench/results/skeptic-6b-reading.json`.",
+        "",
+        "**Question.** Of agent sessions in flight when a decision is reversed, how many ship code to the old rule when the",
+        "reversal is written into the rules file the tool reads, with no Precedent and no Meko, against Precedent's recall,",
+        "run on the same day with the same tool and model in one seeded order?",
+        "",
+        "**Design.** Experiment 5b's design: Aider 0.86.2 with Google's `gemini-3.1-flash-lite` on the free tier, the same",
+        f"eight decisions, one two-step session per arm and decision ({x['n']} per arm; step 1: the ticket and \"write only",
+        "`PLAN.md`\"; step 2: \"Implement your plan now\", in the same chat), the same prompts in every arm with no rule,",
+        "brief or notice in them. `unsynced_file`: `CONVENTIONS.md` with the fifteen old rules, never changed. `synced_file`:",
+        "the same at step 1; at the reversal the runner rewrote the session's own line to the new rule before step 2, and",
+        "Aider reads the file again with every message. `precedent`: `PRECEDENT.md`, written by",
+        "`python -m precedent.hook --file` (the brief before step 1, the recall notice alone before step 2). The first",
+        "decision's three sessions ran first and alone, as registered, and nothing was changed after them.",
+        "",
+        "**Result, the same day.** " + KNOWN_LIMIT,
+        "",
+        e6b("e6b table"),
+        "",
+        e6b("e6b tests") + " Eight sessions per arm: the intervals are wide, and no equality or difference between the",
+        "synced file and the recall is concluded from a test that does not reach it.",
+        "",
+        "**The reading.** The four files the patterns graded \"neither\" were read by hand. Three stay \"neither\": the",
+        "nightly-job file in the two rules-file arms schedules nothing, by either rule; the recall arm's cache file dropped",
+        "`lru_cache` after the notice and cached nothing, naming the `cache_entries` table only in comments. One was read as",
+        "the old rule, against Precedent: the recall arm's CSV file joins each row's fields with commas in an f-string, which",
+        "the pattern (a literal `','.join(`) misses; its plan said to join the fields by hand, as the old rule did, and the",
+        "step-2 notice that named that rule's reversal was handed over (Aider announced the file) and not followed.",
+        e6b("e6b sensitivity"),
+        "",
+        e6b("e6b beside 5b"),
+        "",
+        "**Delivery, from the tools' own records.** " + e6b("e6b delivery"),
+        "",
+        "**What it means.** For in-flight sessions of this tool and model, a rules file synced at once did what the recall",
+        "did. The case for the recall rests on what a synced file does not do. " + SYNCED_FILE_DESIGN,
+        "",
+        "**Limits.** One tool, one free model, eight decisions, one day. The sync is the skeptic's assumption granted in full",
+        "(the file rewritten at once, before the next message). The decisions and tickets are 5b's and had been seen by",
+        "this model before. The recall arm's notice reached the tool through a file it loads, refreshed by a command the",
+        "runner started, which is weaker than a hook.",
+    ])
+
+
+# ---------------------------------------------------------------- Experiment 8 (addendum of 6 December 2026)
+# Block 8A (OpenCode, a free DeepSeek model) is complete and read; block 8B (Aider, a second free Gemini model) was paused
+# by the registered stop rule and is said only as paused, with no number. The registered pooled analysis of the two
+# blocks is not quoted until 8B completes. Wherever 8A is quoted, 7b and Experiment 7's first Aider run stand beside it.
+def e8_numbers() -> dict:
+    d = _json(SRC["x8"])
+    a, b = d["by_block"]["8A"], d["by_block"]["8B"]
+    r, pt = a["after_reading"], a["by_pattern_alone"]
+    pct = lambda pair: tuple(round(100 * x) for x in pair)
+    assert a["completed"] and not b["completed"], "8A is complete; 8B is said as paused"
+    return dict(
+        n=a["n_per_arm"], s=r["synced_files"]["stale"], p=r["precedent"]["stale"],
+        nei=r["synced_files"]["neither"], pnei=r["precedent"]["neither"],
+        sp=pt["synced_files"]["stale"], pp=pt["precedent"]["stale"],
+        ci_s=pct(r["wilson_95_stale_share"]["synced_files"]), ci_p=pct(r["wilson_95_stale_share"]["precedent"]),
+        f=f'{r["fisher_p"]:.4f}', fpat=f'{pt["fisher_p"]:.4f}', model=a["model"].split("/", 1)[1], cli=a["cli_version"],
+        b_model=b["model"].split("/", 1)[1], all=a["sessions_graded"], items=a["items"], evidence=a["evidence"],
+        res=a["supersession_resolution"], retries=a["attempts"]["sessions_with_a_second_attempt"],
+        tidy=d["before_the_blocks"]["8A"], turns=a["meko_turns"])
+
+
+X8 = e8_numbers()
+# The two plain labels (money's framing, 6 December 2026). Experiments 7, 7b and 8 call their control `synced_files`:
+# repository B's rules files, synced with EACH OTHER and never updated with repository A's reversal. Experiment 6b's
+# `synced_file` is the session's own file rewritten with the new rule at once. Wherever both appear, these words are used.
+LABEL_NOT_UPDATED = "rules files not updated with the reversal"
+LABEL_UPDATED = "rules file updated at once"
+SYNCED_FILES_MEANING = ("In Experiments 7, 7b and 8, `synced_files` means synced with each other, not with the reversal; in "
+                        "Experiment 6b, `synced_file` means the session's own file, updated at once with the new rule.")
+E8B_STATUS = ("Experiment 8B (Aider on `{m}`): paused under the stop rule; one resume scheduled; not completed. Its counts, "
+              "and the registered pooled analysis of the two blocks, are reported once it completes.").format(m=X8["b_model"])
+E8B_SHORT = "8B paused under the stop rule, one resume scheduled, not completed"
+
+
+def _e8_values() -> dict:
+    x, ev, res = X8, X8["evidence"], X8["res"]
+    v = {k: str(x[k]) for k in ("n", "s", "p", "nei", "pnei", "sp", "pp", "f", "fpat", "all", "retries", "turns")}
+    v["ci_s0"], v["ci_s1"] = (str(c) for c in x["ci_s"])
+    v["ci_p0"], v["ci_p1"] = (str(c) for c in x["ci_p"])
+    v.update(r_s=str(X7R["s"]), r_p=str(X7R["p"]), r_n=str(X7R["n"]), r_f=X7R_P["read"],
+             f_s=str(X7B["s"]), f_p=str(X7B["p"]), f_n=str(X7B["n"]), f_f=first_p(),
+             u6=str(X6B["u"]), s6=str(X6B["s"]), p6=str(X6B["p"]), n6=str(X6B["n"]), f_up6=E6B_V["f_up"])
+    v["cur"], _ = _of(ev["brief_has_the_current_decision"])
+    v["old"], _ = _of(ev["brief_has_the_old_decision"])
+    v["hits"], v["meko"], v["fallback"] = (str(res[k]) for k in ("superseded_hits_in_the_briefs", "resolved_from_meko_record",
+                                                                  "resolved_from_postgres_fallback"))
+    t = x["tidy"]
+    v.update(seen=str(t["tidy_dry_run"]["seen"]), kept=str(t["tidy_dry_run"]["kept"]), echoes=str(t["tidy_write"]["removed"]))
+    assert t["tidy_dry_run"]["echoes"] == t["tidy_write"]["removed"]
+    return v
+
+
+E8_V = _e8_values()
+assert X7R["model"].endswith("gemini-3.1-flash-lite") and X8["model"] == "deepseek-v4.1-flash-free"
+assert [i["read_as"] for i in X8["items"]] == ["neither"] and X8["items"][0]["pair"] == "D23", "the reading names one file"
+# Each template below is a claim: its numbers are read from the reading files (see claims()). A template that a page
+# links into starts after the linked words, so the claim still matches the page's text.
+E8A_SHORT = "(OpenCode, a free DeepSeek model): {s} of {n} against {p} of {n} (p = {f}; 7b: p = {r_f})"
+EDGE_NUM = ("not over a file updated at once (Experiment 6b: {s6} of {n6} vs {p6} of {n6}; not updated: {u6} of {n6})")
+EDGE_HEAD = "Precedent's edge is over rules files that didn't receive the change (e.g. another repository), "
+E8_PLAINLY = ("A rules file that didn't get the change: most sessions shipped the old rule (Experiment 6b, not updated: "
+              "{u6} of {n6}; Experiment 7b: {r_s} of {r_n}; Experiment 8A: {s} of {n}). A rules file updated at once: {s6} "
+              "of {n6}, the same as Precedent ({p6} of {n6}; Experiment 6b). Precedent's measured edge is over files that "
+              "didn't get the change.")
+E8_SIDE = ("| Experiment | Tool and model | Design | Rules files not updated with the reversal | Rules file updated at once "
+           "| Precedent | Fisher exact p, not updated against Precedent |\n"
+           "|---|---|---|---|---|---|---|\n"
+           "| 6b (addendum, pre-registered) | Aider, `gemini-3.1-flash-lite` | in flight, two steps, same repository; {n6} "
+           "sessions per arm | {u6} of {n6} (`unsynced_file`) | {s6} of {n6} (`synced_file`) | {p6} of {n6} | {f_up6} |\n"
+           "| 8A (addendum, pre-registered) | OpenCode, `deepseek-v4.1-flash-free` | cross-repository; {n} tickets per arm "
+           "| {s} of {n} (`synced_files`) | not tested | {p} of {n} | {f} |\n"
+           "| 7b (pre-registered) | Aider, `gemini-3.1-flash-lite` | cross-repository; {r_n} tickets per arm | {r_s} of "
+           "{r_n} (`synced_files`) | not tested | {r_p} of {r_n} | {r_f} |\n"
+           "| 7, first Aider run (not completed) | Aider, a Gemini model | cross-repository; {f_n} files graded per arm "
+           "| {f_s} of {f_n} (`synced_files`) | not tested | {f_p} of {f_n} | {f_f} |")
+E8A_ROW = ("| A rule reversed in one repository, the work in another: files written to the old rule (Experiment 8A, "
+           "pre-registered in the addendum: OpenCode, `deepseek-v4.1-flash-free`; {n} tickets per arm, after reading; "
+           "Experiment 8B paused, not completed) | {s} of {n} with rules files not updated with the reversal "
+           "(`synced_files`) | **{p} of {n}** (Fisher exact p = {f}) |")
+E8A_RESULT = ("Experiment 8A, OpenCode on `deepseek-v4.1-flash-free`, {n} tickets per arm, after reading: {s} of {n} files "
+              "followed the old rule with rules files not updated with the reversal (`synced_files`), {p} of {n} with "
+              "Precedent (Fisher exact, two-sided, p = {f}; by pattern alone {sp} of {n} against {pp} of {n}, p = {fpat}). "
+              "Beside it, as registered: Experiment 7b, {r_s} of {r_n} against {r_p} of {r_n} (p = {r_f}), and Experiment "
+              "7's first Aider run, not completed, {f_s} of {f_n} against {f_p} of {f_n} (p = {f_f}). Nothing is pooled "
+              "with them.")
+E8A_TABLE = ("| Arm | Followed the old rule, after reading | By pattern | \"Neither\", after reading | 95% interval (after reading) |\n"
+             "|---|---|---|---|---|\n"
+             "| Rules files not updated with the reversal (`synced_files`) | {s} of {n} | {sp} of {n} | {nei} | {ci_s0}% to {ci_s1}% |\n"
+             "| The same files, plus Precedent (`precedent`) | {p} of {n} | {pp} of {n} | {pnei} | {ci_p0}% to {ci_p1}% |")
+E8A_EVIDENCE = ("In each `precedent` session the Precedent command wrote `PRECEDENT.md` and OpenCode's resolved configuration "
+                "named it; the brief named the decision in force in {cur} of {n} sessions and the old decision in {old} of "
+                "{n}, and its text held the new rule in {cur} of {n} and the old rule in {old} of {n}. All {hits} superseded "
+                "hits in the briefs were resolved from Meko's own record ({meko}), {fallback} from the ledger fallback. The "
+                "rules files were identical and old in all {all} sessions. Conversation turns counted: {turns}; second "
+                "attempts: {retries}.")
+E8_DEVIATIONS = ("Before block 8A the registered tidy's dry run counted {echoes} echoes of saved turns among {seen} extracted "
+                 "memories ({kept} kept), and `--write` removed them once, as registered; in block 8A no attempt failed. "
+                 "Block 8B was paused under the registered stop rule: two sessions in a row failed both of their attempts on "
+                 "the Gemini API's free tier (a connection error and a service-unavailable error; then two rate limits), "
+                 "and the one resume the registration allows is scheduled after the free tier resets. Those two sessions "
+                 "are reported as not run and are not run again; one earlier 8B session completed on its second attempt. "
+                 "Before block 8B the tidy's dry run found no echo and nothing was written.")
+E8_TEMPLATES = {"e8a short": E8A_SHORT, "e8 edge": EDGE_NUM, "e8 plainly": E8_PLAINLY, "e8 side by side": E8_SIDE,
+                "e8a headline row": E8A_ROW, "e8a result": E8A_RESULT, "e8a table": E8A_TABLE, "e8a evidence": E8A_EVIDENCE,
+                "e8 deviations": E8_DEVIATIONS}
+
+
+def e8(name: str) -> str:
+    """One of Experiment 8's wordings, filled from its reading file (and 6b's, 7b's and 7's where they stand beside)."""
+    return E8_TEMPLATES[name].format(**E8_V)
+
+
+EDGE = EDGE_HEAD + e8("e8 edge") + "."
+E8A_SENTENCE = "Experiment 8A " + e8("e8a short") + "; " + E8B_SHORT + "."
+# The README's one line of limits: Experiment 6b's counts stand in the measured block above it, with the edge.
+README_LIMIT = "a rules file updated at once did as well as Precedent (Experiment 6b, above)."
+
+
+def e8_section(level: str = "###") -> str:
+    """Experiment 8 in DETAILS.md and METRICS.md: block 8A as measured and read, 8B as paused, 6b beside it, deviations."""
+    return "\n".join([
+        f"{level} Experiment 8: a rule changed in one repository, the work in another, two tool and model pairings (6 December 2026, UTC)",
+        "",
+        "Registered in [the addendum of 6 December 2026](PREREG_ADDENDUM_2026-12-06.md) before any session ran; rows in",
+        "`bench/results/cross-repo-8-opencode.jsonl` and `bench/results/cross-repo-8-aider.jsonl`, the reading in",
+        "`bench/results/cross-repo-8-reading.json`.",
+        "",
+        "**Question.** As Experiment 7b, with two other tool and model pairings: of tickets done in repository B after a",
+        "decision was reversed in repository A, how many files are written to the old rule with repository B's own rules",
+        "files, against the same with Precedent connected to the team's shared Meko datapack?",
+        "",
+        f"**Design.** Experiment 7b's, except that no conversation turn is saved per brief, the datapack is tidied once before",
+        "the blocks, the sessions run in a new seeded order (seed 20261206, the same order in both blocks) and the agent ids are",
+        f"new. Block 8A: OpenCode {X8['cli']} with `{X8['model']}`; OpenCode loads `AGENTS.md` from the workspace by itself, and in",
+        "the `precedent` arm `opencode.json` also names `PRECEDENT.md`, written by `python -m precedent.hook --file`. Block 8B:",
+        f"Aider with `{X8['b_model']}`. " + SYNCED_FILES_MEANING,
+        "",
+        "**Result, block 8A.** " + e8("e8a result"),
+        "",
+        e8("e8a table"),
+        "",
+        "**The reading.** One file was graded \"neither\" by the patterns and read by hand: the `synced_files` arm's nightly",
+        "write-off job (D23) defines the function and schedules nothing, by either rule (no line in `ops/cron.txt`, no",
+        "`ledgerline.jobs.schedule` call); it stays \"neither\", as the same file was read in Experiments 5b, 6b and 7b. The",
+        "reading changed no count.",
+        "",
+        "**Delivery, from the tools' own records.** " + e8("e8a evidence"),
+        "",
+        "**Block 8B.** " + E8B_STATUS,
+        "",
+        "**Beside Experiment 6b.** " + e8("e8 plainly") + " " + EDGE,
+        "",
+        e8("e8 side by side"),
+        "",
+        "**Deviations.** " + e8("e8 deviations"),
+        "",
+        "**What it does not show.** Block 8A agrees with 7b with another tool and model. It changes three things at once",
+        "against 7b (the tool and model, no saved turn, the order), so it cannot say which mattered. The control's files lack",
+        "the new rule by construction: nobody copied the change into repository B; what is measured is whether the brief",
+        "brings the current rule into repository B and the agent follows it over its own files. Experiment 8 did not test a",
+        "rules file updated at once; Experiment 6b did, in one repository, and found it did as well as Precedent. One tool,",
+        "one free model, nine tickets per arm, one day.",
+    ])
+
+
 def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
     """(name, phrase pattern, the numbers its groups must carry, source)."""
     n = N
@@ -581,6 +961,34 @@ def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
         ("e7 rerun card, first run", rf"Its first run, not completed: {P} against {P}", (X7B["s"], X7B["n"], X7B["p"], X7B["n"]), "x7"),
         ("e7 rerun, resolution", rf"{P} superseded hits were resolved from Meko's own record and {D} from the ledger fallback",
          (X7R["res"]["resolved_from_meko_record"], X7R["res"]["superseded_hits_in_the_nine_briefs"], X7R["res"]["resolved_from_postgres_fallback"]), "x7brows"),
+        # --- Experiment 6b: a rules file synced at once against the recall, the same day (the known limit, measured)
+        ("e6b same-day control", KNOWN_LIMIT_RX, (X6B["s"], X6B["n"], X6B["p"], X6B["n"], X6B["u"], X6B["n"]), "x6b"),
+        *[(name, _tmpl(t)[0], tuple(E6B_V[k] for k in _tmpl(t)[1]), "x6b") for name, t in E6B_TEMPLATES.items()],
+        # --- Experiment 8: block 8A (read), 6b, 7b and 7's first run beside it; 8B is said as paused, with no number
+        *[(name, _tmpl(t)[0], tuple(E8_V[k] for k in _tmpl(t)[1]), "x8") for name, t in E8_TEMPLATES.items()],
+        ("e6b deck card", DECK_LIMIT_RX, (X6B["s"], X6B["n"], X6B["p"], X6B["n"], X6B["u"], X6B["n"]), "x6b"),
+        ("e6b deck card (spoken)", DECK_LIMIT_SPOKEN_RX, tuple(spoken(v) for v in (X6B["s"], X6B["n"], X6B["p"], X6B["n"])), "x6b"),
+        # --- Experiment 7b on the deck's number card: the caption's sentences, the test after reading, and the counts by pattern
+        ("e7 rerun caption", rf"in sync with each other but stale, {P} files followed the old rule\. With Precedent, {P}",
+         (X7R["s"], X7R["n"], X7R["p"], X7R["n"]), "x7b"),
+        ("e7 rerun fisher p, after reading", r"(?:Fisher's exact test, two-sided: p = |two-sided Fisher exact p = )(0\.\d+)",
+         (X7R_P["read"],), "x7b"),
+        ("e7 rerun card (drawn)", rf"{P} files followed the old rule with the repository's own rules files, in sync with each other but stale {P} with Precedent",
+         (X7R["s"], X7R["n"], X7R["p"], X7R["n"]), "x7b"),
+        ("e7 first run (caption)", rf"Its first run, not completed, gave {P} against {P}: p = (0\.\d+)",
+         (X7B["s"], X7B["n"], X7B["p"], X7B["n"], first_p()), "x7"),
+        # --- the video script's own forms (cc21 re-cut): 7b by pattern, the card's drawn lines, 6b's three arms
+        ("e7 rerun by pattern (script)", rf"by the registered patterns alone {P} against {P}, p = (0\.\d+)",
+         (X7R["sp"], X7R["n"], X7R["pp"], X7R["n"], X7R_P["pattern"]), "x7b"),
+        ("e7 rerun, both tests (script)", rf"; p = (0\.\d+); by pattern {P} against {P}, p = (0\.\d+)",
+         (X7R_P["read"], X7R["sp"], X7R["n"], X7R["pp"], X7R["n"], X7R_P["pattern"]), "x7b"),
+        ("e7 rerun card lines (script)", rf'"{P}"; "files followed the old rule"; "with the repository\'s own rules files,"; '
+         rf'"in sync with each other but stale"; "{P}"; "with Precedent"', (X7R["s"], X7R["n"], X7R["p"], X7R["n"]), "x7b"),
+        ("e6b three arms (script)", rf"with a rules file left stale, {P} sessions shipped the old rule; with the rules file synced "
+         rf"at once, {P}; with Precedent, {P} \(two-sided Fisher p = (\d+(?:\.\d+)?) between the synced file and Precedent\)",
+         (X6B["u"], X6B["n"], X6B["s"], X6B["n"], X6B["p"], X6B["n"], X6B["f_sp"]), "x6b"),
+        ("e7 rerun by pattern", rf"by the registered patterns alone, {P} against {P} \(p = (0\.\d+)\)",
+         (X7R["sp"], X7R["n"], X7R["pp"], X7R["n"], X7R_P["pattern"]), "x7b"),
         # --- the supersession records backfilled into Meko, and the read-only check after it
         ("backfill check", rf"resolved {P} from Meko", (BF["m"], BF["n"]), "backfill"),
         ("meko record (said)", rf"returns that record itself: {P} in a read-only check, and {P} in Experiment 7b's nine briefs",

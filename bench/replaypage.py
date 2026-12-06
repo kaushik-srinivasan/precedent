@@ -22,6 +22,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from precedent import replay  # noqa: E402
+from bench.claims import KNOWN_LIMIT  # noqa: E402  (the known limit, in its one wording)
 
 OUT = ROOT / "docs" / "replay.html"
 CASES_DIR = ROOT / "demo" / "replay_cases"
@@ -358,7 +359,7 @@ def render() -> str:
 <header>
   <h1>Run the review on a recorded case</h1>
   <p><b>One line:</b> when a team reverses a rule, Precedent blocks the change that still follows the old one and says which decision replaced it.</p>
-  <p><b>One number:</b> with four rules files out of sync, agents followed a reversed rule in {n['drift']} of {n['drift_n']} tickets; with a Precedent brief, {n['brief']} of {n['brief_n']} (Experiment 4, pass B, by pattern, not complete; <a href="{REPO}/blob/main/docs/METRICS.md">method</a>, <a href="{REPO}/blob/main/docs/DETAILS.md#honest-limits">limits</a>). Known limit: in a since-withdrawn experiment, a hook that re-reads a synced rules file performed as well as Precedent. Until it is re-run (addendum 2026-12-06), assume this alternative may match Precedent.</p>
+  <p><b>One number:</b> with four rules files out of sync, agents followed a reversed rule in {n['drift']} of {n['drift_n']} tickets; with a Precedent brief, {n['brief']} of {n['brief_n']} (Experiment 4, pass B, by pattern, not complete; <a href="{REPO}/blob/main/docs/METRICS.md">method</a>, <a href="{REPO}/blob/main/docs/DETAILS.md#honest-limits">limits</a>). {KNOWN_LIMIT}</p>
   <p class="mute small"><b>No Meko call on this page.</b> Everything below was computed when this page was built, by the same code as <code>precedent replay</code>, on fixtures in <code>demo/replay_cases</code>, with an in-process stand-in for Meko and an in-memory SQLite ledger: no model, no Meko account, no network. The one exception is labelled where it stands: a block headed "Recorded from Meko" is output copied from a recorded run on a real Meko datapack. The same on your machine: <code>python -m demo.replay</code>.</p>
   <p class="mute small"><b>What does use Meko.</b> The <a href="trace.html">trace</a>, <a href="explain.html">explain</a> and <a href="recall.html">recall</a> pages are generated from the decision ledger in a Meko datapack's Postgres and link to stored Meko traces. <a href="{REPO}/blob/main/docs/DETAILS.md#run-it-on-meko-about-five-minutes">python -m demo.live</a> and the weekly <code>live-demo</code> workflow call the real Meko service (<a href="{LIVE_RUN}">latest successful public run</a>, {LIVE_RUN_DAY}, started by hand). The review of pull requests in CI uses a snapshot of the ledger in SQLite, plus Meko for retrieval, traces and the stored report when the repository secret is present.</p>
   <p class="small"><a href="./">Try a ticket</a> · <a href="trace.html">Why was this change blocked?</a> · <a href="explain.html">Explain a decision</a> · <a href="recall.html">What happened when a rule changed (the receipt)</a> · <a href="dashboard.html">Results dashboard</a> · <a href="{REPO}">Repository</a></p>

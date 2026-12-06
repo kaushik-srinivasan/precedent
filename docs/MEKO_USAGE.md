@@ -57,9 +57,9 @@ Meko's Postgres does here, and the check on a real datapack are in
 
 ## Why not a synced rules file, and what Meko's Postgres does here
 
-Known limit: in a since-withdrawn experiment, a hook that re-reads a synced rules file performed as well as
-Precedent. Until it is re-run (addendum 2026-12-06), assume this alternative may match Precedent. So the case for
-Meko here is not "a synced file cannot reach a running session": with a re-read hook, it may. What follows is what this build uses
+Known limit (Experiment 6b, pre-registered): in a same-day control with Aider and a free model, a rules file synced at once did as well as Precedent's recall on in-flight sessions: 1 of 8 vs 1 of 8 shipped the old rule (unsynced: 7 of 8).
+So the case for Meko here is not "a synced file cannot reach a running session": in Experiment 6b one did. Design arguments, not measured by Experiment 6b: a synced file keeps no receipt of who was told; it does not re-check pull requests already open (pull requests #6 and #7); it does not list the code already shipped under the old rule; and it has to be synced in every tool's own file.
+What follows is what this build uses
 Meko for beyond that, each true of this build and no wider:
 
 1. **One memory when the rules files are not in sync.** A reversal recorded once reaches every tool's

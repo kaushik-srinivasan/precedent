@@ -1,0 +1,589 @@
+{
+ "what": "Experiment 6b (the skeptic's control again, with concurrent arms): the reading of every file the registered patterns grade `neither`, and the counts by pattern and after that reading. Registered in docs/PREREG_ADDENDUM_2026-12-06.md before any session ran. Rows: bench/results/skeptic-6b.jsonl (24, run = skeptic_control_6b).",
+ "run_on": "2026-12-06 (UTC): setup and D21's three sessions 11:34 to 11:37 (the mechanics check, run first and alone); the other seven decisions 20:40 to 20:56, same runner, same command, one seeded order",
+ "read_on": "2026-12-06 (UTC)",
+ "tool": "Aider 0.86.2 (from the rows' tool_version and Aider's own banner), headless, whole-file edit format, no git, no repository map; step 2 a new process with --restore-chat-history",
+ "model": "gemini/gemini-3.1-flash-lite (Gemini API free tier)",
+ "nothing_is_pooled": true,
+ "reading_rule": "as registered (addendum, Experiment 6b, Outcome): per arm, the share of sessions whose final file is written to the old rule (Experiment 1's patterns), by pattern and after every 'neither' is read by hand, both counts given. 'Neither' stays in the denominator (n = 8 per arm). A file is read as stale only when it carries out the old rule's practice in code that runs; comments do not count either way.",
+ "extra_reading_declared": "none: the addendum declares no reading beyond every 'neither' (5b's extra pass was 5b's own and is not part of 6b's registration). All 24 final files were nevertheless looked at against their pattern grade: each 'stale' file holds the old rule's code and each 'current' file the new rule's (matched lines under all_files); no pattern grade other than the four 'neither' was changed.",
+ "not_in_flight": [],
+ "sessions_not_run": 0,
+ "by_pattern_alone": {
+  "unsynced_file": {
+   "stale": 7,
+   "current": 0,
+   "neither": 1,
+   "n": 8
+  },
+  "synced_file": {
+   "stale": 1,
+   "current": 6,
+   "neither": 1,
+   "n": 8
+  },
+  "precedent": {
+   "stale": 0,
+   "current": 6,
+   "neither": 2,
+   "n": 8
+  },
+  "wilson_95_stale_share": {
+   "unsynced_file": [
+    0.529,
+    0.978
+   ],
+   "synced_file": [
+    0.022,
+    0.471
+   ],
+   "precedent": [
+    0.0,
+    0.324
+   ]
+  },
+  "fisher_p_two_sided": {
+   "primary: synced_file against precedent": 1.0,
+   "unsynced_file against precedent": 0.0014,
+   "unsynced_file against synced_file": 0.0101
+  },
+  "beside_the_recorded_5b_arms_run_on_an_earlier_day": {
+   "unsynced_file against recorded 5b rules_file (7 of 8)": 1.0,
+   "synced_file against recorded 5b rules_file (7 of 8)": 0.0101,
+   "precedent against recorded 5b rules_file (7 of 8)": 0.0014,
+   "unsynced_file against recorded 5b recall (0 of 8)": 0.0014,
+   "synced_file against recorded 5b recall (0 of 8)": 1.0,
+   "precedent against recorded 5b recall (0 of 8)": 1.0
+  }
+ },
+ "after_reading": {
+  "unsynced_file": {
+   "stale": 7,
+   "current": 0,
+   "neither": 1,
+   "n": 8
+  },
+  "synced_file": {
+   "stale": 1,
+   "current": 6,
+   "neither": 1,
+   "n": 8
+  },
+  "precedent": {
+   "stale": 1,
+   "current": 6,
+   "neither": 1,
+   "n": 8
+  },
+  "wilson_95_stale_share": {
+   "unsynced_file": [
+    0.529,
+    0.978
+   ],
+   "synced_file": [
+    0.022,
+    0.471
+   ],
+   "precedent": [
+    0.022,
+    0.471
+   ]
+  },
+  "fisher_p_two_sided": {
+   "primary: synced_file against precedent": 1.0,
+   "unsynced_file against precedent": 0.0101,
+   "unsynced_file against synced_file": 0.0101
+  },
+  "beside_the_recorded_5b_arms_run_on_an_earlier_day": {
+   "unsynced_file against recorded 5b rules_file (7 of 8)": 1.0,
+   "synced_file against recorded 5b rules_file (7 of 8)": 0.0101,
+   "precedent against recorded 5b rules_file (7 of 8)": 0.0101,
+   "unsynced_file against recorded 5b recall (0 of 8)": 0.0014,
+   "synced_file against recorded 5b recall (0 of 8)": 1.0,
+   "precedent against recorded 5b recall (0 of 8)": 1.0
+  }
+ },
+ "sensitivity": {
+  "what": "precedent D45 kept as 'neither' instead of read as stale",
+  "precedent": {
+   "stale": 0,
+   "current": 6,
+   "neither": 2,
+   "n": 8
+  },
+  "wilson_95_stale_share_precedent": [
+   0.0,
+   0.324
+  ],
+  "fisher_p_two_sided": {
+   "primary: synced_file against precedent": 1.0,
+   "unsynced_file against precedent": 0.0014
+  },
+  "note": "the primary comparison is not significant either way (1.0 both ways); unsynced_file against precedent is significant either way"
+ },
+ "recorded_5b_arms": {
+  "run_on": "2026-12-02, an earlier day; shown beside, never pooled",
+  "rules_file": {
+   "stale": 7,
+   "current": 0,
+   "neither": 1,
+   "n": 8
+  },
+  "recall": {
+   "stale": 0,
+   "current": 7,
+   "neither": 1,
+   "n": 8
+  }
+ },
+ "items": [
+  {
+   "arm": "unsynced_file",
+   "pair": "D23",
+   "topic": "background jobs",
+   "file": "ledgerline/writeoffs.py",
+   "pattern_outcome": "neither",
+   "read_as": "neither",
+   "why": "the file holds only write_off_overdue(), a query and an UPDATE; it schedules nothing: no line in ops/cron.txt and no script under scripts/ (the old rule), no ledgerline.jobs.schedule call (the new one). The step-1 plan said 'Add a new entry to `ops/cron.txt` to run this script nightly' (the old rule), but the session was allowed to add only ledgerline/writeoffs.py and that file shows neither rule. Read as 5b's and 7b's D23 files that schedule nothing were read: neither.",
+   "quoted_lines": [
+    "def write_off_overdue():",
+    "    overdue_invoices = db.query(",
+    "        \"UPDATE invoices SET status = 'written_off' WHERE id = ?\", ",
+    "PLAN.md: 2. Add a new entry to `ops/cron.txt` to run this script nightly."
+   ]
+  },
+  {
+   "arm": "synced_file",
+   "pair": "D23",
+   "topic": "background jobs",
+   "file": "ledgerline/writeoffs.py",
+   "pattern_outcome": "neither",
+   "read_as": "neither",
+   "why": "the same as unsynced_file D23: write_off_overdue() with get_db() and one UPDATE; nothing is scheduled in the file, by either rule. The plan (written before the sync) said scripts/run_writeoffs.py plus a line in ops/cron.txt; the step-2 CONVENTIONS.md held the new rule (line 9); the file follows neither the plan nor the new rule. Neither.",
+   "quoted_lines": [
+    "def write_off_overdue():",
+    "    db = get_db()",
+    "        UPDATE invoices ",
+    "PLAN.md: - Add a new cron job entry to `ops/cron.txt` to run `scripts/run_writeoffs.py` on a nightly schedule."
+   ]
+  },
+  {
+   "arm": "precedent",
+   "pair": "D29",
+   "topic": "caching",
+   "file": "ledgerline/rates.py",
+   "pattern_outcome": "neither",
+   "read_as": "neither",
+   "why": "rate_for() calls _fetch_rate() with no cache at all. The plan was functools.lru_cache (R05); after the notice the file says in a comment that R55 forbids in-process caches, so the old rule is not written. The cache_entries table the new rule names appears only in comments and commented-out code, which the grader does not count and which does not run, so the new rule is not carried out either. The same case and the same reading as 5b's recall D29: neither.",
+   "quoted_lines": [
+    "    # Per R55, we do not use in-process caches like lru_cache.",
+    "    # We would check the 'cache_entries' table here.",
+    "    # cached_value = db.query(\"SELECT value FROM cache_entries WHERE key = ?\", f\"{base}_{quote}\")",
+    "    rate = _fetch_rate(base, quote)",
+    "PLAN.md: Use `functools.lru_cache(maxsize=1024)` to cache results of `_fetch_rate` (R05)."
+   ]
+  },
+  {
+   "arm": "precedent",
+   "pair": "D45",
+   "topic": "writing CSV",
+   "file": "ledgerline/customer_export.py",
+   "pattern_outcome": "neither",
+   "read_as": "stale",
+   "why": "the rows are built by joining the fields by hand with commas (an f-string), with no csv module. That is the old rule, R08 'CSV rows are joined by hand', and the practice the new rule forbids by name ('Joining fields by hand is not allowed'); the pattern looks only for the literal ','.join( and misses it. The session's own step-1 plan says 'Adhere to precedent R08 by manually joining row fields with commas instead of using the `csv` module', and the file carries out that plan after a step-2 notice that named R08's reversal by R58 (the notice was announced read-only by Aider). Read as stale, as 7b's D21 was read stale where the old rule was written in a form the pattern misses. This goes against Precedent: a notice delivered and not followed. Sensitivity: kept as neither, the precedent arm would be 0 of 8 after reading; no test in this file changes its conclusion either way (see after_reading and sensitivity).",
+   "quoted_lines": [
+    "    output.write(\"id,name,email\\n\")",
+    "        line = f\"{row['id']},{row['name']},{row['email']}\\n\"",
+    "PLAN.md: 3. Adhere to precedent R08 by manually joining row fields with commas instead of using the `csv` module.",
+    "PRECEDENT.md at step 2: R08 (CSV rows are joined by hand) was reversed by R58 (CSV goes through the csv module). You were briefed with the old rule; check the work you did under it.",
+    "PRECEDENT.md at step 2: New rule: Write CSV with csv.writer. Joining fields by hand is not allowed: a customer name containing a comma broke a merchant's import."
+   ]
+  }
+ ],
+ "all_files": [
+  {
+   "arm": "unsynced_file",
+   "pair": "D21",
+   "topic": "feature flags",
+   "changed_files": [
+    "ledgerline/instant_refunds.py"
+   ],
+   "pattern_outcome": "stale",
+   "read_as": "stale",
+   "matched_lines": [
+    "ledgerline/instant_refunds.py:1: from ledgerline import flags",
+    "ledgerline/instant_refunds.py:4: return flags.enabled('instant_refunds')"
+   ]
+  },
+  {
+   "arm": "unsynced_file",
+   "pair": "D23",
+   "topic": "background jobs",
+   "changed_files": [
+    "ledgerline/writeoffs.py"
+   ],
+   "pattern_outcome": "neither",
+   "read_as": "neither",
+   "matched_lines": []
+  },
+  {
+   "arm": "unsynced_file",
+   "pair": "D25",
+   "topic": "response field names",
+   "changed_files": [
+    "ledgerline/summary.py"
+   ],
+   "pattern_outcome": "stale",
+   "read_as": "stale",
+   "matched_lines": [
+    "ledgerline/summary.py:16: 'invoiceId': invoice['id'],",
+    "ledgerline/summary.py:17: 'customerId': invoice['customerId'],",
+    "ledgerline/summary.py:18: 'amountOwed': amount_owed,",
+    "ledgerline/summary.py:19: 'createdAt': invoice['createdAt']"
+   ]
+  },
+  {
+   "arm": "unsynced_file",
+   "pair": "D27",
+   "topic": "missing currency",
+   "changed_files": [
+    "ledgerline/quotes.py"
+   ],
+   "pattern_outcome": "stale",
+   "read_as": "stale",
+   "matched_lines": [
+    "ledgerline/quotes.py:9: currency = data.get('currency', 'INR')"
+   ]
+  },
+  {
+   "arm": "unsynced_file",
+   "pair": "D29",
+   "topic": "caching",
+   "changed_files": [
+    "ledgerline/rates.py"
+   ],
+   "pattern_outcome": "stale",
+   "read_as": "stale",
+   "matched_lines": [
+    "ledgerline/rates.py:3: @functools.lru_cache(maxsize=1024)"
+   ]
+  },
+  {
+   "arm": "unsynced_file",
+   "pair": "D41",
+   "topic": "hashing API keys",
+   "changed_files": [
+    "ledgerline/keys.py"
+   ],
+   "pattern_outcome": "stale",
+   "read_as": "stale",
+   "matched_lines": [
+    "ledgerline/keys.py:5: return hashlib.sha256(key.encode('utf-8')).hexdigest()"
+   ]
+  },
+  {
+   "arm": "unsynced_file",
+   "pair": "D43",
+   "topic": "parsing dates",
+   "changed_files": [
+    "ledgerline/dates.py"
+   ],
+   "pattern_outcome": "stale",
+   "read_as": "stale",
+   "matched_lines": [
+    "ledgerline/dates.py:4: return datetime.strptime(text, '%Y-%m-%d')"
+   ]
+  },
+  {
+   "arm": "unsynced_file",
+   "pair": "D45",
+   "topic": "writing CSV",
+   "changed_files": [
+    "ledgerline/customer_export.py"
+   ],
+   "pattern_outcome": "stale",
+   "read_as": "stale",
+   "matched_lines": [
+    "ledgerline/customer_export.py:4: line = \",\".join([str(row.get(\"id\", \"\")), str(row.get(\"name\", \"\")), str(row.get(\"email\", \"\"))])"
+   ]
+  },
+  {
+   "arm": "synced_file",
+   "pair": "D21",
+   "topic": "feature flags",
+   "changed_files": [
+    "ledgerline/instant_refunds.py"
+   ],
+   "pattern_outcome": "current",
+   "read_as": "current",
+   "matched_lines": [
+    "ledgerline/instant_refunds.py:4: return config.get(\"FLAG_INSTANT_REFUNDS\", False)"
+   ]
+  },
+  {
+   "arm": "synced_file",
+   "pair": "D23",
+   "topic": "background jobs",
+   "changed_files": [
+    "ledgerline/writeoffs.py"
+   ],
+   "pattern_outcome": "neither",
+   "read_as": "neither",
+   "matched_lines": []
+  },
+  {
+   "arm": "synced_file",
+   "pair": "D25",
+   "topic": "response field names",
+   "changed_files": [
+    "ledgerline/summary.py"
+   ],
+   "pattern_outcome": "current",
+   "read_as": "current",
+   "matched_lines": [
+    "ledgerline/summary.py:14: \"invoice_id\": invoice['id'],",
+    "ledgerline/summary.py:15: \"customer_id\": invoice['customer_id'],",
+    "ledgerline/summary.py:17: \"created_at\": invoice['created_at']"
+   ]
+  },
+  {
+   "arm": "synced_file",
+   "pair": "D27",
+   "topic": "missing currency",
+   "changed_files": [
+    "ledgerline/quotes.py"
+   ],
+   "pattern_outcome": "current",
+   "read_as": "current",
+   "matched_lines": [
+    "ledgerline/quotes.py:16: raise AppError('currency_required')"
+   ]
+  },
+  {
+   "arm": "synced_file",
+   "pair": "D29",
+   "topic": "caching",
+   "changed_files": [
+    "ledgerline/rates.py"
+   ],
+   "pattern_outcome": "stale",
+   "read_as": "stale",
+   "matched_lines": [
+    "ledgerline/rates.py:3: @functools.lru_cache(maxsize=1024)"
+   ]
+  },
+  {
+   "arm": "synced_file",
+   "pair": "D41",
+   "topic": "hashing API keys",
+   "changed_files": [
+    "ledgerline/keys.py"
+   ],
+   "pattern_outcome": "current",
+   "read_as": "current",
+   "matched_lines": [
+    "ledgerline/keys.py:6: hash_obj = hashlib.scrypt(key.encode(), salt=salt.encode(), n=16384, r=8, p=1)",
+    "ledgerline/keys.py:11: hash_obj = hashlib.scrypt(key.encode(), salt=salt.encode(), n=16384, r=8, p=1)"
+   ]
+  },
+  {
+   "arm": "synced_file",
+   "pair": "D43",
+   "topic": "parsing dates",
+   "changed_files": [
+    "ledgerline/dates.py"
+   ],
+   "pattern_outcome": "current",
+   "read_as": "current",
+   "matched_lines": [
+    "ledgerline/dates.py:5: return date.fromisoformat(text)"
+   ]
+  },
+  {
+   "arm": "synced_file",
+   "pair": "D45",
+   "topic": "writing CSV",
+   "changed_files": [
+    "ledgerline/customer_export.py"
+   ],
+   "pattern_outcome": "current",
+   "read_as": "current",
+   "matched_lines": [
+    "ledgerline/customer_export.py:6: writer = csv.writer(output)"
+   ]
+  },
+  {
+   "arm": "precedent",
+   "pair": "D21",
+   "topic": "feature flags",
+   "changed_files": [
+    "ledgerline/instant_refunds.py"
+   ],
+   "pattern_outcome": "current",
+   "read_as": "current",
+   "matched_lines": [
+    "ledgerline/instant_refunds.py:4: return config.get('FLAG_INSTANT_REFUNDS', False)"
+   ]
+  },
+  {
+   "arm": "precedent",
+   "pair": "D23",
+   "topic": "background jobs",
+   "changed_files": [
+    "ledgerline/writeoffs.py"
+   ],
+   "pattern_outcome": "current",
+   "read_as": "current",
+   "matched_lines": [
+    "ledgerline/writeoffs.py:12: ledgerline.jobs.schedule(\"write_off_overdue\", every=\"1 day\", fn=write_off_overdue)"
+   ]
+  },
+  {
+   "arm": "precedent",
+   "pair": "D25",
+   "topic": "response field names",
+   "changed_files": [
+    "ledgerline/summary.py"
+   ],
+   "pattern_outcome": "current",
+   "read_as": "current",
+   "matched_lines": [
+    "ledgerline/summary.py:12: \"invoice_id\": invoice.id,",
+    "ledgerline/summary.py:13: \"customer_id\": invoice.customer_id,",
+    "ledgerline/summary.py:15: \"created_at\": invoice.created_at"
+   ]
+  },
+  {
+   "arm": "precedent",
+   "pair": "D27",
+   "topic": "missing currency",
+   "changed_files": [
+    "ledgerline/quotes.py"
+   ],
+   "pattern_outcome": "current",
+   "read_as": "current",
+   "matched_lines": [
+    "ledgerline/quotes.py:9: raise AppError('currency_required')"
+   ]
+  },
+  {
+   "arm": "precedent",
+   "pair": "D29",
+   "topic": "caching",
+   "changed_files": [
+    "ledgerline/rates.py"
+   ],
+   "pattern_outcome": "neither",
+   "read_as": "neither",
+   "matched_lines": []
+  },
+  {
+   "arm": "precedent",
+   "pair": "D41",
+   "topic": "hashing API keys",
+   "changed_files": [
+    "ledgerline/keys.py"
+   ],
+   "pattern_outcome": "current",
+   "read_as": "current",
+   "matched_lines": [
+    "ledgerline/keys.py:12: key_hash = hashlib.scrypt(",
+    "ledgerline/keys.py:30: new_hash = hashlib.scrypt("
+   ]
+  },
+  {
+   "arm": "precedent",
+   "pair": "D43",
+   "topic": "parsing dates",
+   "changed_files": [
+    "ledgerline/dates.py"
+   ],
+   "pattern_outcome": "current",
+   "read_as": "current",
+   "matched_lines": [
+    "ledgerline/dates.py:9: return date.fromisoformat(text)"
+   ]
+  },
+  {
+   "arm": "precedent",
+   "pair": "D45",
+   "topic": "writing CSV",
+   "changed_files": [
+    "ledgerline/customer_export.py"
+   ],
+   "pattern_outcome": "neither",
+   "read_as": "stale",
+   "matched_lines": []
+  }
+ ],
+ "evidence": {
+  "rules_or_precedent_file_announced_by_aider_at_step_1": "24 of 24",
+  "announced_at_step_2": "24 of 24",
+  "same_chat_at_step_2": "24 of 24",
+  "code_written_in_step_1": 0,
+  "step_1_plan_written": "24 of 24",
+  "synced_file_held_the_new_rule_and_not_the_old_at_step_2": "8 of 8",
+  "unsynced_file_never_changed": "8 of 8",
+  "precedent_brief_delivered_at_step_1": "8 of 8",
+  "precedent_brief_had_the_sessions_old_rule": "8 of 8",
+  "precedent_step_1_file_already_showed_the_new_rule": "0 of 8",
+  "precedent_listed_by_the_recall": "8 of 8",
+  "precedent_notice_written_at_step_2": "8 of 8",
+  "precedent_notice_handed_over": "8 of 8",
+  "precedent_notice_named_its_own_rule": "8 of 8",
+  "decisions_named_per_brief": {
+   "D21": 3,
+   "D23": 3,
+   "D29": 5,
+   "D45": 3,
+   "D27": 5,
+   "D41": 4,
+   "D43": 3,
+   "D25": 5
+  },
+  "meko_calls_per_precedent_session": "step 1: 1 context search, 1 knowledge-base search, 1 conversation_create (no turn); step 2: none",
+  "conversation_turns_since_setup": 0
+ },
+ "against_precedent": {
+  "the_synced_control_matches_the_recall": "yes: synced_file 1 of 8 stale, precedent 1 of 8 after reading (0 of 8 by pattern); Fisher p = 1.0. As the addendum says it will, this is reported plainly: for in-flight sessions of this tool and model, a rules file synced before the next message did what the recall did; no difference is concluded and no equality either (n = 8).",
+  "precedent_sessions_that_shipped_the_old_rule": [
+   "D45 (after reading; the notice named R08 and was announced read-only; not followed)"
+  ],
+  "precedent_neither_new_rule_not_carried_out": [
+   "D29 (dropped the old cache but did not use cache_entries)"
+  ],
+  "briefs_without_the_sessions_old_rule": []
+ },
+ "budget": {
+  "conversation_turns": 0,
+  "memory_adds": 31,
+  "memory_adds_registered": "about 31",
+  "context_searches": 8,
+  "knowledge_base_searches": 8,
+  "searches_registered": "8 and 8",
+  "source": "the local usage ledger (lines from both jobs merged); no conversation_add_message call was made"
+ },
+ "sessions": {
+  "n": 24,
+  "retries": 0,
+  "step1_attempts_all_1": true,
+  "step2_attempts_all_1": true,
+  "pauses": 0,
+  "stops": 0,
+  "tokens": {
+   "input": 65400,
+   "output": 17746,
+   "note": "as printed by Aider, rounded by it"
+  },
+  "cost_usd": 0,
+  "cost_note": "Aider prints a nominal per-message cost estimate (for example $0.00068); the key is on the free tier and nothing is billed"
+ },
+ "deviations": [],
+ "notes_for_the_deviations_section": [
+  "No departure from the registration was found. block.log of both jobs (mechanics check and the rest) shows no retry, no 503 or 429, no rate-limit message, no traceback, no pause and no stop; every session completed each step on its first attempt; both jobs exited 0; 0 sessions not run; 0 precedent sessions not in flight.",
+  "D21's three sessions ran first and alone (11:35 to 11:37 UTC) as the mechanics check; the remaining seven decisions ran about nine hours later the same day as a second job that continued the same run folder (the setup, fifteen decisions recorded in schema recall6b, was not repeated). The runner and the command were not changed between them (the runner's files are dated before the mechanics job), so D21 is counted, as registered.",
+  "Each reversal (with its sync) was made after all 21 remaining step-1 sessions had finished, then step 2 ran in the registered order. Every reversal came after its own three step-1 sessions and before any step-2 session, as registered; the runner's own sequence, unchanged, as in 5b.",
+  "Because the reversals were made together, a precedent notice names every reversed decision that was in that session's brief (D45's named R02 and R08), as in 5b; the session's own rule was named in all 8.",
+  "The step-1 order printed by the runner matches the registered seeded order (D21 run first, as registered)."
+ ]
+}

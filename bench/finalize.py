@@ -21,10 +21,10 @@ ROOT = Path(__file__).resolve().parent.parent
 # The README's first screen: one claim sentence, then this block: the cross-repository result (Experiment 7b, with the
 # first run's counts beside it, as registered). The picture precedes it; then README_MORE: ONE line of limits that links
 # docs/DETAILS.md and carries the known limit, and the per-criterion table whose rows carry the evidence on record.
-README_BLOCK = """**Across repositories** (Experiment 7b, pre-registered). {{E7_BOTH_SHORT}} ([method](docs/METRICS.md) · [other numbers](docs/DETAILS.md#the-other-numbers))
+README_BLOCK = """**Across repositories** (Experiment 7b, pre-registered). {{E7_BOTH_SHORT}} [Experiment 8A](docs/METRICS.md) {{E8A_SHORT}}; {{E8B_SHORT}}. Precedent's edge is over [rules files that didn't receive the change](docs/DETAILS.md#works-with-a-shared-rules-repository-covers-what-it-cannot) (e.g. another repository), {{EDGE_NUM}}.
 """
 
-README_MORE = """**[Limits](docs/DETAILS.md#honest-limits):** {{LIMITS_LINE}}. {{KNOWN_LIMIT}}
+README_MORE = """**[Limits](docs/DETAILS.md#honest-limits):** {{LIMITS_LINE}}; {{README_LIMIT}}
 
 | Judging criterion | Where to look |
 |---|---|
@@ -42,13 +42,14 @@ DETAILS_LEAD = """{{DEVIATION}}
 **{{LEAD_CLAIM}}** Old rules stop reaching your agents, and code written to an old rule is stopped in
 review, with the reason.
 
-**Measured across repositories** (Experiment 7b, pre-registered; [METRICS.md](METRICS.md)). {{E7_BOTH}}
+**Measured across repositories** (Experiment 7b, pre-registered; [METRICS.md](METRICS.md)). {{E7_BOTH}} {{E8A_SENTENCE}}
+{{EDGE}}
 
 **On record, below:** [pull request #6]({{PR6_URL}}), which turned red with no new commit, and a real merged change in
 Backstage that the review blocks. **On Meko:** one datapack serves every agent, through its knowledge base, memory,
 collective memory, traced conversations, artifacts, self-learning ({{SL_LOW}} to {{SL_HIGH}} on a replayed search) and the
 ledger in its Postgres ([how each part is used](#how-precedent-uses-each-part-of-meko)). **Limits:** every one is under
-[Honest limits](#honest-limits), with the known limit the withdrawn control left and both runs of Aider in full.
+[Honest limits](#honest-limits), with the known limit Experiment 6b measured and both runs of Aider in full.
 """
 
 # Where Precedent stands next to a synced rules file or a shared rules repository: what that approach may do (the
@@ -60,13 +61,18 @@ hook that re-reads it. Precedent does not ask you to drop that: in Experiments 4
 Precedent worked with the repository's own rules files still in place. This section says what we know about
 that approach, what it did not cover in what we measured, and what we did not test.
 
-**What it may do as well.** {{KNOWN_LIMIT}}
+**What it may do as well.** {{KNOWN_LIMIT}} {{EDGE}}
+
+{{SYNCED_FILES_MEANING}} {{E8_PLAINLY}}
+
+{{E8_SIDE}}
 
 **What it did not cover, in what we measured.**
 
 - **Files not in sync across tools (Experiment 4).** {{PLAIN_RESULT}} ({{PLAIN_SOURCE}}.)
-- **A rule changed in another repository (Experiment 7b, with Experiment 7's own Aider run).** {{E7_BOTH}} The control
-  arm's files were old by construction: nobody copied the change into the second repository.
+- **A rule changed in another repository (Experiments 7b and 8A, with Experiment 7's own Aider run).** {{E7_BOTH}}
+  {{E8A_SENTENCE}} The control arm's files were old by construction: nobody copied the change into the second
+  repository.
 - **Pull requests already open.** [Pull request #6]({{PR6_URL}}): {{PR6}}, with no new commit. One pull request on
   record, not an experiment.
 - **A record of who was told.** The [recall receipt](https://kaushik-srinivasan.github.io/precedent/recall.html) names
@@ -86,6 +92,7 @@ DETAILS_OTHER = """## The other numbers
 The README's first screen carries the cross-repository result and the evidence on record. These are the numbers, each with its label.
 
 - **Experiment 7b and Experiment 7's own Aider run.** {{X7B_DETAIL}} [Method and every reading](METRICS.md).
+- **Experiment 8A, with 7b and 7's first run beside it.** {{E8A_RESULT}} {{E8B_STATUS}}
 - **The drift result.** {{PLAIN_RESULT}} ({{PLAIN_SOURCE}}.)
 - **Experiment 5b, a rules file that was not updated against the recall.** An {{E5B}}.
 - **With no reversal,** {{BASE_FILE}}.
@@ -683,7 +690,13 @@ def main(argv: list[str] | None = None) -> int:
         PR6_DAY=claims.N["pr6"]["day"], PR6_SHA=claims.N["pr6"]["sha"][:10], PR6_MAIN_SHA=claims.N["pr6"]["main_sha"][:10],
         PR7=claims.pr7_sentence(), PR7_URL=claims.N["pr7"]["url"], PR7_CHECKS=claims.N["pr7"]["checks"],
         E7_BOTH=claims.e7_both_tools(), E7_BOTH_SHORT=claims.e7_both_tools(rerun=False), LIMITS_LINE=claims.LIMITS_LINE, LEAD_CLAIM=claims.LEAD_CLAIM,
-        X7R_ROW=_x7r_row(),
+        X7R_ROW=_x7r_row(), E6B_ROW=claims.e6b("e6b headline row"), E6B_SECTION=claims.e6b_section("####"),
+        E6B_DETAILS=claims.e6b_section("###"),
+        E8A_SHORT=claims.e8("e8a short"), E8B_SHORT=claims.E8B_SHORT, EDGE_NUM=claims.e8("e8 edge"), EDGE=claims.EDGE,
+        E8A_SENTENCE=claims.E8A_SENTENCE, E8A_ROW=claims.e8("e8a headline row"), E8A_RESULT=claims.e8("e8a result"),
+        E8B_STATUS=claims.E8B_STATUS, E8_PLAINLY=claims.e8("e8 plainly"), E8_SIDE=claims.e8("e8 side by side"),
+        SYNCED_FILES_MEANING=claims.SYNCED_FILES_MEANING, README_LIMIT=claims.README_LIMIT,
+        E8_SECTION=claims.e8_section("####"), E8_DETAILS=claims.e8_section("###"),
         SL_LOW=claims.N["sl_low"], SL_HIGH=claims.N["sl_high"], PROMPT_COST=claims.prompt_cost_sentence())
     b = claims.N                      # Experiment 5b, the exploratory replication: read from the reading file by bench/claims.py
     values.update(
@@ -731,6 +744,12 @@ def main(argv: list[str] | None = None) -> int:
         if "<!-- beside:start -->" in dt:     # next to a shared rules repository: measured, not covered, not tested
             a, b = dt.index("<!-- beside:start -->"), dt.index("<!-- beside:end -->")
             targets[details] = dt = dt[:a] + "<!-- beside:start -->\n" + DETAILS_BESIDE + dt[b:]
+        if "<!-- e6b:start -->" in dt:        # Experiment 6b, under the known limit it measured
+            a, b = dt.index("<!-- e6b:start -->"), dt.index("<!-- e6b:end -->")
+            targets[details] = dt = dt[:a] + "<!-- e6b:start -->\n{{E6B_DETAILS}}\n" + dt[b:]
+        if "<!-- e8:start -->" in dt:         # Experiment 8, after Experiment 7b
+            a, b = dt.index("<!-- e8:start -->"), dt.index("<!-- e8:end -->")
+            targets[details] = dt = dt[:a] + "<!-- e8:start -->\n{{E8_DETAILS}}\n" + dt[b:]
         if "<!-- other:start -->" in dt:      # the numbers that left the README's first screen
             a, b = dt.index("<!-- other:start -->"), dt.index("<!-- other:end -->")
             targets[details] = dt[:a] + "<!-- other:start -->\n" + DETAILS_OTHER + dt[b:]

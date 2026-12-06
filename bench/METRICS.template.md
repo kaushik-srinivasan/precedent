@@ -15,11 +15,15 @@ costs less context than a rules file.**
 | | Without Precedent | With Precedent |
 |---|---|---|
 {{X7R_ROW}}
+{{E8A_ROW}}
 | Tickets where the agent wrote code to a rule the team had reversed (four rules files, each reversal written into one file; Experiment 4, pass B: OpenCode on free models, one run per arm and ticket, not complete; by pattern) | {{DRB_STALE}} of {{DRB_N}} ({{DRB_PCT}}%) | **{{DRB_PREC}} of {{DRB_PREC_N}}** |
 | Sessions caught mid-task by a reversal that shipped the old rule (Experiment 5b: Aider, `{{B_MODEL}}`; exploratory, {{B_N}} per arm, counts only, not pooled) | {{B_FILE}} of {{B_N}} with a rules file (the same by pattern and after reading) | {{B_REC}} of {{B_N}} with the recall notice |
+{{E6B_ROW}}
 | Reversed rules that still reach the agent ({{FC_N}} reversed decisions) | {{FC_FILE}} of {{FC_N}} with a rules file, {{FC_RET}} of {{FC_N}} with retrieval alone | **{{FC_PREC}} of {{FC_N}}** |
 | Team decisions broken by agents ({{ALL_RUNS}} graded runs, {{ALL_MODELS}} free models) | {{A_NONE}} decision checks failed with no shared context | **{{A_PREC}} with Precedent** (Fisher exact p {{P_NP_ALL}}) |
 | Prompt tokens per run, for the same compliance | {{SP_RATIO}}x with a complete rules file (95% interval {{SP_LO}}x to {{SP_HI}}x) | **1x** |
+
+{{SYNCED_FILES_MEANING}} {{E8_PLAINLY}} {{EDGE}} Experiment 8 in full: "Experiment 8" below.
 
 {{HEADLINE_TABLE}}
 
@@ -321,7 +325,10 @@ Meko conversation turns: 895 before, 934 after.
 
 Registered in [PREREG.md](PREREG.md), "Experiment 6", before any session ran. **Withdrawn**: it ran on the tool
 integration that was withdrawn from the public release on 2026-12-06, and its rows, readings and hook checks are no
-longer in this repository, pending re-run with other tools. {{KNOWN_LIMIT}}
+longer in this repository. It was re-run with Aider, beside Precedent's recall and a rules file that was not
+updated, as Experiment 6b (below).
+
+{{E6B_SECTION}}
 
 #### Experiment 7: a rule reversed in one repository, work in another (2 December 2026, UTC)
 
@@ -417,6 +424,8 @@ B is a copy of repository A's code, the control is largely fixed by the set-up, 
 tool loads, written by a Precedent command the runner starts (weaker than a hook), and an organisation-wide shared
 rules repository was not tested. One tool, one free model, nine tickets, one day, one run. The echo counts above say
 that a brief's room shrinks as untidied turns pile up; nine briefs fitted, and a longer block was not run.
+
+{{E8_SECTION}}
 
 ### Fifteen reversed decisions
 
