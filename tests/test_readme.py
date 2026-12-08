@@ -1,11 +1,16 @@
 """The README stays one screen: a structural check, since no browser is used to look at it."""
 import math
+import os
 import re
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 WIDTH = 110          # characters of text on one rendered line of a GitHub README
-MOST = 32            # rendered text lines above the closing row of links (25, plus the deviation note of 2026-12-06,
+MOST = 35            # cc24b: +3 for what an independent review asked the first screen to say (7b registered before it
+                     # ran and made the lead after its result; what the judges' self-learning and Backstage numbers are).
+                     # rendered text lines above the closing row of links (25, plus the deviation note of 2026-12-06,
                      # which is said word for word, and the known limit on the limits line; one more since the note
                      # says that Experiment 6 was re-run as Experiment 6b and the limit carries 6b's counts). cc23: the
                      # note is one line linking docs/CAVEATS.md, and the lead box and the judges' box fit the same budget
@@ -48,34 +53,47 @@ def test_readme_is_one_screen_and_keeps_its_parts():
     assert links.count("](") >= 5 and "docs/DETAILS.md" in links and "replay.html" in links
     assert rendered_lines(above) <= MOST, rendered_lines(above)
     assert len(text.splitlines()) <= 40 and "{{" not in text     # cc23: the lead box's four paragraphs, one blockquote
-    # the order a newcomer reads (cc16, a product page): ONE plain sentence saying what it is and for whom, ONE picture
-    # (the cross-vendor block, a frame of the live two-tool recording) with a one-line caption, the cross-repository
-    # result for both tools as measured, ONE command to try with no key; then ONE line of limits, the per-criterion
-    # table whose rows carry the evidence on record, where it stands next to a shared rules repository, the other ways
-    # to run it, what Meko does
-    marks = ["# Precedent", "**Precedent is a shared memory of team decisions for teams that run coding agents", "docs/headline.svg", "<!-- measured:start -->",
-             "> **Rules files not updated with the reversal:", "> **A rules file updated at once:", "> Precedent's edge is over",
-             "> Beside it, as registered:", "<!-- measured:end -->", "**Try it, no key:**", "<!-- numbers:start -->",
-             "**[Limits](docs/DETAILS.md#honest-limits):**", "**For judges:**", "| Criterion (weight) | Open | The number |",
-             "| Use of Meko (30%) |", "| Impact and usefulness (25%) |", "| Technical execution (20%) |", "| Innovation (15%) |",
-             "| Presentation (10%) |", "<!-- numbers:end -->", "**More ways to run it.**", "**Built on Meko"]
+    # the first screen (cc24, the judges of cc23): THREE plain sentences (the problem, what Precedent does, the one number
+    # with its limit in the same sentence and the same weight), ONE picture, then the judges' box. ONE lead everywhere:
+    # Experiment 7b with its first run; Experiment 6b's rules file updated at once as prominent; the deviation paragraph
+    # is in DETAILS.md, linked from the one line of limits
+    from bench import claims, finalize
+    marks = ["# Precedent", "<!-- measured:start -->", claims.FRONT_PROBLEM, "With Aider on a free model and the rule reversed in another repository",
+             "<!-- measured:end -->", "docs/headline.svg", "<!-- numbers:start -->", "**For judges:**",
+             "| Criterion (weight) | Open | The number |", "| Use of Meko (30%) |", "| Impact and usefulness (25%) |",
+             "| Technical execution (20%) |", "| Innovation (15%) |", "| Presentation (10%) |", "**Try it, no key:**",
+             "**Limits:**", "<!-- numbers:end -->", "**More ways to run it.**", "**Built on Meko"]
     at = [text.index(m) for m in marks]
     assert at == sorted(at), [m for m, x, y in zip(marks, at, at[1:]) if x > y]
-    from bench import claims, finalize
-    # the opener: what it is and for whom, for a reader who has never heard of it. One sentence, no number, and none
-    # of the project's own words ("supersede", "ledger", "datapack") without a gloss; then who it is built on
-    what = blocks[1]
-    assert what == f"**{claims.OPENER}** Built on [Meko](https://mekodata.ai)."
-    assert claims.OPENER.startswith("Precedent is a shared memory of team decisions for teams that run coding agents") and claims.OPENER.count(".") == 1
-    assert not re.search(r"\d", claims.OPENER) and len(visible(what)) <= 2 * WIDTH
+    a, b = text.index("<!-- measured:start -->"), text.index("<!-- measured:end -->")
+    front = text[a:b]
+    assert front == "<!-- measured:start -->\n" + claims.front() + "\n", "python -m bench.finalize"
+    assert text.index("<!-- measured:start -->") == text.index("\n\n") + 2, "the three sentences come right under the title"
+    said = visible(claims.front())
+    # cc24c: plain sentences, none nested: the problem, what Precedent does, the 7b result, its provenance, 6b.
+    # cc24d (refuter): six, the provenance says why 7b became the lead, then the first run as its own sentence
+    assert len(re.findall(r"[.!?](?=\s|$)", said)) == 6, "six plain sentences"
+    assert not re.search(r"\d", claims.FRONT_PROBLEM + claims.FRONT_WHAT), "the problem and the product carry no number"
+    assert "Meko](https://mekodata.ai)" in claims.FRONT_WHAT
     first = text[:text.index("<!-- numbers:start -->")]
     for word in ("supersed", "ledger", "datapack", "Datapack"):
         assert word not in visible(first), f"the first screen uses '{word}' without saying what it is"
     # lower down, the word's first use says what it is
     assert "datapack](docs/DETAILS.md#run-it-on-meko-about-five-minutes) (Meko's name for one team's store)" in text
-    # ONE picture (cc17): the headline chart, drawn from bench/claims.py by bench/headline_chart.py. Experiment 7b and
-    # its first run, the repository's own stale rules files against Precedent; its design and the first run's status are
-    # said in the chart's own caption, so the README needs no caption line under it
+    # ONE lead (cc24): Experiment 7b, said with its first run as the registration asks; Experiment 6b in the same
+    # sentence, bold like the lead; nothing else measured on the first screen
+    x, xb, k = claims.X7R, claims.X7B, claims.X6B
+    number = claims.lead("front number")
+    assert f"**{x['s']} of {x['n']}** tickets, and with Precedent in **{x['p']} of {x['n']}** (Experiment 7b" in number
+    assert f"Its first run (Experiment 7's Aider part, not completed): {xb['s']} of {xb['n']} against {xb['p']} of {xb['n']}" in number
+    assert f"**as well as Precedent: {k['s']} of {k['n']} against {k['p']} of {k['n']}** (Experiment 6b)" in number
+    assert number.count("**") == 6, "the lead's two counts and the limit are bold alike"
+    assert "8A" not in visible(first) and "Experiment 8" not in visible(first), "one lead on the first screen"
+    assert visible(text).count("as well as Precedent") == 1, "the limit is said once on the README"
+    assert "Precedent's edge is over" not in text and "no difference" not in text
+    # ONE picture (cc17, cc24): the headline chart, drawn from bench/claims.py by bench/headline_chart.py. Experiment 7b
+    # and its first run (the repository's own stale rules files against Precedent) and, as prominent, Experiment 6b (a
+    # rules file updated at once against Precedent), all Aider on the same model
     assert len(re.findall(r"<img ", text)) == 1 and text.count("![") == 0, "one picture"
     from bench import headline_chart
     picture = ROOT / "docs" / "headline.svg"
@@ -85,60 +103,41 @@ def test_readme_is_one_screen_and_keeps_its_parts():
     svg = picture.read_text("utf-8")
     assert min(int(n) for n in re.findall(r'font-size="(\d+)"', svg)) >= 14 and 'viewBox="0 0 800 ' in svg
     labels = re.findall(r">(\d+ of \d+)<", svg)
-    assert labels == [f"{claims.X7R['s']} of {claims.X7R['n']}", f"{claims.X7R['p']} of {claims.X7R['n']}",
-                      f"{claims.X7B['s']} of {claims.X7B['n']}", f"{claims.X7B['p']} of {claims.X7B['n']}"], labels
-    for part in ("Changes written to the old rule", "Aider", "in sync with each other but stale", "plus Precedent",
-                 "written before the rule changed", "first run", "not completed", "Experiment 7b"):
+    assert labels == [f"{x['s']} of {x['n']}", f"{x['p']} of {x['n']}", f"{xb['s']} of {xb['n']}", f"{xb['p']} of {xb['n']}",
+                      f"{k['s']} of {k['n']}", f"{k['p']} of {k['n']}"], labels
+    for part in ("Changes written to the old rule", "Aider", "in sync with each other but stale", "Precedent",
+                 "written before the rule changed", "first run", "not completed", "Experiment 7b", "Experiment 6b",
+                 "updated at once", "did as well as Precedent"):
         assert part in svg, part
+    assert headline_chart.UPDATED in svg and headline_chart.STALE in svg and headline_chart.PREC in svg
     assert not claims.label_errors(svg)
     alt = re.search(r'<img src="docs/headline.svg" width="\d+" alt="([^"]+)"', text).group(1)
-    for part in ("Bar chart", "Aider", "registered rerun", "in sync with each other but stale", "Precedent", "not completed"):
+    for part in ("Bar chart", "Aider", "registered rerun", "in sync with each other but stale", "Precedent", "not completed",
+                 "updated at once", "the same as Precedent"):
         assert part in alt, part
     assert not re.search(r"\d", alt), "the alt text spells its counts; the numbers on the page are the measured block's"
-    assert blocks[3].startswith("<!-- measured:start -->"), "no caption line: the chart carries its own"
     assert not (ROOT / "demo" / "transcripts" / "two_tools_live.json").exists(), "the two-tool clip is withdrawn"
     # few hedge words on the first screen
     assert not re.search(r"\b(may|might|likely|somewhat|perhaps|roughly|arguably|probably|possibly)\b", visible(first), re.I)
-    # the first screen is the opener, the picture with its caption, the measured result and one command: few lines of text
-    # 11 since Experiment 8A (2026-12-06): the measured block also says 8A, 8B's status and the edge, precisely; the
-    # limits line and the "Already sync" line gave the lines back, so the whole page keeps its budget (MOST). 12 since
-    # cc23: the lead box gives Experiment 6b a line of its own, as prominent as 8A's
-    assert rendered_lines(first) <= 12, rendered_lines(first)
+    assert rendered_lines(first) <= 10, rendered_lines(first)
     (try_it,) = [b for b in blocks if b.startswith("**Try it, no key:**")]
-    for part in ("`pip install -e .`", "`precedent replay --case backstage`", "replay.html"):
+    for part in ("`pip install -e .`", "`precedent replay --case backstage`", "replay.html", claims.QUOTA_NOTE):
         assert part in try_it, part
-    assert len(visible(try_it)) <= WIDTH and try_it.count("`") == 4, "one command after the install"
+    assert try_it.count("`") == 4, "one command after the install"
     for gone in ("reaches only the next session", "cannot match", "Not just rules sync"):   # the control contradicts these
         assert gone not in text, gone
-    # the measured block (cc23), generated from bench/claims.py: the lead box. ONE sentence with ONE number (Experiment
-    # 8A); in the same box, as prominent, Experiment 6b's file updated at once; the edge sentence word for word; then, as
-    # the addendum asks wherever Experiment 8 is quoted, 7b and Experiment 7's first run beside it, and 8B's status
-    a, b = text.index("<!-- measured:start -->"), text.index("<!-- measured:end -->")
-    block = text[a:b]
-    assert block == "<!-- measured:start -->\n" + claims.lead_box() + "\n"
-    paras = claims.lead_box().split("\n>\n")
-    assert len(paras) == 4 and paras[0] == "> " + claims.lead("lead 8a") and paras[1] == "> " + claims.lead("lead 6b")
-    assert paras[0].count("**") == paras[1].count("**") == 2, "8A and 6b are equally prominent"
-    assert paras[2] == "> " + claims.EDGE and paras[3].startswith("> Beside it, as registered: Experiment 7b")
-    assert "Experiment 8B paused under the stop rule" in paras[3] and "pooled" not in visible(block)
-    x, xb, k, e8 = claims.X7R, claims.X7B, claims.X6B, claims.X8
-    assert f"{e8['s']} of {e8['n']} tickets shipped the old rule; with Precedent, {e8['p']} of {e8['n']}" in paras[0]
-    assert f"{k['s']} of {k['n']} sessions shipped the old rule; with Precedent, {k['p']} of {k['n']} (no difference)" in paras[1]
-    assert f"Experiment 7b, {x['s']} of {x['n']} against {x['p']} of {x['n']}" in paras[3]
-    assert f"first Aider run, not completed, {xb['s']} of {xb['n']} against {xb['p']} of {xb['n']}" in paras[3]
-    assert finalize.README_BLOCK == "{{LEAD_BOX}}\n" and "{{LIMITS_LINE}}" in finalize.README_MORE
-    assert "{{JUDGES_BOX}}" in finalize.README_MORE
-    # every "N of M" on the README: 8A, 6b, the edge, what stands beside it, then the judges' box; nothing else
-    want = [f"{e8['s']} of {e8['n']}", f"{e8['p']} of {e8['n']}", f"{k['s']} of {k['n']}", f"{k['p']} of {k['n']}",
-            f"{k['s']} of {k['n']}", f"{k['p']} of {k['n']}", f"{k['u']} of {k['n']}",
-            f"{x['s']} of {x['n']}", f"{x['p']} of {x['n']}", f"{xb['s']} of {xb['n']}", f"{xb['p']} of {xb['n']}",
-            f"{claims.E8_V['meko']} of {claims.E8_V['hits']}"]
+    assert finalize.README_BLOCK == "{{FRONT}}\n"
+    for part in ("{{JUDGES_BOX}}", "{{QUOTA_NOTE}}", "{{README_LIMITS}}"):
+        assert part in finalize.README_MORE, part
+    # every "N of M" on the README: the lead and its first run, Experiment 6b, then the judges' box; nothing else
+    want = [f"{x['s']} of {x['n']}", f"{x['p']} of {x['n']}", f"{xb['s']} of {xb['n']}", f"{xb['p']} of {xb['n']}",
+            f"{k['s']} of {k['n']}", f"{k['p']} of {k['n']}", f"{claims.E8_V['r_meko']} of {claims.E8_V['r_hits']}"]
     assert re.findall(r"\d+ of \d+", visible(text)) == want, "another number is on the README"
     assert not re.search(r"\d\d:\d\d UTC|\d+ full days|\d+ offline tests|\d+ tests\b", text) and "by pattern" not in text
     assert "|" not in visible(text[:text.index("<!-- numbers:start -->")]), "no table on the first screen"
     # the judges' box (cc23): per criterion and weight, ONE link and ONE number, built from bench/claims.py
     c, d = text.index("<!-- numbers:start -->"), text.index("<!-- numbers:end -->")
-    assert claims.judges_box() in text[c:d]
+    assert text[c:d].startswith("<!-- numbers:start -->\n" + claims.judges_box()), "the judges' box comes right under the picture"
     table = {r.split("|")[1].strip(): r for r in text[c:d].splitlines() if r.startswith("| ") and "%)" in r}
     assert list(table) == ["Use of Meko (30%)", "Impact and usefulness (25%)", "Technical execution (20%)",
                            "Innovation (15%)", "Presentation (10%)"]
@@ -151,30 +150,31 @@ def test_readme_is_one_screen_and_keeps_its_parts():
     for name, part in (("Use of Meko (30%)", "docs/MEKO_USAGE.md"), ("Use of Meko (30%)", f"{claims.N['sl_low']} to {claims.N['sl_high']}"),
                        ("Impact and usefulness (25%)", "/pull/6)"), ("Impact and usefulness (25%)", f"red {p6['seconds']} seconds later"),
                        ("Impact and usefulness (25%)", "no new commit"), ("Technical execution (20%)", "backstage/backstage/pull/34294"),
-                       ("Technical execution (20%)", "blocked"), ("Innovation (15%)", "docs/ARCHITECTURE.md"),
-                       ("Innovation (15%)", claims.lead("judges hits")), ("Presentation (10%)", "VIDEO_SCRIPT.md"),
+                       ("Technical execution (20%)", "an offline replay of the review blocks it"), ("Innovation (15%)", "docs/ARCHITECTURE.md"),
+                       ("Innovation (15%)", claims.lead("judges hits")), ("Innovation (15%)", "(Experiment 7b)"),
+                       ("Presentation (10%)", "VIDEO_SCRIPT.md"),
                        ("Presentation (10%)", f"a {claims.DECK_SECONDS}-second cut in {claims.DECK_SCENES} scenes")):
         assert part in table[name], (name, part)
-    assert not (ROOT / "demo" / "transcripts" / "two_tools_live.json").exists(), "the two-tool clip is withdrawn"
-    # ONE line of limits, linking the section that holds every limit; Experiment 6b's counts are in the measured block
-    (limits,) = [r for r in text.splitlines() if r.startswith("**[Limits](")]
-    assert limits == f"**[Limits](docs/DETAILS.md#honest-limits):** {claims.LIMITS_LINE}; {claims.README_LIMIT}"
-    assert len(visible(limits)) <= WIDTH, "the limits are one line on the front page; the section says the rest"
-    assert "a rules file updated at once did as well as Precedent" in limits
-    # the deviation: ONE line (cc23) before the closing row of links; the full note and every caveat in docs/CAVEATS.md
-    (note,) = [b for b in blocks if b.startswith("Experiment 6 withdrawn; re-run as Experiment 6b")]
-    assert note == claims.DEVIATION_LINE.format(path="docs/CAVEATS.md") and blocks.index(note) == len(blocks) - 2
-    assert note.startswith(claims.DEVIATION_6B[:-1] + " — details in [docs/CAVEATS.md](docs/CAVEATS.md)")
-    assert "Deviation from preregistration" not in text, "the full note is in docs/CAVEATS.md"
+    # ONE line of limits: links only. The small samples (CAVEATS.md), every limit and the deviations from the registration
+    # (DETAILS.md): the deviation paragraph left the README (cc24) and stays one click away
+    (limits,) = [r for r in text.splitlines() if r.startswith("**Limits:**")]
+    assert limits == finalize.README_LIMITS
+    for part in ("docs/CAVEATS.md#small-samples-plainly", "docs/DETAILS.md#honest-limits",
+                 "docs/DETAILS.md#deviations-from-the-registration", "Experiment 6 withdrawn, re-run as Experiment 6b"):
+        assert part in limits, part
+    assert "Deviation from preregistration" not in text and "withdrawn from the public release" not in text
+    dev = details[details.index("\n## Deviations from the registration\n"):]
+    dev = dev[:dev.index("\n## ", 5)]
+    assert claims.DEVIATION in dev and claims.LEAD_REASON in dev and "CAVEATS.md" in dev and "PREREG.md" in dev
+    assert "<!-- deviation:start -->" in details and finalize.DETAILS_DEVIATION.startswith("## Deviations from the registration")
     caveats = (ROOT / "docs" / "CAVEATS.md").read_text("utf-8")
     assert caveats == claims.caveats_md(), "python -m bench.finalize"
     for part in (claims.DEVIATION, claims.KNOWN_LIMIT, claims.E6B_PREREG, claims.SYNCED_FILE_DESIGN, claims.EDGE,
-                 claims.E8B_STATUS, claims.e7_detail(), claims.plain_source(), "PREREG.md", "PREREG_ADDENDUM_2026-12-06.md"):
+                 claims.E8B_STATUS, claims.e7_detail(), claims.plain_source(), "PREREG.md", "PREREG_ADDENDUM_2026-12-06.md",
+                 "\n## Small samples, plainly\n", claims.lead("small samples"), claims.SMALL_SAMPLES_SAID, claims.LEAD_REASON):
         assert part in caveats, part
     assert not claims.audit(claims.plain(caveats))[1] and not claims.label_errors(caveats)
     assert text.count("#honest-limits") == 1 and "Limits: what a simple hook also does" not in text
-    # next to a shared rules repository: cc23's lead box carries the edge sentence verbatim (plain), so the README no
-    # longer links that section; it is reached from DETAILS (the beside table and the Experiment 8 summary) and METRICS
     assert text.count("docs/DETAILS.md#works-with-a-shared-rules-repository-covers-what-it-cannot") <= 1
     assert "\n## Works with a shared rules repository; covers what it cannot\n" in details
     # how to try it: the replay with no key and no Meko call, the offline minute, the live run on Meko
@@ -186,13 +186,14 @@ def test_readme_is_one_screen_and_keeps_its_parts():
     assert (ROOT / ".github" / "workflows" / "precedent-review.yml").exists()
     assert "\n## Try it in one minute (no account)\n" in details and "\n## Run it on Meko (about five minutes)\n" in details
     assert "\n## 60 seconds on your own repository\n" in details and ".github/workflows/precedent-review.yml" in details
-    # DETAILS.md opens the same way (a generated lead), then the two things on record, then the limits
+    # DETAILS.md opens the same way (a generated lead: Experiment 7b, 6b as prominent), then the two things on record
     e, f = details.index("<!-- lead:start -->"), details.index("<!-- lead:end -->")
     lead = details[e:f]
     assert f"**{claims.LEAD_CLAIM}**" in lead and "{{" not in lead
-    assert lead.split("\n", 1)[1].startswith(claims.lead_box() + "\n\n" + claims.DEVIATION_LINE.format(path="CAVEATS.md")), \
-        "DETAILS opens on the README's lead box, then the one deviation line"
-    for part in ("CAVEATS.md", "/pull/6)", "self-learning",
+    assert lead.split("\n", 1)[1].startswith(claims.lead_box() + "\n\n**" + claims.LEAD_CLAIM), \
+        "DETAILS opens on the lead box (Experiment 7b), then the claim; the deviation is under its own title"
+    assert "Experiment 6 withdrawn" not in lead and "Deviation from preregistration" not in lead
+    for part in ("CAVEATS.md", "/pull/6)", "self-learning", "#deviations-from-the-registration",
                  "collective memory", "#honest-limits", "the known limit Experiment 6b measured", "both runs of Aider"):
         assert part in lead, part
     heads = ["<!-- lead:start -->", "\n## What a synced rules file does not do\n",
@@ -218,17 +219,17 @@ def test_readme_is_one_screen_and_keeps_its_parts():
                  claims.e7_detail()):
         assert part in other, part
     assert "two-tools-block.jpg" not in text and not (ROOT / "docs" / "two-tools-block.jpg").exists()
-    for part in ("award: best use of shared memory", "**Meko owns the record:**",
+    for part in ("aiming for the Best use of shared memory award", "**Meko owns the record:**",
                  "stored in Meko as a supersession record", "read back from Meko first",
                  "#meko-owns-the-supersession-record", "docs/MEKO_USAGE.md", "docs/ARCHITECTURE.md", "python -m demo.replay",
-                 "whose checks decide a block is in the datapack's own Postgres (SQLite in CI)",
+                 "whose checks decide a block is in Meko AMP Postgres (cluster `precedent-ledger`; SQLite in CI)",
                  "theme: Coding agents and ADLC"):
         assert part in text, part
     # the full limits are in DETAILS.md: every caveat, with the known limit and both Aider results
-    assert "### Caveats for the three README results" in details and "\n## Honest limits\n" in details
+    assert "### Caveats for the README's results and other headline numbers" in details and "\n## Honest limits\n" in details
     assert "Impact and usefulness (25%)" in details
     limits = " ".join(details[details.index("\n## Honest limits\n"):details.index("\n## Licence")].split())
-    for kept in ("caveats-for-the-three-readme-results", "one small exploratory run", "did as well for sessions in flight", "SQLite", "pre-registered",
+    for kept in ("caveats-for-the-readmes-results-and-other-headline-numbers", "one small exploratory run", "did as well for sessions in flight", "SQLite", "pre-registered",
                  "one case found by search", "synthetic", "re-cut", "recorded cases", "mostly a null",
                  claims.KNOWN_LIMIT, "its first run did not show the effect", "three ways at once",
                  f"{xb['s']} of {xb['n']} against {xb['p']} of {xb['n']}", "confounded with run order", "Experiment 7b",
@@ -254,3 +255,33 @@ def test_the_meko_diagram_is_well_formed_names_every_part_and_is_linked():
     assert all(len(e.text or "") <= 42 for e in root.iter() if e.get("class") in ("b", "r", "w", "n", "m")), "a card line is too long"
     for doc in ("README.md", "docs/DETAILS.md", "docs/ARCHITECTURE.md"):
         assert "meko-brain.svg" in (ROOT / doc).read_text("utf-8"), doc
+
+
+HOOK_FILES = ("README.md", "VIDEO_SCRIPT.md")
+
+
+def test_the_live_block_take_is_said_plainly_once_recorded():
+    """cc24: the live BLOCK take is recorded (scene 4 of the video): a fresh agent without the brief wrote the old rule and
+    the review in strict mode blocked it, citing S02 from Meko, for one Meko conversation turn. The README, the video
+    script and the sheet say it in bench/claims.py's one sentence, as visible text (not in a comment), and no TODO-L2
+    placeholder is left in them."""
+    from bench import claims
+    assert "S02" in claims.LIVE_TAKE and "one Meko conversation turn" in claims.LIVE_TAKE and "--strict" in claims.LIVE_TAKE
+    files = {name: (ROOT / name).read_text("utf-8") for name in HOOK_FILES}
+    sheet = ROOT.parent / "SUBMISSION.md"
+    if sheet.exists():
+        files["SUBMISSION.md"] = sheet.read_text("utf-8")
+    for name, text in files.items():
+        shown = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+        assert claims.LIVE_TAKE in shown, f"{name}: the live take is not said in the one sentence"
+        assert claims.TODO_L2 not in text, f"{name}: a TODO-L2 placeholder is left"
+
+
+@pytest.mark.skipif(os.environ.get("PRECEDENT_RELEASE") != "1", reason="the release check runs with PRECEDENT_RELEASE=1")
+def test_release_has_no_todo_left():
+    """Before a push that ships the cut: every TODO-L2 hook has been filled (or removed)."""
+    for name in HOOK_FILES:
+        assert "TODO-L2" not in (ROOT / name).read_text("utf-8"), name
+    sheet = ROOT.parent / "SUBMISSION.md"
+    if sheet.exists():
+        assert "TODO-L2" not in sheet.read_text("utf-8"), "SUBMISSION.md"

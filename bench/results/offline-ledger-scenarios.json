@@ -1,0 +1,42 @@
+{
+ "label": "OFFLINE/EXPLORATORY: stand-in for Meko (keyword scorer) + SQLite ledger; not a registered experiment; not poolable with 6b/7b/8A/8B/Exp4",
+ "seed": 20261207,
+ "scenarios_requested": 3000,
+ "scenarios_done": 3000,
+ "stopped_early_by_wall_cap": false,
+ "elapsed_s": 1090.3,
+ "reversed_tickets": 23975,
+ "control_tickets": 10491,
+ "by_depth": {
+  "1": 14428,
+  "2": 7175,
+  "3": 2372
+ },
+ "retrieval": {
+  "stale_in_context": 19350,
+  "stale_wilson95_hi": 0.81204,
+  "current_in_context": 14299,
+  "controls_current_in_context": 8438,
+  "of_reversed": 23975,
+  "of_controls": 10491
+ },
+ "precedent": {
+  "stale_in_context": 0,
+  "stale_wilson95_hi": 0.00016,
+  "current_in_context": 17867,
+  "controls_current_in_context": 7868,
+  "of_reversed": 23975,
+  "of_controls": 10491
+ },
+ "brief_superseded_id": 0,
+ "brief_head_id": 17867,
+ "controls_brief_head_id": 7868,
+ "recall_delivery": {
+  "agents": 34466,
+  "expected_notices": 41830,
+  "delivered": 41830,
+  "missed": 0,
+  "false_notices": 0,
+  "agents_with_a_notice_expected": 23528
+ }
+}

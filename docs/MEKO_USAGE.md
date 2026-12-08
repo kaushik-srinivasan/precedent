@@ -121,6 +121,8 @@ schema. These are the ones the shipped code names:
 | `precedent-writeback` | `bench/write_back.py` | The write-back experiment |
 | `precedent-live-demo` | `demo/live.py`, `demo/recall_tool.py` | The live run and Experiment 5b, each in its own ledger schema |
 
+The AMP Postgres cluster `precedent-ledger` is shown on the Clusters page of the datapack `precedent-ledgerline`, and the ledgers are schemas in it: the live take, which ran on the datapack `precedent-live-demo`, wrote its ledger to the schema `demo_live` in that same cluster. That is why the video's cluster page names `precedent-ledgerline` while the take used `precedent-live-demo`.
+
 ## Blending Postgres with the context
 
 The judging criteria ask for "blending the use of data infrastructure, Postgres inside the
@@ -239,3 +241,5 @@ benchmark and every experiment:
 
 As of 2026-12-06 22:19 UTC, the ledger's last entry.
 <!-- quota:end -->
+
+**Running it live yourself.** A live re-run needs your own Meko key: the project's free Meko allowance is nearly used up. The replay, the offline demo and the tests need no key and make no Meko call.

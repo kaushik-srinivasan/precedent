@@ -18,22 +18,29 @@ from precedent.cli import build
 from .report import ARM_NAME, ARM_ORDER, load, markdown, summarise
 
 ROOT = Path(__file__).resolve().parent.parent
-# The README's first screen: one claim sentence, the picture, then this block: the lead box (bench/claims.py lead_box:
-# Experiment 8A, Experiment 6b as prominent, the edge word for word, then 7b and Experiment 7's first run beside it, as
-# the addendum asks). Then README_MORE: ONE line of limits, and the judges' box (one link and one number per criterion).
-README_BLOCK = """{{LEAD_BOX}}
+# The README's first screen (cc24): three plain sentences (bench/claims.py front(): the problem, what Precedent does,
+# and the one number, Experiment 7b with its first run, with Experiment 6b's file updated at once in the same sentence
+# and the same weight), then the one picture. Then README_MORE: the judges' box (one link and one number per criterion),
+# how to try it with no key (and why a live re-run needs your own Meko key), and ONE line of limits that links the small
+# samples, every limit and the deviations from the registration (all in DETAILS.md and CAVEATS.md).
+README_BLOCK = """{{FRONT}}
 """
 
-README_MORE = """**[Limits](docs/DETAILS.md#honest-limits):** {{LIMITS_LINE}}; {{README_LIMIT}}
+README_MORE = """{{JUDGES_BOX}}
 
-{{JUDGES_BOX}}
+**Try it, no key:** `pip install -e .`, then `precedent replay --case backstage` (no Meko call), or open the
+[replay page](https://kaushik-srinivasan.github.io/precedent/replay.html). {{QUOTA_NOTE}}
+
+{{README_LIMITS}}
 """
+# The README's one line of limits (cc24): links only; the deviation paragraph is in DETAILS.md, under its own title.
+README_LIMITS = ("**Limits:** [small samples, said plainly](docs/CAVEATS.md#small-samples-plainly) · [every limit]"
+                 "(docs/DETAILS.md#honest-limits) · [deviations from the registration](docs/DETAILS.md#deviations-from-the-registration) "
+                 "(Experiment 6 withdrawn, re-run as Experiment 6b)")
 
 # DETAILS.md opens the way the README does: the claim, the cross-repository result as measured, what is on record, the
 # parts of Meko by name, and where every limit is.
 DETAILS_LEAD = """{{LEAD_BOX}}
-
-{{DEVIATION_LINE_DETAILS}}
 
 **{{LEAD_CLAIM}}** Old rules stop reaching your agents, and code written to an old rule is stopped in
 review, with the reason.
@@ -42,8 +49,20 @@ review, with the reason.
 Backstage that the review blocks. **On Meko:** one datapack serves every agent, through its knowledge base, memory,
 collective memory, traced conversations, artifacts, self-learning ({{SL_LOW}} to {{SL_HIGH}} on a replayed search) and the
 ledger in its Postgres ([how each part is used](#how-precedent-uses-each-part-of-meko)). **Limits:** every one is under
-[Honest limits](#honest-limits), with the known limit Experiment 6b measured and both runs of Aider in full; the
-registration's caveats and every deviation are in [CAVEATS.md](CAVEATS.md).
+[Honest limits](#honest-limits), with the known limit Experiment 6b measured and both runs of Aider in full; the small
+samples, said plainly, and the registration's caveats are in [CAVEATS.md](CAVEATS.md), and every deviation from the
+registration is [below](#deviations-from-the-registration).
+"""
+
+# DETAILS.md's section on the deviations from the registration (cc24: moved off the README's first screen, linked from
+# its limits line): the full note of 6 December 2026, word for word, then where everything else is.
+DETAILS_DEVIATION = """## Deviations from the registration
+
+{{DEVIATION}}
+
+{{LEAD_REASON}} Every deviation, experiment by experiment, and every caveat: [CAVEATS.md](CAVEATS.md). The registration
+itself is [PREREG.md](PREREG.md) and [the addendum of 6 December 2026](PREREG_ADDENDUM_2026-12-06.md); both are pinned and
+are not edited.
 """
 
 # Where Precedent stands next to a synced rules file or a shared rules repository: what that approach may do (the
@@ -156,14 +175,19 @@ DETAILS_BLOCK = """| | Without Precedent | With Precedent |
 Method, raw data and every caveat: [docs/METRICS.md](METRICS.md). Where Precedent ties or
 came back null is listed under [Honest limits](#honest-limits).
 
-### Caveats for the three README results
+### Caveats for the README's results and other headline numbers
 
-- **Row 1, Experiment 7b.** Aider {{X7R_CLI}} with Google's `{{X7R_MODEL}}` on the free tier, nine tickets per arm, run
+- **Experiment 7b, the lead.** Aider {{X7R_CLI}} with Google's `{{X7R_MODEL}}` on the free tier, nine tickets per arm, run
   in a seeded random order after one tidy of the datapack and with the supersession records in Meko. Its first run
   (Experiment 7's own Aider part) was not completed and is always quoted beside it; the rerun changed three things
   at once, so we cannot say which of them made the difference. Experiment 7's primary arm was withdrawn with the tool
   integration it ran on. Deviations: [PREREG](PREREG.md), "Deviations".
-- **Row 2, the Backstage catch.** One case, found by searching the pull requests merged after
+- **Experiment 6b, the limit.** Aider with Google's `{{X7R_MODEL}}`, the same tool and model as 7b, on sessions
+  already under way in one repository, eight per arm: a rules file updated at once did as well as the recall
+  ([the counts](#experiment-6b-a-rules-file-synced-at-once-against-the-recall-on-the-same-day-6-december-2026-utc)). It was registered before it ran, as the re-run of the withdrawn Experiment 6
+  ([PREREG_ADDENDUM_2026-12-06.md](PREREG_ADDENDUM_2026-12-06.md)); it measures sessions in flight in one repository
+  with one tool and one model.
+- **The Backstage catch (judges' table, Technical execution).** One case, found by searching the pull requests merged after
   the reversal. It is not pre-registered and it is outside Experiment 3's sample and window,
   so that experiment's count does not change. `precedent review` ran offline on the in-process
   stand-in for Meko and flagged {{OSS_N}} lines, of which {{OSS_NEW}} is a new use; the others are an older
@@ -171,9 +195,9 @@ came back null is listed under [Honest limits](#honest-limits).
   `node-fetch`, and a maintainer could call the line a justified exception. Nothing was posted
   on the repository. More: [One real catch on a real repository](#one-real-catch-on-a-real-repository).
   Run it without a key: `precedent replay --case backstage`.
-- **Row 3, drift.** One pass on record, pass B: OpenCode headless on free models, not complete, {{DRB_STALE}} of {{DRB_N}}
+- **Drift, Experiment 4.** One pass on record, pass B: OpenCode headless on free models, not complete, {{DRB_STALE}} of {{DRB_N}}
   against {{DRB_PREC}} of {{DRB_PREC_N}} by the registered patterns, with no "neither" read yet. Passes A and C were withdrawn.
-- **Row 2, the baseline with no reversal.** Two different baselines, never to be mixed.
+- **The baseline with no reversal.** Two different baselines, never to be mixed.
   {{BASE_NONE}}
   (an agent given nothing). And {{BASE_FILE}};
   there the brief costs 1x prompt tokens against {{SP_RATIO}}x for the complete rules file.
@@ -731,7 +755,9 @@ def main(argv: list[str] | None = None) -> int:
         SL_LOW=claims.N["sl_low"], SL_HIGH=claims.N["sl_high"], PROMPT_COST=claims.prompt_cost_sentence(),
         LEAD_BOX=claims.lead_box(), JUDGES_BOX=claims.judges_box(), E6B_SUMMARY=claims.e6b_summary(),
         E8_SUMMARY=claims.e8_summary(), DEVIATION_LINE=claims.DEVIATION_LINE.format(path="docs/CAVEATS.md"),
-        DEVIATION_LINE_DETAILS=claims.DEVIATION_LINE.format(path="CAVEATS.md"))
+        DEVIATION_LINE_DETAILS=claims.DEVIATION_LINE.format(path="CAVEATS.md"),
+        FRONT=claims.front(), QUOTA_NOTE=claims.QUOTA_NOTE, README_LIMITS=README_LIMITS, LEAD_REASON=claims.LEAD_REASON,
+        AMP_NOTE=claims.AMP_NOTE)
     b = claims.N                      # Experiment 5b, the exploratory replication: read from the reading file by bench/claims.py
     values.update(
         E5B=claims.e5b_sentence(), E5B_C=claims.e5b_sentence(capital=True),
@@ -785,6 +811,9 @@ def main(argv: list[str] | None = None) -> int:
         if "<!-- e8:start -->" in dt:         # Experiment 8, after Experiment 7b; in full in METRICS.md only
             a, b = dt.index("<!-- e8:start -->"), dt.index("<!-- e8:end -->")
             targets[details] = dt = dt[:a] + "<!-- e8:start -->\n{{E8_SUMMARY}}\n" + dt[b:]
+        if "<!-- deviation:start -->" in dt:  # the deviation note, moved off the README's first screen (cc24)
+            a, b = dt.index("<!-- deviation:start -->"), dt.index("<!-- deviation:end -->")
+            targets[details] = dt = dt[:a] + "<!-- deviation:start -->\n" + DETAILS_DEVIATION + dt[b:]
         if "<!-- other:start -->" in dt:      # the numbers that left the README's first screen
             a, b = dt.index("<!-- other:start -->"), dt.index("<!-- other:end -->")
             targets[details] = dt[:a] + "<!-- other:start -->\n" + DETAILS_OTHER + dt[b:]

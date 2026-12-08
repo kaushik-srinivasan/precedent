@@ -37,6 +37,7 @@ SRC = {
     "x7brows": "bench/results/cross-repo-7b.jsonl",
     "x6b": "bench/results/skeptic-6b-reading.json",
     "x6brows": "bench/results/skeptic-6b.jsonl",
+    "offline": "bench/results/offline-ledger-scenarios.json",
     "x8": "bench/results/cross-repo-8-reading.json",
     "x8rows": "bench/results/cross-repo-8-opencode.jsonl",
     "story": "demo/transcripts/freshness.json",
@@ -766,9 +767,9 @@ LABEL_NOT_UPDATED = "rules files not updated with the reversal"
 LABEL_UPDATED = "rules file updated at once"
 SYNCED_FILES_MEANING = ("In Experiments 7, 7b and 8, `synced_files` means synced with each other, not with the reversal; in "
                         "Experiment 6b, `synced_file` means the session's own file, updated at once with the new rule.")
-E8B_STATUS = ("Experiment 8B (Aider on `{m}`): paused under the stop rule; one resume scheduled; not completed. Its counts, "
+E8B_STATUS = ("Experiment 8B (Aider on `{m}`): paused under its stop rule; no resume scheduled; not completed. Its counts, "
               "and the registered pooled analysis of the two blocks, are reported once it completes.").format(m=X8["b_model"])
-E8B_SHORT = "8B paused under the stop rule, one resume scheduled, not completed"
+E8B_SHORT = "8B paused under its stop rule, no resume scheduled, not completed"
 
 
 def _e8_values() -> dict:
@@ -786,6 +787,12 @@ def _e8_values() -> dict:
     t = x["tidy"]
     v.update(seen=str(t["tidy_dry_run"]["seen"]), kept=str(t["tidy_dry_run"]["kept"]), echoes=str(t["tidy_write"]["removed"]))
     assert t["tidy_dry_run"]["echoes"] == t["tidy_write"]["removed"]
+    # cc24: the values the lead (Experiment 7b), its small-sample table and the judges' box say, from the same files
+    r7 = X7R["res"]
+    v.update(r_meko=str(r7["resolved_from_meko_record"]), r_hits=str(r7["superseded_hits_in_the_nine_briefs"]),
+             r_fb=str(r7["resolved_from_postgres_fallback"]), r_sp=str(X7R["sp"]), r_pp=str(X7R["pp"]), r_fpat=X7R_P["pattern"],
+             f_sp6=E6B_V["f_sp"], c4=str(N["c"]), cn4=str(N["cn"]), cp4=str(N["cp"]), cpn4=str(N["cpn"]),
+             runs4=str(N["cn"] + N["cpn"]), rows4=str(N["cruns"]), b5n=str(N["bn"]), b5f=str(N["bf"]), b5c=str(N["bc"]))
     return v
 
 
@@ -836,7 +843,7 @@ E8_DEVIATIONS = ("Before block 8A the registered tidy's dry run counted {echoes}
                  "memories ({kept} kept), and `--write` removed them once, as registered; in block 8A no attempt failed. "
                  "Block 8B was paused under the registered stop rule: two sessions in a row failed both of their attempts on "
                  "the Gemini API's free tier (a connection error and a service-unavailable error; then two rate limits), "
-                 "and the one resume the registration allows is scheduled after the free tier resets. Those two sessions "
+                 "and the one resume the registration allows has not been scheduled. Those two sessions "
                  "are reported as not run and are not run again; one earlier 8B session completed on its second attempt. "
                  "Before block 8B the tidy's dry run found no echo and nothing was written.")
 E8_TEMPLATES = {"e8a short": E8A_SHORT, "e8 edge": EDGE_NUM, "e8 plainly": E8_PLAINLY, "e8 side by side": E8_SIDE,
@@ -903,18 +910,72 @@ def e8_section(level: str = "###") -> str:
 
 
 
-# ---------------------------------------------------------------- cc23: the lead box, the judges' box, CAVEATS.md
-# The lead is ONE sentence with ONE number (Experiment 8A), and in the same box, as prominent, Experiment 6b's file
-# updated at once, then the edge sentence word for word. The addendum asks that 7b and Experiment 7's first run stand
-# beside Experiment 8 wherever it is quoted: one line under the two, never pooled.
-LEAD_8A = ("**Rules files not updated with the reversal: {s} of {n} tickets shipped the old rule; with Precedent, {p} of {n}** "
-           "(Experiment 8A, pre-registered: OpenCode on a free model, across repositories; Fisher exact p = {f}).")
+# ---------------------------------------------------------------- cc24: ONE lead everywhere, Experiment 7b
+# The judges of cc23 asked for one lead experiment on every surface. The lead is Experiment 7b, for three reasons said
+# in CAVEATS.md: it was registered before it ran, and became the headline in the deviation note of 6 December 2026
+# (PREREG.md), after its result was known, when Experiment 7's primary arm was withdrawn (cc24b: said plainly); it is a
+# completed experiment; and it ran on the same tool and model as Experiment 6b (Aider, `gemini-3.1-flash-lite`), with a
+# different mechanism and design, so its limit (6b) is said with the same weight. Experiment 8A, block one of a two-block
+# experiment whose second block is paused, stands beside it: it agrees with 7b with another vendor's agent. As the
+# registration asks, 7b is never said without its first run, and 8A never without 7b and that first run.
+LEAD_EXPERIMENT = "Experiment 7b"
+LEAD_REASON = ("The lead is Experiment 7b. 7b was registered before it ran; it became the headline in the 6 December "
+               "deviation note ([PREREG.md](PREREG.md)), after its result was known, when Experiment 7's primary arm was "
+               "withdrawn. It is complete, and it ran on the same tool and model as Experiment 6b (Aider, "
+               "`gemini-3.1-flash-lite`), with a different mechanism and design: 6b recalled sessions already running in "
+               "one repository; 7b briefed fresh tickets in another. Experiment 8A agrees with it with another tool and "
+               "stands beside it.")
+LEAD_7B = ("**Rules files not updated with the reversal, in another repository: {r_s} of {r_n} tickets shipped the old rule; "
+           "with Precedent, {r_p} of {r_n}** (Experiment 7b, pre-registered: Aider on a free model; Fisher exact p = {r_f}; "
+           "its first run, not completed: {f_s} of {f_n} against {f_p} of {f_n}, p = {f_f}).")
 LEAD_6B = ("**A rules file updated at once: {s6} of {n6} sessions shipped the old rule; with Precedent, {p6} of {n6} (no "
            "difference)** (Experiment 6b, pre-registered: Aider on a free model, sessions in flight, one repository).")
-LEAD_BESIDE = ("Beside it, as registered: Experiment 7b, {r_s} of {r_n} against {r_p} of {r_n} (p = {r_f}); Experiment 7's "
-               "first Aider run, not completed, {f_s} of {f_n} against {f_p} of {f_n} (p = {f_f}).")
-JUDGES_HITS = "{meko} of {hits} superseded hits read from Meko's own record, {fallback} from the ledger fallback (Experiment 8A)"
-LEAD_TEMPLATES = {"lead 8a": LEAD_8A, "lead 6b": LEAD_6B, "lead beside": LEAD_BESIDE, "judges hits": JUDGES_HITS}
+LEAD_BESIDE_8A = ("Beside it, with another tool: Experiment 8A (pre-registered, OpenCode on a free model), {s} of {n} against "
+                  "{p} of {n} (p = {f}).")
+JUDGES_HITS = "{r_meko} of {r_hits} superseded hits read from Meko's own record, {r_fb} from the ledger fallback (Experiment 7b)"
+# The README's first screen (cc24): three plain sentences (the problem, what Precedent does, the one number with its
+# limit in the same sentence and the same weight), then the one picture. The third sentence is generated here.
+FRONT_PROBLEM = ("When a team reverses a rule, its coding agents keep following the old one from rules files that never got "
+                 "the change, often in another repository.")
+FRONT_WHAT = ("Precedent is a shared memory of team decisions, built on [Meko](https://mekodata.ai): every agent is briefed "
+              "on the rule now in force, and a change written to the old rule is blocked in review, naming the decision.")
+# cc24c: plain sentences, no nesting: the result, then its provenance, then its limit (6b) at the same weight.
+FRONT_NUMBER = ("With Aider on a free model and the rule reversed in another repository, agents working from their own "
+                "repository's rules files shipped the old rule in **{r_s} of {r_n}** tickets, and with Precedent in "
+                "**{r_p} of {r_n}** (Experiment 7b). 7b was registered before it ran and became the lead "
+                "after its result was known, when Experiment 7's primary arm was withdrawn (6 December). Its first run (Experiment "
+                "7's Aider part, not completed): {f_s} of {f_n} against {f_p} of {f_n}. "
+                "In one repository, a rules file updated at once did **as well as Precedent: {s6} of {n6} against {p6} "
+                "of {n6}** (Experiment 6b).")
+# Small samples, said plainly in one place (CAVEATS.md): every registered count with its n and its test, and what each
+# run changed. Nothing is pooled.
+SMALL_SAMPLES = (
+    "| Experiment | Status | Per arm | Without Precedent | With Precedent | Fisher exact p, two-sided |\n"
+    "|---|---|---|---|---|---|\n"
+    "| 7b, across repositories (the lead) | pre-registered, completed | {r_n} tickets | {r_s} of {r_n} | {r_p} of {r_n} "
+    "| {r_f} (by pattern: {r_sp} of {r_n} against {r_pp} of {r_n}, p = {r_fpat}) |\n"
+    "| 7, its first Aider run (7b is the rerun) | pre-registered, not completed | {f_n} files graded | {f_s} of {f_n} | {f_p} of {f_n} | {f_f} |\n"
+    "| 6b, a rules file updated at once | addendum, pre-registered, completed | {n6} sessions | {s6} of {n6} updated at once; "
+    "{u6} of {n6} not updated | {p6} of {n6} | {f_sp6} (updated at once against Precedent); {f_up6} (not updated against "
+    "Precedent) |\n"
+    "| 8A, across repositories, OpenCode | addendum, pre-registered, completed | {n} tickets | {s} of {n} | {p} of {n} | {f} |\n"
+    "| 8B, across repositories, Aider | addendum, pre-registered, paused under its stop rule | no counts | none | none | none |\n"
+    "| 4, rules-file drift, pass B | pre-registered, not complete; by pattern, no file read yet | {cn4} and {cpn4} graded "
+    "runs ({runs4} graded of {rows4} rows; a run that wrote no file is not graded) | {c4} of {cn4} | {cp4} of {cpn4} "
+    "| no test: the pass is not complete |\n"
+    "| 5b, sessions in flight | exploratory, counts only | {b5n} sessions | {b5f} of {b5n} | {b5c} of {b5n} "
+    "| no test, by design |")
+SMALL_SAMPLES_SAID = (
+    "Eight or nine per arm is small: one ticket moves a share by 11 to 13 percentage points, and the 95% intervals in "
+    "[METRICS.md](METRICS.md) are wide. Experiment 7b changed three things at once against its first run (one tidy of "
+    "the datapack, the supersession records in Meko, and a seeded random order), so it cannot say which of them made the "
+    "difference. Experiment 8A changed three things against 7b (the tool and model, no saved turn, the order). "
+    "Experiment 8B is paused under its registered stop rule after free-tier failures; its counts and the registered "
+    "pooled analysis of the two blocks are reported only if it completes. Experiment 4's drift pass is not complete and "
+    "is counted by the registered patterns with no file read yet; its other two passes were withdrawn. All of it ran on "
+    "free models and on an invented demo repository. Nothing here is pooled.")
+LEAD_TEMPLATES = {"lead 7b": LEAD_7B, "lead 6b": LEAD_6B, "lead beside 8a": LEAD_BESIDE_8A, "judges hits": JUDGES_HITS,
+                  "front number": FRONT_NUMBER, "small samples": SMALL_SAMPLES}
 
 
 def lead(name: str) -> str:
@@ -922,9 +983,63 @@ def lead(name: str) -> str:
 
 
 def lead_box(prefix: str = "> ") -> str:
-    """The lead box: Experiment 8A, Experiment 6b as prominent, the edge, then what stands beside it and 8B's status."""
-    lines = [lead("lead 8a"), lead("lead 6b"), EDGE, lead("lead beside") + " Experiment " + E8B_SHORT + "."]
+    """The lead box (DETAILS.md and METRICS.md): Experiment 7b with its first run, Experiment 6b as prominent, the edge,
+    then Experiment 8A beside it and 8B's status."""
+    lines = [lead("lead 7b"), lead("lead 6b"), EDGE, lead("lead beside 8a") + " Experiment " + E8B_SHORT + "."]
     return prefix + ("\n" + prefix.rstrip() + "\n" + prefix).join(lines)
+
+
+def front() -> str:
+    """The README's three plain sentences: the problem and what Precedent does, then the number on its own line."""
+    return FRONT_PROBLEM + " " + FRONT_WHAT + "\n\n" + lead("front number")
+
+
+# The shared Meko account is close to its one-time free allowance: a live re-run needs the reader's own key; the replay,
+# the offline demo and the test suite need none. Said in these words in the README ("Try it") and MEKO_USAGE.md.
+QUOTA_NOTE = ("A live re-run needs your own Meko key: the project's free Meko allowance is nearly used up. The replay, the "
+              "offline demo and the tests need no key and make no Meko call.")
+# The AMP cluster seen in the video belongs to the datapack `precedent-ledgerline`; the live take's datapack keeps its
+# ledger as a schema in that same cluster. Said once, in MEKO_USAGE.md.
+AMP_NOTE = ("The AMP Postgres cluster `precedent-ledger` is shown on the Clusters page of the datapack "
+            "`precedent-ledgerline`, and the ledgers are schemas in it: the live take, which ran on the datapack "
+            "`precedent-live-demo`, wrote its ledger to the schema `demo_live` in that same cluster. That is why the "
+            "video's cluster page names `precedent-ledgerline` while the take used `precedent-live-demo`.")
+# An offline, exploratory run (cc24): generated reversal scenarios on the in-process stand-in for Meko, testing the
+# ledger logic only. Said once, in CAVEATS.md, never beside the headline; not part of any registered experiment.
+OFFLINE_T = ("Offline and exploratory, not part of any registered experiment: {scen} generated reversal scenarios "
+             "({tickets} reversed-decision tickets, chains up to {depth} deep), run on an in-process stand-in for Meko, "
+             "testing our ledger logic only, not Meko retrieval or live agents. The brief carried a superseded rule's text "
+             "in {stale} of {tickets} tickets (95% upper bound {hi}%), against {raw} in the stand-in's raw hits, and every "
+             "agent briefed with a later-reversed decision got its recall notice ({got} of {want}).")
+
+
+def offline_values() -> dict:
+    o = _json(SRC["offline"])
+    assert o["scenarios_done"] == o["scenarios_requested"] and not o["stopped_early_by_wall_cap"]
+    assert sum(o["by_depth"].values()) == o["reversed_tickets"] == o["precedent"]["of_reversed"]
+    r = o["recall_delivery"]
+    assert r["missed"] == 0 and r["false_notices"] == 0 and r["delivered"] == r["expected_notices"]
+    assert o["brief_superseded_id"] == o["precedent"]["stale_in_context"]
+    return dict(scen=f"{o['scenarios_done']:,}",
+                tickets=f"{o['reversed_tickets']:,}", depth=str(max(int(k) for k in o["by_depth"])),
+                stale=str(o["precedent"]["stale_in_context"]), hi=f"{100 * o['precedent']['stale_wilson95_hi']:.2f}",
+                raw=f"{o['retrieval']['stale_in_context']:,}", got=f"{r['delivered']:,}", want=f"{r['expected_notices']:,}")
+
+
+OFFLINE = OFFLINE_T.format(**offline_values())
+# The live BLOCK take (cc24): one sentence, said in these words on the README, in the video script and on the sheet;
+# its clip is scene 4 of the video. The release check (tests/test_readme.py, PRECEDENT_RELEASE=1) fails while a
+# TODO-L2 placeholder is left anywhere.
+TODO_L2 = "TODO-L2"
+# The public `live-demo` workflow (cc24b): its two runs, read from the public API on 8 December 2026 (run 1 started by
+# hand on 30 November, run 2 by the schedule on 7 December, both successful). The whole workflow is disabled for judging (schedule and manual runs, cc24d); every
+# surface that names the workflow says it in these words, and none says it runs weekly (tests/test_cc24b_fixes.py).
+LIVE_DEMO_RUN1 = "https://github.com/kaushik-srinivasan/precedent/actions/runs/46483511652"
+LIVE_DEMO_RUN2 = "https://github.com/kaushik-srinivasan/precedent/actions/runs/47901142879"
+LIVE_DEMO_RUNS = ("ran live on 30 November and 7 December 2026; workflow disabled (schedule and manual runs) to conserve the "
+                  "free Meko quota during judging")
+LIVE_TAKE = ('One scripted take, not a rate, live at real speed (waiting trimmed): a fresh agent without the brief wrote the old, revers'
+             'ed rule; `precedent review --strict` blocked it, citing S02 from Meko, for one Meko conversation turn.')
 
 
 # The front page keeps one line of the deviation; the full note, the registration's caveats and every deviation are in
@@ -943,6 +1058,14 @@ def caveats_md() -> str:
         "[PREREG.md](PREREG.md) and [the addendum of 6 December 2026](PREREG_ADDENDUM_2026-12-06.md); both are pinned and",
         "are not edited. Produced by `python -m bench.finalize` from `bench/claims.py`; every number is checked against",
         "its result file by `tests/test_numbers_match.py`. Every other limit: [DETAILS.md, Honest limits](DETAILS.md#honest-limits).",
+        "",
+        "## Small samples, plainly",
+        "",
+        lead("small samples"),
+        "",
+        SMALL_SAMPLES_SAID,
+        "",
+        LEAD_REASON,
         "",
         "## The withdrawal (6 December 2026)",
         "",
@@ -970,6 +1093,10 @@ def caveats_md() -> str:
         "",
         cap(e7_both_tools(rerun=False)) + " " + e7_detail(),
         "",
+        "## Offline, exploratory results",
+        "",
+        OFFLINE,
+        "",
         "## Experiment 4",
         "",
         plain_result() + " (" + plain_source() + ".)",
@@ -994,10 +1121,12 @@ def judges_box() -> str:
     pr6, n = N["pr6"], N
     rows = [
         ("Use of Meko (30%)", "[One datapack for every agent](docs/MEKO_USAGE.md)",
-         f"self-learning {n['sl_low']} to {n['sl_high']} on a replayed search"),
+         f"self-learning {n['sl_low']} to {n['sl_high']} on a replayed search (one replayed query; includes the newly "
+         "added decision)"),
         ("Impact and usefulness (25%)", f"[PR #6]({pr6['url']})", JUDGES_PR6.format(seconds=pr6["seconds"])),
         ("Technical execution (20%)", f"[a real merged change](https://github.com/backstage/backstage/pull/{n['pr']})",
-         f"Backstage #{n['pr']}, blocked in review, with the reason"),
+         f"Backstage #{n['pr']} (merged): an offline replay of the review blocks it; a rules file frozen before the "
+         "reversal flags nothing"),
         ("Innovation (15%)", "[Meko owns the supersession record](docs/ARCHITECTURE.md)", lead("judges hits")),
         ("Presentation (10%)", "[Video script](VIDEO_SCRIPT.md)", JUDGES_DECK.format(seconds=DECK_SECONDS, scenes=DECK_SCENES)),
     ]
@@ -1142,6 +1271,11 @@ def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
         ("meko record (said)", rf"returns that record itself: {P} in a read-only check, and {P} in Experiment 7b's nine briefs",
          (BF["m"], BF["n"], X7R["res"]["resolved_from_meko_record"], X7R["res"]["superseded_hits_in_the_nine_briefs"]), "x7brows"),
         ("backfill calls", rf"{D} Meko calls(?: \(15 conversations|: 15 conversations|, no conversation turn)", (BF["calls"],), "backfill"),
+        # --- the offline, exploratory ledger-scenario run (cc24): CAVEATS.md only, one sentence
+        ("offline ledger scenarios", r"not part of any registered experiment: ([\d,]+) generated reversal scenarios \(([\d,]+) "
+         r"reversed-decision tickets, chains up to (\d+) deep\).*?[Tt]he brief carried a superseded rule's text in (\d+) of ([\d,]+) "
+         r"tickets \(95% upper bound (\d+\.\d+)%\), against ([\d,]+) in the stand-in's raw hits.*?recall notice \(([\d,]+) of ([\d,]+)\)",
+         tuple(offline_values()[k] for k in ("scen", "tickets", "depth", "stale", "tickets", "hi", "raw", "got", "want")), "offline"),
         # --- pull request #6: one commit, two statuses
         ("pr6 green then red", PR6_RX, (n["pr6"]["green"], n["pr6"]["red"]), "pr6"),
     ]

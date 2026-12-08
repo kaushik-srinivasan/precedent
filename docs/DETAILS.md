@@ -5,15 +5,13 @@ verb, how each part of Meko is used, how to run it, the write-back table and the
 [honest limits](#honest-limits). The one-screen summary is the [README](../README.md).
 
 <!-- lead:start -->
-> **Rules files not updated with the reversal: 8 of 9 tickets shipped the old rule; with Precedent, 0 of 9** (Experiment 8A, pre-registered: OpenCode on a free model, across repositories; Fisher exact p = 0.0004).
+> **Rules files not updated with the reversal, in another repository: 8 of 9 tickets shipped the old rule; with Precedent, 1 of 9** (Experiment 7b, pre-registered: Aider on a free model; Fisher exact p = 0.0034; its first run, not completed: 7 of 8 against 5 of 8, p = 0.57).
 >
 > **A rules file updated at once: 1 of 8 sessions shipped the old rule; with Precedent, 1 of 8 (no difference)** (Experiment 6b, pre-registered: Aider on a free model, sessions in flight, one repository).
 >
 > Precedent's edge is over rules files that didn't receive the change (e.g. another repository), not over a file updated at once (Experiment 6b: 1 of 8 vs 1 of 8; not updated: 7 of 8).
 >
-> Beside it, as registered: Experiment 7b, 8 of 9 against 1 of 9 (p = 0.0034); Experiment 7's first Aider run, not completed, 7 of 8 against 5 of 8 (p = 0.57). Experiment 8B paused under the stop rule, one resume scheduled, not completed.
-
-Experiment 6 withdrawn; re-run as Experiment 6b (pre-registered addendum 5ee5449) — details in [docs/CAVEATS.md](CAVEATS.md).
+> Beside it, with another tool: Experiment 8A (pre-registered, OpenCode on a free model), 8 of 9 against 0 of 9 (p = 0.0004). Experiment 8B paused under its stop rule, no resume scheduled, not completed.
 
 **When your team reverses a rule, the work already under way finds out, in your other repositories too.** Old rules stop reaching your agents, and code written to an old rule is stopped in
 review, with the reason.
@@ -22,8 +20,9 @@ review, with the reason.
 Backstage that the review blocks. **On Meko:** one datapack serves every agent, through its knowledge base, memory,
 collective memory, traced conversations, artifacts, self-learning (0.21 to 0.83 on a replayed search) and the
 ledger in its Postgres ([how each part is used](#how-precedent-uses-each-part-of-meko)). **Limits:** every one is under
-[Honest limits](#honest-limits), with the known limit Experiment 6b measured and both runs of Aider in full; the
-registration's caveats and every deviation are in [CAVEATS.md](CAVEATS.md).
+[Honest limits](#honest-limits), with the known limit Experiment 6b measured and both runs of Aider in full; the small
+samples, said plainly, and the registration's caveats are in [CAVEATS.md](CAVEATS.md), and every deviation from the
+registration is [below](#deviations-from-the-registration).
 <!-- lead:end -->
 
 Teams keep a rules file for each coding tool: `AGENTS.md`, `.cursorrules`, Copilot instructions,
@@ -128,7 +127,7 @@ In Experiments 7, 7b and 8, `synced_files` means synced with each other, not wit
 
 - **Files not in sync across tools (Experiment 4).** Four rules files, each reversal written into one of them: agents followed a reversed rule in 22 of 33 tickets; with a Precedent brief, 0 of 8. (Experiment 4, pre-registered; pass B, 41 graded runs of OpenCode on free models, not complete, counted by the registered patterns with no file read yet; its other two passes were withdrawn.)
 - **A rule changed in another repository (Experiments 7b and 8A, with Experiment 7's own Aider run).** A rule was reversed in one repository, and the work was in another: with that repository's own rules files, in sync with each other but stale, 8 of 9 files followed the old rule; with Precedent, 1 of 9 (Aider on a Gemini model, 9 tickets per arm, in a seeded random order; Experiment 7b). Its first run, not completed, gave 7 of 8 against 5 of 8 (p = 0.57). The brief named the decision in force in 9 of 9 sessions; in the first run it missed it in 5 of 8.
-  Experiment 8A (OpenCode, a free DeepSeek model): 8 of 9 against 0 of 9 (p = 0.0004; 7b: p = 0.0034); 8B paused under the stop rule, one resume scheduled, not completed. The control arm's files were old by construction: nobody copied the change into the second
+  Experiment 8A (OpenCode, a free DeepSeek model): 8 of 9 against 0 of 9 (p = 0.0004; 7b: p = 0.0034); 8B paused under its stop rule, no resume scheduled, not completed. The control arm's files were old by construction: nobody copied the change into the second
   repository.
 - **Pull requests already open.** [Pull request #6](https://github.com/kaushik-srinivasan/precedent/pull/6): same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main, with no new commit. One pull request on
   record, not an experiment.
@@ -155,11 +154,10 @@ one tool and model each: [Honest limits](#honest-limits).
 - **The public trace, explain and recall pages come from Meko's Postgres.** They are generated
   from the decision ledger in the Meko datapack's Postgres and link to stored Meko traces
   (the links open in the Meko portal for an account with access to the datapack).
-- **`python -m demo.live` and the weekly `live-demo` workflow call the real Meko service.**
-  The latest successful public run, by the public API on 2 December 2026:
-  [run 46483511652](https://github.com/kaushik-srinivasan/precedent/actions/runs/46483511652) of
-  30 November 2026, started by hand. It is the only run so far; the weekly schedule
-  (Mondays, 06:17 UTC) has not yet produced one.
+- **`python -m demo.live` and the `live-demo` workflow call the real Meko service.**
+  The workflow ran live on 30 November and 7 December 2026; workflow disabled (schedule and manual runs) to conserve the free Meko quota during judging (by the public API on 8 December 2026:
+  [run 1](https://github.com/kaushik-srinivasan/precedent/actions/runs/46483511652), 30 November 2026, started by hand;
+  [run 2](https://github.com/kaushik-srinivasan/precedent/actions/runs/47901142879), 7 December 2026, scheduled; both successful).
 - **CI's review of pull requests** uses a snapshot of the ledger (`precedent-ledger.json`)
   loaded into SQLite, plus Meko for retrieval, the decision trace and the stored report when
   the repository secret is present. A pull request from a fork gets no secrets from GitHub.
@@ -181,7 +179,7 @@ one tool and model each: [Honest limits](#honest-limits).
   every check run failed; [what the public API returned](../bench/results/pr7-evidence.json)). On pull request #6 the red
   mark is a commit status and its check runs are green.
 - **Run it live on your own Meko datapack, about a minute:** `python -m demo.live`
-  ([the latest successful public run on GitHub Actions](https://github.com/kaushik-srinivasan/precedent/actions/runs/46483511652), 30 November 2026;
+  ([run 2 on GitHub Actions](https://github.com/kaushik-srinivasan/precedent/actions/runs/47901142879), 7 December 2026; the workflow ran live on 30 November and 7 December 2026; workflow disabled (schedule and manual runs) to conserve the free Meko quota during judging;
   [what calls Meko and what does not](#what-calls-meko-and-what-does-not))
 - **Any decision explained in plain words:** https://kaushik-srinivasan.github.io/precedent/explain.html
 - **Every blocked change with its whole trail:** https://kaushik-srinivasan.github.io/precedent/trace.html
@@ -253,14 +251,19 @@ theme: Coding agents and ADLC.
 Method, raw data and every caveat: [docs/METRICS.md](METRICS.md). Where Precedent ties or
 came back null is listed under [Honest limits](#honest-limits).
 
-### Caveats for the three README results
+### Caveats for the README's results and other headline numbers
 
-- **Row 1, Experiment 7b.** Aider 0.86.2 with Google's `gemini-3.1-flash-lite` on the free tier, nine tickets per arm, run
+- **Experiment 7b, the lead.** Aider 0.86.2 with Google's `gemini-3.1-flash-lite` on the free tier, nine tickets per arm, run
   in a seeded random order after one tidy of the datapack and with the supersession records in Meko. Its first run
   (Experiment 7's own Aider part) was not completed and is always quoted beside it; the rerun changed three things
   at once, so we cannot say which of them made the difference. Experiment 7's primary arm was withdrawn with the tool
   integration it ran on. Deviations: [PREREG](PREREG.md), "Deviations".
-- **Row 2, the Backstage catch.** One case, found by searching the pull requests merged after
+- **Experiment 6b, the limit.** Aider with Google's `gemini-3.1-flash-lite`, the same tool and model as 7b, on sessions
+  already under way in one repository, eight per arm: a rules file updated at once did as well as the recall
+  ([the counts](#experiment-6b-a-rules-file-synced-at-once-against-the-recall-on-the-same-day-6-december-2026-utc)). It was registered before it ran, as the re-run of the withdrawn Experiment 6
+  ([PREREG_ADDENDUM_2026-12-06.md](PREREG_ADDENDUM_2026-12-06.md)); it measures sessions in flight in one repository
+  with one tool and one model.
+- **The Backstage catch (judges' table, Technical execution).** One case, found by searching the pull requests merged after
   the reversal. It is not pre-registered and it is outside Experiment 3's sample and window,
   so that experiment's count does not change. `precedent review` ran offline on the in-process
   stand-in for Meko and flagged 3 lines, of which 1 is a new use; the others are an older
@@ -268,9 +271,9 @@ came back null is listed under [Honest limits](#honest-limits).
   `node-fetch`, and a maintainer could call the line a justified exception. Nothing was posted
   on the repository. More: [One real catch on a real repository](#one-real-catch-on-a-real-repository).
   Run it without a key: `precedent replay --case backstage`.
-- **Row 3, drift.** One pass on record, pass B: OpenCode headless on free models, not complete, 22 of 33
+- **Drift, Experiment 4.** One pass on record, pass B: OpenCode headless on free models, not complete, 22 of 33
   against 0 of 8 by the registered patterns, with no "neither" read yet. Passes A and C were withdrawn.
-- **Row 2, the baseline with no reversal.** Two different baselines, never to be mixed.
+- **The baseline with no reversal.** Two different baselines, never to be mixed.
   14 of 145 decision checks failed with no shared context; 0 of 145 with Precedent
   (an agent given nothing). And against a complete, up-to-date rules file: 0 of 145 in both arms (a tie);
   there the brief costs 1x prompt tokens against 2.2x for the complete rules file.
@@ -282,7 +285,7 @@ came back null is listed under [Honest limits](#honest-limits).
 The README's first screen carries the cross-repository result and the evidence on record. These are the numbers, each with its label.
 
 - **Experiment 7b and Experiment 7's own Aider run.** Experiment 7b, Aider run by itself in a seeded random order, after one tidy of the datapack and with the supersession records in Meko (registered before it ran, pooled with nothing; 9 tickets per arm): 8 of 9 against 1 of 9 (by pattern, before the reading: 7 of 9 against 1 of 9); the brief named the decision in force in 9 of 9 sessions; one file was still written to the old rule although its brief named the current one. Experiment 7's own Aider run, pooled with nothing and not completed (7 tickets graded in both arms where the registration asks for 8; Aider on a Gemini model, 8 files graded per arm): 7 of 8 against 5 of 8, and its brief missed the decision in force in 5 of 8 sessions, each of which wrote the old rule. An organisation-wide shared rules repository that every repository pulls in was not tested; the control arm's files were old by construction, because nobody copied the change. [Method and every reading](METRICS.md).
-- **Experiment 8A, with 7b and 7's first run beside it.** Experiment 8A, OpenCode on `deepseek-v4.1-flash-free`, 9 tickets per arm, after reading: 8 of 9 files followed the old rule with rules files not updated with the reversal (`synced_files`), 0 of 9 with Precedent (Fisher exact, two-sided, p = 0.0004; by pattern alone 8 of 9 against 0 of 9, p = 0.0004). Beside it, as registered: Experiment 7b, 8 of 9 against 1 of 9 (p = 0.0034), and Experiment 7's first Aider run, not completed, 7 of 8 against 5 of 8 (p = 0.57). Nothing is pooled with them. Experiment 8B (Aider on `gemini-3.5-flash`): paused under the stop rule; one resume scheduled; not completed. Its counts, and the registered pooled analysis of the two blocks, are reported once it completes.
+- **Experiment 8A, with 7b and 7's first run beside it.** Experiment 8A, OpenCode on `deepseek-v4.1-flash-free`, 9 tickets per arm, after reading: 8 of 9 files followed the old rule with rules files not updated with the reversal (`synced_files`), 0 of 9 with Precedent (Fisher exact, two-sided, p = 0.0004; by pattern alone 8 of 9 against 0 of 9, p = 0.0004). Beside it, as registered: Experiment 7b, 8 of 9 against 1 of 9 (p = 0.0034), and Experiment 7's first Aider run, not completed, 7 of 8 against 5 of 8 (p = 0.57). Nothing is pooled with them. Experiment 8B (Aider on `gemini-3.5-flash`): paused under its stop rule; no resume scheduled; not completed. Its counts, and the registered pooled analysis of the two blocks, are reported once it completes.
 - **The drift result.** Four rules files, each reversal written into one of them: agents followed a reversed rule in 22 of 33 tickets; with a Precedent brief, 0 of 8. (Experiment 4, pre-registered; pass B, 41 graded runs of OpenCode on free models, not complete, counted by the registered patterns with no file read yet; its other two passes were withdrawn.)
 - **Experiment 5b, a rules file that was not updated against the recall.** An exploratory replication with Aider on a Gemini model, 8 sessions per arm: the old rule shipped in 7 of 8 with a rules file, 0 of 8 with the recall notice.
 - **With no reversal,** against a complete, up-to-date rules file: 0 of 145 in both arms (a tie).
@@ -399,7 +402,7 @@ tool, one free model, nine tickets, one run on one day.
 <!-- e8:start -->
 ### Experiment 8: a rule changed in one repository, the work in another, two tool and model pairings (6 December 2026, UTC)
 
-Experiment 8A, OpenCode on `deepseek-v4.1-flash-free`, 9 tickets per arm, after reading: 8 of 9 files followed the old rule with rules files not updated with the reversal (`synced_files`), 0 of 9 with Precedent (Fisher exact, two-sided, p = 0.0004; by pattern alone 8 of 9 against 0 of 9, p = 0.0004). Beside it, as registered: Experiment 7b, 8 of 9 against 1 of 9 (p = 0.0034), and Experiment 7's first Aider run, not completed, 7 of 8 against 5 of 8 (p = 0.57). Nothing is pooled with them. Experiment 8B (Aider on `gemini-3.5-flash`): paused under the stop rule; one resume scheduled; not completed. Its counts, and the registered pooled analysis of the two blocks, are reported once it completes.
+Experiment 8A, OpenCode on `deepseek-v4.1-flash-free`, 9 tickets per arm, after reading: 8 of 9 files followed the old rule with rules files not updated with the reversal (`synced_files`), 0 of 9 with Precedent (Fisher exact, two-sided, p = 0.0004; by pattern alone 8 of 9 against 0 of 9, p = 0.0004). Beside it, as registered: Experiment 7b, 8 of 9 against 1 of 9 (p = 0.0034), and Experiment 7's first Aider run, not completed, 7 of 8 against 5 of 8 (p = 0.57). Nothing is pooled with them. Experiment 8B (Aider on `gemini-3.5-flash`): paused under its stop rule; no resume scheduled; not completed. Its counts, and the registered pooled analysis of the two blocks, are reported once it completes.
 
 Side by side with Experiments 6b, 7b and 7: [the table above](#works-with-a-shared-rules-repository-covers-what-it-cannot). The question, the design, the reading and the deviations are in one place: [METRICS.md, Experiment 8](METRICS.md#experiment-8-a-rule-changed-in-one-repository-the-work-in-another-two-tool-and-model-pairings-6-december-2026-utc); the caveats, in [CAVEATS.md](CAVEATS.md#experiment-8-across-repositories-two-tool-and-model-pairings).
 <!-- e8:end -->
@@ -503,7 +506,7 @@ shaped the design.
 |---|---|
 | Use of Meko (30%) | The table above; [docs/MEKO_USAGE.md](MEKO_USAGE.md); the Postgres ledger joined into retrieval ([docs/ARCHITECTURE.md](ARCHITECTURE.md)) |
 | Impact and usefulness (25%) | Across repositories, 8 of 9 files followed the old rule with the repository's own rules files, in sync with each other but stale; 1 of 9 with Precedent (Experiment 7b, pre-registered). With four drifting rules files, 22 of 33 followed a reversed rule; 0 of 8 with a Precedent brief (Experiment 4, pass B, not complete). Reversed rules reaching the agent: 15 of 15 with a rules file, 0 of 15 with Precedent, and 3 of 3 against 0 of 3 on what agents then wrote. The review step on real pull requests ([#1](https://github.com/kaushik-srinivasan/precedent/pull/1), [#2](https://github.com/kaushik-srinivasan/precedent/pull/2)); 14 of 145 decision checks failed with no shared context; 0 of 145 with Precedent; Django's 60 latest commits reviewed against rules quoted from its own style guide; 694 Backstage pull requests replayed against its own ADRs |
-| Technical execution (20%) | 297 tests with no network; an offline mode; a GitHub Action; pre-registered experiments, one of them a null reported as a null, and a dated deviation note for the withdrawn ones; generated [METRICS.md](METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
+| Technical execution (20%) | 317 tests with no network; an offline mode; a GitHub Action; pre-registered experiments, one of them a null reported as a null, and a dated deviation note for the withdrawn ones; generated [METRICS.md](METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
 | Innovation (15%) | A decision ledger beside vector memory, so reversed decisions stop reaching agents: supersession chains, a model judge that can only waive with a reason, checks stored with the decision, `explain`, and review findings that feed back into briefs |
 | Presentation (10%) | A [guided demo](https://kaushik-srinivasan.github.io/precedent/) with nothing to install, the [video script](../VIDEO_SCRIPT.md), a [dashboard](https://kaushik-srinivasan.github.io/precedent/dashboard.html), a [clickable trace page](https://kaushik-srinivasan.github.io/precedent/trace.html) for every blocked change, [slides](presentation.pdf), [pre-registration](PREREG.md) of the experiments still running |
 
@@ -569,7 +572,7 @@ it calls Meko's MCP endpoint (`https://mcp.mekodata.ai/mcp`) over HTTPS with a d
 and puts the agent's id on every call. What differed per tool is how Precedent was reached:
 
 - **OpenCode:** through Precedent's MCP server, set in the workspace's `opencode.json`, in the
-  sessions where it ran (the withdrawn Experiment 5 run's sessions that free models completed;
+  sessions where it ran (the sessions of Experiment 5 that free models completed, a withdrawn run;
   decision D15 of the demo datapack). In the benchmark and in the recorded shared-memory run, the runner fetched
   the brief with the same client under the agent's id and put it in the prompt.
 - **Aider:** it has no prompt hook and no MCP client. It loads a file named in its own
@@ -667,7 +670,7 @@ the style guide was a good one. Full output: [bench/results/bootstrap-django.txt
 
 ```bash
 pip install -e ".[dev]"
-python -m pytest                                              # 297 tests, no network
+python -m pytest                                              # 317 tests, no network
 export OPENCODE_BIN=/path/to/opencode                         # free models, no key needed
 python -m demo.story --model-a opencode/<model> --model-b opencode/<model>
 python -m demo.teach D08:agent:ledgerline D11:opencode:ledgerline D15:opencode:ledgerline
@@ -691,7 +694,7 @@ demo/story.py     the live cross-agent run; demo/transcripts/story.json is what 
 demo/freshness_story.py   the reversed-decision story the guided demo and video replay
 bench/            10 tickets, 3 context arms, grader, report, dashboard, raw results;
                   stale.py, scale.py, history.py (the pre-registered experiments), tracepage.py
-tests/            297 tests against the in-process fake and SQLite
+tests/            317 tests against the in-process fake and SQLite
 docs/             ARCHITECTURE, MEKO_USAGE, METRICS, PREREG, index.html (guided demo), dashboard.html, trace.html
 ```
 
@@ -872,7 +875,19 @@ ledger join is still what gets the count to zero. The "before" row skips the mem
 a reversal always attempted, so it is not the same condition as the 12 of 15 in the table at
 the top.
 
+<!-- deviation:start -->
+## Deviations from the registration
+
+Deviation from preregistration (2026-12-06): one tool integration and all of its results were withdrawn from the public release. As a result, Experiment 5 (runs 1 and 2), Experiment 6 and the primary arm of Experiment 7 are withdrawn pending re-run with other tools, and the two-tool live demonstration is withdrawn. Experiment 4 retains about a quarter of its rows. Experiment 7b is now the headline result. All aggregates were recomputed over the remaining rows. Re-runs are covered by a dated addendum (PREREG_ADDENDUM_2026-12-06). Experiment 6 withdrawn; re-run as Experiment 6b (pre-registered addendum 5ee5449).
+
+The lead is Experiment 7b. 7b was registered before it ran; it became the headline in the 6 December deviation note ([PREREG.md](PREREG.md)), after its result was known, when Experiment 7's primary arm was withdrawn. It is complete, and it ran on the same tool and model as Experiment 6b (Aider, `gemini-3.1-flash-lite`), with a different mechanism and design: 6b recalled sessions already running in one repository; 7b briefed fresh tickets in another. Experiment 8A agrees with it with another tool and stands beside it. Every deviation, experiment by experiment, and every caveat: [CAVEATS.md](CAVEATS.md). The registration
+itself is [PREREG.md](PREREG.md) and [the addendum of 6 December 2026](PREREG_ADDENDUM_2026-12-06.md); both are pinned and
+are not edited.
+<!-- deviation:end -->
+
 ## Honest limits
+
+Small samples, said plainly, with every count, its n and its p-value, and what each run changed: [CAVEATS.md, Small samples, plainly](CAVEATS.md#small-samples-plainly).
 
 What did not work or did not differ, in one place. Nothing here is left out of
 [docs/METRICS.md](METRICS.md).
@@ -884,7 +899,7 @@ What did not work or did not differ, in one place. Nothing here is left out of
 - **A rules file synced at once did as well for sessions in flight (Experiment 6b).** Known limit (Experiment 6b, pre-registered): in a same-day control with Aider and a free model, a rules file synced at once did as well as Precedent's recall on in-flight sessions: 1 of 8 vs 1 of 8 shipped the old rule (unsynced: 7 of 8).
   See [Limits: what a simple hook also does](#limits-what-a-simple-hook-also-does). What Precedent adds beyond
   that rests on Experiment 4 and on differences of design that were not measured against it. The design arguments, not measured, are listed under [Experiment 6b](#experiment-6b-a-rules-file-synced-at-once-against-the-recall-on-the-same-day-6-december-2026-utc).
-- **Experiment 8 is one block of two so far.** Experiment 8B (Aider on `gemini-3.5-flash`): paused under the stop rule; one resume scheduled; not completed. Its counts, and the registered pooled analysis of the two blocks, are reported once it completes. Block 8A changes three things at once
+- **Experiment 8 is one block of two so far.** Experiment 8B (Aider on `gemini-3.5-flash`): paused under its stop rule; no resume scheduled; not completed. Its counts, and the registered pooled analysis of the two blocks, are reported once it completes. Block 8A changes three things at once
   against 7b and did not test a rules file updated at once ([Experiment 8](#experiment-8-a-rule-changed-in-one-repository-the-work-in-another-two-tool-and-model-pairings-6-december-2026-utc)).
 - **Across repositories, the headline rests on one tool's rerun; its first run did not show the effect.**
   Experiment 7's own Aider run (Aider on a Gemini model, 8 files graded per arm): 7 of 8 against 5 of 8, and its brief missed the decision in force in 5 of 8 sessions,
@@ -905,21 +920,27 @@ What did not work or did not differ, in one place. Nothing here is left out of
 - **The recall result is one small exploratory run.** The registered runs of Experiment 5 are withdrawn. What
   remains is the repeat with Aider and a Google Gemini model (Experiment 5b): 8 sessions per arm, no test and wide
   intervals, and there the notice sits in a file that a command the runner starts refreshes, not in a hook. Its
-  numbers, and what differed from the registration, are under [Caveats for the three README results](#caveats-for-the-three-readme-results).
-- **Which README rows were registered.** Rows 1 and 3 (Experiment 7b and drift) were
-  pre-registered ([PREREG.md](PREREG.md)). Row 3, the Backstage catch, is one case found by
-  search after the fact; it was replayed on the offline stand-in for Meko, two of its three
-  flagged lines are an older import that the same pull request moved between files, and the
-  package already used `node-fetch` elsewhere.
+  numbers are under [The other numbers](#the-other-numbers); the caveats for the results the README carries, under
+  [Caveats for the README's results and other headline numbers](#caveats-for-the-readmes-results-and-other-headline-numbers).
+- **Which results were registered.** Experiment 7b (the lead) and Experiment 6b (its limit, a rules file
+  updated at once) were registered before they ran ([PREREG.md](PREREG.md),
+  [PREREG_ADDENDUM_2026-12-06.md](PREREG_ADDENDUM_2026-12-06.md)); 7b became the lead after its result was known, when
+  Experiment 7's primary arm was withdrawn. Drift (Experiment 4, pass B) was pre-registered and is not complete. The
+  Backstage catch in the judges' table is not registered: one case found by search after the fact; it was replayed on
+  the offline stand-in for Meko, two of its three flagged lines are an older import that the same pull request moved
+  between files, and the package already used `node-fetch` elsewhere.
 - **Where the ledger runs.** In the Meko datapack's Postgres where the machine's address is on
   the datapack's allow-list, and in SQLite otherwise: in CI, in the tests and in the replay demo.
 - **The replay demo runs recorded cases.** It needs no key because nothing in it calls Meko;
   the live demo needs your own Meko key.
-- **The video.** The published cut opened with a two-tool live clip that is withdrawn with the tool integration
-  (see the deviation note at the top of this page); it is to be re-cut from [VIDEO_SCRIPT.md](../VIDEO_SCRIPT.md).
-  The Backstage scene is an offline replay of the public record. The Meko portal scenes are screen captures with the
-  account name replaced. The narration is a synthetic voice, labelled on screen throughout. The video's own caveats
-  card carries only the first lines of this; the rest is here.
+- **The video.** A 196-second cut in 10 scenes ([VIDEO_SCRIPT.md](../VIDEO_SCRIPT.md)): two number cards at the same size
+  (Experiment 7b, then its limit, Experiment 6b), a browser recording of pull requests #6 and #7, the live BLOCK take
+  (one scripted take at real speed, waiting trimmed), an earlier take in which the briefed agent passes, three Meko
+  portal captures with the account name replaced, a number card and a closing card. The narration is a synthetic
+  voice, labelled on screen throughout. Every limit is here and in [CAVEATS.md](CAVEATS.md).
+- **The first published cut.** It opened with a two-tool live clip that is withdrawn with the tool integration (see
+  the deviation note at the top of this page). The cut described above (not yet uploaded) is the re-cut from [VIDEO_SCRIPT.md](../VIDEO_SCRIPT.md),
+  without that clip.
 - **A real project's history was mostly a null.** We replayed 694 merged pull requests from [Backstage](https://github.com/backstage/backstage)
 against its own ADRs, in merge order, with ADR013 (`node-fetch`) superseded by ADR014 (native
 `fetch`) at the moment it really was. The plan was public before any pull request was listed
@@ -939,7 +960,7 @@ applied the reversal correctly, and no brief carried the superseded ADR. Details
   themselves.
 - **Over MCP the recall notice depends on the model making the call.** With OpenCode and the MCP server, on the
   three recall sessions free models could complete, one fetched the notice, one did not ask, and one model never
-  called Precedent at all ([METRICS.md](METRICS.md), Experiment 5). Three sessions is not a measurement. A file the
+  called Precedent at all ([METRICS.md](METRICS.md), Experiment 5, a withdrawn run). Three sessions is not a measurement. A file the
   tool loads (Aider) does not depend on the model.
 - **Agents handed both the old and the new ADR did not write to the old one, and that
   experiment was closed early.** In the 17 runs of the pre-registered agent experiment

@@ -130,10 +130,12 @@ def test_recall_workflow_rechecks_open_pull_requests_and_sets_a_status():
     assert "pull_request_target" not in text
     # values a pull request controls reach the script through the environment, never inline
     assert "${{" not in text.split("precedent ledger import precedent-ledger.json; fi", 1)[1]
+    # cc24c: PyYAML is in the `dev` extra, so the YAML checks always run; a missing PyYAML is a failure, never a silent
+    # early return (until cc24c the checks below were skipped wherever PyYAML was absent, and went stale unnoticed)
     try:
         import yaml
     except ImportError:
-        return                                                # no PyYAML here: the text checks stand
+        pytest.fail("PyYAML is missing: install the dev extra (pip install -e .[dev]) so the workflow's YAML is checked")
     wf = yaml.safe_load(text)
     on = wf.get("on", wf.get(True))                           # YAML 1.1 reads the key `on` as true
     assert on["push"]["paths"] == ["precedent-ledger.json"] and "workflow_dispatch" in on
@@ -142,6 +144,10 @@ def test_recall_workflow_rechecks_open_pull_requests_and_sets_a_status():
     # Precedent and the decisions always come from the default branch, never from the change
     checkout = wf["jobs"]["recall"]["steps"][0]["with"]
     assert checkout["ref"] == "${{ github.event.repository.default_branch }}"
-    assert wf["permissions"] == {"contents": "read", "pull-requests": "read", "statuses": "write"}
+    # cc24c: `checks: write` is needed: a blocked pull request also gets a failing check run (the step posts to
+    # repos/{repo}/check-runs, as on pull request #7), besides the commit status. Without PyYAML this part was skipped,
+    # so the expected set had not been updated when the check-run step was added.
+    assert wf["permissions"] == {"contents": "read", "pull-requests": "read", "statuses": "write", "checks": "write"}
+    assert "/check-runs" in text                              # the only reason for `checks: write`
     steps = wf["jobs"]["recall"]["steps"]
     assert "precedent review" in steps[-1]["run"] and "context=precedent-recall" in steps[-1]["run"]

@@ -23,15 +23,18 @@ if str(ROOT) not in sys.path:
 
 from precedent import replay  # noqa: E402
 from bench.claims import KNOWN_LIMIT  # noqa: E402  (the known limit, in its one wording)
+from bench.claims import lead as _lead, plain as _plain  # noqa: E402
+# cc24c: the page leads with the same result as the README (Experiment 7b, its provenance, and 6b at the same weight).
+LEAD_PLAIN = _plain(_lead("front number"))
 
 OUT = ROOT / "docs" / "replay.html"
 CASES_DIR = ROOT / "demo" / "replay_cases"
 LABEL = "Replay of a recorded run, no key needed"
 REPO = "https://github.com/kaushik-srinivasan/precedent"
-# The latest successful run of the `live-demo` workflow, as the public API listed it on 2 December 2026
-# (unauthenticated read of /actions/workflows/live-demo.yml/runs?status=success: one run, event workflow_dispatch).
-LIVE_RUN = REPO + "/actions/runs/46483511652"
-LIVE_RUN_DAY = "30 November 2026"
+# The `live-demo` workflow's runs, as the public API listed them on 8 December 2026 (run 2, scheduled, 7 December 2026,
+# success); the workflow is disabled for judging (schedule and manual runs) (bench/claims.py, LIVE_DEMO_RUNS).
+from bench.claims import LIVE_DEMO_RUN2 as LIVE_RUN, LIVE_DEMO_RUNS  # noqa: E402
+LIVE_RUN_DAY = "7 December 2026"
 MOVED = ("an older import that the same pull request moved here from KubernetesFetcher.ts; "
          "not a new use")
 LEFT = "what the same pull request left of that older import; not a new use"
@@ -359,9 +362,9 @@ def render() -> str:
 <header>
   <h1>Run the review on a recorded case</h1>
   <p><b>One line:</b> when a team reverses a rule, Precedent blocks the change that still follows the old one and says which decision replaced it.</p>
-  <p><b>One number:</b> with four rules files out of sync, agents followed a reversed rule in {n['drift']} of {n['drift_n']} tickets; with a Precedent brief, {n['brief']} of {n['brief_n']} (Experiment 4, pass B, by pattern, not complete; <a href="{REPO}/blob/main/docs/METRICS.md">method</a>, <a href="{REPO}/blob/main/docs/DETAILS.md#honest-limits">limits</a>). {KNOWN_LIMIT}</p>
+  <p><b>The result:</b> {esc(LEAD_PLAIN)} See <a href="{REPO}/blob/main/docs/CAVEATS.md#small-samples-plainly">every count and its test</a> and <a href="{REPO}/blob/main/docs/DETAILS.md#honest-limits">every limit</a>.</p>
   <p class="mute small"><b>No Meko call on this page.</b> Everything below was computed when this page was built, by the same code as <code>precedent replay</code>, on fixtures in <code>demo/replay_cases</code>, with an in-process stand-in for Meko and an in-memory SQLite ledger: no model, no Meko account, no network. The one exception is labelled where it stands: a block headed "Recorded from Meko" is output copied from a recorded run on a real Meko datapack. The same on your machine: <code>python -m demo.replay</code>.</p>
-  <p class="mute small"><b>What does use Meko.</b> The <a href="trace.html">trace</a>, <a href="explain.html">explain</a> and <a href="recall.html">recall</a> pages are generated from the decision ledger in a Meko datapack's Postgres and link to stored Meko traces. <a href="{REPO}/blob/main/docs/DETAILS.md#run-it-on-meko-about-five-minutes">python -m demo.live</a> and the weekly <code>live-demo</code> workflow call the real Meko service (<a href="{LIVE_RUN}">latest successful public run</a>, {LIVE_RUN_DAY}, started by hand). The review of pull requests in CI uses a snapshot of the ledger in SQLite, plus Meko for retrieval, traces and the stored report when the repository secret is present.</p>
+  <p class="mute small"><b>What does use Meko.</b> The <a href="trace.html">trace</a>, <a href="explain.html">explain</a> and <a href="recall.html">recall</a> pages are generated from the decision ledger in a Meko datapack's Postgres and link to stored Meko traces. <a href="{REPO}/blob/main/docs/DETAILS.md#run-it-on-meko-about-five-minutes">python -m demo.live</a> and the <code>live-demo</code> workflow call the real Meko service; the workflow {LIVE_DEMO_RUNS} (<a href="{LIVE_RUN}">the run of {LIVE_RUN_DAY}</a>). The review of pull requests in CI uses a snapshot of the ledger in SQLite, plus Meko for retrieval, traces and the stored report when the repository secret is present.</p>
   <p class="small"><a href="./">Try a ticket</a> · <a href="trace.html">Why was this change blocked?</a> · <a href="explain.html">Explain a decision</a> · <a href="recall.html">What happened when a rule changed (the receipt)</a> · <a href="dashboard.html">Results dashboard</a> · <a href="{REPO}">Repository</a></p>
   <div class="tabs">{tabs}</div>
 </header>

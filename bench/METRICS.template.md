@@ -10,7 +10,11 @@ those rows, so the tables cannot drift from the data.
 **When a team changes a rule, its coding agents find out; agents follow team decisions; and it
 costs less context than a rules file.**
 
-{{DEVIATION}}
+{{LEAD_BOX}}
+
+The deviations from the registration (Experiment 6 was withdrawn and re-run as Experiment 6b) are under
+[Deviations from the registration](#deviations-from-the-registration); the small samples, said plainly, in
+[CAVEATS.md](CAVEATS.md#small-samples-plainly).
 
 | | Without Precedent | With Precedent |
 |---|---|---|
@@ -681,6 +685,12 @@ the decision but not the whole file.
   handbooks were drafted by a model to give the corpus realistic bulk.
 - **One demo repository legacy module** (`reports.py`) predates the standards on purpose, as
   real repositories do. Only added lines are graded.
+
+## Deviations from the registration
+
+{{DEVIATION}}
+
+{{LEAD_REASON}}
 
 ## What did not work, and what changed during the measurement
 

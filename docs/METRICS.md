@@ -10,7 +10,17 @@ those rows, so the tables cannot drift from the data.
 **When a team changes a rule, its coding agents find out; agents follow team decisions; and it
 costs less context than a rules file.**
 
-Deviation from preregistration (2026-12-06): one tool integration and all of its results were withdrawn from the public release. As a result, Experiment 5 (runs 1 and 2), Experiment 6 and the primary arm of Experiment 7 are withdrawn pending re-run with other tools, and the two-tool live demonstration is withdrawn. Experiment 4 retains about a quarter of its rows. Experiment 7b is now the headline result. All aggregates were recomputed over the remaining rows. Re-runs are covered by a dated addendum (PREREG_ADDENDUM_2026-12-06). Experiment 6 withdrawn; re-run as Experiment 6b (pre-registered addendum 5ee5449).
+> **Rules files not updated with the reversal, in another repository: 8 of 9 tickets shipped the old rule; with Precedent, 1 of 9** (Experiment 7b, pre-registered: Aider on a free model; Fisher exact p = 0.0034; its first run, not completed: 7 of 8 against 5 of 8, p = 0.57).
+>
+> **A rules file updated at once: 1 of 8 sessions shipped the old rule; with Precedent, 1 of 8 (no difference)** (Experiment 6b, pre-registered: Aider on a free model, sessions in flight, one repository).
+>
+> Precedent's edge is over rules files that didn't receive the change (e.g. another repository), not over a file updated at once (Experiment 6b: 1 of 8 vs 1 of 8; not updated: 7 of 8).
+>
+> Beside it, with another tool: Experiment 8A (pre-registered, OpenCode on a free model), 8 of 9 against 0 of 9 (p = 0.0004). Experiment 8B paused under its stop rule, no resume scheduled, not completed.
+
+The deviations from the registration (Experiment 6 was withdrawn and re-run as Experiment 6b) are under
+[Deviations from the registration](#deviations-from-the-registration); the small samples, said plainly, in
+[CAVEATS.md](CAVEATS.md#small-samples-plainly).
 
 | | Without Precedent | With Precedent |
 |---|---|---|
@@ -609,7 +619,7 @@ reading changed no count.
 
 **Delivery, from the tools' own records.** In each `precedent` session the Precedent command wrote `PRECEDENT.md` and OpenCode's resolved configuration named it; the brief named the decision in force in 9 of 9 sessions and the old decision in 0 of 9, and its text held the new rule in 9 of 9 and the old rule in 0 of 9. All 32 superseded hits in the briefs were resolved from Meko's own record (32), 0 from the ledger fallback. The rules files were identical and old in all 18 sessions. Conversation turns counted: 0; second attempts: 0.
 
-**Block 8B.** Experiment 8B (Aider on `gemini-3.5-flash`): paused under the stop rule; one resume scheduled; not completed. Its counts, and the registered pooled analysis of the two blocks, are reported once it completes.
+**Block 8B.** Experiment 8B (Aider on `gemini-3.5-flash`): paused under its stop rule; no resume scheduled; not completed. Its counts, and the registered pooled analysis of the two blocks, are reported once it completes.
 
 **Beside Experiment 6b.** A rules file that didn't get the change: most sessions shipped the old rule (Experiment 6b, not updated: 7 of 8; Experiment 7b: 8 of 9; Experiment 8A: 8 of 9). A rules file updated at once: 1 of 8, the same as Precedent (1 of 8; Experiment 6b). Precedent's measured edge is over files that didn't get the change. Precedent's edge is over rules files that didn't receive the change (e.g. another repository), not over a file updated at once (Experiment 6b: 1 of 8 vs 1 of 8; not updated: 7 of 8).
 
@@ -620,7 +630,7 @@ reading changed no count.
 | 7b (pre-registered) | Aider, `gemini-3.1-flash-lite` | cross-repository; 9 tickets per arm | 8 of 9 (`synced_files`) | not tested | 1 of 9 | 0.0034 |
 | 7, first Aider run (not completed) | Aider, a Gemini model | cross-repository; 8 files graded per arm | 7 of 8 (`synced_files`) | not tested | 5 of 8 | 0.57 |
 
-**Deviations.** Before block 8A the registered tidy's dry run counted 28 echoes of saved turns among 57 extracted memories (29 kept), and `--write` removed them once, as registered; in block 8A no attempt failed. Block 8B was paused under the registered stop rule: two sessions in a row failed both of their attempts on the Gemini API's free tier (a connection error and a service-unavailable error; then two rate limits), and the one resume the registration allows is scheduled after the free tier resets. Those two sessions are reported as not run and are not run again; one earlier 8B session completed on its second attempt. Before block 8B the tidy's dry run found no echo and nothing was written.
+**Deviations.** Before block 8A the registered tidy's dry run counted 28 echoes of saved turns among 57 extracted memories (29 kept), and `--write` removed them once, as registered; in block 8A no attempt failed. Block 8B was paused under the registered stop rule: two sessions in a row failed both of their attempts on the Gemini API's free tier (a connection error and a service-unavailable error; then two rate limits), and the one resume the registration allows has not been scheduled. Those two sessions are reported as not run and are not run again; one earlier 8B session completed on its second attempt. Before block 8B the tidy's dry run found no echo and nothing was written.
 
 **What it does not show.** Block 8A agrees with 7b with another tool and model. It changes three things at once
 against 7b (the tool and model, no saved turn, the order), so it cannot say which mattered. The control's files lack
@@ -921,6 +931,12 @@ the decision but not the whole file.
   handbooks were drafted by a model to give the corpus realistic bulk.
 - **One demo repository legacy module** (`reports.py`) predates the standards on purpose, as
   real repositories do. Only added lines are graded.
+
+## Deviations from the registration
+
+Deviation from preregistration (2026-12-06): one tool integration and all of its results were withdrawn from the public release. As a result, Experiment 5 (runs 1 and 2), Experiment 6 and the primary arm of Experiment 7 are withdrawn pending re-run with other tools, and the two-tool live demonstration is withdrawn. Experiment 4 retains about a quarter of its rows. Experiment 7b is now the headline result. All aggregates were recomputed over the remaining rows. Re-runs are covered by a dated addendum (PREREG_ADDENDUM_2026-12-06). Experiment 6 withdrawn; re-run as Experiment 6b (pre-registered addendum 5ee5449).
+
+The lead is Experiment 7b. 7b was registered before it ran; it became the headline in the 6 December deviation note ([PREREG.md](PREREG.md)), after its result was known, when Experiment 7's primary arm was withdrawn. It is complete, and it ran on the same tool and model as Experiment 6b (Aider, `gemini-3.1-flash-lite`), with a different mechanism and design: 6b recalled sessions already running in one repository; 7b briefed fresh tickets in another. Experiment 8A agrees with it with another tool and stands beside it.
 
 ## What did not work, and what changed during the measurement
 
