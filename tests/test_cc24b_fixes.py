@@ -97,8 +97,10 @@ def test_6b_and_7b_are_not_called_a_like_for_like_pair():
 
 def test_6b_card_carries_its_p_value_and_the_8b_status_is_current():
     deck = json.loads(_read("docs/presentation.json"))
-    six = next(s for s in deck["slides"] if "EXPERIMENT 6b" in " ".join(s.get("on_screen", [])))
-    assert any("two-sided Fisher exact p = 1.0" in x for x in six["on_screen"]), six["on_screen"]
+    # cc25: 6b is a panel of the receipts card, the same size as 7b's; each panel carries its own test
+    six = next(s for s in deck["slides"] if "Experiment 6b" in " ".join(s.get("on_screen", [])))
+    assert any(f"Experiment 6b  ·  {claims.X6B['n']} sessions per arm  ·  Fisher exact p = {claims.X6B['f_sp']}" == x for x in six["on_screen"]), six["on_screen"]
+    assert any(f"Fisher exact p = {claims.X7R_P['read']}" in x and "Experiment 7b" in x for x in six["on_screen"]), six["on_screen"]
     assert claims.E8B_SHORT == "8B paused under its stop rule, no resume scheduled, not completed"
     for name, text in _public_text().items():
         assert "one resume scheduled" not in text, name
@@ -139,7 +141,7 @@ def test_cc24c_details_bullets_describe_the_current_cut_and_name_results():
     for item in ("**Experiment 7b, the lead.**", "**Experiment 6b, the limit.**", "**The Backstage catch"):
         assert item in caveats, item
     assert "- **Which results were registered.**" in details and "Which README results" not in details
-    assert "The cut described above (not yet uploaded) is the re-cut" in details
+    assert "The cut described above (attached to the submission as precedent-demo.mp4) is the re-cut" in details
 
 
 def test_cc24c_the_mcp_only_header_is_explained():

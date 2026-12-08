@@ -17,7 +17,7 @@ With Aider on a free model and the rule reversed in another repository, agents w
 | Impact and usefulness (25%) | [PR #6](https://github.com/kaushik-srinivasan/precedent/pull/6) | same commit: green, then red 158 seconds later, after the rule changed on main; no new commit |
 | Technical execution (20%) | [a real merged change](https://github.com/backstage/backstage/pull/34294) | Backstage #34294 (merged): an offline replay of the review blocks it; a rules file frozen before the reversal flags nothing |
 | Innovation (15%) | [Meko owns the supersession record](docs/ARCHITECTURE.md) | 25 of 25 superseded hits read from Meko's own record, 0 from the ledger fallback (Experiment 7b) |
-| Presentation (10%) | [Video script](VIDEO_SCRIPT.md) | a 196-second cut in 10 scenes |
+| Presentation (10%) | [Video script](VIDEO_SCRIPT.md) | a 222-second cut in 12 scenes |
 
 **Try it, no key:** `pip install -e .`, then `precedent replay --case backstage` (no Meko call), or open the
 [replay page](https://kaushik-srinivasan.github.io/precedent/replay.html). A live re-run needs your own Meko key: the project's free Meko allowance is nearly used up. The replay, the offline demo and the tests need no key and make no Meko call.

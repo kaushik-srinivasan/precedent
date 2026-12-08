@@ -89,7 +89,7 @@ that approach, what it did not cover in what we measured, and what we did not te
 - **Pull requests already open.** [Pull request #6]({{PR6_URL}}): {{PR6}}, with no new commit. One pull request on
   record, not an experiment.
 - **A record of who was told.** The [recall receipt](https://kaushik-srinivasan.github.io/precedent/recall.html) names
-  the sessions that were given the old rule. Shown, not measured.
+  the sessions that were given the old rule (none in the recorded case). Shown, not measured.
 - **A human gate.** A decision an agent learns is recorded as a proposal; a person promotes it to Meko's collective
   memory, and an exception to a rule needs a written reason (`precedent appeal`). Shown, not measured.
 

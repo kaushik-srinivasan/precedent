@@ -1,8 +1,8 @@
 # How Precedent uses Meko
 
-Meko is the only store Precedent has. There is no other database, vector index, object store or
-trace collector: knowledge, memory, conversations, artifacts, traces and the relational ledger
-all live in one datapack on Meko Cloud.
+With the AMP cluster configured, Meko is the only store; without it (offline, CI, tests, the live-demo workflow) the ledger is SQLite.
+With it there is no other database, vector index, object store or trace collector: knowledge, memory, conversations,
+artifacts, traces and the relational ledger all live in one datapack on Meko Cloud.
 
 ## Coverage
 
@@ -58,7 +58,7 @@ Meko's Postgres does here, and the check on a real datapack are in
 ## Why not a synced rules file, and what Meko's Postgres does here
 
 Known limit (Experiment 6b, pre-registered): in a same-day control with Aider and a free model, a rules file synced at once did as well as Precedent's recall on in-flight sessions: 1 of 8 vs 1 of 8 shipped the old rule (unsynced: 7 of 8).
-So the case for Meko here is not "a synced file cannot reach a running session": in Experiment 6b one did. Design arguments, not measured by Experiment 6b: a synced file keeps no receipt of who was told; it does not re-check pull requests already open (pull requests #6 and #7); it does not list the code already shipped under the old rule; and it has to be synced in every tool's own file.
+So the case for Meko here is not "a synced file cannot reach a running session": in Experiment 6b one did. Design arguments, not measured by Experiment 6b: a synced file keeps no receipt of who was told; it does not re-check pull requests already open (pull request #6); it does not list the code already shipped under the old rule; and it has to be synced in every tool's own file.
 What follows is what this build uses
 Meko for beyond that, each true of this build and no wider:
 
@@ -73,8 +73,8 @@ Meko for beyond that, each true of this build and no wider:
 3. **What Meko's Postgres does here.** It holds the enforcement ledger. The decision ledger lives in the Meko
    datapack's own Postgres (in SQLite where the machine is not on the datapack's allow-list, as in CI). A
    review's block is decided by the checks stored in that ledger; recalls, findings, appeals and the audit
-   trail are rows there, which is how the receipt can name the sessions that were told and how an open pull
-   request is checked again when a rule changes (pull requests #6 and #7). Which rule replaced which is read
+   trail are rows there, which is how the receipt can name the sessions that were told (none in the recorded case) and how an open pull
+   request is checked again when a rule changes (pull request #6). Which rule replaced which is read
    from the supersession record in Meko's memory and knowledge base first, with the ledger's `superseded_by`
    column as the fallback. A reversal made before 1 December 2026 has no record in Meko (the record was
    added that day) unless it was backfilled, so the fallback answers for it: in Experiment 7 it answered
@@ -108,7 +108,7 @@ red on one unchanged commit ([evidence](../bench/results/pr6-evidence.json)).
 ## Datapacks
 
 One datapack per body of work, all in one account, each with its own decisions and ledger
-schema. These are the ones the shipped code names:
+schema. These are the main ones the shipped code names:
 
 | Datapack | Used by | What it holds |
 |---|---|---|

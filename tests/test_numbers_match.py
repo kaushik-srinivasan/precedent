@@ -44,8 +44,9 @@ def test_video_script_numbers():
           ["drift lead", "drift lead, runs", "e7 cross-repository", "e7 cross-repository (card)", "pr6 green then red",
            # Experiment 7b is the headline (2026-12-06), always with its first run beside it
            "e7 rerun with the first run", "e7 rerun card, first run", "e7 first run, p", "e7 rerun, detail", "e7 second family",
-           # Experiment 4's number is one line on the cross-repository card
-           "drift lead (card)", "drift lead (card, files)"])
+           # cc25: the receipts card, its two panels of the same size, and the first run in its locked wording
+           "e7 cc25 receipts, 7b panel", "e6b cc25 receipts panel", "e7 cc25 first run", "e7 cc25 first run, with p",
+           "e7 rerun, script source", "e6b script source"])
 
 
 def test_deck_numbers():
@@ -56,22 +57,24 @@ def test_deck_numbers():
         found = check(text, claims.TRACKED_ALL, [])
         assert s["numbers"] == found, f"slide {s['slide']}: the listed numbers are not the ones in its text"
         seen |= {f["claim"] for f in found}
-    # the re-cut: Experiment 7b with its first run, and Experiment 4 as one drawn line, on the cross-repository card
-    assert {"drift lead (card)", "drift lead (card, files)", "e7 cross-repository (card)", "e7 rerun card (drawn)", "e7 rerun caption",
-            "e7 rerun fisher p, after reading", "e7 rerun by pattern", "e7 rerun card, first run", "pr6 green then red",
-            "e6b deck card", "e6b deck card (spoken)"} <= seen
-    # cc24, the cut to be uploaded (VIDEO_SCRIPT.md): the opening card leads with Experiment 7b; the second card, in the same
-    # layout, draws the known limit (Experiment 6b), numbers from the reading file, and says it once; the closing card does
-    # not repeat it and ends on what a rules file does not do, re-checking the pull requests already open
-    first, second, closing = deck["slides"][0], deck["slides"][1], deck["slides"][-1]
-    assert "e7 rerun card (drawn)" in {f["claim"] for f in first["numbers"]}, "the opening card leads with Experiment 7b"
-    assert {"e6b deck card", "e6b deck card (spoken)"} <= {f["claim"] for f in second["numbers"]}, "card 2 carries Experiment 6b"
-    assert claims.DECK_LIMIT in second["description"]
+    # cc25: ONE card carries the results (the receipts): Experiment 7b and Experiment 6b in two panels of the same size, the
+    # first run in its locked wording, said and drawn; the closing card repeats no number and ends on re-checking the pull
+    # requests already open
+    assert {"e7 cc25 receipts, 7b panel", "e6b cc25 receipts panel", "e7 cc25 first run", "e7 cc25 first run, with p",
+            "e7 rerun caption", "e6b deck card (spoken)", "e7 cc25 meko resolution", "pr6 green then red"} <= seen
+    receipts = [s for s in deck["slides"] if {"e7 cc25 receipts, 7b panel", "e6b cc25 receipts panel"} <= {f["claim"] for f in s["numbers"]}]
+    assert len(receipts) == 1, "one receipts card, with both panels"
+    closing = deck["slides"][-1]
     assert not {f["claim"] for f in closing["numbers"]}, "the closing card repeats no number"
-    assert "checks the pull requests already open again" in " ".join(closing["on_screen"])
-    assert closing["caption"].rstrip(".").endswith("pull requests already open, again")
+    assert "re-checks the pull requests already open" in " ".join(closing["on_screen"]) + closing["caption"]
     assert "tests" not in deck, "the deck carries no suite size: adding a test must not force a rebuild"
-    assert len(deck["slides"]) == deck["pages"] and (ROOT / "docs" / "presentation.pdf").exists()
+    # one deck: the pitch pages, then one page per scene; the PDF has exactly those pages
+    assert deck["pages"] == len(deck["pitch"]) + len(deck["slides"]) and len(deck["slides"]) == claims.DECK_SCENES
+    for page in deck["pitch"]:
+        found = check(" ".join([page["title"], *page["bullets"], page["footer"], page["visual"]]), claims.TRACKED_ALL, [])
+        assert page["numbers"] == found, f"pitch page {page['page']}: the listed numbers are not the ones in its text"
+    pdf = (ROOT / "docs" / "presentation.pdf").read_bytes()
+    assert len(re.findall(rb"/Type\s*/Page(?!s)", pdf)) == deck["pages"], "the PDF's page count is the deck's"
 
 
 def test_readme_numbers():
@@ -80,7 +83,8 @@ def test_readme_numbers():
     docs/DETAILS.md, in the generated block "The other numbers", from the same source."""
     readme = (ROOT / "README.md").read_text("utf-8")
     want = {"e8 front number", "e8 judges hits", "backstage pull request",
-            "backstage pull request link", "self-learning replay", "judges pr6", "judges deck"}
+            "backstage pull request link", "self-learning replay", "judges pr6", "judges deck",
+            "e7 cc25 first run"}      # cc25: the first run's locked wording is also a claim of its own (the receipts card says it)
     check(readme, claims.TRACKED_DOCS, want)
     found, _ = claims.audit(readme, tests=claims.collected_tests(), tracked=claims.TRACKED_DOCS)
     assert {f["claim"] for f in found} == want, sorted({f["claim"] for f in found})
@@ -471,7 +475,9 @@ def of15_units(path, text=None):
     """The units a number is read in: a table row, list item or paragraph of a document; a slide of the deck."""
     text = path.read_text("utf-8") if text is None else text
     if path.suffix == ".json":
-        return [(None, " ".join([s["caption"], s["description"], *s["on_screen"]])) for s in json.loads(text)["slides"]]
+        deck = json.loads(text)      # cc25: the pitch pages are read too, page by page
+        return ([(None, " ".join([s["caption"], s["description"], *s["on_screen"]])) for s in deck["slides"]]
+                + [(None, " ".join([p["title"], *p["bullets"], p["footer"], p["visual"]])) for p in deck.get("pitch", [])])
     return claims.md_units(text)
 
 
@@ -545,7 +551,7 @@ def test_a_hand_edit_of_an_n_of_15_is_caught():
         problems = claims.audit_of15(of15_units(path, text.replace(old, new, 1)))[1]
         assert problems and expect in " ".join(problems), f"{path.name}: '{old}' -> '{new}' gave {problems}"
     deck = DECK.read_text("utf-8")
-    assert claims.audit_of15(of15_units(DECK, deck.replace("Limits and every other number", "0 of 15 with a hook. Limits and every other number", 1)))[1]
+    assert claims.audit_of15(of15_units(DECK, deck.replace("Every number and limit", "0 of 15 with a hook. Every number and limit", 1)))[1]
 
 
 
@@ -801,11 +807,12 @@ def test_the_withdrawn_portal_segment_is_not_said():
     assert not (ROOT / "demo" / "transcripts" / "decision_trace_story.json").exists()
     assert not (ROOT / "demo" / "transcripts" / "shared_memory_live.json").exists()
     script = claims.plain(SCRIPT.read_text("utf-8"))
-    assert "recorded for this cut with OpenCode and Aider" in script and claims.DEVIATION in script
+    # cc25: the takes and the portal captures are the earlier recordings, said as such
+    assert "were recorded with OpenCode and Aider" in script and claims.DEVIATION in script
     for gone in ("decision_trace_story.json", "live_w01_", "shared_memory_live.json", "two_tools_live.json"):
         assert gone not in script, gone
     deck = json.loads(DECK.read_text("utf-8"))
-    assert deck["pages"] == len(deck["slides"]) == claims.DECK_SCENES
+    assert deck["pages"] == len(deck["pitch"]) + len(deck["slides"]) and len(deck["slides"]) == claims.DECK_SCENES      # cc25
     for x in deck["slides"]:
         said = json.dumps(x)
         for gone in ("W01", "decision_trace_story", "shared_memory_live", "two_tools_live", "live_w01_"):
@@ -1135,7 +1142,7 @@ def test_one_lead_experiment_everywhere_with_6b_as_prominent():
     if SHEET.exists():
         texts["SUBMISSION.md"] = claims.plain(re.sub(r"<!--.*?-->", "", SHEET.read_text("utf-8"), flags=re.S))
     opening = {"README.md": "With Aider on a free model and the rule reversed in another repository", "docs/DETAILS.md": "<!-- lead:start -->",
-               "docs/METRICS.md": "## Headline", "VIDEO_SCRIPT.md": "## The cut to be uploaded", "SUBMISSION.md": "With Aider on a free model and the rule reversed in another repository"}
+               "docs/METRICS.md": "## Headline", "VIDEO_SCRIPT.md": "## The cut: order and lead", "SUBMISSION.md": "With Aider on a free model and the rule reversed in another repository"}
     for name, flat in texts.items():
         raw = (ROOT / name).read_text("utf-8") if name != "SUBMISSION.md" else SHEET.read_text("utf-8")
         start = raw.index(opening[name])

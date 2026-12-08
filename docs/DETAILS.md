@@ -73,7 +73,7 @@ as the recall for sessions in flight.
    Experiment 6b a rules file synced at once did as well as the recall with Aider, so this point is not a measured
    difference from a synced file.
 3. **A record of who was told, a trace, and a human gate.** `precedent recall` prints a receipt
-   that lists the sessions briefed with the old rule and whether each was handed the notice
+   that lists the sessions briefed with the old rule (none in the recorded case) and whether each was handed the notice
    ([recall receipt](https://kaushik-srinivasan.github.io/precedent/recall.html)); every brief
    and every review is a stored Meko conversation with its decision trace
    ([trace page](https://kaushik-srinivasan.github.io/precedent/trace.html)); and Meko's
@@ -99,7 +99,7 @@ not do is listed after the result, as design arguments that Experiment 6b did no
 Known limit (Experiment 6b, pre-registered): in a same-day control with Aider and a free model, a rules file synced at once did as well as Precedent's recall on in-flight sessions: 1 of 8 vs 1 of 8 shipped the old rule (unsynced: 7 of 8). Registered before it ran: commit 5ee5449 was public at 11:29 UTC on 6 December 2026, before the setup at 11:34 UTC and the first session at 11:35 UTC.
 
 **What it means.** For in-flight sessions of this tool and model, a rules file synced at once did what the recall
-did. The case for the recall rests on what a synced file does not do. Design arguments, not measured by Experiment 6b: a synced file keeps no receipt of who was told; it does not re-check pull requests already open (pull requests #6 and #7); it does not list the code already shipped under the old rule; and it has to be synced in every tool's own file.
+did. The case for the recall rests on what a synced file does not do. Design arguments, not measured by Experiment 6b: a synced file keeps no receipt of who was told; it does not re-check pull requests already open (pull request #6); it does not list the code already shipped under the old rule; and it has to be synced in every tool's own file.
 
 The question, the design, every reading and its limits are in one place: [METRICS.md, Experiment 6b](METRICS.md#experiment-6b-a-rules-file-synced-at-once-against-the-recall-on-the-same-day-6-december-2026-utc); the caveats, in [CAVEATS.md](CAVEATS.md#experiment-6b-a-rules-file-updated-at-once).
 <!-- e6b:end -->
@@ -132,7 +132,7 @@ In Experiments 7, 7b and 8, `synced_files` means synced with each other, not wit
 - **Pull requests already open.** [Pull request #6](https://github.com/kaushik-srinivasan/precedent/pull/6): same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main, with no new commit. One pull request on
   record, not an experiment.
 - **A record of who was told.** The [recall receipt](https://kaushik-srinivasan.github.io/precedent/recall.html) names
-  the sessions that were given the old rule. Shown, not measured.
+  the sessions that were given the old rule (none in the recorded case). Shown, not measured.
 - **A human gate.** A decision an agent learns is recorded as a proposal; a person promotes it to Meko's collective
   memory, and an exception to a rule needs a written reason (`precedent appeal`). Shown, not measured.
 
@@ -184,7 +184,7 @@ one tool and model each: [Honest limits](#honest-limits).
 - **Any decision explained in plain words:** https://kaushik-srinivasan.github.io/precedent/explain.html
 - **Every blocked change with its whole trail:** https://kaushik-srinivasan.github.io/precedent/trace.html
 - **Results dashboard:** https://kaushik-srinivasan.github.io/precedent/dashboard.html
-- **Video script:** [VIDEO_SCRIPT.md](../VIDEO_SCRIPT.md) (the video is not uploaded yet) Â· **Method and raw numbers:** [docs/METRICS.md](METRICS.md)
+- **Video script:** [VIDEO_SCRIPT.md](../VIDEO_SCRIPT.md) (the video is attached to the submission: precedent-demo.mp4) · **Method and raw numbers:** [docs/METRICS.md](METRICS.md)
 
 Built for [ContextCon: Remember Everything](https://www.hackerearth.com/lp/challenges/contextcon),
 theme: Coding agents and ADLC.
@@ -494,7 +494,7 @@ subset behind `precedent/ledger.py`; `precedent doctor` prints which one is in u
 | Self-learning | `precedent gaps`, `gaps --verify` | Which agent searches came back weak, and proof a fix worked | The webhook search went from 0.21 (weak) to 0.83 (strong) in Meko's own replay |
 | Postgres in the datapack (AMP) | `ledger.py`, `precedent stats`, `explain` | Supersession, scope, checks, who broke what, full-text fallback | The stale rule reached the agent 0 of 15 times after the ledger join, 12 of 15 with Meko's hits alone |
 | Sharing between accounts | `demo/two_accounts.py` | A second Meko account invited as Contributor | The teammate's change was blocked citing a decision another account's agent recorded |
-| Projects and datapacks | `precedent init` | Datapack, AMP cluster and project in one command | Six datapacks, one Postgres cluster with a schema per experiment |
+| Projects and datapacks | `precedent init` | Datapack, AMP cluster and project in one command | At least eight datapacks, one Postgres cluster with a schema per experiment |
 
 30 Meko MCP tools are called by the shipped code; the full list is in
 [docs/MEKO_USAGE.md](MEKO_USAGE.md), with seven findings about Meko's behaviour that
@@ -506,7 +506,7 @@ shaped the design.
 |---|---|
 | Use of Meko (30%) | The table above; [docs/MEKO_USAGE.md](MEKO_USAGE.md); the Postgres ledger joined into retrieval ([docs/ARCHITECTURE.md](ARCHITECTURE.md)) |
 | Impact and usefulness (25%) | Across repositories, 8 of 9 files followed the old rule with the repository's own rules files, in sync with each other but stale; 1 of 9 with Precedent (Experiment 7b, pre-registered). With four drifting rules files, 22 of 33 followed a reversed rule; 0 of 8 with a Precedent brief (Experiment 4, pass B, not complete). Reversed rules reaching the agent: 15 of 15 with a rules file, 0 of 15 with Precedent, and 3 of 3 against 0 of 3 on what agents then wrote. The review step on real pull requests ([#1](https://github.com/kaushik-srinivasan/precedent/pull/1), [#2](https://github.com/kaushik-srinivasan/precedent/pull/2)); 14 of 145 decision checks failed with no shared context; 0 of 145 with Precedent; Django's 60 latest commits reviewed against rules quoted from its own style guide; 694 Backstage pull requests replayed against its own ADRs |
-| Technical execution (20%) | 317 tests with no network; an offline mode; a GitHub Action; pre-registered experiments, one of them a null reported as a null, and a dated deviation note for the withdrawn ones; generated [METRICS.md](METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
+| Technical execution (20%) | 326 tests with no network; an offline mode; a GitHub Action; pre-registered experiments, one of them a null reported as a null, and a dated deviation note for the withdrawn ones; generated [METRICS.md](METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
 | Innovation (15%) | A decision ledger beside vector memory, so reversed decisions stop reaching agents: supersession chains, a model judge that can only waive with a reason, checks stored with the decision, `explain`, and review findings that feed back into briefs |
 | Presentation (10%) | A [guided demo](https://kaushik-srinivasan.github.io/precedent/) with nothing to install, the [video script](../VIDEO_SCRIPT.md), a [dashboard](https://kaushik-srinivasan.github.io/precedent/dashboard.html), a [clickable trace page](https://kaushik-srinivasan.github.io/precedent/trace.html) for every blocked change, [slides](presentation.pdf), [pre-registration](PREREG.md) of the experiments still running |
 
@@ -670,7 +670,7 @@ the style guide was a good one. Full output: [bench/results/bootstrap-django.txt
 
 ```bash
 pip install -e ".[dev]"
-python -m pytest                                              # 317 tests, no network
+python -m pytest                                              # 326 tests, no network
 export OPENCODE_BIN=/path/to/opencode                         # free models, no key needed
 python -m demo.story --model-a opencode/<model> --model-b opencode/<model>
 python -m demo.teach D08:agent:ledgerline D11:opencode:ledgerline D15:opencode:ledgerline
@@ -694,7 +694,7 @@ demo/story.py     the live cross-agent run; demo/transcripts/story.json is what 
 demo/freshness_story.py   the reversed-decision story the guided demo and video replay
 bench/            10 tickets, 3 context arms, grader, report, dashboard, raw results;
                   stale.py, scale.py, history.py (the pre-registered experiments), tracepage.py
-tests/            317 tests against the in-process fake and SQLite
+tests/            326 tests against the in-process fake and SQLite
 docs/             ARCHITECTURE, MEKO_USAGE, METRICS, PREREG, index.html (guided demo), dashboard.html, trace.html
 ```
 
@@ -933,13 +933,14 @@ What did not work or did not differ, in one place. Nothing here is left out of
   the datapack's allow-list, and in SQLite otherwise: in CI, in the tests and in the replay demo.
 - **The replay demo runs recorded cases.** It needs no key because nothing in it calls Meko;
   the live demo needs your own Meko key.
-- **The video.** A 196-second cut in 10 scenes ([VIDEO_SCRIPT.md](../VIDEO_SCRIPT.md)): two number cards at the same size
-  (Experiment 7b, then its limit, Experiment 6b), a browser recording of pull requests #6 and #7, the live BLOCK take
-  (one scripted take at real speed, waiting trimmed), an earlier take in which the briefed agent passes, three Meko
-  portal captures with the account name replaced, a number card and a closing card. The narration is a synthetic
-  voice, labelled on screen throughout. Every limit is here and in [CAVEATS.md](CAVEATS.md).
+- **The video.** A 222-second cut in 12 scenes ([VIDEO_SCRIPT.md](../VIDEO_SCRIPT.md)): the live BLOCK verdict as a cold open,
+  a browser recording of pull request #6 turning red with no new commit, the title card, the live BLOCK take (one scripted take at
+  real speed, waiting trimmed), an earlier take in which the briefed agent passes, three Meko portal captures with
+  the account name replaced, a card of the Meko datapack, the receipts card with Experiment 7b and its limit,
+  Experiment 6b, in two panels of the same size, a split of the recall page and the closing card. The narration is
+  a synthetic voice, labelled on screen throughout. Every limit is here and in [CAVEATS.md](CAVEATS.md).
 - **The first published cut.** It opened with a two-tool live clip that is withdrawn with the tool integration (see
-  the deviation note at the top of this page). The cut described above (not yet uploaded) is the re-cut from [VIDEO_SCRIPT.md](../VIDEO_SCRIPT.md),
+  the deviation note at the top of this page). The cut described above (attached to the submission as precedent-demo.mp4) is the re-cut from [VIDEO_SCRIPT.md](../VIDEO_SCRIPT.md),
   without that clip.
 - **A real project's history was mostly a null.** We replayed 694 merged pull requests from [Backstage](https://github.com/backstage/backstage)
 against its own ADRs, in merge order, with ADR013 (`node-fetch`) superseded by ADR014 (native

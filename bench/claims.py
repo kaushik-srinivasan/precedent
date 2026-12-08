@@ -29,6 +29,7 @@ SRC = {
     "meko": "docs/MEKO_USAGE.md",
     "pr6": "bench/results/pr6-evidence.json",
     "deck": "docs/presentation.json",
+    "receipt": "docs/recall.json",
     "backfill": "bench/results/supersession-backfill-check.json",
     "pr7": "bench/results/pr7-evidence.json",
     "x7": "bench/results/cross-repo-reading.json",
@@ -48,6 +49,9 @@ SRC = {
 
 def _json(rel: str):
     return json.loads((ROOT / rel).read_text(encoding="utf-8"))
+
+
+RECEIPT = _json("docs/recall.json")["projects"][0]["recalls"][0]      # the recorded receipt (K01 -> K02)
 
 
 def second_family_rows() -> list[dict]:
@@ -316,6 +320,7 @@ N = numbers()
 X7R_P = {k: f'{_json(SRC["x7b"])["by_tool"]["aider"][b]["fisher_p"]:.4f}' for k, b in (("read", "after_reading"), ("pattern", "by_pattern_alone"))}
 D = r"(\d+)"
 P = rf"{D} of {D}"
+_SEP = r"(?: / | )"      # cc25: a card's lines joined by a space (on_screen) or by " / " (the scene description)
 
 # ---------------------------------------------------------------- one wording
 # Deviation from preregistration (2026-12-06): one tool integration and all of its results were withdrawn from the public
@@ -352,7 +357,7 @@ DECK_LIMIT_SPOKEN_RX = (r"In a same-day control, ([a-z]+) of ([a-z]+) sessions s
                         r"([a-z]+) of ([a-z]+) with Precedent")
 # What a synced file does not do: design arguments, said as such; Experiment 6b measured none of them.
 SYNCED_FILE_DESIGN = ("Design arguments, not measured by Experiment 6b: a synced file keeps no receipt of who was told; it does "
-                      "not re-check pull requests already open (pull requests #6 and #7); it does not list the code already "
+                      "not re-check pull requests already open (pull request #6); it does not list the code already "
                       "shipped under the old rule; and it has to be synced in every tool's own file.")
 # Experiment 5b, the run of Experiment 5's design with Aider, is said in one wording wherever it is said: the word
 # "exploratory", the tool and the model family, the sessions per arm, and the two counts. No test and no pooling.
@@ -541,7 +546,7 @@ def prompt_cost_sentence() -> str:
 
 
 LEAD_CLAIM = "When your team reverses a rule, the work already under way finds out, in your other repositories too."
-LEAD_PROOFS = ("turned red with no new commit", "a real merged change", "names who was told")
+LEAD_PROOFS = ("turned red with no new commit", "a real merged change", "names who was told (none in the recorded case)")
 LIMITS_LINE = "small samples"
 
 
@@ -1169,7 +1174,7 @@ def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
         # --- Experiment 4, pass B (by the registered patterns; not complete)
         ("drift lead", rf"followed a reversed rule in {P} tickets; with a Precedent brief, {P}",
          (n["c"], n["cn"], n["cp"], n["cpn"]), "drift"),
-        ("drift lead (card)", rf"{P} with a Precedent brief", (n["cp"], n["cpn"]), "drift"),
+        ("drift lead (card)", rf"{P} with a Precedent brief(?! from Meko)", (n["cp"], n["cpn"]), "drift"),   # cc25: not 7b's "with a Precedent brief from Meko"
         ("drift lead (card, files)", rf"{P} followed a reversed rule", (n["c"], n["cn"]), "drift"),
         ("drift lead, runs", rf"pass B, {D} graded runs of OpenCode on free models", (n["cn"] + n["cpn"],), "drift"),
         ("e7 first run, p", r"first run, not completed[:,]? (?:gave )?\d+ of \d+ against \d+ of \d+ \(p = (0\.\d+)\)", (first_p(),), "x7"),
@@ -1237,12 +1242,17 @@ def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
          (X8["s"], X8["n"], X8["p"], X8["n"]), "x8"),
         ("e7 rerun, script source", rf"Experiment 7b: {P} against {P}, p = (0\.\d+); by pattern {P} against {P}, p = (0\.\d+)",
          (X7R["s"], X7R["n"], X7R["p"], X7R["n"], X7R_P["read"], X7R["sp"], X7R["n"], X7R["pp"], X7R["n"], X7R_P["pattern"]), "x7b"),
-        ("e6b script source", rf"Experiment 6b: {P} shipped the old rule with a file synced at once, {P} with Precedent \({P} with the stale file\)",
+        ("e6b deck bullet (with the stale file)", rf"Experiment 6b: {P} shipped the old rule with a file synced at once, {P} with Precedent \({P} with the stale file\)",
          (X6B["s"], X6B["n"], X6B["p"], X6B["n"], X6B["u"], X6B["n"]), "x6b"),
+        ("e6b script source", rf"Experiment 6b: {P} shipped the old rule with a file synced at once, {P} with Precedent, Fisher exact p = (\d+(?:\.\d+)?), a tie",
+         (X6B["s"], X6B["n"], X6B["p"], X6B["n"], X6B["f_sp"]), "x6b"),
         # --- cc23: the lead box and the judges' box
         *[("e8 " + name, _tmpl(t)[0], tuple(E8_V[k] for k in _tmpl(t)[1]), "x8") for name, t in LEAD_TEMPLATES.items()],
         ("judges pr6", rf"same commit: green, then red {D} seconds later, after the rule changed on main", (N["pr6"]["seconds"],), "pr6"),
         ("judges deck", rf"a {D}-second cut in {D} scenes", (DECK_SECONDS, DECK_SCENES), "deck"),
+        # cc25: the recorded receipt's own header (docs/recall.json: the most recent recall), as scene 11's note and the deck quote it
+        ("recorded receipt header", rf"{D} agent sessions told, {D} open change stopped, {D} shipped line listed",
+         (len(RECEIPT["sessions"]), len(RECEIPT["stopped"]), len(RECEIPT["shipped"])), "receipt"),
         ("e6b deck card", DECK_LIMIT_RX, (X6B["s"], X6B["n"], X6B["p"], X6B["n"], X6B["u"], X6B["n"]), "x6b"),
         ("e6b deck card (spoken)", DECK_LIMIT_SPOKEN_RX, tuple(spoken(v) for v in (X6B["s"], X6B["n"], X6B["p"], X6B["n"])), "x6b"),
         # --- Experiment 7b on the deck's number card: the caption's sentences, the test after reading, and the counts by pattern
@@ -1276,6 +1286,22 @@ def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
          r"reversed-decision tickets, chains up to (\d+) deep\).*?[Tt]he brief carried a superseded rule's text in (\d+) of ([\d,]+) "
          r"tickets \(95% upper bound (\d+\.\d+)%\), against ([\d,]+) in the stand-in's raw hits.*?recall notice \(([\d,]+) of ([\d,]+)\)",
          tuple(offline_values()[k] for k in ("scen", "tickets", "depth", "stale", "tickets", "hi", "raw", "got", "want")), "offline"),
+        # --- cc25: the receipts card (two panels of the same size, lines read in order, separated by spaces or " / "), the
+        # locked provenance line of the first run, the line not drawn, and the Meko card's resolution sentence
+        ("e7 cc25 receipts, 7b panel", rf"Experiment 7b\s*·\s*{D} tickets per arm\s*·\s*Fisher exact p = (0\.\d+){_SEP}{P}{_SEP}files followed "
+         rf"the old rule, with rules files{_SEP}in sync with each other but stale{_SEP}{P}{_SEP}with a Precedent brief from Meko",
+         (X7R["n"], X7R_P["read"], X7R["s"], X7R["n"], X7R["p"], X7R["n"]), "x7b"),
+        ("e6b cc25 receipts panel", rf"Experiment 6b\s*·\s*{D} sessions per arm\s*·\s*Fisher exact p = (\d+(?:\.\d+)?){_SEP}{P}{_SEP}sessions "
+         rf"shipped the old rule, with the rules file{_SEP}synced at once{_SEP}{P}{_SEP}with Precedent: a synced file did as well",
+         (X6B["n"], X6B["f_sp"], X6B["s"], X6B["n"], X6B["p"], X6B["n"]), "x6b"),
+        ("e7 cc25 first run, with p", rf"Its first run \(Experiment 7's Aider part, not completed\): {P} against {P} \(p = (0\.\d+)\)",
+         (X7B["s"], X7B["n"], X7B["p"], X7B["n"], first_p()), "x7"),
+        ("e7 cc25 first run", rf"Its first run \(Experiment 7's Aider part, not completed\): {P} against {P}(?! \(p =)",
+         (X7B["s"], X7B["n"], X7B["p"], X7B["n"]), "x7"),
+        ("e7 cc25 7b by-pattern test not drawn", rf"by the registered patterns alone, {P} against {P} \(p = (0\.\d+)\)",
+         (X7R["sp"], X7R["n"], X7R["pp"], X7R["n"], X7R_P["pattern"]), "x7b"),
+        ("e7 cc25 meko resolution", rf"[Ii]n Experiment 7b's nine briefs, {P} superseded hits came from (?:it|Meko)",
+         (X7R["res"]["resolved_from_meko_record"], X7R["res"]["superseded_hits_in_the_nine_briefs"]), "x7brows"),
         # --- pull request #6: one commit, two statuses
         ("pr6 green then red", PR6_RX, (n["pr6"]["green"], n["pr6"]["red"]), "pr6"),
     ]

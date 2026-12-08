@@ -1,35 +1,488 @@
 {
  "title": "Precedent: when your team changes a rule, your coding agents find out",
- "what": "One page per scene of the demo video (a frame of that scene). `caption` is the scene's narration as captioned; `on_screen` is the text drawn on the scene when the video was encoded (screen captures and the live clip carry more text than is listed: see `description`); `numbers` lists every number-bearing phrase in those texts with the result file it is read from.",
+ "what": "Pages 1 to 9: the pitch deck (`pitch`). Then the appendix, the video scene by scene (`slides`): one page per scene, a frame of that scene; `caption` is the narration as captioned, `on_screen` the text drawn at encode time.",
  "numbers_from": "the files of this repository (README.md, VIDEO_SCRIPT.md, docs/METRICS.md, docs/metrics.json and the result files in bench/results/), checked against each other by tests/test_numbers_match.py",
- "video_seconds": 195.77,
- "pages": 10,
+ "video_seconds": 221.5,
+ "pages": 21,
+ "pitch": [
+  {
+   "page": 1,
+   "title": "Your team reversed a rule. Your agents didn't hear.",
+   "bullets": [
+    "Teams run several coding agents across several repositories, each reading its own rules file.",
+    "When a decision is reversed, the files that didn't get the change keep teaching the old rule.",
+    "Open pull requests written under the old rule still look green."
+   ],
+   "visual": "Still of the video's cold open (live take, one scripted take, not a rate): precedent review --strict prints BLOCK, citing S02 from Meko; the verdict line boxed.",
+   "footer": "Backed by: README.md, docs/DETAILS.md",
+   "numbers": []
+  },
+  {
+   "page": 2,
+   "title": "Who it's for",
+   "bullets": [
+    "Teams whose coding agents (OpenCode, Aider, others via MCP) work from written rules (AGENTS.md, CONVENTIONS.md).",
+    "Security and platform leads who own decisions that change.",
+    "Reviewers who need to know why a change is blocked."
+   ],
+   "visual": "Three repositories, each with its own rules file; two did not get the change (illustration).",
+   "footer": "Backed by: README.md",
+   "numbers": []
+  },
+  {
+   "page": 3,
+   "title": "The idea: case law for coding agents",
+   "bullets": [
+    "Decisions are records with a reason and a \"superseded by\" link (S01 -> S02).",
+    "Agents are briefed on the rule in force, not the newest text match.",
+    "Changes written to a superseded rule are blocked, citing the decision and why it exists.",
+    "Every recall leaves a receipt of who was told (none in the recorded case)."
+   ],
+   "visual": "Timeline S01 -> S02 with brief / block / re-check / receipt.",
+   "footer": "Backed by: docs/ARCHITECTURE.md",
+   "numbers": []
+  },
+  {
+   "page": 4,
+   "title": "How it works",
+   "bullets": [
+    "precedent brief: an MCP server, a command line and a prompt hook.",
+    "precedent review --strict in a GitHub Action (.github/workflows/precedent-review.yml).",
+    "Recall re-checks open pull requests when a rule changes on main (precedent-recall.yml).",
+    "Ledger in Postgres (Meko AMP); SQLite fallback for offline CI."
+   ],
+   "visual": "docs/architecture.svg",
+   "footer": "Backed by: docs/ARCHITECTURE.md, docs/architecture.svg",
+   "numbers": []
+  },
+  {
+   "page": 5,
+   "title": "Meko does the remembering",
+   "bullets": [
+    "In Experiment 7b's nine briefs, 25 of 25 superseded hits were resolved from Meko's own record and 0 from the ledger fallback: the supersession record lives in Meko.",
+    "Collective-memory promotion is the human gate: Meko refused a contributor's promote (FORBIDDEN).",
+    "Every brief and review is a Meko conversation with a decision trace; the ledger is Postgres in Meko AMP.",
+    "One datapack, two repositories, two agent vendors; findings fed back to the Meko team in MEKO_USAGE."
+   ],
+   "visual": "docs/meko-brain.svg and a masked Meko portal frame (decision trace of a review).",
+   "footer": "Backed by: docs/MEKO_USAGE.md, bench/results/cross-repo-7b-reading.json",
+   "numbers": [
+    {
+     "claim": "e7 rerun, resolution",
+     "text": "25 of 25 superseded hits were resolved from Meko's own record and 0 from the ledger fallback",
+     "values": [
+      "25",
+      "25",
+      "0"
+     ],
+     "source": "bench/results/cross-repo-7b.jsonl"
+    }
+   ]
+  },
+  {
+   "page": 6,
+   "title": "Live proof (one scripted take, not a rate)",
+   "bullets": [
+    "OpenCode, given Precedent's MCP tools plus its own Read and Grep, called precedent_supersede and recorded S02 in Meko.",
+    "A fresh Aider session without the brief wrote the old path: BLOCK, citing S02 from Meko.",
+    "An earlier take: the briefed Aider wrote with tempfile and the review passed.",
+    "PR #6: same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main."
+   ],
+   "visual": "Four frames: supersede, old path, BLOCK, PR #6 red.",
+   "footer": "Backed by: VIDEO_SCRIPT.md, bench/results/pr6-evidence.json. Real speed, waiting trimmed.",
+   "numbers": [
+    {
+     "claim": "pr6 green then red",
+     "text": "same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main",
+     "values": [
+      "21:57",
+      "22:00"
+     ],
+     "source": "bench/results/pr6-evidence.json"
+    }
+   ]
+  },
+  {
+   "page": 7,
+   "title": "Evidence, with its limits",
+   "bullets": [
+    "Rule reversed in another repository. Experiment 7b: 8 of 9 against 1 of 9, p = 0.0034; by pattern 7 of 9 against 1 of 9, p = 0.0152.",
+    "File synced the same day, the same size: Experiment 6b: 1 of 8 shipped the old rule with a file synced at once, 1 of 8 with Precedent (7 of 8 with the stale file). A tie.",
+    "7b was registered before it ran and became the lead after its result was known, when Experiment 7's primary arm was withdrawn (6 December). Its first run (Experiment 7's Aider part, not completed): 7 of 8 against 5 of 8 (p = 0.57).",
+    "Beside it, with another tool: Experiment 8A (pre-registered, OpenCode on a free model), 8 of 9 against 0 of 9 (p = 0.0004). Limits: 8 or 9 per arm, free models, an invented demo repository; nothing pooled."
+   ],
+   "visual": "The video's receipts card (scene 10), a frame of the final render: 7b and 6b in two panels of the same size, each with its Fisher exact p.",
+   "footer": "Backed by: docs/METRICS.md, docs/CAVEATS.md and the reading files in bench/results/ (cross-repo-7b, cross-repo-8, cross-repo, skeptic-6b)",
+   "numbers": [
+    {
+     "claim": "e7 rerun, script source",
+     "text": "Experiment 7b: 8 of 9 against 1 of 9, p = 0.0034; by pattern 7 of 9 against 1 of 9, p = 0.0152",
+     "values": [
+      "8",
+      "9",
+      "1",
+      "9",
+      "0.0034",
+      "7",
+      "9",
+      "1",
+      "9",
+      "0.0152"
+     ],
+     "source": "bench/results/cross-repo-7b-reading.json"
+    },
+    {
+     "claim": "e6b deck bullet (with the stale file)",
+     "text": "Experiment 6b: 1 of 8 shipped the old rule with a file synced at once, 1 of 8 with Precedent (7 of 8 with the stale file)",
+     "values": [
+      "1",
+      "8",
+      "1",
+      "8",
+      "7",
+      "8"
+     ],
+     "source": "bench/results/skeptic-6b-reading.json"
+    },
+    {
+     "claim": "e7 cc25 first run, with p",
+     "text": "Its first run (Experiment 7's Aider part, not completed): 7 of 8 against 5 of 8 (p = 0.57)",
+     "values": [
+      "7",
+      "8",
+      "5",
+      "8",
+      "0.57"
+     ],
+     "source": "bench/results/cross-repo-reading.json"
+    },
+    {
+     "claim": "e8 lead beside 8a",
+     "text": "Beside it, with another tool: Experiment 8A (pre-registered, OpenCode on a free model), 8 of 9 against 0 of 9 (p = 0.0004).",
+     "values": [
+      "8",
+      "9",
+      "0",
+      "9",
+      "0.0004"
+     ],
+     "source": "bench/results/cross-repo-8-reading.json"
+    }
+   ]
+  },
+  {
+   "page": 8,
+   "title": "Try it",
+   "bullets": [
+    "Replay page, no key: kaushik-srinivasan.github.io/precedent/replay.html",
+    "pip install -e .  then  precedent --offline bootstrap . --apply",
+    "GitHub Actions for review and recall (.github/workflows).",
+    "A live re-run needs your own Meko key: the project's free Meko allowance is nearly used up. The replay, the offline demo and the tests need no key and make no Meko call."
+   ],
+   "visual": "QR code to the repository and a terminal snippet.",
+   "footer": "Backed by: README.md, docs/DETAILS.md",
+   "numbers": []
+  },
+  {
+   "page": 9,
+   "title": "Roadmap",
+   "bullets": [],
+   "visual": "Three columns: now / next / later.",
+   "footer": "Planned work, not claims. Backed by: docs/CAVEATS.md (what was not tested)",
+   "numbers": []
+  }
+ ],
+ "appendix": "Appendix: the video, scene by scene",
  "slides": [
   {
    "slide": 1,
-   "scene": "t0",
-   "kind": "title",
+   "scene": "c0",
+   "kind": "cold",
    "video_seconds": [
     0.0,
-    21.87
+    11.53
    ],
-   "frame_at_seconds": 10.93,
-   "caption": "A rule was reversed in one repository, and the work was in another. With that repository's own rules files, in sync with each other but stale, 8 of 9 files followed the old rule. With a Precedent brief from Meko, 1 of 9. Its first run, not completed: 7 of 8 against 5 of 8.",
-   "description": "Opening card, the lead, drawn at encode time, dark, full frame: \"PRECEDENT  ·  For teams whose coding agents work from written rules A rule was reversed in one repository, and the work was in another. 8 of 9 files followed the old rule with the repository's own rules files, in sync with each other but stale 1 of 9 with Precedent the same rules files, plus a brief from the team's Meko datapack Experiment 7b  ·  Aider on a Gemini model  ·  registered before it ran  ·  9 tickets per arm  ·  two-sided Fisher exact p = 0.0034 Its first run, not completed: 7 of 8 against 5 of 8 (p = 0.57). The two runs are always shown together; nothing is pooled. Those rules files were written before the rule changed in the other repository; the tool loaded them again with every message.\". Read as one sentence: 8 of 9 files followed the old rule with the repository's own rules files, in sync with each other but stale; 1 of 9 with Precedent. Numbers from bench/results/cross-repo-7b-reading.json (Experiment 7b) and bench/results/cross-repo-reading.json (its first run).",
+   "frame_at_seconds": 9.23,
+   "caption": "This coding agent just wrote code under a rule its team had already reversed. Precedent blocked it in review, citing the new rule, S02, from Meko.",
+   "description": "Cold open: the last seconds of the live BLOCK take (the same take as the fourth scene), at real speed, as a 16:9 crop of repository B's window, enlarged without stretching: Aider's change writing under /tmp/ledgerline, then `precedent review --strict` printing \"Review verdict: BLOCK; breaks S02; surfaced by Meko: S02\" and CHECK FAILED; a yellow box marks the verdict line once it is printed. A strip at the top says LIVE, one scripted take, not a rate, real speed, waiting trimmed, S02 read from Meko. The clip is masked by per-frame OCR for any user name or home-folder path.",
    "on_screen": [
-    "PRECEDENT  ·  For teams whose coding agents work from written rules",
-    "A rule was reversed in one repository,",
-    "and the work was in another.",
+    "LIVE  ·  one scripted take, not a rate  ·  real speed, waiting trimmed  ·  S02 read from Meko",
+    "Repository B: a fresh Aider session, no brief, wrote the old path  ·  precedent review --strict: BLOCK, citing S02",
+    "Narration: synthetic voice"
+   ],
+   "numbers": []
+  },
+  {
+   "slide": 2,
+   "scene": "o1",
+   "kind": "pr",
+   "video_seconds": [
+    11.53,
+    23.8
+   ],
+   "frame_at_seconds": 21.53,
+   "caption": "It also catches work already in flight. This pull request passed its check. Then the team reversed the rule on main. No new commit: the same commit turned red.",
+   "description": "A real screen recording of the public pull request #6 (not signed in; page loads trimmed): its one commit and the red status `precedent-recall` that reads \"Breaks S02 Temporary files come from tempfile\". A banner for the first 4 s: \"For teams whose coding agents work from written rules\". A line in small type, from bench/results/pr6-evidence.json: \"Pull request #6: same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main\".",
+   "on_screen": [
+    "screen recording of public pages, not signed in  ·  page loads trimmed",
+    "For teams whose coding agents work from written rules",
+    "LIVE  ·  Pull request #6  ·  one commit  ·  the red mark is its status",
+    "Pull request #6: same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main",
+    "Narration: synthetic voice"
+   ],
+   "numbers": [
+    {
+     "claim": "pr6 green then red",
+     "text": "same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main",
+     "values": [
+      "21:57",
+      "22:00"
+     ],
+     "source": "bench/results/pr6-evidence.json"
+    },
+    {
+     "claim": "pr6 green then red",
+     "text": "same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main",
+     "values": [
+      "21:57",
+      "22:00"
+     ],
+     "source": "bench/results/pr6-evidence.json"
+    }
+   ]
+  },
+  {
+   "slide": 3,
+   "scene": "c2",
+   "kind": "title",
+   "video_seconds": [
+    23.8,
+    36.33
+   ],
+   "frame_at_seconds": 30.07,
+   "caption": "Precedent is case law for coding agents: a shared memory of team decisions, on Meko. Every agent is briefed on the rule in force, and work written to an old one is blocked.",
+   "description": "Title card drawn at encode time: \"PRECEDENT Case law for coding agents One shared memory of team decisions, on Meko. BRIEF every agent is briefed on the rule in force BLOCK a change written to the old rule fails review, naming the decision RE-CHECK open pull requests are checked again when a rule changes\".",
+   "on_screen": [
+    "PRECEDENT",
+    "Case law for coding agents",
+    "One shared memory of team decisions, on Meko.",
+    "BRIEF",
+    "every agent is briefed",
+    "on the rule in force",
+    "BLOCK",
+    "a change written to the old rule",
+    "fails review, naming the decision",
+    "RE-CHECK",
+    "open pull requests are checked",
+    "again when a rule changes",
+    "Narration: synthetic voice"
+   ],
+   "numbers": []
+  },
+  {
+   "slide": 4,
+   "scene": "s1",
+   "kind": "take2",
+   "video_seconds": [
+    36.33,
+    69.63
+   ],
+   "frame_at_seconds": 52.98,
+   "caption": "The whole take, at real speed. In repository A, OpenCode gets the security lead's note and Precedent's tools. It records the reversal itself: S01 is replaced by S02, in Meko. In repository B, a fresh Aider session gets no brief. It follows its old rules file and writes to the old path. The review blocks it, citing S02, surfaced by Meko.",
+   "description": "LIVE take recorded on a second machine in one take, shown as real-time spans at hard cuts (waiting trimmed, nothing sped up; a label on the picture says so). Repository A (ledgerline): OpenCode 1.19.6 on a free model is given the security lead's note (which names S01 as replaced), the Precedent MCP server and its own built-in file-reading tools (no shell, no command line; it used Read and Grep) and calls precedent_supersede (S01 -> S02, ban /tmp/ledgerline), as the MCP server's own log records. Repository B (ledgerline-payouts): a fresh Aider 0.86.2 session on gemini-3.1-flash-lite (free), told to follow its rules file (CONVENTIONS.md), with no Precedent brief and that stale file, writes /tmp/ledgerline; `precedent review --strict` returns BLOCK, \"Precedent surfaced by Meko: S02\". The take cost one Meko conversation turn. The clip is masked by per-frame OCR for any user name or home-folder path. One scripted take, not a rate. The terminal's header line, written by the take's script, reads \"Tools: Precedent MCP server only (no shell, no file edits)\": it lists the tools added for the take; OpenCode's own built-in Read and Grep stayed on, and it used them. The take's first frame is held at the start of the scene for the time given in scenes.json (`hold`), while the narration introduces the take, so that each repository's spans play under the narration about it; nothing else is held, cut or sped up. A strip at the top of every span says LIVE, one scripted take, not a rate, real speed, waiting trimmed.",
+   "on_screen": [
+    "LIVE  ·  one scripted take, not a rate  ·  real screen recording, one machine  ·  waiting trimmed, nothing sped up",
+    "Repository A (OpenCode: the note, Precedent's MCP tools, file reading)  ·  Repository B (Aider, no brief)  ·  shared memory: Meko",
+    "LIVE  ·  one scripted take, not a rate  ·  real speed, waiting trimmed  ·  shared memory: Meko",
+    "LIVE  ·  real speed, waiting trimmed  ·  Repository A (OpenCode): the note naming S01 as replaced, Precedent's MCP tools, its own Read and Grep",
+    "LIVE  ·  real speed, waiting trimmed  ·  OpenCode called precedent_supersede: S01 -> S02 recorded in Meko",
+    "LIVE  ·  real speed, waiting trimmed  ·  Repository B (Aider): stale rules file, NO Precedent brief",
+    "LIVE  ·  real speed, waiting trimmed  ·  Aider writes the old path; precedent review --strict blocks it, citing S02 from Meko",
+    "Narration: synthetic voice"
+   ],
+   "numbers": []
+  },
+  {
+   "slide": 5,
+   "scene": "s0",
+   "kind": "take",
+   "video_seconds": [
+    69.63,
+    87.46
+   ],
+   "frame_at_seconds": 78.55,
+   "caption": "From an earlier take on the same repositories. In repository B, Aider is briefed from the same Meko memory, and the brief carries the new rule, S02. Aider writes the file with Python's tempfile, and the review passes.",
+   "description": "LIVE, an earlier take recorded on a second machine (the same two repositories and the same reversal), repository B only, as two real-time spans at a hard cut (waiting trimmed, nothing sped up; a label says so): Aider 0.86.2 on gemini-3.1-flash-lite (free), whose own rules file still says to write under /tmp/ledgerline, gets its `precedent brief` for ticket LL-12 from the same Meko memory, carrying S02; it writes `payouts.py` with Python's `tempfile`, and `precedent review --strict` returns PASS, \"Precedent surfaced by Meko: S02\". The clip is masked by per-frame OCR for any user name or home-folder path.",
+   "on_screen": [
+    "LIVE  ·  real screen recording of two repositories on one machine  ·  waiting trimmed, nothing sped up",
+    "Repository A (OpenCode)  ·  Repository B (Aider)  ·  shared memory: Meko",
+    "LIVE  ·  an earlier take, same repositories  ·  one scripted take, not a rate  ·  real speed, waiting trimmed",
+    "EARLIER LIVE TAKE  ·  real speed, waiting trimmed  ·  Repository B (Aider) briefed from the same Meko memory",
+    "EARLIER LIVE TAKE  ·  real speed, waiting trimmed  ·  Repository B (Aider) writes with tempfile, review passes",
+    "Narration: synthetic voice"
+   ],
+   "numbers": []
+  },
+  {
+   "slide": 6,
+   "scene": "p1",
+   "kind": "portal",
+   "video_seconds": [
+    87.47,
+    101.67
+   ],
+   "frame_at_seconds": 94.57,
+   "caption": "Here is that passing review in Meko's portal: a Meko conversation with a decision trace. It gathered memories and documents, planned, then answered: S02, read from the supersession record in Meko.",
+   "description": "Meko portal, datapack precedent-live-demo, Conversations: the conversation 'review: PR-12' by aider:ledgerline-payouts (started 7 Dec 2026, 06:18 UTC, during the earlier take), cropped to the right pane (the list of conversations is cut). First its header and the expanded DECISION TRACE (6 steps, 25 mem, 22 chunks, 3 planned: PREPROCESS gathered 25 memories + 22 chunks, PLAN decomposed into 3 sub-decisions, EXECUTE generated the response), then the end of the same message: 'Precedent surfaced by Meko: S02', 'No team decision is violated by this change.', 'S01 -> S02: read from the supersession record in Meko (Meko memory hit in this search)'. The account email chip is painted over. Yellow callout boxes with tags, drawn at encode time: p23_trace_a.png: \"Meko decision trace\", \"gathered memories and documents\"; p23_trace_b.png: \"the answer: S02\", \"read from Meko's supersession record\".",
+   "on_screen": [
+    "Meko decision trace",
+    "gathered memories and documents",
+    "the answer: S02",
+    "read from Meko's supersession record",
+    "Narration: synthetic voice"
+   ],
+   "numbers": []
+  },
+  {
+   "slide": 7,
+   "scene": "p2",
+   "kind": "portal",
+   "video_seconds": [
+    101.67,
+    115.74
+   ],
+   "frame_at_seconds": 108.7,
+   "caption": "These are the memories behind it. OpenCode, in repository A, wrote the reversal. The agent in repository B was briefed from it. Agents from different vendors share one Meko datapack.",
+   "description": "Meko portal, Memory Summary of precedent-live-demo, newest first (the first rows): Aider's review of PR-12 (agent aider:ledgerline-payouts, 06:18 UTC), then four memories written at 06:17 UTC by agent opencode:ledgerline: the RECALL notice S01 -> S02, the supersession record, 'Decision S01 ... is superseded by Decision S02', and 'Decision S02 (active): Temporary files come from tempfile'. The owner's name after 'by:' is painted over; buttons and sidebar are cut. Yellow callout boxes with tags: p23_mem.png: \"repository B (Aider): the review\", \"repository A (OpenCode): the supersession record\", \"S02 active\".",
+   "on_screen": [
+    "repository B (Aider): the review",
+    "repository A (OpenCode): the supersession record",
+    "S02 active",
+    "Narration: synthetic voice"
+   ],
+   "numbers": []
+  },
+  {
+   "slide": 8,
+   "scene": "p3",
+   "kind": "portal",
+   "video_seconds": [
+    115.73,
+    128.63
+   ],
+   "frame_at_seconds": 122.18,
+   "caption": "The decision ledger is Postgres inside Meko AMP. A read-only query shows that take: S01 superseded by S02, the recall, the brief, and the review: pass.",
+   "description": "Meko portal, Clusters page of datapack precedent-ledgerline: the AMP Postgres cluster precedent-ledger (pg 18, branch main, PRIMARY read-write compute; the two host names painted over). Then the output of a READ-ONLY query (session transaction_read_only=on, PostgreSQL 18.2) of that cluster's schema demo_live, run on 7 Dec 2026 after the take and set in a terminal panel as printed: decisions S01 superseded by S02 (S02 created_by opencode:ledgerline), recall S01 -> S02 issued by opencode:ledgerline 06:17:25, brief LL-12 for aider:ledgerline-payouts with decision_ids [\"S02\"] 06:17:35, review PR-12 by aider:ledgerline-payouts, verdict pass, no findings, 06:18:11. Yellow callout boxes with tags: p23_amp.png: \"the ledger: Postgres in Meko AMP\"; p23_rows.png: \"S01 superseded by S02\", \"the recall\", \"the brief\", \"the review: pass\".",
+   "on_screen": [
+    "the ledger: Postgres in Meko AMP",
+    "S01 superseded by S02",
+    "the recall",
+    "the brief",
+    "the review: pass",
+    "Narration: synthetic voice"
+   ],
+   "numbers": []
+  },
+  {
+   "slide": 9,
+   "scene": "m5",
+   "kind": "number",
+   "video_seconds": [
+    128.63,
+    143.16
+   ],
+   "frame_at_seconds": 135.9,
+   "caption": "Meko holds the supersession record: in Experiment 7b's nine briefs, 25 of 25 superseded hits came from it. Meko enforces the human promotion gate, and keeps the trace of every decision.",
+   "description": "Card drawn at encode time, four boxes, each from docs/MEKO_USAGE.md: \"MEKO DOES THE REMEMBERING One Meko datapack, two repositories, two agent vendors The supersession record lives in Meko In Experiment 7b's nine briefs, 25 of 25 superseded hits came from Meko's own record, 0 from the ledger fallback Collective memory is the human gate A contributor's promote was refused by Meko: FORBIDDEN, only datapack owners and maintainers A decision trace on every brief and review Each is a stored Meko conversation, with its reasoning and plan The ledger is Postgres in Meko AMP Cluster precedent-ledger: decisions, recalls, briefs, reviews (SQLite offline, as in CI) Source: docs/MEKO_USAGE.md\". The 7b count is bench/claims.py's wording: \"In Experiment 7b's nine briefs, 25 of 25 superseded hits were resolved from Meko's own record and 0 from the ledger fallback\" (bench/results/cross-repo-7b-reading.json).",
+   "on_screen": [
+    "MEKO DOES THE REMEMBERING",
+    "One Meko datapack, two repositories, two agent vendors",
+    "The supersession record lives in Meko",
+    "In Experiment 7b's nine briefs, 25 of 25 superseded hits",
+    "came from Meko's own record, 0 from the ledger fallback",
+    "Collective memory is the human gate",
+    "A contributor's promote was refused by Meko:",
+    "FORBIDDEN, only datapack owners and maintainers",
+    "A decision trace on every brief and review",
+    "Each is a stored Meko conversation,",
+    "with its reasoning and plan",
+    "The ledger is Postgres in Meko AMP",
+    "Cluster precedent-ledger: decisions, recalls,",
+    "briefs, reviews (SQLite offline, as in CI)",
+    "Source: docs/MEKO_USAGE.md",
+    "Narration: synthetic voice"
+   ],
+   "numbers": [
+    {
+     "claim": "e7 cc25 meko resolution",
+     "text": "in Experiment 7b's nine briefs, 25 of 25 superseded hits came from it",
+     "values": [
+      "25",
+      "25"
+     ],
+     "source": "bench/results/cross-repo-7b.jsonl"
+    },
+    {
+     "claim": "e7 cc25 meko resolution",
+     "text": "In Experiment 7b's nine briefs, 25 of 25 superseded hits came from Meko",
+     "values": [
+      "25",
+      "25"
+     ],
+     "source": "bench/results/cross-repo-7b.jsonl"
+    },
+    {
+     "claim": "e7 cc25 meko resolution",
+     "text": "In Experiment 7b's nine briefs, 25 of 25 superseded hits came from Meko",
+     "values": [
+      "25",
+      "25"
+     ],
+     "source": "bench/results/cross-repo-7b.jsonl"
+    },
+    {
+     "claim": "e7 rerun, resolution",
+     "text": "25 of 25 superseded hits were resolved from Meko's own record and 0 from the ledger fallback",
+     "values": [
+      "25",
+      "25",
+      "0"
+     ],
+     "source": "bench/results/cross-repo-7b.jsonl"
+    }
+   ]
+  },
+  {
+   "slide": 10,
+   "scene": "c6",
+   "kind": "number",
+   "video_seconds": [
+    143.17,
+    190.24
+   ],
+   "frame_at_seconds": 166.7,
+   "caption": "A rule was reversed in one repository, and the work was in another. With that repository's own rules files, in sync with each other but stale, 8 of 9 files followed the old rule. With a Precedent brief from Meko, 1 of 9. 7b was registered before it ran and became the lead after its result was known, when Experiment 7's primary arm was withdrawn (6 December). Its first run (Experiment 7's Aider part, not completed): 7 of 8 against 5 of 8. Same tool and model: In a same-day control, one of eight sessions shipped the old rule with a synced file, and one of eight with Precedent. A rules file updated at once did as well.",
+   "description": "Card drawn at encode time: two panels of identical size, font and weight (equal prominence). Its lines, in order, separated by slashes: \"THE RECEIPTS  ·  PRE-REGISTERED  ·  THE SAME TOOL AND MODEL: AIDER ON A FREE GEMINI MODEL / Rule reversed in another repository / Experiment 7b  ·  9 tickets per arm  ·  Fisher exact p = 0.0034 / 8 of 9 / files followed the old rule, with rules files / in sync with each other but stale / 1 of 9 / with a Precedent brief from Meko / Rules file synced the same day / Experiment 6b  ·  8 sessions per arm  ·  Fisher exact p = 1.0 / 1 of 8 / sessions shipped the old rule, with the rules file / synced at once / 1 of 8 / with Precedent: a synced file did as well / 7b was registered before it ran and became the lead after its result was known, when Experiment 7's primary arm was withdrawn (6 December). / Its first run (Experiment 7's Aider part, not completed): 7 of 8 against 5 of 8 (p = 0.57). Nothing is pooled. / Beside it, with another tool: Experiment 8A (pre-registered, OpenCode on a free model), 8 of 9 against 0 of 9 (p = 0.0004). / Small samples, free models, an invented demo repository. Every number and limit: docs/DETAILS.md, docs/CAVEATS.md / Those rules files were written before the rule changed in the other repository; the tool loaded them again with every message.\". Numbers from bench/results/cross-repo-7b-reading.json (7b), bench/results/cross-repo-reading.json (its first run), bench/results/skeptic-6b-reading.json (6b, after reading) and bench/results/cross-repo-8-reading.json (8A). Not drawn here, in docs/CAVEATS.md and docs/METRICS.md: by the registered patterns alone, 7 of 9 against 1 of 9 (p = 0.0152).",
+   "on_screen": [
+    "THE RECEIPTS  ·  PRE-REGISTERED  ·  THE SAME TOOL AND MODEL: AIDER ON A FREE GEMINI MODEL",
+    "Rule reversed in another repository",
+    "Experiment 7b  ·  9 tickets per arm  ·  Fisher exact p = 0.0034",
     "8 of 9",
-    "files followed the old rule",
-    "with the repository's own rules files,",
+    "files followed the old rule, with rules files",
     "in sync with each other but stale",
     "1 of 9",
-    "with Precedent",
-    "the same rules files, plus a brief",
-    "from the team's Meko datapack",
-    "Experiment 7b  ·  Aider on a Gemini model  ·  registered before it ran  ·  9 tickets per arm  ·  two-sided Fisher exact p = 0.0034",
-    "Its first run, not completed: 7 of 8 against 5 of 8 (p = 0.57). The two runs are always shown together; nothing is pooled.",
+    "with a Precedent brief from Meko",
+    "Rules file synced the same day",
+    "Experiment 6b  ·  8 sessions per arm  ·  Fisher exact p = 1.0",
+    "1 of 8",
+    "sessions shipped the old rule, with the rules file",
+    "synced at once",
+    "1 of 8",
+    "with Precedent: a synced file did as well",
+    "7b was registered before it ran and became the lead after its result was known, when Experiment 7's primary arm was withdrawn (6 December).",
+    "Its first run (Experiment 7's Aider part, not completed): 7 of 8 against 5 of 8 (p = 0.57). Nothing is pooled.",
+    "Beside it, with another tool: Experiment 8A (pre-registered, OpenCode on a free model), 8 of 9 against 0 of 9 (p = 0.0004).",
+    "Small samples, free models, an invented demo repository. Every number and limit: docs/DETAILS.md, docs/CAVEATS.md",
     "Those rules files were written before the rule changed in the other repository; the tool loaded them again with every message.",
     "Narration: synthetic voice"
    ],
@@ -46,8 +499,8 @@
      "source": "bench/results/cross-repo-7b-reading.json"
     },
     {
-     "claim": "e7 rerun card, first run",
-     "text": "Its first run, not completed: 7 of 8 against 5 of 8",
+     "claim": "e7 cc25 first run",
+     "text": "Its first run (Experiment 7's Aider part, not completed): 7 of 8 against 5 of 8",
      "values": [
       "7",
       "8",
@@ -56,122 +509,6 @@
      ],
      "source": "bench/results/cross-repo-reading.json"
     },
-    {
-     "claim": "e7 rerun card, first run",
-     "text": "Its first run, not completed: 7 of 8 against 5 of 8",
-     "values": [
-      "7",
-      "8",
-      "5",
-      "8"
-     ],
-     "source": "bench/results/cross-repo-reading.json"
-    },
-    {
-     "claim": "e7 rerun card, first run",
-     "text": "Its first run, not completed: 7 of 8 against 5 of 8",
-     "values": [
-      "7",
-      "8",
-      "5",
-      "8"
-     ],
-     "source": "bench/results/cross-repo-reading.json"
-    },
-    {
-     "claim": "e7 rerun card (drawn)",
-     "text": "8 of 9 files followed the old rule with the repository's own rules files, in sync with each other but stale 1 of 9 with Precedent",
-     "values": [
-      "8",
-      "9",
-      "1",
-      "9"
-     ],
-     "source": "bench/results/cross-repo-7b-reading.json"
-    },
-    {
-     "claim": "e7 rerun card (drawn)",
-     "text": "8 of 9 files followed the old rule with the repository's own rules files, in sync with each other but stale 1 of 9 with Precedent",
-     "values": [
-      "8",
-      "9",
-      "1",
-      "9"
-     ],
-     "source": "bench/results/cross-repo-7b-reading.json"
-    },
-    {
-     "claim": "e7 rerun fisher p, after reading",
-     "text": "two-sided Fisher exact p = 0.0034",
-     "values": [
-      "0.0034"
-     ],
-     "source": "bench/results/cross-repo-7b-reading.json"
-    },
-    {
-     "claim": "e7 rerun fisher p, after reading",
-     "text": "two-sided Fisher exact p = 0.0034",
-     "values": [
-      "0.0034"
-     ],
-     "source": "bench/results/cross-repo-7b-reading.json"
-    },
-    {
-     "claim": "e7 first run, p",
-     "text": "first run, not completed: 7 of 8 against 5 of 8 (p = 0.57)",
-     "values": [
-      "0.57"
-     ],
-     "source": "bench/results/cross-repo-reading.json"
-    },
-    {
-     "claim": "e7 first run, p",
-     "text": "first run, not completed: 7 of 8 against 5 of 8 (p = 0.57)",
-     "values": [
-      "0.57"
-     ],
-     "source": "bench/results/cross-repo-reading.json"
-    },
-    {
-     "claim": "e7 cross-repository (card)",
-     "text": "8 of 9 files followed the old rule with the repository's own rules files, in sync with each other but stale; 1 of 9 with Precedent",
-     "values": [
-      "8",
-      "9",
-      "1",
-      "9"
-     ],
-     "source": "bench/results/cross-repo-7b-reading.json"
-    }
-   ]
-  },
-  {
-   "slide": 2,
-   "scene": "t6",
-   "kind": "number",
-   "video_seconds": [
-    21.87,
-    36.44
-   ],
-   "frame_at_seconds": 29.15,
-   "caption": "To be fair, with the same tool and model. In a same-day control, one of eight sessions shipped the old rule with a synced file, and one of eight with Precedent. A rules file updated at once did as well.",
-   "description": "Second card, the same layout and sizes as the first (equal prominence): \"SAME-DAY CONTROL  ·  EXPERIMENT 6b A rules file updated at once did as well as Precedent. 1 of 8 in-flight sessions shipped the old rule with a file synced at once, 1 of 8 with Precedent (7 of 8 with the stale file) Experiment 6b  ·  pre-registered  ·  the same tool and model: Aider on a Gemini model  ·  one repository  ·  two-sided Fisher exact p = 1.0 Counted after reading; a different mechanism from 7b: a recall to sessions already running, in one repository. Precedent's edge is over rules files that didn't receive the change, as in another repository.\". The limit, said once, here: \"Experiment 6b, same-day control, Aider with a free model: a synced rules file did as well. 1 of 8 in-flight sessions shipped the old rule with a file synced at once, 1 of 8 with Precedent (7 of 8 with the stale file). Design arguments (not measured by Experiment 6b): a synced file can't show who was told, re-check open pull requests, or list code already shipped.\" Numbers from bench/results/skeptic-6b-reading.json (after reading).",
-   "on_screen": [
-    "SAME-DAY CONTROL  ·  EXPERIMENT 6b",
-    "A rules file updated at once",
-    "did as well as Precedent.",
-    "1 of 8",
-    "in-flight sessions shipped the old rule",
-    "with a file synced at once,",
-    "1 of 8",
-    "with Precedent",
-    "(7 of 8 with the stale file)",
-    "Experiment 6b  ·  pre-registered  ·  the same tool and model: Aider on a Gemini model  ·  one repository  ·  two-sided Fisher exact p = 1.0",
-    "Counted after reading; a different mechanism from 7b: a recall to sessions already running, in one repository.",
-    "Precedent's edge is over rules files that didn't receive the change, as in another repository.",
-    "Narration: synthetic voice"
-   ],
-   "numbers": [
     {
      "claim": "e6b deck card (spoken)",
      "text": "In a same-day control, one of eight sessions shipped the old rule with a synced file, and one of eight with Precedent",
@@ -184,396 +521,90 @@
      "source": "bench/results/skeptic-6b-reading.json"
     },
     {
-     "claim": "e6b deck card",
-     "text": "1 of 8 in-flight sessions shipped the old rule with a file synced at once, 1 of 8 with Precedent (7 of 8 with the stale file)",
+     "claim": "e7 cc25 receipts, 7b panel",
+     "text": "Experiment 7b · 9 tickets per arm · Fisher exact p = 0.0034 / 8 of 9 / files followed the old rule, with rules files / in sync with each other but stale / 1 of 9 / with a Precedent brief from Meko",
      "values": [
+      "9",
+      "0.0034",
+      "8",
+      "9",
+      "1",
+      "9"
+     ],
+     "source": "bench/results/cross-repo-7b-reading.json"
+    },
+    {
+     "claim": "e6b cc25 receipts panel",
+     "text": "Experiment 6b · 8 sessions per arm · Fisher exact p = 1.0 / 1 of 8 / sessions shipped the old rule, with the rules file / synced at once / 1 of 8 / with Precedent: a synced file did as well",
+     "values": [
+      "8",
+      "1.0",
       "1",
       "8",
       "1",
-      "8",
-      "7",
       "8"
      ],
      "source": "bench/results/skeptic-6b-reading.json"
     },
     {
-     "claim": "e6b deck card",
-     "text": "1 of 8 in-flight sessions shipped the old rule with a file synced at once, 1 of 8 with Precedent (7 of 8 with the stale file)",
-     "values": [
-      "1",
-      "8",
-      "1",
-      "8",
-      "7",
-      "8"
-     ],
-     "source": "bench/results/skeptic-6b-reading.json"
-    },
-    {
-     "claim": "e6b deck card",
-     "text": "1 of 8 in-flight sessions shipped the old rule with a file synced at once, 1 of 8 with Precedent (7 of 8 with the stale file)",
-     "values": [
-      "1",
-      "8",
-      "1",
-      "8",
-      "7",
-      "8"
-     ],
-     "source": "bench/results/skeptic-6b-reading.json"
-    }
-   ]
-  },
-  {
-   "slide": 3,
-   "scene": "o1",
-   "kind": "pr",
-   "video_seconds": [
-    36.43,
-    53.53
-   ],
-   "frame_at_seconds": 46.43,
-   "caption": "For teams whose coding agents work from written rules. This pull request passed its check. Then the team reversed a rule on main. No new commit: the same commit now has a red status. Pull request #7 shows the red check runs.",
-   "description": "LIVE: a real screen recording of a browser on a second machine, made on 2 December 2026 (16.9 s shown of a 40 s capture; page loads and waiting are trimmed at 2 hard cuts, nothing is sped up). Chrome with a new, empty profile, not signed in, showing public pages only. Pull request #6's page: its one commit, \"Write monthly statements to a file\" (`ba5f492`), with a red mark beside it; a click on the mark opens GitHub's status list for that commit, \"Some checks were not successful\", the failing entry being `precedent-recall`, \"Breaks S02 Temporary files come from tempfile\". Then pull request #7's checks tab with its red check runs (`recall`, `precedent-recall (blocked)` and, once its group is opened, `review`). GitHub shows a pull request's merge box only to a signed-in user, so the merge box is not in the recording; the commit's status list is what a visitor who is not signed in can open, and it is what is shown. For the first 5 seconds a banner on the picture says for whom this is: \"For teams whose coding agents work from written rules\". What the page cannot show, and the narration says from the public API's record (bench/results/pr6-evidence.json): the same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main.",
-   "on_screen": [
-    "For teams whose coding agents work from written rules",
-    "screen recording of public pages, not signed in  ·  page loads trimmed",
-    "LIVE  ·  Pull request #6  ·  one commit  ·  the red mark is its status",
-    "LIVE  ·  Pull request #7  ·  checks tab  ·  red check runs",
-    "LIVE  ·  Pull request #7  ·  checks tab  ·  red check runs",
-    "Narration: synthetic voice"
-   ],
-   "numbers": [
-    {
-     "claim": "pr6 green then red",
-     "text": "same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main",
-     "values": [
-      "21:57",
-      "22:00"
-     ],
-     "source": "bench/results/pr6-evidence.json"
-    }
-   ]
-  },
-  {
-   "slide": 4,
-   "scene": "s1",
-   "kind": "take2",
-   "video_seconds": [
-    53.53,
-    88.33
-   ],
-   "frame_at_seconds": 70.93,
-   "caption": "One scripted take, real speed, waiting trimmed. In repository A, OpenCode gets the security note naming S01 as replaced. Using Precedent's tools, it records S02 in Meko. In repository B, a fresh Aider session gets no Precedent brief. It follows its old rules file and writes to the old path, under /tmp. Then precedent review checks the change, in strict mode, against the team's decisions. It blocks it, citing S02, surfaced by Meko.",
-   "description": "LIVE take recorded on a second machine in one take, shown as real-time spans at hard cuts (waiting trimmed, nothing sped up; a label on the picture says so). Repository A (ledgerline): OpenCode 1.19.6 on a free model is given the security lead's note (which names S01 as replaced), the Precedent MCP server and its own built-in file-reading tools (no shell, no command line; it used Read and Grep) and calls precedent_supersede (S01 -> S02, ban /tmp/ledgerline), as the MCP server's own log records. Repository B (ledgerline-payouts): a fresh Aider 0.86.2 session on gemini-3.1-flash-lite (free), told to follow its rules file (CONVENTIONS.md), with no Precedent brief and that stale file, writes /tmp/ledgerline; `precedent review --strict` returns BLOCK, \"Precedent surfaced by Meko: S02\". The take cost one Meko conversation turn. The clip is masked by per-frame OCR for any user name or home-folder path. One scripted take, not a rate. The terminal's header line, written by the take's script, reads \"Tools: Precedent MCP server only (no shell, no file edits)\": it lists the tools added for the take; OpenCode's own built-in Read and Grep stayed on, and it used them. The take's first frame is held for 2.9 s at the start of the scene, while the narration introduces the take, so that each repository's spans play under the narration about it.",
-   "on_screen": [
-    "LIVE  ·  one scripted take, not a rate  ·  real screen recording, one machine  ·  waiting trimmed, nothing sped up",
-    "Repository A (OpenCode: the note, Precedent's MCP tools, file reading)  ·  Repository B (Aider, no brief)  ·  shared memory: Meko",
-    "LIVE  ·  real speed, waiting trimmed  ·  Repository A (OpenCode): the note naming S01 as replaced, Precedent's MCP tools, its own Read and Grep",
-    "LIVE  ·  real speed, waiting trimmed  ·  OpenCode called precedent_supersede: S01 -> S02 recorded in Meko",
-    "LIVE  ·  real speed, waiting trimmed  ·  Repository B (Aider): stale rules file, NO Precedent brief",
-    "LIVE  ·  real speed, waiting trimmed  ·  Aider writes the old path; precedent review --strict blocks it, citing S02 from Meko",
-    "Narration: synthetic voice"
-   ],
-   "numbers": []
-  },
-  {
-   "slide": 5,
-   "scene": "s0",
-   "kind": "take",
-   "video_seconds": [
-    88.33,
-    106.26
-   ],
-   "frame_at_seconds": 97.3,
-   "caption": "Then the other case, from an earlier live take on the same two repositories. In repository B, Aider's Precedent brief comes from the same Meko memory and carries the new rule, S02. Aider writes the file with Python's tempfile, and precedent review passes.",
-   "description": "LIVE, an earlier take recorded on a second machine (the same two repositories and the same reversal), repository B only, as two real-time spans at a hard cut (waiting trimmed, nothing sped up; a label says so): Aider 0.86.2 on gemini-3.1-flash-lite (free), whose own rules file still says to write under /tmp/ledgerline, gets its `precedent brief` for ticket LL-12 from the same Meko memory, carrying S02; it writes `payouts.py` with Python's `tempfile`, and `precedent review --strict` returns PASS, \"Precedent surfaced by Meko: S02\". The clip is masked by per-frame OCR for any user name or home-folder path.",
-   "on_screen": [
-    "LIVE  ·  real screen recording of two repositories on one machine  ·  waiting trimmed, nothing sped up",
-    "Repository A (OpenCode)  ·  Repository B (Aider)  ·  shared memory: Meko",
-    "EARLIER LIVE TAKE  ·  real speed, waiting trimmed  ·  Repository B (Aider) briefed from the same Meko memory",
-    "EARLIER LIVE TAKE  ·  real speed, waiting trimmed  ·  Repository B (Aider) writes with tempfile, review passes",
-    "Narration: synthetic voice"
-   ],
-   "numbers": []
-  },
-  {
-   "slide": 6,
-   "scene": "p1",
-   "kind": "portal",
-   "video_seconds": [
-    106.27,
-    122.37
-   ],
-   "frame_at_seconds": 114.32,
-   "caption": "Here is that passing review in the Meko portal. Its decision trace: Meko gathered memories and document chunks, planned, then answered. Precedent surfaced by Meko: S02, read from the supersession record in Meko.",
-   "description": "Meko portal, datapack precedent-live-demo, Conversations: the conversation 'review: PR-12' by aider:ledgerline-payouts (started 7 Dec 2026, 06:18 UTC, during the earlier take), cropped to the right pane (the list of conversations is cut). First its header and the expanded DECISION TRACE (6 steps, 25 mem, 22 chunks, 3 planned: PREPROCESS gathered 25 memories + 22 chunks, PLAN decomposed into 3 sub-decisions, EXECUTE generated the response), then the end of the same message: 'Precedent surfaced by Meko: S02', 'No team decision is violated by this change.', 'S01 -> S02: read from the supersession record in Meko (Meko memory hit in this search)'. The account email chip is painted over.",
-   "on_screen": [
-    "Narration: synthetic voice"
-   ],
-   "numbers": []
-  },
-  {
-   "slide": 7,
-   "scene": "p2",
-   "kind": "portal",
-   "video_seconds": [
-    122.37,
-    136.64
-   ],
-   "frame_at_seconds": 129.5,
-   "caption": "These are the memories behind it, newest first: Aider's review, then the ones OpenCode, the agent in repository A, wrote in that take: the recall, the supersession record, and the new rule, S02, active.",
-   "description": "Meko portal, Memory Summary of precedent-live-demo, newest first (the first rows): Aider's review of PR-12 (agent aider:ledgerline-payouts, 06:18 UTC), then four memories written at 06:17 UTC by agent opencode:ledgerline: the RECALL notice S01 -> S02, the supersession record, 'Decision S01 ... is superseded by Decision S02', and 'Decision S02 (active): Temporary files come from tempfile'. The owner's name after 'by:' is painted over; buttons and sidebar are cut.",
-   "on_screen": [
-    "Narration: synthetic voice"
-   ],
-   "numbers": []
-  },
-  {
-   "slide": 8,
-   "scene": "p3",
-   "kind": "portal",
-   "video_seconds": [
-    136.63,
-    154.8
-   ],
-   "frame_at_seconds": 145.71,
-   "caption": "The ledger is Postgres in Meko AMP, the precedent-ledger cluster. A read-only query shows that take's rows: S01 superseded by S02, the recall OpenCode issued, Aider's brief carrying S02, and the review of PR-12: pass.",
-   "description": "Meko portal, Clusters page of datapack precedent-ledgerline: the AMP Postgres cluster precedent-ledger (pg 18, branch main, PRIMARY read-write compute; the two host names painted over). Then the output of a READ-ONLY query (session transaction_read_only=on, PostgreSQL 18.2) of that cluster's schema demo_live, run on 7 Dec 2026 after the take and set in a terminal panel as printed: decisions S01 superseded by S02 (S02 created_by opencode:ledgerline), recall S01 -> S02 issued by opencode:ledgerline 06:17:25, brief LL-12 for aider:ledgerline-payouts with decision_ids [\"S02\"] 06:17:35, review PR-12 by aider:ledgerline-payouts, verdict pass, no findings, 06:18:11.",
-   "on_screen": [
-    "Narration: synthetic voice"
-   ],
-   "numbers": []
-  },
-  {
-   "slide": 9,
-   "scene": "n9",
-   "kind": "number",
-   "video_seconds": [
-    154.8,
-    179.53
-   ],
-   "frame_at_seconds": 167.17,
-   "caption": "Experiment 7b, Aider on a Gemini model, 9 tickets per arm: 8 of 9 against 1 of 9. Its first run, not completed: 7 of 8 against 5 of 8. Beside it, with another tool: Experiment 8A (pre-registered, OpenCode on a free model), 8 of 9 against 0 of 9 (p = 0.0004).",
-   "description": "Card drawn at encode time, the same dark style as the opening cards: \"REGISTERED BEFORE THEY RAN  ·  THE RULE WAS REVERSED IN ANOTHER REPOSITORY Stale rules files against a Precedent brief from Meko EXPERIMENT 7b, THE LEAD  ·  Aider, free model 8 of 9 files followed the old rule with the repository's own rules files, in sync with each other but stale 1 of 9 with Precedent two-sided Fisher exact p = 0.0034 BESIDE IT, ANOTHER TOOL  ·  EXPERIMENT 8A 8 of 9 shipped the old rule rules files not updated with the reversal 0 of 9 with Precedent OpenCode, free model  ·  registered before it ran Its first run, not completed: 7 of 8 against 5 of 8 (p = 0.57). Beside it, with another tool: Experiment 8A (pre-registered, OpenCode on a free model), 8 of 9 against 0 of 9 (p = 0.0004). Experiment 8B paused under its stop rule, no resume scheduled, not completed. Experiment 4, one repository, rules files out of sync across tools: 22 of 33 followed a reversed rule; 0 of 8 with a Precedent brief (pass B, not complete) Limits and every other number: docs/DETAILS.md\". Counted after reading each file; by the registered patterns alone, 7 of 9 against 1 of 9 (p = 0.0152). Numbers from bench/results/cross-repo-7b-reading.json, bench/results/cross-repo-reading.json, bench/results/cross-repo-8-reading.json and bench/results/drift-reading.json.",
-   "on_screen": [
-    "REGISTERED BEFORE THEY RAN  ·  THE RULE WAS REVERSED IN ANOTHER REPOSITORY",
-    "Stale rules files against a Precedent brief from Meko",
-    "EXPERIMENT 7b, THE LEAD  ·  Aider, free model",
-    "8 of 9",
-    "files followed the old rule",
-    "with the repository's own rules files,",
-    "in sync with each other but stale",
-    "1 of 9",
-    "with Precedent",
-    "two-sided Fisher exact p = 0.0034",
-    "BESIDE IT, ANOTHER TOOL  ·  EXPERIMENT 8A",
-    "8 of 9",
-    "shipped the old rule",
-    "rules files not updated with the reversal",
-    "0 of 9",
-    "with Precedent",
-    "OpenCode, free model  ·  registered before it ran",
-    "Its first run, not completed: 7 of 8 against 5 of 8 (p = 0.57).",
-    "Beside it, with another tool: Experiment 8A (pre-registered, OpenCode on a free model), 8 of 9 against 0 of 9 (p = 0.0004).",
-    "Experiment 8B paused under its stop rule, no resume scheduled, not completed.",
-    "Experiment 4, one repository, rules files out of sync across tools: 22 of 33 followed a reversed rule; 0 of 8 with a Precedent brief (pass B, not complete)",
-    "Limits and every other number: docs/DETAILS.md",
-    "Narration: synthetic voice"
-   ],
-   "numbers": [
-    {
-     "claim": "e7 rerun card",
-     "text": "Experiment 7b, Aider on a Gemini model, 9 tickets per arm: 8 of 9 against 1 of 9",
-     "values": [
-      "9",
-      "8",
-      "9",
-      "1",
-      "9"
-     ],
-     "source": "bench/results/cross-repo-7b-reading.json"
-    },
-    {
-     "claim": "e7 rerun card, first run",
-     "text": "Its first run, not completed: 7 of 8 against 5 of 8",
+     "claim": "e7 cc25 first run, with p",
+     "text": "Its first run (Experiment 7's Aider part, not completed): 7 of 8 against 5 of 8 (p = 0.57)",
      "values": [
       "7",
       "8",
       "5",
-      "8"
-     ],
-     "source": "bench/results/cross-repo-reading.json"
-    },
-    {
-     "claim": "e7 rerun card, first run",
-     "text": "Its first run, not completed: 7 of 8 against 5 of 8",
-     "values": [
-      "7",
       "8",
-      "5",
-      "8"
-     ],
-     "source": "bench/results/cross-repo-reading.json"
-    },
-    {
-     "claim": "e7 rerun card, first run",
-     "text": "Its first run, not completed: 7 of 8 against 5 of 8",
-     "values": [
-      "7",
-      "8",
-      "5",
-      "8"
-     ],
-     "source": "bench/results/cross-repo-reading.json"
-    },
-    {
-     "claim": "e8 lead beside 8a",
-     "text": "Beside it, with another tool: Experiment 8A (pre-registered, OpenCode on a free model), 8 of 9 against 0 of 9 (p = 0.0004).",
-     "values": [
-      "8",
-      "9",
-      "0",
-      "9",
-      "0.0004"
-     ],
-     "source": "bench/results/cross-repo-8-reading.json"
-    },
-    {
-     "claim": "e8 lead beside 8a",
-     "text": "Beside it, with another tool: Experiment 8A (pre-registered, OpenCode on a free model), 8 of 9 against 0 of 9 (p = 0.0004).",
-     "values": [
-      "8",
-      "9",
-      "0",
-      "9",
-      "0.0004"
-     ],
-     "source": "bench/results/cross-repo-8-reading.json"
-    },
-    {
-     "claim": "e8 lead beside 8a",
-     "text": "Beside it, with another tool: Experiment 8A (pre-registered, OpenCode on a free model), 8 of 9 against 0 of 9 (p = 0.0004).",
-     "values": [
-      "8",
-      "9",
-      "0",
-      "9",
-      "0.0004"
-     ],
-     "source": "bench/results/cross-repo-8-reading.json"
-    },
-    {
-     "claim": "e7 rerun card (drawn)",
-     "text": "8 of 9 files followed the old rule with the repository's own rules files, in sync with each other but stale 1 of 9 with Precedent",
-     "values": [
-      "8",
-      "9",
-      "1",
-      "9"
-     ],
-     "source": "bench/results/cross-repo-7b-reading.json"
-    },
-    {
-     "claim": "e7 rerun card (drawn)",
-     "text": "8 of 9 files followed the old rule with the repository's own rules files, in sync with each other but stale 1 of 9 with Precedent",
-     "values": [
-      "8",
-      "9",
-      "1",
-      "9"
-     ],
-     "source": "bench/results/cross-repo-7b-reading.json"
-    },
-    {
-     "claim": "e7 rerun fisher p, after reading",
-     "text": "two-sided Fisher exact p = 0.0034",
-     "values": [
-      "0.0034"
-     ],
-     "source": "bench/results/cross-repo-7b-reading.json"
-    },
-    {
-     "claim": "e7 rerun fisher p, after reading",
-     "text": "two-sided Fisher exact p = 0.0034",
-     "values": [
-      "0.0034"
-     ],
-     "source": "bench/results/cross-repo-7b-reading.json"
-    },
-    {
-     "claim": "e8a deck card (drawn)",
-     "text": "8 of 9 shipped the old rule rules files not updated with the reversal 0 of 9 with Precedent",
-     "values": [
-      "8",
-      "9",
-      "0",
-      "9"
-     ],
-     "source": "bench/results/cross-repo-8-reading.json"
-    },
-    {
-     "claim": "e8a deck card (drawn)",
-     "text": "8 of 9 shipped the old rule rules files not updated with the reversal 0 of 9 with Precedent",
-     "values": [
-      "8",
-      "9",
-      "0",
-      "9"
-     ],
-     "source": "bench/results/cross-repo-8-reading.json"
-    },
-    {
-     "claim": "e7 first run, p",
-     "text": "first run, not completed: 7 of 8 against 5 of 8 (p = 0.57)",
-     "values": [
       "0.57"
      ],
      "source": "bench/results/cross-repo-reading.json"
     },
     {
-     "claim": "e7 first run, p",
-     "text": "first run, not completed: 7 of 8 against 5 of 8 (p = 0.57)",
+     "claim": "e7 cc25 first run, with p",
+     "text": "Its first run (Experiment 7's Aider part, not completed): 7 of 8 against 5 of 8 (p = 0.57)",
      "values": [
+      "7",
+      "8",
+      "5",
+      "8",
       "0.57"
      ],
      "source": "bench/results/cross-repo-reading.json"
     },
     {
-     "claim": "drift lead (card, files)",
-     "text": "22 of 33 followed a reversed rule",
+     "claim": "e8 lead beside 8a",
+     "text": "Beside it, with another tool: Experiment 8A (pre-registered, OpenCode on a free model), 8 of 9 against 0 of 9 (p = 0.0004).",
      "values": [
-      "22",
-      "33"
-     ],
-     "source": "bench/results/drift-reading.json"
-    },
-    {
-     "claim": "drift lead (card, files)",
-     "text": "22 of 33 followed a reversed rule",
-     "values": [
-      "22",
-      "33"
-     ],
-     "source": "bench/results/drift-reading.json"
-    },
-    {
-     "claim": "drift lead (card)",
-     "text": "0 of 8 with a Precedent brief",
-     "values": [
+      "8",
+      "9",
       "0",
-      "8"
+      "9",
+      "0.0004"
      ],
-     "source": "bench/results/drift-reading.json"
+     "source": "bench/results/cross-repo-8-reading.json"
     },
     {
-     "claim": "drift lead (card)",
-     "text": "0 of 8 with a Precedent brief",
+     "claim": "e8 lead beside 8a",
+     "text": "Beside it, with another tool: Experiment 8A (pre-registered, OpenCode on a free model), 8 of 9 against 0 of 9 (p = 0.0004).",
      "values": [
+      "8",
+      "9",
       "0",
-      "8"
+      "9",
+      "0.0004"
      ],
-     "source": "bench/results/drift-reading.json"
+     "source": "bench/results/cross-repo-8-reading.json"
+    },
+    {
+     "claim": "e7 cc25 7b by-pattern test not drawn",
+     "text": "by the registered patterns alone, 7 of 9 against 1 of 9 (p = 0.0152)",
+     "values": [
+      "7",
+      "9",
+      "1",
+      "9",
+      "0.0152"
+     ],
+     "source": "bench/results/cross-repo-7b-reading.json"
     },
     {
      "claim": "e7 rerun by pattern",
@@ -586,20 +617,98 @@
       "0.0152"
      ],
      "source": "bench/results/cross-repo-7b-reading.json"
+    },
+    {
+     "claim": "e7 cc25 receipts, 7b panel",
+     "text": "Experiment 7b · 9 tickets per arm · Fisher exact p = 0.0034 8 of 9 files followed the old rule, with rules files in sync with each other but stale 1 of 9 with a Precedent brief from Meko",
+     "values": [
+      "9",
+      "0.0034",
+      "8",
+      "9",
+      "1",
+      "9"
+     ],
+     "source": "bench/results/cross-repo-7b-reading.json"
+    },
+    {
+     "claim": "e6b cc25 receipts panel",
+     "text": "Experiment 6b · 8 sessions per arm · Fisher exact p = 1.0 1 of 8 sessions shipped the old rule, with the rules file synced at once 1 of 8 with Precedent: a synced file did as well",
+     "values": [
+      "8",
+      "1.0",
+      "1",
+      "8",
+      "1",
+      "8"
+     ],
+     "source": "bench/results/skeptic-6b-reading.json"
     }
    ]
   },
   {
-   "slide": 10,
+   "slide": 11,
+   "scene": "c7",
+   "kind": "split",
+   "video_seconds": [
+    190.23,
+    208.66
+   ],
+   "frame_at_seconds": 199.45,
+   "caption": "So the point is not beating a file someone remembered to update. It is what that file cannot do: re-check pull requests already open, keep a receipt of who was told and what was stopped, and reach every repository and tool from one memory. Shown, not measured.",
+   "description": "A still picture in two halves, made from existing pages (no new take, no Meko call): on the left, a frame of the pull-request screen recording (pull request #6, its status list with the red `precedent-recall` status, \"Breaks S02 Temporary files come from tempfile\"); on the right, a screenshot of the receipt page docs/recall.html from the docs tree (the reversal K01 -> K02: who was told, what was stopped, what already shipped). Drawn on it: \"WHAT A SYNCED FILE DOESN'T DO\", \"shown, not measured\", \"Open pull requests are checked again\", \"Pull request #6: same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main\", \"A receipt of every recall\", \"docs/recall.html: who was told, what was stopped, what already shipped\", \"Design arguments, not measured by Experiment 6b\". The corner tag is bench/claims.py's SYNCED_FILE_DESIGN honesty line: these are design arguments, not measured by Experiment 6b. Note on the receipt half: the recorded receipt on that page reads \"0 agent sessions told, 1 open change stopped, 1 shipped line listed\"; the narration and the label are unchanged.",
+   "on_screen": [
+    "WHAT A SYNCED FILE DOESN'T DO",
+    "shown, not measured",
+    "Open pull requests are checked again",
+    "Pull request #6: same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main",
+    "A receipt of every recall",
+    "docs/recall.html: who was told, what was stopped, what already shipped",
+    "Design arguments, not measured by Experiment 6b",
+    "Narration: synthetic voice"
+   ],
+   "numbers": [
+    {
+     "claim": "pr6 green then red",
+     "text": "same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main",
+     "values": [
+      "21:57",
+      "22:00"
+     ],
+     "source": "bench/results/pr6-evidence.json"
+    },
+    {
+     "claim": "pr6 green then red",
+     "text": "same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main",
+     "values": [
+      "21:57",
+      "22:00"
+     ],
+     "source": "bench/results/pr6-evidence.json"
+    },
+    {
+     "claim": "recorded receipt header",
+     "text": "0 agent sessions told, 1 open change stopped, 1 shipped line listed",
+     "values": [
+      "0",
+      "1",
+      "1"
+     ],
+     "source": "docs/recall.json"
+    }
+   ]
+  },
+  {
+   "slide": 12,
    "scene": "e1",
    "kind": "cta",
    "video_seconds": [
-    179.53,
-    195.76
+    208.67,
+    221.5
    ],
-   "frame_at_seconds": 187.65,
-   "caption": "Try it. Replay a real check in your browser, with no key. Or install it on your own repository. And one thing a rules file does not do: when a rule changes, Precedent checks the pull requests already open, again.",
-   "description": "The closing card, drawn at encode time: a call to action. The replay page's address (kaushik-srinivasan.github.io/precedent/replay.html; no key, nothing to install), one line to install it on your own repository (`pip install -e .`, then `precedent --offline bootstrap . --apply`), and the repository's address (github.com/kaushik-srinivasan/precedent). The heading names the challenge theme, \"Coding agents and ADLC\". It ends on what a rules file does not do, in large type: \"When a rule changes, Precedent checks the pull requests already open again.\" (pull requests #6 and #7, the browser recording). One end line says that the voice is synthetic and that waiting time was trimmed. The limit is not repeated here: it is the second card.",
+   "frame_at_seconds": 215.09,
+   "caption": "Try it. Replay a real check in your browser, with no key, or install it on your own repository. When a rule changes, Precedent re-checks the pull requests already open.",
+   "description": "The closing card, drawn at encode time: a call to action. The replay page's address (kaushik-srinivasan.github.io/precedent/replay.html; no key, nothing to install), one line to install it on your own repository (`pip install -e .`, then `precedent --offline bootstrap . --apply`), and the repository's address (github.com/kaushik-srinivasan/precedent). The heading names the challenge theme, \"Coding agents and ADLC\". It ends on what a rules file does not do, in large type: \"When a rule changes, Precedent re-checks the pull requests already open.\" (pull request #6, the browser recording). One end line says that the voice is synthetic and that waiting time was trimmed. The limit is not repeated here: it is on the receipts card.",
    "on_screen": [
     "TRY IT  ·  ContextCon theme: Coding agents and ADLC",
     "Replay a real check: no key, nothing to install",
@@ -607,7 +716,7 @@
     "Install it on your own repository",
     "pip install -e .    then    precedent --offline bootstrap . --apply",
     "github.com/kaushik-srinivasan/precedent",
-    "When a rule changes, Precedent checks the pull requests already open again.",
+    "When a rule changes, Precedent re-checks the pull requests already open.",
     "Synthetic voice; waiting time was trimmed; nothing was sped up; one model per tool.",
     "Narration: synthetic voice"
    ],

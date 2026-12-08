@@ -183,7 +183,7 @@ def render(s: dict, story_path: Path, extra: dict) -> str:
 <p class="lead">{extra["tickets"]} feature tickets on the ledgerline demo project, run headless by real coding agents
 under three context arms. Violations are counted by deterministic checks on the lines each agent added;
 token figures are the agents' own. Context sizes use {esc(s.get('token_method') or 'a tokenizer')}.</p>
-<p class="lead" style="font-size:19px"><b>45 of 60</b> tickets were written to a rule the team had already reversed when four coding tools each read their own rules file. With Precedent: <b>0 of 15</b>.</p>
+<p class="lead" style="font-size:19px">Across repositories, when each repository's own rules files were in sync with each other but stale, an agent (Aider on a free Gemini model) shipped the reversed rule in <b>8 of 9</b> tickets, and with Precedent in <b>1 of 9</b> (Experiment 7b, pre-registered; Fisher exact p = 0.0034). In one repository, a rules file updated at once did as well as Precedent: <b>1 of 8</b> against <b>1 of 8</b> (Experiment 6b, a tie). Small samples, free models; results from the withdrawn tool integration are not shown here. <a href="https://github.com/kaushik-srinivasan/precedent/blob/main/docs/DETAILS.md#honest-limits">Every limit</a>.</p>
 <p class="lead"><a href="./"><b>Try a ticket yourself</b>, nothing to install.</a></p>
 <p class="lead"><a href="trace.html"><b>Why was a change blocked?</b> Pick any blocked change and see the decision, its
 source, what replaced it and the Meko trace.</a></p>

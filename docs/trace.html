@@ -54,7 +54,7 @@ code{font:13px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 <body>
 <header>
   <h1>Why was this change blocked?</h1>
-  <p style="margin:4px 0 8px;font-size:17px"><b>45 of 60</b> tickets were written to a rule the team had already reversed when four coding tools each read their own rules file. With Precedent: <b>0 of 15</b>.</p>
+  <p style="margin:4px 0 8px;font-size:17px">Across repositories, when each repository's own rules files were in sync with each other but stale, an agent (Aider on a free Gemini model) shipped the reversed rule in <b>8 of 9</b> tickets, and with Precedent in <b>1 of 9</b> (Experiment 7b, pre-registered; Fisher exact p = 0.0034). In one repository, a rules file updated at once did as well as Precedent: <b>1 of 8</b> against <b>1 of 8</b> (Experiment 6b, a tie). Small samples, free models; results from the withdrawn tool integration are not shown here. <a href="https://github.com/kaushik-srinivasan/precedent/blob/main/docs/DETAILS.md#honest-limits">Every limit</a>.</p>
   <p>Pick any blocked change. You get the decision it broke, where that decision came from, what it replaced or what replaced it, how often it has been broken, and the Meko decision trace of the review. Everything here is read from the decision ledger in the Meko datapack. Meko datapack ids in the trace links were redacted on 2026-12-06, so those links no longer open. <a href="./">Try a ticket</a> · <a href="explain.html">Explain a decision</a> · <a href="recall.html">What happened when a rule changed (the receipt)</a> · <a href="replay.html">Replay a recorded review, no key needed</a> · <a href="dashboard.html">Results dashboard</a> · <a href="https://github.com/kaushik-srinivasan/precedent">Repository</a></p>
   <nav id="nav"></nav>
 </header>

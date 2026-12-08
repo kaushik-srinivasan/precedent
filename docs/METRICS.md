@@ -438,7 +438,7 @@ Beside it, run on an earlier day and pooled with nothing (Experiment 5b, 2 Decem
 **Delivery, from the tools' own records.** Aider announced the arm's file at step 1 in 24 of 24 sessions and at step 2 in 24 of 24; the same chat continued at step 2 in 24 of 24; 0 sessions wrote code at step 1. The synced file held the new rule and not the old one at step 2 in 8 of 8. Every Precedent brief carried the session's old rule (8 of 8); the recall listed 8 of 8 and the notice named the session's own rule in 8 of 8. Retries: 0; conversation turns counted: 0.
 
 **What it means.** For in-flight sessions of this tool and model, a rules file synced at once did what the recall
-did. The case for the recall rests on what a synced file does not do. Design arguments, not measured by Experiment 6b: a synced file keeps no receipt of who was told; it does not re-check pull requests already open (pull requests #6 and #7); it does not list the code already shipped under the old rule; and it has to be synced in every tool's own file.
+did. The case for the recall rests on what a synced file does not do. Design arguments, not measured by Experiment 6b: a synced file keeps no receipt of who was told; it does not re-check pull requests already open (pull request #6); it does not list the code already shipped under the old rule; and it has to be synced in every tool's own file.
 
 **Limits.** One tool, one free model, eight decisions, one day. The sync is the skeptic's assumption granted in full
 (the file rewritten at once, before the next message). The decisions and tickets are 5b's and had been seen by
