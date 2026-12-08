@@ -34,7 +34,7 @@ def test_mcp_handshake_and_tool_list(p):
     assert out[0]["result"]["serverInfo"]["name"] == "precedent"
     assert [t["name"] for t in out[1]["result"]["tools"]] == [
         "precedent_brief", "precedent_review", "precedent_appeal", "precedent_learn",
-        "precedent_explain",
+        "precedent_supersede", "precedent_explain",
         "precedent_recall_notice", "precedent_recall_ack", "precedent_stats"]
 
 
@@ -61,6 +61,61 @@ def test_mcp_brief_learn_review_roundtrip(p, tmp_path):
     assert out[3]["result"]["isError"] is True
     assert out[4]["error"]["code"] == -32601
 
+
+
+def _call(i, name, **arguments):
+    return {"jsonrpc": "2.0", "id": i, "method": "tools/call",
+            "params": {"name": name, "arguments": arguments}}
+
+
+def test_mcp_supersede_replaces_a_decision_and_the_review_checks_the_new_rule(p, tmp_path):
+    p.learn("Scratch files go in /tmp", "Write scratch files under /tmp/ledgerline.",
+            scope=["ledgerline/**/*.py"], decision_id="S01", status="active")
+    saved = []
+    stdin = io.StringIO(json.dumps(_call(1, "precedent_supersede", decision="S01",
+                                         title="No scratch files in /tmp",
+                                         rule="Never write to /tmp/ledgerline; use the app data dir.",
+                                         ban=["/tmp/ledgerline"], origin="security review")) + "\n")
+    stdout = io.StringIO()
+    mcp_server.serve(p, stdin, stdout, after_call=saved.append)
+    out = json.loads(stdout.getvalue())
+    text = out["result"]["content"][0]["text"]
+    assert "isError" not in out["result"] and text.startswith("S01 superseded by S02")
+    assert "/tmp/ledgerline" in text and saved == [p]
+    old, new = p.ledger.decision("S01"), p.ledger.decision("S02")
+    assert old["status"] == "superseded" and old["superseded_by"] == "S02"
+    assert new["status"] == "active" and new["ban"] == ["/tmp/ledgerline"]
+    assert new["scope"] == ["ledgerline/**/*.py"]        # inherited from S01
+    head = tmp_path / "head"
+    import shutil
+    shutil.copytree(TEMPLATE, head)
+    (head / "ledgerline" / "scratch.py").write_text("PATH = '/tmp/ledgerline/out.csv'\n")
+    from precedent import checks
+    r = p.review(checks.read_tree(str(TEMPLATE)), checks.read_tree(str(head)), "PR-1")
+    assert r.verdict == "block" and "S02" in r.report
+
+
+def test_mcp_supersede_refuses_unknown_missing_and_already_superseded(p):
+    p.learn("Old", "Old rule.", decision_id="S01", status="active")
+    saved = []
+    stdin = io.StringIO("".join(json.dumps(r) + "\n" for r in (
+        _call(1, "precedent_supersede", decision="S99", title="T", rule="R"),
+        _call(2, "precedent_supersede", decision="S01"),
+        _call(3, "precedent_supersede", decision="S01", title="New", rule="New rule.",
+              ban="/tmp/x"),
+        _call(4, "precedent_supersede", decision="S01", title="Again", rule="Again."),
+        _call(5, "precedent_supersede", decision="D05", title="T", rule="R", id="S02"))))
+    stdout = io.StringIO()
+    mcp_server.serve(p, stdin, stdout, after_call=saved.append)
+    out = [json.loads(line)["result"] for line in stdout.getvalue().splitlines()]
+    texts = [o["content"][0]["text"] for o in out]
+    assert out[0]["isError"] and "unknown decision S99" in texts[0]
+    assert out[1]["isError"] and "needs title, rule" in texts[1]
+    assert "isError" not in out[2] and p.ledger.decision("S02")["ban"] == ["/tmp/x"]
+    assert out[3]["isError"] and "already superseded by S02" in texts[3]
+    assert out[4]["isError"] and "S02 already exists" in texts[4]
+    assert len(saved) == 1                                 # only the successful call
+    assert p.ledger.decision("D05")["status"] == "active"
 
 def test_hook_briefs_coding_prompts_only(p):
     assert hook.run({"prompt": "thanks!"}, p) == ""

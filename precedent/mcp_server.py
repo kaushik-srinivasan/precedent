@@ -1,10 +1,10 @@
 """Precedent as an MCP server (stdio), for any coding agent.
 
 Exposes tools on top of the Meko datapack: ``precedent_brief``,
-``precedent_review``, ``precedent_appeal``, ``precedent_learn``, ``precedent_explain``,
-``precedent_recall_notice``, ``precedent_recall_ack`` and ``precedent_stats``. The agent
-identity is taken from ``PRECEDENT_AGENT_ID`` so every trace in Meko shows
-which tool acted.
+``precedent_review``, ``precedent_appeal``, ``precedent_learn``, ``precedent_supersede``,
+``precedent_explain``, ``precedent_recall_notice``, ``precedent_recall_ack`` and
+``precedent_stats``. The agent identity is taken from ``PRECEDENT_AGENT_ID`` so every trace
+in Meko shows which tool acted.
 
     # opencode.json: {"mcp": {"precedent": {"type": "local", "command": ["precedent-mcp"]}}}
 """
@@ -13,8 +13,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
-from typing import Any
+from typing import Any, Callable
 
 from . import __version__, checks
 
@@ -63,6 +64,22 @@ TOOLS = [
                  "description": "Regexes that must not appear in added code."},
          "require": {"type": "array", "items": {"type": "string"}},
          "trigger": {"type": "string"}}}},
+    {"name": "precedent_supersede",
+     "description": "Call when the team REVERSES or REPLACES an existing decision (a security review, "
+                    "an incident, a new standard). Give the id of the decision being replaced and the new "
+                    "rule. The old decision is marked superseded in the ledger, the reversal is written "
+                    "into the shared Meko memory, and every agent's next brief and review uses the new "
+                    "rule. Put what must no longer appear in added code in `ban` so reviews can check it.",
+     "inputSchema": {"type": "object", "required": ["decision", "title", "rule"], "properties": {
+         "decision": {"type": "string", "description": "Id of the decision being replaced, e.g. S01."},
+         "title": {"type": "string", "description": "Short title of the new decision."},
+         "rule": {"type": "string", "description": "The new rule, in one or two sentences."},
+         "ban": {"type": "array", "items": {"type": "string"},
+                 "description": "Regexes that must not appear in added code under the new rule."},
+         "require": {"type": "array", "items": {"type": "string"}},
+         "origin": {"type": "string", "description": "Why: the review or incident that reversed it."},
+         "id": {"type": "string", "description": "Id for the new decision (default: the next free "
+                                                 "id with the old decision's prefix)."}}}},
     {"name": "precedent_explain",
      "description": "Explain one team decision: what it says, which agent recorded it and in "
                     "which session, what it replaced or was replaced by, how it is checked, who "
@@ -115,6 +132,29 @@ def handle_tool(p, name: str, a: dict) -> str:
                     require=a.get("require"), trigger=a.get("trigger"), origin=a.get("origin", ""),
                     when=a.get("when", ""))
         return f"Recorded {d['id']} (proposed): {d['title']}. Every agent's next brief includes it."
+    if name == "precedent_supersede":
+        missing = [k for k in ("decision", "title", "rule") if not a.get(k)]
+        if missing:
+            raise ValueError(f"precedent_supersede needs {', '.join(missing)}")
+        old = p.ledger.decision(a["decision"])
+        if not old:
+            raise ValueError(f"unknown decision {a['decision']}")
+        if old["status"] == "superseded":
+            raise ValueError(f"{a['decision']} is already superseded"
+                             + (f" by {old['superseded_by']}" if old.get("superseded_by") else ""))
+        new_id = a.get("id") or _next_id_like(p, old["id"])
+        if p.ledger.decision(new_id):
+            raise ValueError(f"decision {new_id} already exists")
+        ban, req = a.get("ban"), a.get("require")
+        d = p.supersede(a["decision"], a["title"], a["rule"],
+                        ban=[ban] if isinstance(ban, str) else ban,
+                        require=[req] if isinstance(req, str) else req, decision_id=new_id,
+                        origin=a.get("origin") or f"Supersedes {a['decision']}.")
+        counts = (d.get("recall") or {}).get("counts")
+        return (f"{a['decision']} superseded by {d['id']}: {d['title']}"
+                + (f" (ban {d.get('ban')})" if d.get("ban") else " (no ban: reviews cannot check it)")
+                + (f"\nrecall: {counts['session']} sessions told, {counts['change']} changes to look at"
+                   if counts else ""))
     if name == "precedent_explain":
         return p.render_explain(p.explain(a["decision"]))
     if name == "precedent_recall_notice":
@@ -133,8 +173,18 @@ def handle_tool(p, name: str, a: dict) -> str:
     raise ValueError(f"unknown tool {name}")
 
 
-def serve(p, stdin=sys.stdin, stdout=sys.stdout) -> None:
-    """Speak newline-delimited JSON-RPC 2.0 (the MCP stdio transport)."""
+def _next_id_like(p, old_id: str) -> str:
+    """The next free id with the old decision's letter prefix (S01 -> S02, D08 -> D16)."""
+    pre = re.match(r"[A-Za-z]*", old_id).group(0)
+    nums = [int(r["id"][len(pre):]) for r in p.ledger.execute("SELECT id FROM decisions")
+            if r["id"].startswith(pre) and r["id"][len(pre):].isdigit()]
+    return f"{pre}{(max(nums) + 1 if nums else 1):02d}"
+
+
+def serve(p, stdin=sys.stdin, stdout=sys.stdout,
+          after_call: Callable[[Any], None] | None = None) -> None:
+    """Speak newline-delimited JSON-RPC 2.0 (the MCP stdio transport). ``after_call(p)`` runs
+    after every successful tool call (the CLI uses it to keep offline state across processes)."""
     def send(msg: dict) -> None:
         stdout.write(json.dumps(msg) + "\n")
         stdout.flush()
@@ -173,6 +223,8 @@ def serve(p, stdin=sys.stdin, stdout=sys.stdout) -> None:
                     if only and name not in only:
                         raise ValueError(f"tool {name} is not offered by this server")
                     text = handle_tool(p, name, params.get("arguments") or {})
+                    if after_call:
+                        after_call(p)
                     result = {"content": [{"type": "text", "text": text}]}
                     log_line(log, {"event": "tool", "tool": name, "agent": p.agent_id,
                                    "args_head": json.dumps(params.get("arguments") or {})[:200],
@@ -202,9 +254,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--offline", action="store_true")
     ap.add_argument("--agent")
     args = ap.parse_args(argv)
-    from .cli import build
+    from .cli import build, save_offline
 
-    serve(build(args))
+    serve(build(args), after_call=save_offline)
     return 0
 
 

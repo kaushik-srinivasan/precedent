@@ -6,8 +6,9 @@ Every agent connects to the same Meko datapack twice:
    `memory_add`, `conversation_*`, ...). Installed by Meko's own installer:
    `npx @yugabytedb/meko-mcp@latest --client <codex|cursor|opencode|kiro>`.
 2. **Precedent MCP** (`precedent-mcp`, stdio): `precedent_brief`, `precedent_review`,
-   `precedent_appeal`, `precedent_learn`, `precedent_explain`, `precedent_recall_notice`,
-   `precedent_recall_ack`, `precedent_stats`, which compose Meko with the Postgres decision ledger.
+   `precedent_appeal`, `precedent_learn`, `precedent_supersede`, `precedent_explain`,
+   `precedent_recall_notice`, `precedent_recall_ack`, `precedent_stats`, which compose Meko with the
+   Postgres decision ledger.
 
 Meko also ships a command for the first step on a local Meko (Linux or macOS):
 `meko agent connect codex` (or `kiro`, `opencode`, `cursor`) adds the Meko running on

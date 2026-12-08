@@ -1,20 +1,39 @@
 {
  "title": "Precedent: when your team changes a rule, your coding agents find out",
- "what": "The deck of the video's interim re-cut (cc21), one page per scene: page 1 a frame of the pull-request browser recording, page 2 the cross-repository number card, page 3 the closing card with the Experiment 6b limit. Numbers not yet worded in bench/claims.py carry \"in_claims_py\": false.",
- "checked_by": "tests/test_numbers_match.py",
- "numbers_from": "bench/claims.py",
- "video_seconds": 90.87,
- "pages": 3,
+ "what": "One page per scene of the demo video (a frame of that scene). `caption` is the scene's narration as captioned; `on_screen` is the text drawn on the scene when the video was encoded (screen captures and the live clip carry more text than is listed: see `description`); `numbers` lists every number-bearing phrase in those texts with the result file it is read from.",
+ "numbers_from": "the public repository at removal commit e35185b (README.md, VIDEO_SCRIPT.md, docs/METRICS.md, docs/metrics.json)",
+ "video_seconds": 154.07,
+ "pages": 7,
  "slides": [
   {
    "slide": 1,
+   "scene": "t0",
+   "kind": "title",
+   "video_seconds": [
+    0.0,
+    4.13
+   ],
+   "frame_at_seconds": 2.07,
+   "caption": "Precedent is a shared Meko memory for coding agents.",
+   "description": "Title card drawn at encode time: \"PRECEDENT\", \"A shared Meko memory for coding agents\", \"When the team changes a rule, every agent, in every repository, is briefed on the new one.\", and \"For teams whose coding agents work from written rules\".",
+   "on_screen": [
+    "PRECEDENT",
+    "A shared Meko memory for coding agents",
+    "When the team changes a rule, every agent, in every repository, is briefed on the new one.",
+    "For teams whose coding agents work from written rules",
+    "Narration: synthetic voice"
+   ],
+   "numbers": []
+  },
+  {
+   "slide": 2,
    "scene": "o1",
    "kind": "pr",
    "video_seconds": [
-    0.0,
-    17.1
+    4.13,
+    21.23
    ],
-   "frame_at_seconds": 10.0,
+   "frame_at_seconds": 14.13,
    "caption": "For teams whose coding agents work from written rules. This pull request passed its check. Then the team reversed a rule on main. No new commit: the same commit now has a red status. Pull request #7 shows the red check runs.",
    "description": "LIVE: a real screen recording of a browser on the render node, made on 2 December 2026 (16.9 s shown of a 40 s capture; page loads and waiting are trimmed at 2 hard cuts, nothing is sped up). Chrome with a new, empty profile, not signed in, showing public pages only. Pull request #6's page: its one commit, \"Write monthly statements to a file\" (`ba5f492`), with a red mark beside it; a click on the mark opens GitHub's status list for that commit, \"Some checks were not successful\", the failing entry being `precedent-recall`, \"Breaks S02 Temporary files come from tempfile\". Then pull request #7's checks tab with its red check runs (`recall`, `precedent-recall (blocked)` and, once its group is opened, `review`). GitHub shows a pull request's merge box only to a signed-in user, so the merge box is not in the recording; the commit's status list is what a visitor who is not signed in can open, and it is what is shown. For the first 5 seconds a banner on the picture says for whom this is: \"For teams whose coding agents work from written rules\". What the page cannot show, and the narration says from the public API's record (bench/results/pr6-evidence.json): the same commit, green at 21:57 UTC, red at 22:00 UTC after the rule changed on main.",
    "on_screen": [
@@ -38,16 +57,143 @@
    ]
   },
   {
-   "slide": 2,
+   "slide": 3,
+   "scene": "s0",
+   "kind": "take",
+   "video_seconds": [
+    21.23,
+    49.13
+   ],
+   "frame_at_seconds": 35.18,
+   "caption": "This is live. In repository A, OpenCode, on a free model, is given the security lead's note and records the reversal through Precedent, in the team's shared Meko memory. In repository B, a different agent, Aider, still has the old rule in its own rules file. Its Precedent brief comes from the same Meko memory, with the new rule, S02. Aider writes the file with tempfile, and the review passes.",
+   "description": "LIVE take recorded on the render node, shown as three real-time spans at hard cuts (waiting trimmed, nothing sped up): repository A (OpenCode on a free model) records the S01->S02 reversal in the shared Meko memory; repository B (Aider on a free model), with a stale rules file, is briefed from the same Meko memory with S02 and writes the file; precedent review passes. One window at a time, enlarged, with a label. The clip is masked by per-frame OCR for any user name or home path.",
+   "on_screen": [
+    "LIVE  ·  real screen recording of two repositories on one machine  ·  waiting trimmed, nothing sped up",
+    "Repository A (OpenCode)  ·  Repository B (Aider)  ·  shared memory: Meko",
+    "LIVE  ·  real speed, waiting trimmed  ·  Repository A (OpenCode) records the reversal in Meko",
+    "LIVE  ·  real speed, waiting trimmed  ·  Repository B (Aider) briefed from the same Meko memory",
+    "LIVE  ·  real speed, waiting trimmed  ·  Repository B (Aider) writes with tempfile, review passes",
+    "Narration: synthetic voice"
+   ],
+   "numbers": []
+  },
+  {
+   "slide": 4,
+   "scene": "p1",
+   "kind": "portal",
+   "video_seconds": [
+    49.13,
+    57.53
+   ],
+   "frame_at_seconds": 53.33,
+   "caption": "Here is that decision in the Meko portal: the memory written by the agent in repository A, now shared with every repository.",
+   "description": "Meko portal, datapack precedent-live-demo, captured minutes after the live take (account details masked, sidebar with other datapacks cropped). First the datapack page: Knowledge lists supersession-record-s01-to-s02.md and superseded-s01-by-s02.md, INDEXED; Artifacts lists review-PR-12.md (3m ago), the review from repository B. Then the Shared Knowledge table, cropped to its header and the two files written during the take (uploaded 4m ago): supersession-record-s01-to-s02.md and superseded-s01-by-s02.md.",
+   "on_screen": [
+    "Narration: synthetic voice"
+   ],
+   "numbers": []
+  },
+  {
+   "slide": 5,
+   "scene": "n8",
+   "kind": "number",
+   "video_seconds": [
+    57.53,
+    79.26
+   ],
+   "frame_at_seconds": 68.4,
+   "caption": "Experiment 8A, across repositories, with OpenCode on a free model. With rules files not updated with the reversal, 8 of 9 shipped the old rule. With Precedent, whose brief comes from the team's Meko datapack, 0 of 9. Fisher's exact test: p = 0.0004.",
+   "description": "Card drawn at encode time: Experiment 8A as measured. Two large counts in two boxes: 8 of 9 shipped the old rule with rules files not updated with the reversal; 0 of 9 with Precedent (the same rules files, plus a brief from the team's Meko datapack). Under them: \"Experiment 8A, OpenCode with a free model, across repositories: rules files not updated with the reversal 8 of 9 shipped the old rule; with Precedent 0 of 9 (p = 0.0004)\"; \"OpenCode 1.19.6, deepseek-v4.1-flash (free)  ·  registered before its sessions ran  ·  9 tickets per arm  ·  two-sided Fisher exact\"; \"Counted after reading each file; in the first arm 1 file followed neither rule. Not pooled with any other experiment.\". Numbers from bench/results/cross-repo-8-reading.json.",
+   "on_screen": [
+    "ACROSS REPOSITORIES  ·  EXPERIMENT 8A",
+    "A rule reversed in repository A. The work is in repository B.",
+    "8 of 9",
+    "shipped the old rule",
+    "rules files not updated",
+    "with the reversal",
+    "0 of 9",
+    "with Precedent",
+    "the same rules files, plus a brief",
+    "from the team's Meko datapack",
+    "Experiment 8A, OpenCode with a free model, across repositories:",
+    "rules files not updated with the reversal 8 of 9 shipped the old rule; with Precedent 0 of 9 (p = 0.0004)",
+    "OpenCode 1.19.6, deepseek-v4.1-flash (free)  ·  registered before its sessions ran  ·  9 tickets per arm  ·  two-sided Fisher exact",
+    "Counted after reading each file; in the first arm 1 file followed neither rule. Not pooled with any other experiment.",
+    "Limits and every other number: docs/DETAILS.md",
+    "Narration: synthetic voice"
+   ],
+   "numbers": [
+    {
+     "claim": "e8a deck caption",
+     "text": "With rules files not updated with the reversal, 8 of 9 shipped the old rule. With Precedent, whose brief comes from the team's Meko datapack, 0 of 9. Fisher's exact test: p = 0.0004",
+     "values": [
+      "8",
+      "9",
+      "0",
+      "9",
+      "0.0004"
+     ],
+     "source": "bench/results/cross-repo-8-reading.json"
+    },
+    {
+     "claim": "e8a deck card",
+     "text": "8 of 9 shipped the old rule with rules files not updated with the reversal; 0 of 9 with Precedent",
+     "values": [
+      "8",
+      "9",
+      "0",
+      "9"
+     ],
+     "source": "bench/results/cross-repo-8-reading.json"
+    },
+    {
+     "claim": "e8a deck card line",
+     "text": "rules files not updated with the reversal 8 of 9 shipped the old rule; with Precedent 0 of 9 (p = 0.0004)",
+     "values": [
+      "8",
+      "9",
+      "0",
+      "9",
+      "0.0004"
+     ],
+     "source": "bench/results/cross-repo-8-reading.json"
+    },
+    {
+     "claim": "e8a deck card line",
+     "text": "rules files not updated with the reversal 8 of 9 shipped the old rule; with Precedent 0 of 9 (p = 0.0004)",
+     "values": [
+      "8",
+      "9",
+      "0",
+      "9",
+      "0.0004"
+     ],
+     "source": "bench/results/cross-repo-8-reading.json"
+    },
+    {
+     "claim": "e8a deck card (drawn)",
+     "text": "8 of 9 shipped the old rule rules files not updated with the reversal 0 of 9 with Precedent",
+     "values": [
+      "8",
+      "9",
+      "0",
+      "9"
+     ],
+     "source": "bench/results/cross-repo-8-reading.json"
+    }
+   ]
+  },
+  {
+   "slide": 6,
    "scene": "n1",
    "kind": "number",
    "video_seconds": [
-    17.1,
-    63.93
+    79.27,
+    127.14
    ],
-   "frame_at_seconds": 40.52,
-   "caption": "A rule was reversed in one repository, and the work was in another. With that repository's own rules files, in sync with each other but stale, 8 of 9 files followed the old rule. With Precedent, 1 of 9. That is Aider on a Gemini model, in a test registered before it ran. Fisher's exact test, two-sided: p = 0.0034. Its first run, not completed, gave 7 of 8 against 5 of 8: p = 0.57. In one repository, in a pass not yet complete, with rules files out of sync across tools, agents followed a reversed rule in 22 of 33 tickets; with a Precedent brief, 0 of 8.",
-   "description": "Card drawn at encode time: the cross-repository result, as measured. Two large counts in two boxes: 8 of 9 files followed the old rule with the repository's own rules files, in sync with each other but stale; 1 of 9 with Precedent. Under them: \"Aider on a Gemini model  ·  Experiment 7b, registered before it ran  ·  9 tickets per arm  ·  two-sided Fisher exact p = 0.0034\"; \"Those rules files were written before the rule changed in the other repository, and the tool loaded them again with every message.\"; \"Counted after reading each file; by the registered patterns alone, 7 of 9 against 1 of 9 (p = 0.0152).\"; \"Its first run, not completed: 7 of 8 against 5 of 8 (p = 0.57). The two runs are always shown together; nothing is pooled.\"; then Experiment 4 on two short lines: \"Experiment 4, one repository: rules files out of sync across tools (each reversal reached one of four files):\" \"22 of 33 followed a reversed rule; 0 of 8 with a Precedent brief (pass B, not complete)\"; and \"Limits and every other number: docs/DETAILS.md\". Numbers from the public repository, removal commit e35185b.",
+   "frame_at_seconds": 103.2,
+   "caption": "A rule was reversed in one repository, and the work was in another. With that repository's own rules files, in sync with each other but stale, 8 of 9 files followed the old rule. With a Precedent brief from Meko, 1 of 9. That is Aider on a Gemini model, in a test registered before it ran. Fisher's exact test, two-sided: p = 0.0034. Its first run, not completed, gave 7 of 8 against 5 of 8: p = 0.57. In one repository, in a pass not yet complete, with rules files out of sync across tools, agents followed a reversed rule in 22 of 33 tickets; with a Precedent brief, 0 of 8.",
+   "description": "Card drawn at encode time: the cross-repository result, as measured. Two large counts in two boxes: 8 of 9 files followed the old rule with the repository's own rules files, in sync with each other but stale; 1 of 9 with Precedent (the same rules files, plus a brief from the team's Meko datapack). Under them: \"Aider on a Gemini model  ·  Experiment 7b, registered before it ran  ·  9 tickets per arm  ·  two-sided Fisher exact p = 0.0034\"; \"Those rules files were written before the rule changed in the other repository, and the tool loaded them again with every message.\"; \"Counted after reading each file; by the registered patterns alone, 7 of 9 against 1 of 9 (p = 0.0152).\"; \"Its first run, not completed: 7 of 8 against 5 of 8 (p = 0.57). The two runs are always shown together; nothing is pooled.\"; then Experiment 4 on two short lines: \"Experiment 4, one repository: rules files out of sync across tools (each reversal reached one of four files):\" \"22 of 33 followed a reversed rule; 0 of 8 with a Precedent brief (pass B, not complete)\"; and \"Limits and every other number: docs/DETAILS.md\". Numbers from the public repository, removal commit e35185b.",
    "on_screen": [
     "ACROSS REPOSITORIES",
     "A rule reversed in one repository. The work is in another.",
@@ -57,7 +203,8 @@
     "in sync with each other but stale",
     "1 of 9",
     "with Precedent",
-    "the same rules files, plus Precedent",
+    "the same rules files, plus a brief",
+    "from the team's Meko datapack",
     "Aider on a Gemini model  ·  Experiment 7b, registered before it ran  ·  9 tickets per arm  ·  two-sided Fisher exact p = 0.0034",
     "Those rules files were written before the rule changed in the other repository, and the tool loaded them again with every message.",
     "Counted after reading each file; by the registered patterns alone, 7 of 9 against 1 of 9 (p = 0.0152).",
@@ -70,7 +217,7 @@
    "numbers": [
     {
      "claim": "e7 rerun caption",
-     "text": "in sync with each other but stale, 8 of 9 files followed the old rule. With Precedent, 1 of 9",
+     "text": "in sync with each other but stale, 8 of 9 files followed the old rule. With a Precedent brief from Meko, 1 of 9",
      "values": [
       "8",
       "9",
@@ -249,14 +396,14 @@
    ]
   },
   {
-   "slide": 3,
+   "slide": 7,
    "scene": "e1",
    "kind": "cta",
    "video_seconds": [
-    63.93,
-    90.86
+    127.13,
+    154.06
    ],
-   "frame_at_seconds": 77.4,
+   "frame_at_seconds": 140.6,
    "caption": "Try it. Replay a real check in your browser, with no key. Or install it on your own repository. A synced file did as well. In a same-day control, one of eight sessions shipped the old rule with a synced file, and one of eight with Precedent. Design arguments, not measured: a synced file can't show who was told, check open pull requests again, or list code already shipped.",
    "description": "The closing card, drawn at encode time: a call to action. The replay page's address (kaushik-srinivasan.github.io/precedent/replay.html; no key, nothing to install), one line to install it on your own repository (`pip install -e .`, then `precedent --offline bootstrap . --apply`), and the repository's address (github.com/kaushik-srinivasan/precedent). The heading names the challenge theme, \"Coding agents and ADLC\". One line of limits, as drawn: \"Experiment 6b, same-day control, Aider with a free model: a synced rules file did as well. 1 of 8 in-flight sessions shipped the old rule with a file synced at once, 1 of 8 with Precedent (7 of 8 with the stale file). Design arguments (not measured by Experiment 6b): a synced file can't show who was told, re-check open pull requests, or list code already shipped.\". One end line says that the voice is synthetic and that waiting time was trimmed.",
    "on_screen": [

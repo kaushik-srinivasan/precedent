@@ -69,12 +69,12 @@ def test_deck_numbers():
 
 
 def test_readme_numbers():
-    """The README's first screen leads with Experiment 7b as measured, its first run beside it, and carries, in its
-    criteria table, the open-source catch by its pull-request number and Meko's self-learning replay. Every other
-    number is in docs/DETAILS.md, in the generated block "The other numbers", from the same source."""
+    """The README's first screen leads with the lead box (cc23: Experiment 8A, Experiment 6b as prominent, the edge,
+    7b and Experiment 7's first run beside them), and carries, in the judges' box, one number per criterion. Every
+    other number is in docs/DETAILS.md, in the generated block "The other numbers", from the same source."""
     readme = (ROOT / "README.md").read_text("utf-8")
-    want = {"e7 cross-repository", "e7 rerun with the first run", "e7 first run, p", "backstage pull request",
-            "backstage pull request link", "self-learning replay", "e8a short", "e8 edge"}
+    want = {"e8 lead 8a", "e8 lead 6b", "e8 edge", "e8 lead beside", "e8 judges hits", "backstage pull request",
+            "backstage pull request link", "self-learning replay", "judges pr6", "judges deck"}
     check(readme, claims.TRACKED_DOCS, want)
     found, _ = claims.audit(readme, tests=claims.collected_tests(), tracked=claims.TRACKED_DOCS)
     assert {f["claim"] for f in found} == want, sorted({f["claim"] for f in found})
@@ -202,8 +202,8 @@ def test_experiment_5b_is_said_as_measured_and_always_called_exploratory():
         texts["SUBMISSION.md"] = SHEET.read_text("utf-8")
     for name, text in texts.items():
         assert sentence.lower() in claims.plain(text).lower(), f"{name} does not carry the Experiment 5b sentence"
-    readme = (ROOT / "README.md").read_text("utf-8")     # named there, called exploratory, with no count
-    assert readme.count("Experiment 5b") == 1 and "#the-other-numbers), exploratory" in readme
+    readme = (ROOT / "README.md").read_text("utf-8")     # cc23: the judges' box keeps one number per criterion
+    assert "Experiment 5b" not in readme
     assert claims.e5b_sentence() not in readme and "sessions per arm" not in readme, "Experiment 5b's counts are in DETAILS.md"
     metrics = claims.plain((ROOT / "docs" / "METRICS.md").read_text("utf-8"))
     part = metrics[metrics.index("Experiment 5b: exploratory replication with a second agent family"):metrics.index("Experiment 6: the skeptic's control")]
@@ -233,7 +233,8 @@ def test_pull_request_7_is_the_one_the_documents_send_a_reader_to_for_red_checks
     p7 = N["pr7"]
     assert p7["checks"] == pr["html_url"] + "/checks" and p7["said"] == st[0]["description"] and p7["failed"] == 3
     assert "`review`, `recall` and `precedent-recall (blocked)` all failed" in claims.pr7_sentence()
-    for name in ("README.md", "docs/DETAILS.md", "docs/recall.html", "bench/recall.template.html"):
+    # cc23: the README's judges' box links each criterion once; the PR #7 checks tab now lives in DETAILS and the recall pages
+    for name in ("docs/DETAILS.md", "docs/recall.html", "bench/recall.template.html"):
         assert p7["checks"] in (ROOT / name).read_text("utf-8"), name
     assert claims.pr7_sentence() in (ROOT / "docs" / "DETAILS.md").read_text("utf-8")
     six = json.loads((ROOT / "bench" / "results" / "pr6-evidence.json").read_text("utf-8"))
@@ -263,8 +264,9 @@ def test_pull_request_6_is_said_with_the_times_the_public_api_returned():
     assert sentence == f"same commit, green at {p6['green']} UTC, red at {p6['red']} UTC after the rule changed on main"
     deck = json.loads(DECK.read_text("utf-8"))
     readme = (ROOT / "README.md").read_text("utf-8")
-    assert p6["run"] in readme and p6["checks"] in readme and not re.search(claims.PR6_RX, claims.plain(readme)), \
-        "the README links the run and the checks tab; the two times are in DETAILS.md"
+    assert p6["url"] + ")" in readme and not re.search(claims.PR6_RX, claims.plain(readme)), \
+        "the README links the pull request; the run, the checks tab and the two times are in DETAILS.md"
+    assert claims.JUDGES_PR6.format(seconds=p6["seconds"]) in readme
     texts = {"DETAILS.md": (ROOT / "docs" / "DETAILS.md").read_text("utf-8"),
              "recall.html": re.sub(r"<[^>]+>", "", (ROOT / "docs" / "recall.html").read_text("utf-8"))}
     raw = {"recall.html": (ROOT / "docs" / "recall.html").read_text("utf-8")}
@@ -423,12 +425,12 @@ def test_experiment_7b_is_said_as_measured_and_never_without_the_first_run():
     assert "Experiment 7b (run on 2 December 2026" in prereg[prereg.index("## Deviations"):], "what differed from the registration is listed"
     # a count edited by hand is caught
     readme = claims.plain(texts["README.md"])
-    said = f"with Precedent, {x['p']} of {x['n']} (Aider"
-    assert said in readme and claims.audit(readme.replace(said, f"with Precedent, 0 of {x['n']} (Aider"),
-                                           tracked=r"\b\d+ of [89]\b", only=("e7 cross-repository",))[1], "an edited count for the rerun went unnoticed"
-    first_said = f"Its first run, not completed, gave {first}"
-    assert first_said in readme and claims.audit(readme.replace(first_said, f"Its first run, not completed, gave {o['s']} of {o['n']} against 0 of {o['n']}"),
-                                                 tracked=r"\b\d+ of [89]\b", only=("e7 rerun with the first run",))[1], "an edited count for the first run went unnoticed"
+    said = f"Experiment 7b, {rerun}"
+    assert said in readme and claims.audit(readme.replace(said, f"Experiment 7b, {x['s']} of {x['n']} against 0 of {x['n']}"),
+                                           tracked=r"\b\d+ of [89]\b", only=("e8 lead beside",))[1], "an edited count for the rerun went unnoticed"
+    first_said = f"first Aider run, not completed, {first}"
+    assert first_said in readme and claims.audit(readme.replace(first_said, f"first Aider run, not completed, {o['s']} of {o['n']} against 0 of {o['n']}"),
+                                                 tracked=r"\b\d+ of [89]\b", only=("e8 lead beside",))[1], "an edited count for the first run went unnoticed"
 
 
 def test_a_number_edited_by_hand_is_caught():
@@ -494,13 +496,17 @@ def test_the_metrics_headline_carries_the_deviation_and_experiment_7b():
     first run and Experiment 4's pass B; the withdrawn experiments are stubs that say so."""
     metrics = (ROOT / "docs" / "METRICS.md").read_text("utf-8")
     head = metrics[:metrics.index("## The question")]
-    assert claims.DEVIATION in head
+    assert claims.DEVIATION in head      # METRICS keeps the full note (it is the detailed doc); the README/DETAILS use the one line
     flat = claims.plain(head)
     x, o = claims.X7R, claims.X7B
     assert f"{x['s']} of {x['n']}" in flat and f"{o['s']} of {o['n']}" in flat and "not completed" in flat
     assert f"{N['c']} of {N['cn']}" in flat and f"{N['cp']} of {N['cpn']}" in flat and "pass B" in flat
     template = (ROOT / "bench" / "METRICS.template.md").read_text("utf-8")
     assert "{{DEVIATION}}" in template and claims.DEVIATION not in template, "the note is filled in, not typed"
+    assert "{{MEASURED_FROM}}" in template and "{{DATE}}" not in template, "the dates are the result files' own"
+    from bench import finalize
+    frm, to = finalize.measured_range()
+    assert f"measured between {frm} and {to} (UTC" in metrics
     body = claims.plain(metrics)
     for heading in ("Experiment 5", "Experiment 6"):
         assert "withdrawn" in body[body.index(heading):][:2000].lower(), heading
@@ -604,10 +610,12 @@ def test_experiment_6_is_withdrawn_and_the_known_limit_is_said_word_for_word():
     honest = details[details.index("\n## Honest limits\n"):details.index("\n## Licence")]
     assert limit in honest
     section = details[details.index("\n## Limits: what a simple hook also does\n"):details.index("<!-- beside:start -->")]
-    assert limit in section and claims.e6b_section("###") in section and claims.SYNCED_FILE_DESIGN in section
+    assert limit in section and claims.e6b_summary() in section and claims.SYNCED_FILE_DESIGN in section
     assert "may be enough" not in claims.plain(details) and "since-withdrawn experiment" not in claims.plain(details)
-    assert claims.SYNCED_FILE_DESIGN in honest and claims.SYNCED_FILE_DESIGN in claims.plain(texts["MEKO_USAGE.md"])
-    assert claims.DEVIATION in claims.plain(readme) and claims.DEVIATION_PREREG in claims.plain((ROOT / "docs" / "PREREG.md").read_text("utf-8"))
+    assert claims.SYNCED_FILE_DESIGN not in honest and "#" + claims.slug(claims.e6b_section().splitlines()[0]) + ")" in honest
+    assert claims.SYNCED_FILE_DESIGN in claims.plain(texts["MEKO_USAGE.md"])
+    assert claims.DEVIATION_LINE.format(path="docs/CAVEATS.md") in readme
+    assert claims.DEVIATION in claims.plain((ROOT / "docs" / "CAVEATS.md").read_text("utf-8")) and claims.DEVIATION_PREREG in claims.plain((ROOT / "docs" / "PREREG.md").read_text("utf-8"))
     assert claims.DEVIATION == claims.DEVIATION_PREREG + " " + claims.DEVIATION_6B, "the registration's note, then where Experiment 6 went"
     assert claims.DEVIATION_6B not in (ROOT / "docs" / "PREREG.md").read_text("utf-8"), "PREREG.md is not edited"
 
@@ -679,20 +687,19 @@ def test_experiment_7_cross_repository_is_said_as_measured_per_tool_with_its_cav
     for said in ("902cc14018", "withdrawn", "not completed", "pooled with nothing"):
         assert said in part, said
     readme = claims.plain((ROOT / "README.md").read_text("utf-8"))
-    both = claims.e7_both_tools(rerun=False)
-    assert both in readme and claims.e7_both_tools() in claims.plain(details_text := texts["DETAILS.md"])
+    assert claims.lead("lead beside") in readme and claims.e7_both_tools() in claims.plain(details_text := texts["DETAILS.md"])
     if SHEET.exists():      # the sheet's first screen: the same sentence, before the first rule
         top = claims.plain(texts["SUBMISSION.md"].split("\n---\n")[0])
         assert claims.e7_both_tools(capital=False, rerun=False) in top and claims.LEAD_CLAIM in top and claims.LIMITS_LINE in top
         assert len(top.split()) <= 340, "the sheet's first screen is three short paragraphs and one line of limits"
         assert "Honest limits" in top and "Experiment 7b" in top
     found, problems = claims.audit(readme, tracked=r"\b\d+ of [89]\b",
-                                   only=("e7 cross-repository", "e7 rerun with the first run", "e8a short", "e8 edge"))
-    assert not problems and len(found) == 4, problems       # 7b, its first run, 8A, and the edge with Experiment 6b's counts
+                                   only=("e8 lead 8a", "e8 lead 6b", "e8 edge", "e8 lead beside"))
+    assert not problems and len(found) == 4, problems       # 8A, 6b, the edge with 6b's counts, and 7b with its first run
     xb = claims.X7B                # the first run's own counts are said wherever 7b is led with
     assert f"{xb['s']} of {xb['n']} against {xb['p']} of {xb['n']}" in readme and "not completed" in readme
     assert claims.audit(readme.replace(f"{xb['s']} of {xb['n']} against", f"{xb['s'] - 1} of {xb['n']} against"),
-                        tracked=r"\b\d+ of [89]\b", only=("e7 rerun with the first run",))[1], "an edited count for the second tool went unnoticed"
+                        tracked=r"\b\d+ of [89]\b", only=("e8 lead beside",))[1], "an edited count for the second tool went unnoticed"
     # a count edited by hand is caught
     details = texts["DETAILS.md"]
     xr = claims.X7R
@@ -772,17 +779,20 @@ def test_next_to_a_shared_rules_repository_the_section_says_what_was_measured_an
 
 def test_the_withdrawn_portal_segment_is_not_said():
     """The published cut followed one decision, W01, through Meko's portal from the withdrawn two-tool recording. That
-    segment is withdrawn with the recording (2026-12-06): its transcript is gone, the script says the video is to be
-    re-cut, and the deck of the re-cut has no portal page."""
+    segment is withdrawn with the recording (2026-12-06): its transcript is gone and nothing of it is said. The cut of
+    cc22 is a new take: its live scene and its portal scene were recorded for this cut, as the script says."""
     assert not (ROOT / "demo" / "transcripts" / "decision_trace_story.json").exists()
     assert not (ROOT / "demo" / "transcripts" / "shared_memory_live.json").exists()
     script = claims.plain(SCRIPT.read_text("utf-8"))
-    assert "to be re-cut" in script and claims.DEVIATION in script
+    assert "recorded for this cut with OpenCode and Aider" in script and claims.DEVIATION in script
     for gone in ("decision_trace_story.json", "live_w01_", "shared_memory_live.json", "two_tools_live.json"):
         assert gone not in script, gone
     deck = json.loads(DECK.read_text("utf-8"))
-    assert not [x for x in deck["slides"] if x["kind"] == "portal"] and deck["pages"] == len(deck["slides"]) == 3
-    assert "re-cut" in deck["what"]
+    assert deck["pages"] == len(deck["slides"]) == claims.DECK_SCENES
+    for x in deck["slides"]:
+        said = json.dumps(x)
+        for gone in ("W01", "decision_trace_story", "shared_memory_live", "two_tools_live", "live_w01_"):
+            assert gone not in said, (x["scene"], gone)
 
 
 
@@ -864,9 +874,14 @@ def test_no_card_caption_or_doc_line_pairs_an_experiment_with_the_wrong_label():
         for text in [slide.get("caption") or "", slide.get("description") or ""] + list(slide.get("on_screen") or []):
             assert not claims.label_errors(text), text
         joined = " ".join(slide.get("on_screen") or [])
-        if f"{claims.X7R['s']} of {claims.X7R['n']}" in joined and "with Precedent" in joined:      # the cross-repository card
-            assert "in sync with each other but stale" in joined and "synced rules files" not in joined
-            assert "written before the rule changed in the other repository" in joined
+        if f"{claims.X7R['s']} of {claims.X7R['n']}" in joined and "with Precedent" in joined:      # a cross-repository card (7b or 8A)
+            # the control is named correctly: 7b says "in sync with each other but stale", 8A "rules files not updated with
+            # the reversal" (cc23); neither card calls it "synced rules files", the wrong label a cc16 judge flagged
+            assert ("in sync with each other but stale" in joined or "rules files not updated with the reversal" in joined) \
+                and "synced rules files" not in joined
+            # why the files hold the old rule: 7b spells it out; 8A's card says "rules files not updated with the reversal"
+            assert ("written before the rule changed in the other repository" in joined
+                    or "rules files not updated with the reversal" in joined)
     # wherever Experiment 7's counts are said with the repository's own files, the label says stale
     script = claims.plain(SCRIPT.read_text("utf-8"))
     assert claims.e7_card() in script and "synced rules files" not in script
@@ -919,12 +934,15 @@ def test_experiment_6b_is_said_as_measured_from_its_rows_and_its_reading():
     details = (ROOT / "docs" / "DETAILS.md").read_text("utf-8")
     metrics = (ROOT / "docs" / "METRICS.md").read_text("utf-8")
     a, b = details.index("<!-- e6b:start -->"), details.index("<!-- e6b:end -->")
-    assert details[a:b].strip() == "<!-- e6b:start -->\n" + claims.e6b_section("###")
+    assert details[a:b].strip() == "<!-- e6b:start -->\n" + claims.e6b_summary()       # cc23: in full in METRICS.md only
     assert claims.e6b_section("####") in metrics and claims.e6b("e6b headline row") in metrics
+    assert "](METRICS.md#" + claims.slug(claims.e6b_section().splitlines()[0]) + ")" in details[a:b]
     template = (ROOT / "bench" / "METRICS.template.md").read_text("utf-8")
     assert "{{E6B_SECTION}}" in template and "{{E6B_ROW}}" in template and "<!-- e6b:start -->" in details
-    assert "{{E6B_DETAILS}}" in Path(finalize.__file__).read_text("utf-8")
+    assert "{{E6B_SUMMARY}}" in Path(finalize.__file__).read_text("utf-8")
     found, problems = claims.audit(details[a:b], tracked=claims.TRACKED_ALL)
+    assert not problems, "\n".join(problems)
+    found, problems = claims.audit(claims.e6b_section("###"), tracked=claims.TRACKED_ALL)
     assert not problems, "\n".join(problems)
     assert {"e6b same-day control", *claims.E6B_TEMPLATES} - {"e6b headline row"} <= {f["claim"] for f in found}
     for name, text in (("METRICS.md", metrics), ("VIDEO_SCRIPT.md", SCRIPT.read_text("utf-8"))):
@@ -985,20 +1003,24 @@ def test_experiment_8a_is_said_as_measured_with_7b_and_7_beside_it_and_8b_only_a
     fin = Path(finalize.__file__).read_text("utf-8")
     # the README: 8A with 7b's p beside it (7b's counts and the first run are in the same block), 8B paused, the edge
     r = visible_md(readme)
-    assert claims.E8A_SENTENCE in r and claims.EDGE in r and claims.e7_both_tools(rerun=False) in r
+    assert claims.lead("lead 8a").replace("**", "") in r and claims.EDGE in r and claims.lead("lead beside") in r
     assert "over rules files that didn't receive the change (e.g. another repository), not over a file updated at once" in claims.EDGE
-    assert "{{E8A_SHORT}}" in finalize.README_BLOCK and "{{EDGE_NUM}}" in finalize.README_BLOCK and "{{README_LIMIT}}" in finalize.README_MORE
+    assert finalize.README_BLOCK == "{{LEAD_BOX}}\n" and "{{README_LIMIT}}" in finalize.README_MORE
     # DETAILS and METRICS: the section, generated; the side-by-side table; the plain labels; the meaning of synced_files
     e, f = details.index("<!-- e8:start -->"), details.index("<!-- e8:end -->")
-    assert details[e:f].strip() == "<!-- e8:start -->\n" + claims.e8_section("###") and "{{E8_DETAILS}}" in fin
+    assert details[e:f].strip() == "<!-- e8:start -->\n" + claims.e8_summary() and "{{E8_SUMMARY}}" in fin   # in full in METRICS.md
     assert claims.e8_section("####") in metrics and "{{E8_SECTION}}" in template and "{{E8A_ROW}}" in template
     assert claims.e8("e8a headline row") in metrics
     for name, text in (("DETAILS.md", details), ("METRICS.md", metrics)):
         flat = claims.plain(text)
         for said in (claims.e8("e8 side by side").replace("`", ""), claims.e8("e8 plainly"), claims.SYNCED_FILES_MEANING.replace("`", ""),
-                     claims.EDGE, claims.E8B_STATUS.replace("`", ""), claims.e8("e8 deviations").replace("`", ""),
+                     claims.EDGE, claims.E8B_STATUS.replace("`", ""),
                      claims.LABEL_NOT_UPDATED, claims.LABEL_UPDATED.capitalize(), claims.e8("e8a result").replace("`", "")):
             assert claims.plain(said) in flat, (name, said[:80])
+        assert text.count("| Experiment | Tool and model | Design |") == 1, f"{name}: the side-by-side table once"
+    for name in ("METRICS.md", "CAVEATS.md"):      # the deviations: in METRICS.md's section and in CAVEATS.md
+        flat = claims.plain((ROOT / "docs" / name).read_text("utf-8"))
+        assert claims.plain(claims.e8("e8 deviations").replace("`", "")) in flat, name
         found, problems = claims.audit(flat, tracked=r"\b\d+ of 9\b",
                                        only=tuple(c[0] for c in claims.claims() if c[0].startswith(("e7 ", "e8"))))
         if name != "METRICS.md":
@@ -1006,7 +1028,9 @@ def test_experiment_8a_is_said_as_measured_with_7b_and_7_beside_it_and_8b_only_a
         assert not claims.label_errors(claims.e8_section())
     found, problems = claims.audit(details[e:f], tracked=claims.TRACKED_ALL)
     assert not problems, "\n".join(problems)
-    assert set(claims.E8_TEMPLATES) - {"e8a headline row", "e8a short"} <= {f["claim"] for f in found}
+    assert "e8a result" in {f["claim"] for f in found}
+    found, problems = claims.audit(claims.e8_section("###"), tracked=claims.TRACKED_ALL)
+    assert not problems and set(claims.E8_TEMPLATES) - {"e8a headline row", "e8a short"} <= {f["claim"] for f in found}
     # 8B: paused, no number; the pooled analysis is not quoted anywhere
     pooled = reading["runner_report"]["secondary_pooled"]
     for name, text in (("README.md", readme), ("DETAILS.md", details), ("METRICS.md", metrics)):

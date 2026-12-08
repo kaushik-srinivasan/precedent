@@ -18,38 +18,32 @@ from precedent.cli import build
 from .report import ARM_NAME, ARM_ORDER, load, markdown, summarise
 
 ROOT = Path(__file__).resolve().parent.parent
-# The README's first screen: one claim sentence, then this block: the cross-repository result (Experiment 7b, with the
-# first run's counts beside it, as registered). The picture precedes it; then README_MORE: ONE line of limits that links
-# docs/DETAILS.md and carries the known limit, and the per-criterion table whose rows carry the evidence on record.
-README_BLOCK = """**Across repositories** (Experiment 7b, pre-registered). {{E7_BOTH_SHORT}} [Experiment 8A](docs/METRICS.md) {{E8A_SHORT}}; {{E8B_SHORT}}. Precedent's edge is over [rules files that didn't receive the change](docs/DETAILS.md#works-with-a-shared-rules-repository-covers-what-it-cannot) (e.g. another repository), {{EDGE_NUM}}.
+# The README's first screen: one claim sentence, the picture, then this block: the lead box (bench/claims.py lead_box:
+# Experiment 8A, Experiment 6b as prominent, the edge word for word, then 7b and Experiment 7's first run beside it, as
+# the addendum asks). Then README_MORE: ONE line of limits, and the judges' box (one link and one number per criterion).
+README_BLOCK = """{{LEAD_BOX}}
 """
 
 README_MORE = """**[Limits](docs/DETAILS.md#honest-limits):** {{LIMITS_LINE}}; {{README_LIMIT}}
 
-| Judging criterion | Where to look |
-|---|---|
-| Use of Meko (30%) | [One datapack for every agent](docs/MEKO_USAGE.md): knowledge base, memory, collective memory, traced conversations, artifacts, self-learning ({{SL_LOW}} to {{SL_HIGH}} on a replayed search), the ledger in its Postgres ([diagram](docs/meko-brain.svg)) |
-| Impact and usefulness (25%) | [PR #6]({{PR6_URL}}) went from green to red with no new commit ([red status run]({{PR6_RUN}}) · [checks]({{PR6_CHECKS}}) · [evidence](bench/results/pr6-evidence.json); red check runs: [PR #7]({{PR7_CHECKS}})). A real merged change, [Backstage #{{OSS_PULL}}]({{OSS_URL}}), is {{OSS_VERDICT}} ([replay, no key](https://kaushik-srinivasan.github.io/precedent/replay.html)) |
-| Technical execution (20%) | One Meko datapack shared by two repositories: a rule reversed in one reaches the brief in the other ([Experiment 7b](docs/METRICS.md)); [Experiment 5b](docs/DETAILS.md#the-other-numbers), exploratory; offline tests, [registered experiments](docs/PREREG.md) |
-| Innovation (15%) | A [decision ledger](docs/ARCHITECTURE.md) beside vector memory: what replaced what, recalls, [who was told](docs/DETAILS.md#what-the-data-shows-precedent-on-meko-adds) |
-| Presentation (10%) | [Replay, no key](https://kaushik-srinivasan.github.io/precedent/replay.html) · [guided demo](https://kaushik-srinivasan.github.io/precedent/) · [trace page](https://kaushik-srinivasan.github.io/precedent/trace.html) · [video script](VIDEO_SCRIPT.md) |
+{{JUDGES_BOX}}
 """
 
 # DETAILS.md opens the way the README does: the claim, the cross-repository result as measured, what is on record, the
 # parts of Meko by name, and where every limit is.
-DETAILS_LEAD = """{{DEVIATION}}
+DETAILS_LEAD = """{{LEAD_BOX}}
+
+{{DEVIATION_LINE_DETAILS}}
 
 **{{LEAD_CLAIM}}** Old rules stop reaching your agents, and code written to an old rule is stopped in
 review, with the reason.
-
-**Measured across repositories** (Experiment 7b, pre-registered; [METRICS.md](METRICS.md)). {{E7_BOTH}} {{E8A_SENTENCE}}
-{{EDGE}}
 
 **On record, below:** [pull request #6]({{PR6_URL}}), which turned red with no new commit, and a real merged change in
 Backstage that the review blocks. **On Meko:** one datapack serves every agent, through its knowledge base, memory,
 collective memory, traced conversations, artifacts, self-learning ({{SL_LOW}} to {{SL_HIGH}} on a replayed search) and the
 ledger in its Postgres ([how each part is used](#how-precedent-uses-each-part-of-meko)). **Limits:** every one is under
-[Honest limits](#honest-limits), with the known limit Experiment 6b measured and both runs of Aider in full.
+[Honest limits](#honest-limits), with the known limit Experiment 6b measured and both runs of Aider in full; the
+registration's caveats and every deviation are in [CAVEATS.md](CAVEATS.md).
 """
 
 # Where Precedent stands next to a synced rules file or a shared rules repository: what that approach may do (the
@@ -184,6 +178,43 @@ came back null is listed under [Honest limits](#honest-limits).
   (an agent given nothing). And {{BASE_FILE}};
   there the brief costs 1x prompt tokens against {{SP_RATIO}}x for the complete rules file.
 """
+
+def quota_from_ledger(path: Path) -> tuple[dict[str, int], str]:
+    """Metered calls per meter in the local call ledger (.precedent/usage.jsonl), and the time of its last entry (UTC)."""
+    import datetime
+    use: dict[str, int] = {}
+    last = 0.0
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            try:
+                rec = json.loads(line)
+            except ValueError:
+                continue
+            last = max(last, float(rec.get("ts") or 0))
+            if rec.get("meter"):
+                use[rec["meter"]] = use.get(rec["meter"], 0) + 1
+    asof = datetime.datetime.fromtimestamp(last, datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC") if last else "n/a"
+    return use, asof
+
+
+def measured_range(results: Path = ROOT / "bench" / "results") -> tuple[str, str]:
+    """The first and last row timestamps (UTC) across the result files: when the numbers in METRICS.md were measured."""
+    import datetime
+    stamps = []
+    for f in sorted(results.glob("*.jsonl")):
+        for line in f.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            ts = json.loads(line).get("ts")
+            if isinstance(ts, (int, float)):
+                stamps.append(datetime.datetime.fromtimestamp(ts, datetime.timezone.utc))
+            elif isinstance(ts, str) and ts:
+                stamps.append(datetime.datetime.fromisoformat(ts.replace("Z", "+00:00")))
+
+    def day(d):
+        return f"{d.day} {d.strftime('%B %Y')}"
+    return day(min(stamps)), day(max(stamps))
+
 
 METERS = {"context_searches": 1000, "kb_searches": 1000, "memory_searches": 1000,
           "conversation_turns": 1000, "memory_adds": 10000}
@@ -569,7 +600,7 @@ def main(argv: list[str] | None = None) -> int:
     reviews = led.execute("SELECT verdict, COUNT(*) AS n FROM reviews GROUP BY verdict ORDER BY verdict")
     surfaced = led.execute("SELECT surfaced_by, COUNT(*) AS n FROM findings GROUP BY surfaced_by")
     repeat = [r for r in led.repeat_mistakes() if r["findings"]]
-    use = precedent.meko.usage()
+    use, quota_asof = quota_from_ledger(precedent.meko.usage_log) if precedent.meko.usage_log else ({}, "n/a")
 
     version = ""
     exe = find_opencode()
@@ -605,7 +636,7 @@ def main(argv: list[str] | None = None) -> int:
     precisions = [len(set(r["brief_decisions"]) & set(r["applicable"])) / len(r["brief_decisions"])
                   for r in prec if r.get("brief_decisions")]
     values = {
-        "DATE": time.strftime("%d %B %Y"),
+        "MEASURED_FROM": measured_range()[0], "MEASURED_TO": measured_range()[1], "QUOTA_ASOF": quota_asof,
         **_extra_values(),
         **_x7_values(),
         **_x7b_values(),
@@ -697,7 +728,10 @@ def main(argv: list[str] | None = None) -> int:
         E8B_STATUS=claims.E8B_STATUS, E8_PLAINLY=claims.e8("e8 plainly"), E8_SIDE=claims.e8("e8 side by side"),
         SYNCED_FILES_MEANING=claims.SYNCED_FILES_MEANING, README_LIMIT=claims.README_LIMIT,
         E8_SECTION=claims.e8_section("####"), E8_DETAILS=claims.e8_section("###"),
-        SL_LOW=claims.N["sl_low"], SL_HIGH=claims.N["sl_high"], PROMPT_COST=claims.prompt_cost_sentence())
+        SL_LOW=claims.N["sl_low"], SL_HIGH=claims.N["sl_high"], PROMPT_COST=claims.prompt_cost_sentence(),
+        LEAD_BOX=claims.lead_box(), JUDGES_BOX=claims.judges_box(), E6B_SUMMARY=claims.e6b_summary(),
+        E8_SUMMARY=claims.e8_summary(), DEVIATION_LINE=claims.DEVIATION_LINE.format(path="docs/CAVEATS.md"),
+        DEVIATION_LINE_DETAILS=claims.DEVIATION_LINE.format(path="CAVEATS.md"))
     b = claims.N                      # Experiment 5b, the exploratory replication: read from the reading file by bench/claims.py
     values.update(
         E5B=claims.e5b_sentence(), E5B_C=claims.e5b_sentence(capital=True),
@@ -714,7 +748,8 @@ def main(argv: list[str] | None = None) -> int:
     ut = targets[usage_doc]
     if "<!-- quota:start -->" in ut:      # the quota table follows the local call ledger every time
         a, b = ut.index("<!-- quota:start -->"), ut.index("<!-- quota:end -->")
-        targets[usage_doc] = ut[:a] + "<!-- quota:start -->\n{{QUOTA_TABLE}}\n" + ut[b:]
+        targets[usage_doc] = ut[:a] + "<!-- quota:start -->\n{{QUOTA_TABLE}}\n\nAs of {{QUOTA_ASOF}}, the ledger's last entry.\n" + ut[b:]
+    targets[ROOT / "docs" / "CAVEATS.md"] = claims.caveats_md()      # every caveat; PREREG.md and the addendum are pinned
     arch = ROOT / "docs" / "ARCHITECTURE.md"
     if args.tests and arch.exists():      # the suite's size in the components table follows --tests
         import re
@@ -744,12 +779,12 @@ def main(argv: list[str] | None = None) -> int:
         if "<!-- beside:start -->" in dt:     # next to a shared rules repository: measured, not covered, not tested
             a, b = dt.index("<!-- beside:start -->"), dt.index("<!-- beside:end -->")
             targets[details] = dt = dt[:a] + "<!-- beside:start -->\n" + DETAILS_BESIDE + dt[b:]
-        if "<!-- e6b:start -->" in dt:        # Experiment 6b, under the known limit it measured
+        if "<!-- e6b:start -->" in dt:        # Experiment 6b, under the known limit it measured; in full in METRICS.md only
             a, b = dt.index("<!-- e6b:start -->"), dt.index("<!-- e6b:end -->")
-            targets[details] = dt = dt[:a] + "<!-- e6b:start -->\n{{E6B_DETAILS}}\n" + dt[b:]
-        if "<!-- e8:start -->" in dt:         # Experiment 8, after Experiment 7b
+            targets[details] = dt = dt[:a] + "<!-- e6b:start -->\n{{E6B_SUMMARY}}\n" + dt[b:]
+        if "<!-- e8:start -->" in dt:         # Experiment 8, after Experiment 7b; in full in METRICS.md only
             a, b = dt.index("<!-- e8:start -->"), dt.index("<!-- e8:end -->")
-            targets[details] = dt = dt[:a] + "<!-- e8:start -->\n{{E8_DETAILS}}\n" + dt[b:]
+            targets[details] = dt = dt[:a] + "<!-- e8:start -->\n{{E8_SUMMARY}}\n" + dt[b:]
         if "<!-- other:start -->" in dt:      # the numbers that left the README's first screen
             a, b = dt.index("<!-- other:start -->"), dt.index("<!-- other:end -->")
             targets[details] = dt[:a] + "<!-- other:start -->\n" + DETAILS_OTHER + dt[b:]

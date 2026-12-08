@@ -28,6 +28,7 @@ SRC = {
     "metrics": "docs/metrics.json",
     "meko": "docs/MEKO_USAGE.md",
     "pr6": "bench/results/pr6-evidence.json",
+    "deck": "docs/presentation.json",
     "backfill": "bench/results/supersession-backfill-check.json",
     "pr7": "bench/results/pr7-evidence.json",
     "x7": "bench/results/cross-repo-reading.json",
@@ -500,7 +501,7 @@ def e7_rerun(template: str, **more) -> str:
 
 # The deck's narration (cc21 re-cut) says the same result in two sentences.
 E7_SPOKEN = ("A rule was reversed in one repository, and the work was in another. With that repository's own rules files, in "
-             "sync with each other but stale, {s} of {n} files followed the old rule. With Precedent, {p} of {n}.")
+             "sync with each other but stale, {s} of {n} files followed the old rule. With a Precedent brief from Meko, {p} of {n}.")
 
 
 def e7_spoken() -> str:
@@ -901,6 +902,134 @@ def e8_section(level: str = "###") -> str:
     ])
 
 
+
+# ---------------------------------------------------------------- cc23: the lead box, the judges' box, CAVEATS.md
+# The lead is ONE sentence with ONE number (Experiment 8A), and in the same box, as prominent, Experiment 6b's file
+# updated at once, then the edge sentence word for word. The addendum asks that 7b and Experiment 7's first run stand
+# beside Experiment 8 wherever it is quoted: one line under the two, never pooled.
+LEAD_8A = ("**Rules files not updated with the reversal: {s} of {n} tickets shipped the old rule; with Precedent, {p} of {n}** "
+           "(Experiment 8A, pre-registered: OpenCode on a free model, across repositories; Fisher exact p = {f}).")
+LEAD_6B = ("**A rules file updated at once: {s6} of {n6} sessions shipped the old rule; with Precedent, {p6} of {n6} (no "
+           "difference)** (Experiment 6b, pre-registered: Aider on a free model, sessions in flight, one repository).")
+LEAD_BESIDE = ("Beside it, as registered: Experiment 7b, {r_s} of {r_n} against {r_p} of {r_n} (p = {r_f}); Experiment 7's "
+               "first Aider run, not completed, {f_s} of {f_n} against {f_p} of {f_n} (p = {f_f}).")
+JUDGES_HITS = "{meko} of {hits} superseded hits read from Meko's own record, {fallback} from the ledger fallback (Experiment 8A)"
+LEAD_TEMPLATES = {"lead 8a": LEAD_8A, "lead 6b": LEAD_6B, "lead beside": LEAD_BESIDE, "judges hits": JUDGES_HITS}
+
+
+def lead(name: str) -> str:
+    return LEAD_TEMPLATES[name].format(**E8_V)
+
+
+def lead_box(prefix: str = "> ") -> str:
+    """The lead box: Experiment 8A, Experiment 6b as prominent, the edge, then what stands beside it and 8B's status."""
+    lines = [lead("lead 8a"), lead("lead 6b"), EDGE, lead("lead beside") + " Experiment " + E8B_SHORT + "."]
+    return prefix + ("\n" + prefix.rstrip() + "\n" + prefix).join(lines)
+
+
+# The front page keeps one line of the deviation; the full note, the registration's caveats and every deviation are in
+# docs/CAVEATS.md (PREREG.md and the addendum are pinned and are not edited).
+DEVIATION_LINE = DEVIATION_6B[:-1] + " — details in [docs/CAVEATS.md]({path})."
+DECK_SECONDS = round(_json("docs/presentation.json")["video_seconds"])
+DECK_SCENES = len(_json("docs/presentation.json")["slides"])
+
+
+def caveats_md() -> str:
+    """docs/CAVEATS.md, generated (python -m bench.finalize): the withdrawal, the registration's caveats, every deviation."""
+    return "\n".join([
+        "# Caveats",
+        "",
+        "Everything that qualifies the numbers on the front page, in one place. The registration itself is",
+        "[PREREG.md](PREREG.md) and [the addendum of 6 December 2026](PREREG_ADDENDUM_2026-12-06.md); both are pinned and",
+        "are not edited. Produced by `python -m bench.finalize` from `bench/claims.py`; every number is checked against",
+        "its result file by `tests/test_numbers_match.py`. Every other limit: [DETAILS.md, Honest limits](DETAILS.md#honest-limits).",
+        "",
+        "## The withdrawal (6 December 2026)",
+        "",
+        DEVIATION,
+        "",
+        "## Experiment 6b: a rules file updated at once",
+        "",
+        KNOWN_LIMIT + " Registered before it ran: " + E6B_PREREG,
+        "",
+        SYNCED_FILE_DESIGN,
+        "",
+        "## Experiment 8: across repositories, two tool and model pairings",
+        "",
+        e8("e8a result") + " " + E8B_STATUS,
+        "",
+        SYNCED_FILES_MEANING + " " + EDGE,
+        "",
+        "**Deviations.** " + e8("e8 deviations"),
+        "",
+        "**What it does not show.** Block 8A changes three things at once against 7b (the tool and model, no saved turn, the",
+        "order), so it cannot say which mattered. The control's files lack the new rule by construction: nobody copied the",
+        "change into repository B. Experiment 8 did not test a rules file updated at once; Experiment 6b did.",
+        "",
+        "## Experiment 7b and Experiment 7's first run",
+        "",
+        cap(e7_both_tools(rerun=False)) + " " + e7_detail(),
+        "",
+        "## Experiment 4",
+        "",
+        plain_result() + " (" + plain_source() + ".)",
+        "",
+    ])
+
+
+
+def slug(heading: str) -> str:
+    """GitHub's anchor for a markdown heading (the leading #s dropped)."""
+    import re as _re
+    h = heading.lstrip("#").strip().lower()
+    return _re.sub(r"[^\w\- ]", "", h).replace(" ", "-")
+
+
+# The judges' box: per criterion, one link and one number, each number from a result file through this module.
+JUDGES_PR6 = "same commit: green, then red {seconds} seconds later, after the rule changed on main; no new commit"
+JUDGES_DECK = "a {seconds}-second cut in {scenes} scenes"
+
+
+def judges_box() -> str:
+    pr6, n = N["pr6"], N
+    rows = [
+        ("Use of Meko (30%)", "[One datapack for every agent](docs/MEKO_USAGE.md)",
+         f"self-learning {n['sl_low']} to {n['sl_high']} on a replayed search"),
+        ("Impact and usefulness (25%)", f"[PR #6]({pr6['url']})", JUDGES_PR6.format(seconds=pr6["seconds"])),
+        ("Technical execution (20%)", f"[a real merged change](https://github.com/backstage/backstage/pull/{n['pr']})",
+         f"Backstage #{n['pr']}, blocked in review, with the reason"),
+        ("Innovation (15%)", "[Meko owns the supersession record](docs/ARCHITECTURE.md)", lead("judges hits")),
+        ("Presentation (10%)", "[Video script](VIDEO_SCRIPT.md)", JUDGES_DECK.format(seconds=DECK_SECONDS, scenes=DECK_SCENES)),
+    ]
+    return "\n".join(["**For judges:** one link and one number per criterion.", "",
+                      "| Criterion (weight) | Open | The number |", "|---|---|---|",
+                      *[f"| {a} | {b} | {c} |" for a, b, c in rows]])
+
+
+def e6b_summary(metrics: str = "METRICS.md", caveats: str = "CAVEATS.md") -> str:
+    """DETAILS.md's Experiment 6b: the result, what it means, and links to the one full section (METRICS.md)."""
+    sec = e6b_section("###")
+    head = sec.splitlines()[0]
+    means = next(p for p in sec.split("\n\n") if p.startswith("**What it means.**"))
+    return "\n".join([
+        head, "",
+        KNOWN_LIMIT + " Registered before it ran: " + E6B_PREREG, "",
+        means, "",
+        f"The question, the design, every reading and its limits are in one place: [METRICS.md, Experiment 6b]({metrics}#{slug(head)}); "
+        f"the caveats, in [CAVEATS.md]({caveats}#experiment-6b-a-rules-file-updated-at-once)."])
+
+
+def e8_summary(metrics: str = "METRICS.md", caveats: str = "CAVEATS.md") -> str:
+    """DETAILS.md's Experiment 8: block 8A's result, 8B's status, and links to the one full section (METRICS.md)."""
+    head = e8_section("###").splitlines()[0]
+    return "\n".join([
+        head, "",
+        e8("e8a result") + " " + E8B_STATUS, "",
+        "Side by side with Experiments 6b, 7b and 7: [the table above](#works-with-a-shared-rules-repository-covers-what-it-cannot). "
+        f"The question, the design, the reading and the deviations are in one place: [METRICS.md, Experiment 8]({metrics}#{slug(head)}); "
+        f"the caveats, in [CAVEATS.md]({caveats}#experiment-8-across-repositories-two-tool-and-model-pairings)."])
+
+
 def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
     """(name, phrase pattern, the numbers its groups must carry, source)."""
     n = N
@@ -966,10 +1095,29 @@ def claims(tests: int | None = None) -> list[tuple[str, str, tuple, str]]:
         *[(name, _tmpl(t)[0], tuple(E6B_V[k] for k in _tmpl(t)[1]), "x6b") for name, t in E6B_TEMPLATES.items()],
         # --- Experiment 8: block 8A (read), 6b, 7b and 7's first run beside it; 8B is said as paused, with no number
         *[(name, _tmpl(t)[0], tuple(E8_V[k] for k in _tmpl(t)[1]), "x8") for name, t in E8_TEMPLATES.items()],
+        # --- the cc22 deck and its script: Experiment 8A's card and caption, and the script's table of sources
+        ("e8a deck caption", rf"With rules files not updated with the reversal, {P} shipped the old rule\. With Precedent, whose brief "
+         rf"comes from the team's Meko datapack, {P}\. Fisher's exact test: p = (0\.\d+)",
+         (X8["s"], X8["n"], X8["p"], X8["n"], X8["f"]), "x8"),
+        ("e8a deck card", rf"{P} shipped the old rule with rules files not updated with the reversal; {P} with Precedent",
+         (X8["s"], X8["n"], X8["p"], X8["n"]), "x8"),
+        ("e8a script source, p", r"with Precedent; p = (0\.\d+); first arm", (X8["f"],), "x8"),
+        ("e8a deck card line", rf"rules files not updated with the reversal {P} shipped the old rule; with Precedent {P} \(p = (0\.\d+)\)",
+         (X8["s"], X8["n"], X8["p"], X8["n"], X8["f"]), "x8"),
+        ("e8a deck card (drawn)", rf"{P} shipped the old rule rules files not updated with the reversal {P} with Precedent",
+         (X8["s"], X8["n"], X8["p"], X8["n"]), "x8"),
+        ("e7 rerun, script source", rf"Experiment 7b: {P} against {P}, p = (0\.\d+); by pattern {P} against {P}, p = (0\.\d+)",
+         (X7R["s"], X7R["n"], X7R["p"], X7R["n"], X7R_P["read"], X7R["sp"], X7R["n"], X7R["pp"], X7R["n"], X7R_P["pattern"]), "x7b"),
+        ("e6b script source", rf"Experiment 6b: {P} shipped the old rule with a file synced at once, {P} with Precedent \({P} with the stale file\)",
+         (X6B["s"], X6B["n"], X6B["p"], X6B["n"], X6B["u"], X6B["n"]), "x6b"),
+        # --- cc23: the lead box and the judges' box
+        *[("e8 " + name, _tmpl(t)[0], tuple(E8_V[k] for k in _tmpl(t)[1]), "x8") for name, t in LEAD_TEMPLATES.items()],
+        ("judges pr6", rf"same commit: green, then red {D} seconds later, after the rule changed on main", (N["pr6"]["seconds"],), "pr6"),
+        ("judges deck", rf"a {D}-second cut in {D} scenes", (DECK_SECONDS, DECK_SCENES), "deck"),
         ("e6b deck card", DECK_LIMIT_RX, (X6B["s"], X6B["n"], X6B["p"], X6B["n"], X6B["u"], X6B["n"]), "x6b"),
         ("e6b deck card (spoken)", DECK_LIMIT_SPOKEN_RX, tuple(spoken(v) for v in (X6B["s"], X6B["n"], X6B["p"], X6B["n"])), "x6b"),
         # --- Experiment 7b on the deck's number card: the caption's sentences, the test after reading, and the counts by pattern
-        ("e7 rerun caption", rf"in sync with each other but stale, {P} files followed the old rule\. With Precedent, {P}",
+        ("e7 rerun caption", rf"in sync with each other but stale, {P} files followed the old rule\. With (?:a Precedent brief from Meko|Precedent), {P}",
          (X7R["s"], X7R["n"], X7R["p"], X7R["n"]), "x7b"),
         ("e7 rerun fisher p, after reading", r"(?:Fisher's exact test, two-sided: p = |two-sided Fisher exact p = )(0\.\d+)",
          (X7R_P["read"],), "x7b"),

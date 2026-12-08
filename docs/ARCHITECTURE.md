@@ -25,7 +25,7 @@ it".
 | `precedent/core.py` | `seed`, `brief`, `review`, `learn`, `promote`, `publish`, `supersede`, `write_back`, `supersessions`, `recall` (with `recall_notice` and `recall_ack`), `appeal` and `amend`, `explain`, `gaps`, `tidy`, `trace_run`, `stats`. Each one composes Meko calls with ledger rows. |
 | `precedent/checks.py` | Deterministic checks. Comments and docstrings are blanked, and only lines a change **added** are checked, so decisions are never enforced retroactively on legacy code. |
 | `precedent/cli.py` | `precedent ...` for people, CI and any agent that can run a shell command. |
-| `precedent/mcp_server.py` | `precedent-mcp`: eight MCP tools over stdio (`precedent_brief`, `precedent_review`, `precedent_appeal`, `precedent_learn`, `precedent_explain`, `precedent_recall_notice`, `precedent_recall_ack`, `precedent_stats`). |
+| `precedent/mcp_server.py` | `precedent-mcp`: nine MCP tools over stdio (`precedent_brief`, `precedent_review`, `precedent_appeal`, `precedent_learn`, `precedent_supersede`, `precedent_explain`, `precedent_recall_notice`, `precedent_recall_ack`, `precedent_stats`). |
 | `precedent/hook.py` | `precedent-hook`: a prompt hook (and `--file` mode) that injects the brief and, after a reversal, the recall notice for that session. |
 | `precedent/replay.py` | `precedent replay`: loads a recorded case into the stand-in and an in-memory ledger and runs the real `review`, `explain` and `recall` on it, with no key and no network. |
 | `precedent/bootstrap.py` | `precedent bootstrap`: proposes decisions from a repository's ADRs, guides and review comments. |
@@ -34,7 +34,7 @@ it".
 | `bench/` | The benchmark (ten tickets, three context arms, deterministic grading, a report and a dashboard), the pre-registered experiments, the generated pages, and `claims.py`, the one source of every number said in the README, the video and the deck. |
 | `demo/` | `ledgerline` (the demo repository), `standards/` (15 decisions, 11 ADRs, 20 org documents), `story.py` (the live cross-agent run), `freshness_story.py` (the reversal story), `recall_story.py` and `recall_tool.py` (Experiment 5 and 5b), `live.py` (the one-minute live run), `replay.py`. |
 | `.github/workflows/` | `precedent-review` checks a pull request against the ledger snapshot; `precedent-recall` re-reviews every open pull request when the snapshot changes on `main` and posts a commit status on each. |
-| `tests/` | 295 tests, all offline: the in-process stand-in for Meko and SQLite. |
+| `tests/` | 297 tests, all offline: the in-process stand-in for Meko and SQLite. |
 
 ## Data model
 

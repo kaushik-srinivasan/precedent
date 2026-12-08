@@ -231,9 +231,11 @@ benchmark and every experiment:
 <!-- quota:start -->
 | Meter | Used | Free allowance |
 |---|---|---|
-| context_searches | 569 | 1,000 |
-| kb_searches | 653 | 1,000 |
+| context_searches | 598 | 1,000 |
+| kb_searches | 694 | 1,000 |
 | memory_searches | 55 | 1,000 |
-| conversation_turns | 968 | 1,000 |
-| memory_adds | 520 | 10,000 |
+| conversation_turns | 974 | 1,000 |
+| memory_adds | 556 | 10,000 |
+
+As of 2026-12-06 22:19 UTC, the ledger's last entry.
 <!-- quota:end -->
