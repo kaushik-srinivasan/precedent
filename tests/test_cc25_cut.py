@@ -109,6 +109,14 @@ def test_live_pages_lead_with_the_current_result():
         t = (ROOT / f).read_text("utf-8")
         assert "45 of 60" not in t and "<b>0 of 15</b>" not in t, f
         assert "<b>8 of 9</b>" in t and "<b>1 of 9</b>" in t and "p = 0.0034" in t and "<b>1 of 8</b> against <b>1 of 8</b>" in t, f
+        # the 7b headline never appears without its first run and its provenance (the README's sentences)
+        assert ("7b was registered before it ran and became the lead after its result was known, when Experiment 7's primary arm was "
+                "withdrawn (6 December). Its first run (Experiment 7's Aider part, not completed): 7 of 8 against 5 of 8.") in t, f
+    # the judge-criteria table row in DETAILS carries the same hedge next to the 7b headline
+    row = [ln for ln in (ROOT / "docs" / "DETAILS.md").read_text("utf-8").splitlines() if ln.startswith("| Impact and usefulness (25%) | Across repositories")]
+    assert len(row) == 1
+    assert "1 of 9 with Precedent (Experiment 7b, pre-registered; it was registered before it ran and became the lead after its result was known" in row[0]
+    assert "its first run, not completed: 7 of 8 against 5 of 8, p = 0.57)" in row[0]
 
 
 def test_round_two_truthfulness_fixes():

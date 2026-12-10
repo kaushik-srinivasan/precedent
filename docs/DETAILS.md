@@ -184,7 +184,7 @@ one tool and model each: [Honest limits](#honest-limits).
 - **Any decision explained in plain words:** https://kaushik-srinivasan.github.io/precedent/explain.html
 - **Every blocked change with its whole trail:** https://kaushik-srinivasan.github.io/precedent/trace.html
 - **Results dashboard:** https://kaushik-srinivasan.github.io/precedent/dashboard.html
-- **Video script:** [VIDEO_SCRIPT.md](../VIDEO_SCRIPT.md) (the video is attached to the submission: precedent-demo.mp4) · **Method and raw numbers:** [docs/METRICS.md](METRICS.md)
+- **Video script:** [VIDEO_SCRIPT.md](../VIDEO_SCRIPT.md) (the video is a separate file, precedent-demo.mp4, not in this repository) · **Method and raw numbers:** [docs/METRICS.md](METRICS.md)
 
 Built for [ContextCon: Remember Everything](https://www.hackerearth.com/lp/challenges/contextcon),
 theme: Coding agents and ADLC.
@@ -505,7 +505,7 @@ shaped the design.
 | Criterion | Where to look |
 |---|---|
 | Use of Meko (30%) | The table above; [docs/MEKO_USAGE.md](MEKO_USAGE.md); the Postgres ledger joined into retrieval ([docs/ARCHITECTURE.md](ARCHITECTURE.md)) |
-| Impact and usefulness (25%) | Across repositories, 8 of 9 files followed the old rule with the repository's own rules files, in sync with each other but stale; 1 of 9 with Precedent (Experiment 7b, pre-registered). With four drifting rules files, 22 of 33 followed a reversed rule; 0 of 8 with a Precedent brief (Experiment 4, pass B, not complete). Reversed rules reaching the agent: 15 of 15 with a rules file, 0 of 15 with Precedent, and 3 of 3 against 0 of 3 on what agents then wrote. The review step on real pull requests ([#1](https://github.com/kaushik-srinivasan/precedent/pull/1), [#2](https://github.com/kaushik-srinivasan/precedent/pull/2)); 14 of 145 decision checks failed with no shared context; 0 of 145 with Precedent; Django's 60 latest commits reviewed against rules quoted from its own style guide; 694 Backstage pull requests replayed against its own ADRs |
+| Impact and usefulness (25%) | Across repositories, 8 of 9 files followed the old rule with the repository's own rules files, in sync with each other but stale; 1 of 9 with Precedent (Experiment 7b, pre-registered; it was registered before it ran and became the lead after its result was known, when Experiment 7's primary arm was withdrawn on 6 December; its first run, not completed: 7 of 8 against 5 of 8, p = 0.57). With four drifting rules files, 22 of 33 followed a reversed rule; 0 of 8 with a Precedent brief (Experiment 4, pass B, not complete). Reversed rules reaching the agent: 15 of 15 with a rules file, 0 of 15 with Precedent, and 3 of 3 against 0 of 3 on what agents then wrote. The review step on real pull requests ([#1](https://github.com/kaushik-srinivasan/precedent/pull/1), [#2](https://github.com/kaushik-srinivasan/precedent/pull/2)); 14 of 145 decision checks failed with no shared context; 0 of 145 with Precedent; Django's 60 latest commits reviewed against rules quoted from its own style guide; 694 Backstage pull requests replayed against its own ADRs |
 | Technical execution (20%) | 326 tests with no network; an offline mode; a GitHub Action; pre-registered experiments, one of them a null reported as a null, and a dated deviation note for the withdrawn ones; generated [METRICS.md](METRICS.md) with Fisher tests, intervals, a regrade after a grader error, and a section on what did not work |
 | Innovation (15%) | A decision ledger beside vector memory, so reversed decisions stop reaching agents: supersession chains, a model judge that can only waive with a reason, checks stored with the decision, `explain`, and review findings that feed back into briefs |
 | Presentation (10%) | A [guided demo](https://kaushik-srinivasan.github.io/precedent/) with nothing to install, the [video script](../VIDEO_SCRIPT.md), a [dashboard](https://kaushik-srinivasan.github.io/precedent/dashboard.html), a [clickable trace page](https://kaushik-srinivasan.github.io/precedent/trace.html) for every blocked change, [slides](presentation.pdf), [pre-registration](PREREG.md) of the experiments still running |
@@ -940,7 +940,7 @@ What did not work or did not differ, in one place. Nothing here is left out of
   Experiment 6b, in two panels of the same size, a split of the recall page and the closing card. The narration is
   a synthetic voice, labelled on screen throughout. Every limit is here and in [CAVEATS.md](CAVEATS.md).
 - **The first published cut.** It opened with a two-tool live clip that is withdrawn with the tool integration (see
-  the deviation note at the top of this page). The cut described above (attached to the submission as precedent-demo.mp4) is the re-cut from [VIDEO_SCRIPT.md](../VIDEO_SCRIPT.md),
+  the deviation note at the top of this page). The cut described above (the file precedent-demo.mp4, not in this repository) is the re-cut from [VIDEO_SCRIPT.md](../VIDEO_SCRIPT.md),
   without that clip.
 - **A real project's history was mostly a null.** We replayed 694 merged pull requests from [Backstage](https://github.com/backstage/backstage)
 against its own ADRs, in merge order, with ADR013 (`node-fetch`) superseded by ADR014 (native

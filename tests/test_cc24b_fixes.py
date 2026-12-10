@@ -141,7 +141,7 @@ def test_cc24c_details_bullets_describe_the_current_cut_and_name_results():
     for item in ("**Experiment 7b, the lead.**", "**Experiment 6b, the limit.**", "**The Backstage catch"):
         assert item in caveats, item
     assert "- **Which results were registered.**" in details and "Which README results" not in details
-    assert "The cut described above (attached to the submission as precedent-demo.mp4) is the re-cut" in details
+    assert "The cut described above (the file precedent-demo.mp4, not in this repository) is the re-cut" in details
 
 
 def test_cc24c_the_mcp_only_header_is_explained():
